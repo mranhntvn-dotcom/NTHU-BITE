@@ -1,0 +1,33 @@
+{
+  "id": "CP-03",
+  "action": "finish",
+  "started_at": "2026-10-09T19:10:52.762355+00:00",
+  "status": "unverified",
+  "results": [
+    {
+      "cwd": "backend",
+      "argv": [
+        ".venv/Scripts/python.exe",
+        "-m",
+        "pytest",
+        "tests/test_food.py",
+        "-q"
+      ],
+      "status": "failed",
+      "started_at": "2026-10-09T19:10:52.765487+00:00",
+      "exit_code": 1,
+      "output": "D:\\NTHU-BITE\\backend\\.venv\\Scripts\\python.exe: No module named pytest\n",
+      "finished_at": "2026-10-09T19:10:52.820457+00:00"
+    }
+  ],
+  "history": [
+    {
+      "id": "CP-03",
+      "action": "start",
+      "started_at": "2026-10-09T19:10:51.661438+00:00",
+      "status": "in_progress",
+      "results": []
+    }
+  ],
+  "finished_at": "2026-10-09T19:10:52.821387+00:00"
+}

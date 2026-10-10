@@ -1,0 +1,65 @@
+{
+  "id": "CP-01B",
+  "action": "finish",
+  "started_at": "2026-10-09T19:32:47.634369+00:00",
+  "status": "verified",
+  "results": [
+    {
+      "cwd": "backend",
+      "argv": [
+        "python",
+        "-m",
+        "unittest",
+        "discover",
+        "-s",
+        "tests",
+        "-p",
+        "test_rate_limit.py",
+        "-v"
+      ],
+      "status": "passed",
+      "started_at": "2026-10-09T19:32:47.637359+00:00",
+      "exit_code": 0,
+      "output": "test_clients_are_independent (test_rate_limit.RateLimitTests.test_clients_are_independent) ... ok\ntest_concurrent_requests_cannot_exceed_limit (test_rate_limit.RateLimitTests.test_concurrent_requests_cannot_exceed_limit) ... ok\ntest_key_capacity_is_bounded_and_old_keys_expire (test_rate_limit.RateLimitTests.test_key_capacity_is_bounded_and_old_keys_expire) ... ok\ntest_ten_attempts_and_rolling_window (test_rate_limit.RateLimitTests.test_ten_attempts_and_rolling_window) ... ok\n\n----------------------------------------------------------------------\nRan 4 tests in 0.006s\n\nOK\n",
+      "finished_at": "2026-10-09T19:32:47.777122+00:00"
+    }
+  ],
+  "history": [
+    {
+      "id": "CP-01B",
+      "action": "start",
+      "started_at": "2026-10-09T19:26:51.216957+00:00",
+      "status": "in_progress",
+      "results": []
+    },
+    {
+      "id": "CP-01B",
+      "action": "finish",
+      "started_at": "2026-10-09T19:26:51.289847+00:00",
+      "status": "verified",
+      "results": [
+        {
+          "cwd": "backend",
+          "argv": [
+            "python",
+            "-m",
+            "unittest",
+            "discover",
+            "-s",
+            "tests",
+            "-p",
+            "test_rate_limit.py",
+            "-v"
+          ],
+          "status": "passed",
+          "started_at": "2026-10-09T19:26:51.292089+00:00",
+          "exit_code": 0,
+          "output": "test_clients_are_independent (test_rate_limit.RateLimitTests.test_clients_are_independent) ... ok\ntest_concurrent_requests_cannot_exceed_limit (test_rate_limit.RateLimitTests.test_concurrent_requests_cannot_exceed_limit) ... ok\ntest_key_capacity_is_bounded_and_old_keys_expire (test_rate_limit.RateLimitTests.test_key_capacity_is_bounded_and_old_keys_expire) ... ok\ntest_ten_attempts_and_rolling_window (test_rate_limit.RateLimitTests.test_ten_attempts_and_rolling_window) ... ok\n\n----------------------------------------------------------------------\nRan 4 tests in 0.007s\n\nOK\n",
+          "finished_at": "2026-10-09T19:26:51.440960+00:00"
+        }
+      ],
+      "finished_at": "2026-10-09T19:26:51.441901+00:00"
+    }
+  ],
+  "finished_at": "2026-10-09T19:32:47.778226+00:00"
+}

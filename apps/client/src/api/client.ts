@@ -1,0 +1,115 @@
+import type {
+  Canteen, Credentials, DishFilters, DishPage, ErrorEnvelope, ErrorField,
+  PlannerRequest, PlannerResponse, Profile, ProfileUpdate, Registration, SessionResponse,
+} from './types.ts';
+
+export class ApiError extends Error {
+  status: number;
+  code: string;
+  fields: ErrorField[];
+
+  constructor(message: string, status = 0, code = 'network', fields: ErrorField[] = []) {
+    super(message);
+    this.name = 'ApiError';
+    this.status = status;
+    this.code = code;
+    this.fields = fields;
+  }
+}
+
+export type ApiOptions = {
+  baseUrl: string;
+  getToken?: () => Promise<string | null>;
+  onUnauthorized?: (tokenUsed: string) => Promise<void> | void;
+  transport?: typeof fetch;
+  timeoutMs?: number;
+};
+
+function errorEnvelope(value: unknown): value is ErrorEnvelope {
+  if (typeof value !== 'object' || value === null || !('error' in value)) return false;
+  const error = (value as ErrorEnvelope).error;
+  return typeof error === 'object' && error !== null &&
+    typeof error.message === 'string' && typeof error.code === 'string';
+}
+
+export function createApiClient(options: ApiOptions) {
+  const baseUrl = options.baseUrl.replace(/\/+$/, '');
+  if (!/^https?:\/\//.test(baseUrl)) throw new Error('API URL must start with http:// or https://');
+  const transport = options.transport ?? fetch;
+
+  async function request<T>(
+    path: string, init: RequestInit = {}, protectedRequest = true,
+  ): Promise<T> {
+    const token = protectedRequest ? await options.getToken?.() : null;
+    if (protectedRequest && !token) throw new ApiError('Please sign in again', 401, '401');
+    const controller = new AbortController();
+    let timedOut = false;
+    const timer = setTimeout(() => {
+      timedOut = true;
+      controller.abort();
+    }, options.timeoutMs ?? 10000);
+    const cancel = () => controller.abort();
+    if (init.signal?.aborted) controller.abort();
+    else init.signal?.addEventListener('abort', cancel, { once: true });
+    try {
+      if (controller.signal.aborted) throw new ApiError('Request cancelled', 0, 'cancelled');
+      const headers = new Headers(init.headers);
+      headers.set('Accept', 'application/json');
+      if (init.body !== undefined) headers.set('Content-Type', 'application/json');
+      if (token) headers.set('Authorization', 'Bearer ' + token);
+      const response = await transport(baseUrl + path, {
+        ...init, headers, signal: controller.signal,
+      });
+      const text = response.status === 204 ? '' : await response.text();
+      let payload: unknown = null;
+      try { payload = text ? JSON.parse(text) : null; } catch {
+        if (response.ok) throw new ApiError('Unexpected response from the API', response.status, 'response');
+      }
+      if (!response.ok) {
+        if (response.status === 401 && token) await options.onUnauthorized?.(token);
+        if (errorEnvelope(payload)) {
+          throw new ApiError(payload.error.message, response.status, payload.error.code, payload.error.fields);
+        }
+        throw new ApiError('Request failed (' + response.status + ')', response.status, 'http');
+      }
+      return payload as T;
+    } catch (error) {
+      if (error instanceof ApiError) throw error;
+      if (timedOut) throw new ApiError('The API took too long to respond. Try again.', 0, 'timeout');
+      if (controller.signal.aborted) throw new ApiError('Request cancelled', 0, 'cancelled');
+      throw new ApiError('Cannot reach the local API. Check your connection and server.', 0, 'network');
+    } finally {
+      clearTimeout(timer);
+      init.signal?.removeEventListener('abort', cancel);
+    }
+  }
+
+  return {
+    health: () => request<{ status: string; schema_version: string }>('/health', {}, false),
+    register: (data: Registration) => request<SessionResponse>(
+      '/auth/register', { method: 'POST', body: JSON.stringify(data) }, false,
+    ),
+    login: (data: Credentials) => request<SessionResponse>(
+      '/auth/login', { method: 'POST', body: JSON.stringify(data) }, false,
+    ),
+    logout: () => request<void>('/auth/logout', { method: 'POST' }),
+    me: () => request<Profile>('/auth/me'),
+    updateProfile: (data: ProfileUpdate) => request<Profile>(
+      '/auth/me', { method: 'PATCH', body: JSON.stringify(data) },
+    ),
+    canteens: (signal?: AbortSignal) => request<Canteen[]>('/food/canteens', { signal }),
+    dishes: (filters: DishFilters = {}, signal?: AbortSignal) => {
+      const query = new URLSearchParams();
+      for (const [key, value] of Object.entries(filters)) {
+        if (value !== undefined && value !== '') query.set(key, String(value));
+      }
+      const encoded = query.toString();
+      return request<DishPage>('/food/dishes' + (encoded ? '?' + encoded : ''), { signal });
+    },
+    plan: (data: PlannerRequest, signal?: AbortSignal) => request<PlannerResponse>(
+      '/food/planner', { method: 'POST', body: JSON.stringify(data), signal },
+    ),
+  };
+}
+
+export type ApiClient = ReturnType<typeof createApiClient>;

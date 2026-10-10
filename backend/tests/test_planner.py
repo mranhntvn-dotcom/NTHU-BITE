@@ -1,0 +1,132 @@
+import itertools
+import random
+import unittest
+
+from app.modules.food.planner import Candidate, matches_diet, recommend
+
+
+class PlannerTests(unittest.TestCase):
+    def setUp(self):
+        self.dishes = [
+            Candidate(1, 60, "vegan", ("rice",)),
+            Candidate(2, 80, "vegetarian", ("noodles",)),
+            Candidate(3, 100, "omnivore", ("rice", "comfort")),
+            Candidate(4, 50, "vegan", ("soup",), available=False),
+        ]
+
+    def test_exact_budget_boundary_and_distinct_meals(self):
+        result = recommend(self.dishes, 140, meals=2)
+        self.assertEqual(result[0].dish_ids, (1, 2))
+        self.assertEqual(result[0].total_twd, 140)
+        self.assertEqual(recommend(self.dishes, 139, meals=2), [])
+
+    def test_no_match_and_empty_catalog(self):
+        self.assertEqual(recommend([], 100), [])
+        self.assertEqual(recommend(self.dishes, 59), [])
+        self.assertEqual(recommend(self.dishes, 300, meals=2, diet="vegan"), [])
+
+    def test_hard_diet_filters(self):
+        vegetarian = recommend(self.dishes, 300, meals=2, diet="vegetarian")
+        self.assertEqual(vegetarian[0].dish_ids, (1, 2))
+        vegan = recommend(self.dishes, 300, diet="vegan")
+        self.assertEqual(vegan[0].dish_ids, (1,))
+        self.assertTrue(matches_diet("vegan", "vegetarian"))
+        self.assertFalse(matches_diet("omnivore", "vegetarian"))
+
+    def test_preferences_rank_before_cost_without_breaking_budget(self):
+        preferred = recommend(self.dishes, 100, preferred_tags=("comfort",))
+        self.assertEqual(preferred[0].dish_ids, (3,))
+        under_budget = recommend(self.dishes, 99, preferred_tags=("comfort",))
+        self.assertEqual(under_budget[0].dish_ids, (1,))
+
+    def test_no_dish_repetition(self):
+        single = [Candidate(1, 60, "vegan")]
+        self.assertEqual(recommend(single, 180, meals=3), [])
+
+    def test_deterministic_ties_and_duplicate_preference_tags(self):
+        dishes = [Candidate(9, 60, "vegan", ("rice",)), Candidate(2, 60, "vegan", ("rice",))]
+        result = recommend(dishes, 60, preferred_tags=("rice", "rice"))
+        self.assertEqual(result[0].dish_ids, (2,))
+        self.assertEqual(result[0].preference_matches, 1)
+        self.assertEqual(result, recommend(list(reversed(dishes)), 60, preferred_tags=("rice",)))
+
+    def test_at_most_three_alternatives_with_valid_totals(self):
+        result = recommend(self.dishes, 300)
+        self.assertEqual(len(result), 3)
+        prices = {dish.id: dish.price_twd for dish in self.dishes}
+        for plan in result:
+            self.assertEqual(plan.total_twd, sum(prices[i] for i in plan.dish_ids))
+            self.assertLessEqual(plan.total_twd, 300)
+
+    def test_invalid_request_bounds_and_tags(self):
+        invalid = [
+            {"budget_twd": 0}, {"budget_twd": 3001}, {"budget_twd": 100.5},
+            {"budget_twd": True}, {"budget_twd": 100, "meals": 0},
+            {"budget_twd": 100, "meals": 4}, {"budget_twd": 100, "meals": True},
+            {"budget_twd": 100, "diet": "unsupported"},
+            {"budget_twd": 100, "preferred_tags": ("fabricated-nutrition",)},
+            {"budget_twd": 100, "limit": 0},
+        ]
+        for request in invalid:
+            with self.subTest(request=request), self.assertRaises(ValueError):
+                recommend(self.dishes, **request)
+
+    def test_bad_catalog_records_rejected(self):
+        invalid = [
+            [Candidate(1, 0, "vegan")], [Candidate(1, 50.5, "vegan")],
+            [Candidate(1, True, "vegan")], [Candidate(0, 50, "vegan")],
+            [Candidate(1, 50, "unknown")],
+            [Candidate(1, 60, "vegan"), Candidate(1, 80, "vegan")],
+        ]
+        for dishes in invalid:
+            with self.subTest(dishes=dishes), self.assertRaises(ValueError):
+                recommend(dishes, 100)
+
+    def test_candidate_bound_is_explicit(self):
+        with self.assertRaisesRegex(ValueError, "Too many"):
+            recommend([Candidate(i, 1, "vegan") for i in range(1, 302)], 100)
+
+    def test_maximum_budget_and_meal_bounds(self):
+        dishes = [Candidate(i, 1000, "vegan") for i in range(1, 4)]
+        self.assertEqual(recommend(dishes, 3000, meals=3)[0].total_twd, 3000)
+        self.assertEqual(recommend(dishes, 2999, meals=3), [])
+
+    def test_random_catalogs_match_exhaustive_search_oracle(self):
+        rng = random.Random(42)
+        for _ in range(100):
+            dishes = [
+                Candidate(
+                    i, rng.randint(1, 20), rng.choice(("vegan", "vegetarian", "omnivore")),
+                    (rng.choice(("rice", "noodles", "soup")),),
+                    available=rng.choice((True, True, False)),
+                )
+                for i in range(1, 9)
+            ]
+            budget = rng.randint(1, 60)
+            meals = rng.randint(1, 3)
+            diet = rng.choice(("any", "vegan", "vegetarian"))
+            preferences = ("rice", "noodles")
+            possible = []
+            for combo in itertools.combinations(dishes, meals):
+                cost = sum(d.price_twd for d in combo)
+                if cost <= budget and all(
+                    d.available and matches_diet(d.diet, diet) for d in combo
+                ):
+                    score = sum(len(set(d.tags).intersection(preferences)) for d in combo)
+                    possible.append((-score, cost, tuple(d.id for d in combo)))
+            possible.sort()
+            unique_costs = []
+            seen = set()
+            for entry in possible:
+                if entry[1] not in seen:
+                    seen.add(entry[1])
+                    unique_costs.append(entry)
+            expected = unique_costs[:3]
+            actual = recommend(dishes, budget, meals, diet, preferences)
+            self.assertEqual(
+                [(-p.preference_matches, p.total_twd, p.dish_ids) for p in actual], expected
+            )
+
+
+if __name__ == "__main__":
+    unittest.main()

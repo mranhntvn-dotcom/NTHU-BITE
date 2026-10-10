@@ -1,0 +1,20 @@
+INFO:     127.0.0.1:52649 - "GET /api/v1/health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52649 - "OPTIONS /api/v1/auth/login HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58151 - "GET /api/v1/health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:65372 - "POST /api/v1/auth/register HTTP/1.1" 409 Conflict
+INFO:     127.0.0.1:62555 - "POST /api/v1/auth/login HTTP/1.1" 200 OK
+INFO:     127.0.0.1:62556 - "GET /api/v1/auth/me HTTP/1.1" 200 OK
+INFO:     127.0.0.1:63786 - "POST /api/v1/auth/logout HTTP/1.1" 204 No Content
+INFO:     127.0.0.1:63848 - "GET /api/v1/health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:63854 - "GET /api/v1/health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:63855 - "GET /api/v1/health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:63856 - "OPTIONS /api/v1/health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:63857 - "OPTIONS /api/v1/health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:62200 - "GET /api/v1/health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59353 - "OPTIONS /api/v1/auth/login HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59353 - "POST /api/v1/auth/login HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59353 - "OPTIONS /api/v1/food/canteens HTTP/1.1" 200 OK
+INFO:     127.0.0.1:64760 - "OPTIONS /api/v1/food/dishes?offset=0&limit=20 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:64760 - "GET /api/v1/food/dishes?offset=0&limit=20 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59353 - "GET /api/v1/food/canteens HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55347 - "GET /api/v1/health HTTP/1.1" 200 OK

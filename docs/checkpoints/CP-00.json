@@ -1,0 +1,121 @@
+{
+  "id": "CP-00",
+  "action": "finish",
+  "started_at": "2026-10-09T19:42:45.456029+00:00",
+  "status": "verified",
+  "results": [
+    {
+      "cwd": ".",
+      "argv": [
+        "python",
+        "-m",
+        "unittest",
+        "discover",
+        "-s",
+        "scripts",
+        "-p",
+        "test_checkpoint.py",
+        "-v"
+      ],
+      "status": "passed",
+      "started_at": "2026-10-09T19:42:45.459239+00:00",
+      "exit_code": 0,
+      "output": "TEST: C:\\Users\\Nguyen Tien Anh\\AppData\\Local\\Programs\\Python\\Python313\\python.exe -c raise SystemExit(2): failed\nTEST: definitely-nonexistent-bite-command.exe: not_completed\nTEST: C:\\Users\\Nguyen Tien Anh\\AppData\\Local\\Programs\\Python\\Python313\\python.exe -c print('ok'): passed\nTEST: in_progress saved. Implement the documented scope.\ntest_failed_check_is_never_verified (test_checkpoint.CheckpointTests.test_failed_check_is_never_verified) ... ok\ntest_interrupted_check_is_saved_as_unverified (test_checkpoint.CheckpointTests.test_interrupted_check_is_saved_as_unverified) ... ok\ntest_missing_executable_records_blocker (test_checkpoint.CheckpointTests.test_missing_executable_records_blocker) ... ok\ntest_passing_checks_save_actual_evidence (test_checkpoint.CheckpointTests.test_passing_checks_save_actual_evidence) ... ok\ntest_relative_executable_resolves_inside_checkpoint_cwd (test_checkpoint.CheckpointTests.test_relative_executable_resolves_inside_checkpoint_cwd) ... ok\ntest_start_is_persisted_before_work (test_checkpoint.CheckpointTests.test_start_is_persisted_before_work) ... ok\ntest_unknown_checkpoint_does_not_modify_files (test_checkpoint.CheckpointTests.test_unknown_checkpoint_does_not_modify_files) ... ok\n\n----------------------------------------------------------------------\nRan 7 tests in 0.156s\n\nOK\n",
+      "finished_at": "2026-10-09T19:42:45.898722+00:00"
+    }
+  ],
+  "history": [
+    {
+      "id": "CP-00",
+      "action": "start",
+      "started_at": "2026-10-09T18:59:49.302100+00:00",
+      "status": "in_progress",
+      "results": []
+    },
+    {
+      "id": "CP-00",
+      "action": "finish",
+      "started_at": "2026-10-09T18:59:49.359739+00:00",
+      "status": "verified",
+      "results": [
+        {
+          "cwd": ".",
+          "argv": [
+            "python",
+            "-m",
+            "unittest",
+            "discover",
+            "-s",
+            "scripts",
+            "-p",
+            "test_checkpoint.py",
+            "-v"
+          ],
+          "status": "passed",
+          "started_at": "2026-10-09T18:59:49.362443+00:00",
+          "exit_code": 0,
+          "output": "TEST: C:\\Users\\Nguyen Tien Anh\\AppData\\Local\\Programs\\Python\\Python313\\python.exe -c raise SystemExit(2): failed\nTEST: definitely-nonexistent-bite-command.exe: not_completed\nTEST: C:\\Users\\Nguyen Tien Anh\\AppData\\Local\\Programs\\Python\\Python313\\python.exe -c print('ok'): passed\nTEST: in_progress saved. Implement the documented scope.\ntest_failed_check_is_never_verified (test_checkpoint.CheckpointTests.test_failed_check_is_never_verified) ... ok\ntest_missing_executable_records_blocker (test_checkpoint.CheckpointTests.test_missing_executable_records_blocker) ... ok\ntest_passing_checks_save_actual_evidence (test_checkpoint.CheckpointTests.test_passing_checks_save_actual_evidence) ... ok\ntest_start_is_persisted_before_work (test_checkpoint.CheckpointTests.test_start_is_persisted_before_work) ... ok\ntest_unknown_checkpoint_does_not_modify_files (test_checkpoint.CheckpointTests.test_unknown_checkpoint_does_not_modify_files) ... ok\n\n----------------------------------------------------------------------\nRan 5 tests in 0.098s\n\nOK\n",
+          "finished_at": "2026-10-09T18:59:49.563519+00:00"
+        }
+      ],
+      "finished_at": "2026-10-09T18:59:49.564253+00:00"
+    },
+    {
+      "id": "CP-00",
+      "action": "finish",
+      "started_at": "2026-10-09T19:08:22.223900+00:00",
+      "status": "verified",
+      "results": [
+        {
+          "cwd": ".",
+          "argv": [
+            "python",
+            "-m",
+            "unittest",
+            "discover",
+            "-s",
+            "scripts",
+            "-p",
+            "test_checkpoint.py",
+            "-v"
+          ],
+          "status": "passed",
+          "started_at": "2026-10-09T19:08:22.226552+00:00",
+          "exit_code": 0,
+          "output": "TEST: C:\\Users\\Nguyen Tien Anh\\AppData\\Local\\Programs\\Python\\Python313\\python.exe -c raise SystemExit(2): failed\nTEST: definitely-nonexistent-bite-command.exe: not_completed\nTEST: C:\\Users\\Nguyen Tien Anh\\AppData\\Local\\Programs\\Python\\Python313\\python.exe -c print('ok'): passed\nTEST: in_progress saved. Implement the documented scope.\ntest_failed_check_is_never_verified (test_checkpoint.CheckpointTests.test_failed_check_is_never_verified) ... ok\ntest_missing_executable_records_blocker (test_checkpoint.CheckpointTests.test_missing_executable_records_blocker) ... ok\ntest_passing_checks_save_actual_evidence (test_checkpoint.CheckpointTests.test_passing_checks_save_actual_evidence) ... ok\ntest_relative_executable_resolves_inside_checkpoint_cwd (test_checkpoint.CheckpointTests.test_relative_executable_resolves_inside_checkpoint_cwd) ... ok\ntest_start_is_persisted_before_work (test_checkpoint.CheckpointTests.test_start_is_persisted_before_work) ... ok\ntest_unknown_checkpoint_does_not_modify_files (test_checkpoint.CheckpointTests.test_unknown_checkpoint_does_not_modify_files) ... ok\n\n----------------------------------------------------------------------\nRan 6 tests in 0.126s\n\nOK\n",
+          "finished_at": "2026-10-09T19:08:22.497852+00:00"
+        }
+      ],
+      "finished_at": "2026-10-09T19:08:22.498704+00:00"
+    },
+    {
+      "id": "CP-00",
+      "action": "finish",
+      "started_at": "2026-10-09T19:34:47.771497+00:00",
+      "status": "verified",
+      "results": [
+        {
+          "cwd": ".",
+          "argv": [
+            "python",
+            "-m",
+            "unittest",
+            "discover",
+            "-s",
+            "scripts",
+            "-p",
+            "test_checkpoint.py",
+            "-v"
+          ],
+          "status": "passed",
+          "started_at": "2026-10-09T19:34:47.774722+00:00",
+          "exit_code": 0,
+          "output": "TEST: C:\\Users\\Nguyen Tien Anh\\AppData\\Local\\Programs\\Python\\Python313\\python.exe -c raise SystemExit(2): failed\nTEST: definitely-nonexistent-bite-command.exe: not_completed\nTEST: C:\\Users\\Nguyen Tien Anh\\AppData\\Local\\Programs\\Python\\Python313\\python.exe -c print('ok'): passed\nTEST: in_progress saved. Implement the documented scope.\ntest_failed_check_is_never_verified (test_checkpoint.CheckpointTests.test_failed_check_is_never_verified) ... ok\ntest_interrupted_check_is_saved_as_unverified (test_checkpoint.CheckpointTests.test_interrupted_check_is_saved_as_unverified) ... ok\ntest_missing_executable_records_blocker (test_checkpoint.CheckpointTests.test_missing_executable_records_blocker) ... ok\ntest_passing_checks_save_actual_evidence (test_checkpoint.CheckpointTests.test_passing_checks_save_actual_evidence) ... ok\ntest_relative_executable_resolves_inside_checkpoint_cwd (test_checkpoint.CheckpointTests.test_relative_executable_resolves_inside_checkpoint_cwd) ... ok\ntest_start_is_persisted_before_work (test_checkpoint.CheckpointTests.test_start_is_persisted_before_work) ... ok\ntest_unknown_checkpoint_does_not_modify_files (test_checkpoint.CheckpointTests.test_unknown_checkpoint_does_not_modify_files) ... ok\n\n----------------------------------------------------------------------\nRan 7 tests in 0.167s\n\nOK\n",
+          "finished_at": "2026-10-09T19:34:48.251154+00:00"
+        }
+      ],
+      "finished_at": "2026-10-09T19:34:48.252372+00:00"
+    }
+  ],
+  "finished_at": "2026-10-09T19:42:45.899923+00:00"
+}

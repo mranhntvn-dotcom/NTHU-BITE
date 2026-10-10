@@ -1,0 +1,57 @@
+{
+  "id": "CP-05",
+  "action": "finish",
+  "started_at": "2026-10-09T19:24:35.267133+00:00",
+  "status": "unverified",
+  "results": [
+    {
+      "cwd": "apps/client",
+      "argv": [
+        "npm.cmd",
+        "run",
+        "typecheck"
+      ],
+      "status": "failed",
+      "started_at": "2026-10-09T19:24:35.270179+00:00",
+      "exit_code": 1,
+      "output": "\n> nthu-bite-client@0.1.0 typecheck\n> tsc --noEmit\n\n'tsc' is not recognized as an internal or external command,\noperable program or batch file.\n",
+      "finished_at": "2026-10-09T19:24:35.677480+00:00"
+    },
+    {
+      "cwd": "apps/client",
+      "argv": [
+        "npm.cmd",
+        "run",
+        "lint"
+      ],
+      "status": "failed",
+      "started_at": "2026-10-09T19:24:35.678426+00:00",
+      "exit_code": 1,
+      "output": "\n> nthu-bite-client@0.1.0 lint\n> eslint app src\n\n'eslint' is not recognized as an internal or external command,\noperable program or batch file.\n",
+      "finished_at": "2026-10-09T19:24:36.084819+00:00"
+    },
+    {
+      "cwd": "apps/client",
+      "argv": [
+        "npm.cmd",
+        "run",
+        "export:web"
+      ],
+      "status": "failed",
+      "started_at": "2026-10-09T19:24:36.085732+00:00",
+      "exit_code": 1,
+      "output": "\n> nthu-bite-client@0.1.0 export:web\n> expo export --platform web\n\n'expo' is not recognized as an internal or external command,\noperable program or batch file.\n",
+      "finished_at": "2026-10-09T19:24:36.494370+00:00"
+    }
+  ],
+  "history": [
+    {
+      "id": "CP-05",
+      "action": "start",
+      "started_at": "2026-10-09T19:21:25.382997+00:00",
+      "status": "in_progress",
+      "results": []
+    }
+  ],
+  "finished_at": "2026-10-09T19:24:36.495388+00:00"
+}

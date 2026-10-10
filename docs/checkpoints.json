@@ -1,0 +1,506 @@
+{
+  "task": "LOCAL-MVP",
+  "authority": "User explicitly assigned local MVP and checkpoint work; no GitHub setup or merge required.",
+  "constraints": [
+    "Preserve all original root documentation.",
+    "Keep source-written and runtime-verified claims distinct.",
+    "No deployment, merge, destructive actions or fabricated campus data.",
+    "Do not retry unchanged dependency downloads until sandbox/network permissions change."
+  ],
+  "blockers": [
+    "Dependency download is denied by sandbox network permissions: WinError 10013 for npm and PyPI. Do not retry unchanged install commands.",
+    "Owner decisions pending: exact UI palette/icons, verified food dataset or opt-in synthetic demo, Social/Together policies.",
+    "Current auth diagnosis: Expo installed and port 8081 reachable; backend packages fastapi/uvicorn/sqlalchemy/argon2 absent and port 8000 does not respond. Backend downloads still denied by WinError 10013.",
+    "FastAPI/API/Alembic and actual test-account creation require missing backend packages. Frontend typecheck/lint/web export passed; manual authentication and live API remain unverified."
+  ],
+  "decisions": [
+    "Selected stack and five tabs are approved in root DECISIONS.md and the user's request.",
+    "UI hex palette remains a proposal until approved.",
+    "No NTHU food data has been supplied; do not present synthetic records as actual NTHU facts.",
+    "Social/Together lifecycle, feed, GPS, memories and recovery rules remain OPEN."
+  ],
+  "checkpoints": [
+    {
+      "id": "CP-00",
+      "title": "Durable checkpoints and recovery",
+      "scope": "Progress generator, atomic journals, recovery guide and tests.",
+      "files": "scripts/checkpoint.py, scripts/test_checkpoint.py, docs/checkpoints.json, docs/PROGRESS.md, docs/RESUME.md",
+      "checks": [
+        {
+          "cwd": ".",
+          "argv": [
+            "python",
+            "-m",
+            "unittest",
+            "discover",
+            "-s",
+            "scripts",
+            "-p",
+            "test_checkpoint.py",
+            "-v"
+          ]
+        }
+      ],
+      "next": "Implement and verify CP-01: backend migration and auth API.",
+      "security": "No secrets in logs. Checkpoint commands must use synthetic test data.",
+      "status": "verified",
+      "note": "Listed automated checks passed; manual UI/review remains separate."
+    },
+    {
+      "id": "CP-01A",
+      "title": "SQLite migration DDL and relational constraints",
+      "scope": "Authoritative v1 SQLite schema shared with Alembic and executable standard-library constraint tests.",
+      "files": "backend/migrations/schema_v1.py, backend/migrations/versions/v0001_initial.py, backend/tests/test_schema.py",
+      "status": "verified",
+      "note": "Listed automated checks passed; manual UI/review remains separate.",
+      "checks": [
+        {
+          "cwd": "backend",
+          "argv": [
+            "python",
+            "-m",
+            "unittest",
+            "discover",
+            "-s",
+            "tests",
+            "-p",
+            "test_schema.py",
+            "-v"
+          ]
+        }
+      ],
+      "next": "Finish FastAPI/auth CP-01; Alembic wrapper still needs its dependency and API checks.",
+      "security": "Real foreign keys, restricted canteen deletion, user/session cascade, integer positive prices."
+    },
+    {
+      "id": "CP-01",
+      "title": "Backend infrastructure, migration and auth",
+      "scope": "FastAPI entry point, migration, registration/login/logout, profile and authorization tests.",
+      "files": "backend/app/core, backend/app/modules/auth, backend/migrations, backend/tests/test_auth.py",
+      "checks": [
+        {
+          "cwd": "backend",
+          "argv": [
+            ".venv/Scripts/python.exe",
+            "-m",
+            "pytest",
+            "tests/test_auth.py",
+            "tests/test_migrations.py",
+            "-q"
+          ]
+        }
+      ],
+      "next": "Install requirements only after network permissions change; rerun CP-01. SQLite DDL is independently verified in CP-01A.",
+      "security": "Argon2id passwords, token hashes, expiry, revocation, bounded local rate limiting.",
+      "status": "unverified",
+      "note": "Checks failed or could not run. Read checkpoint journal before retry.",
+      "implementation": "FastAPI entry point, Argon2id auth/session/profile source, Alembic wrapper and auth/API tests written; Python compileall passed. Dependencies are unavailable; API behavior is unverified."
+    },
+    {
+      "id": "CP-01B",
+      "title": "Authentication rate-limit correctness",
+      "scope": "Bounded per-client rolling-window limiter and concurrency tests.",
+      "files": "backend/app/core/rate_limit.py, backend/tests/test_rate_limit.py, backend/app/modules/auth/router.py",
+      "status": "verified",
+      "note": "Listed automated checks passed; manual UI/review remains separate.",
+      "checks": [
+        {
+          "cwd": "backend",
+          "argv": [
+            "python",
+            "-m",
+            "unittest",
+            "discover",
+            "-s",
+            "tests",
+            "-p",
+            "test_rate_limit.py",
+            "-v"
+          ]
+        }
+      ],
+      "next": "API route adapter still needs FastAPI tests; no distributed/public-auth readiness claim.",
+      "security": "Ten attempts/IP/minute; bounded client key count; thread-safe accounting."
+    },
+    {
+      "id": "CP-02",
+      "title": "Pure Python budget recommendation algorithm",
+      "scope": "Deterministic, distinct affordable meals with hard diet filters and explicit no-match.",
+      "files": "backend/app/modules/food/planner.py, backend/tests/test_planner.py",
+      "checks": [
+        {
+          "cwd": "backend",
+          "argv": [
+            "python",
+            "-m",
+            "unittest",
+            "discover",
+            "-s",
+            "tests",
+            "-p",
+            "test_planner.py",
+            "-v"
+          ]
+        }
+      ],
+      "next": "Wire planner and catalog to API in CP-03.",
+      "security": "Server-owned prices; no client identity or nutrition claims.",
+      "status": "verified",
+      "note": "Listed automated checks passed; manual UI/review remains separate."
+    },
+    {
+      "id": "CP-03",
+      "title": "Food catalog and planner REST API",
+      "scope": "DB-backed canteens/dishes, search/diet/price filters, pagination, planner endpoint and tests.",
+      "files": "backend/app/modules/food, backend/tests/test_food.py, docs/API.md",
+      "checks": [
+        {
+          "cwd": "backend",
+          "argv": [
+            ".venv/Scripts/python.exe",
+            "-m",
+            "pytest",
+            "tests/test_food.py",
+            "-q"
+          ]
+        }
+      ],
+      "next": "After package access is restored, run the existing food API tests and startup smoke against written routes. Keep real catalog empty until verified data or demo approval.",
+      "security": "Validated limits, no write API for untrusted catalog edits.",
+      "status": "unverified",
+      "note": "Checks failed or could not run. Read checkpoint journal before retry.",
+      "implementation": "Catalog query/router/Pydantic schemas and API tests written; compileall passed. Runtime/API integration remains unverified because dependencies are unavailable."
+    },
+    {
+      "id": "CP-03A",
+      "title": "Explicit SQLite bootstrap and atomic supplied-data import",
+      "scope": "Dependency-free persistent SQLite v0001 initialization and validated insert-only catalog imports with provenance.",
+      "files": "backend/migrations/bootstrap.py, backend/app/modules/food/import_catalog.py, backend/tests/test_import_catalog.py, docs/DATA.md",
+      "status": "verified",
+      "note": "Listed automated checks passed; manual UI/review remains separate.",
+      "checks": [
+        {
+          "cwd": "backend",
+          "argv": [
+            "python",
+            "-m",
+            "unittest",
+            "discover",
+            "-s",
+            "tests",
+            "-p",
+            "test_import_catalog.py",
+            "-v"
+          ]
+        }
+      ],
+      "next": "Leave real catalog empty; supply verified data or approve demo before importing. Continue CP-04A typed client networking.",
+      "security": "No overwrite/delete, transaction rollback on collisions, required provenance/demo labels, rejects unknown/nutrition fields."
+    },
+    {
+      "id": "CP-04A",
+      "title": "Typed API transport behavior",
+      "scope": "Fetch-based typed client with auth, query encoding, validation envelopes, expiry callbacks, cancellation and timeouts.",
+      "files": "apps/client/src/api/client.ts, apps/client/src/api/types.ts, apps/client/tests/api.test.mjs",
+      "status": "verified",
+      "note": "Listed automated checks passed; manual UI/review remains separate.",
+      "checks": [
+        {
+          "cwd": "apps/client",
+          "argv": [
+            "node",
+            "--test",
+            "tests/api.test.mjs"
+          ]
+        }
+      ],
+      "next": "Wire tested transport into Expo auth/context in CP-04. Live FastAPI integration still requires dependencies.",
+      "security": "No token logs/query parameters, no password persistence, stale-session callback identifies token used."
+    },
+    {
+      "id": "CP-04B",
+      "title": "Client session lifecycle",
+      "scope": "Tested token-only persistence, restore/retry, revocation, expiry, stale responses and storage failures.",
+      "files": "apps/client/src/auth/session.ts, apps/client/tests/session.test.mjs",
+      "status": "verified",
+      "note": "Listed automated checks passed; manual UI/review remains separate.",
+      "checks": [
+        {
+          "cwd": "apps/client",
+          "argv": [
+            "node",
+            "--test",
+            "tests/session.test.mjs"
+          ]
+        }
+      ],
+      "next": "Bind tested session manager to Expo SecureStore and React in CP-04.",
+      "security": "No saved passwords/profiles; network logout failure keeps session for retry; stale responses cannot restore cleared auth."
+    },
+    {
+      "id": "CP-04",
+      "title": "Expo client foundation and real API requests",
+      "scope": "Expo Router, typed API, authentication provider and secure native session persistence.",
+      "files": "apps/client/package.json, apps/client/src, apps/client/app",
+      "checks": [
+        {
+          "cwd": "apps/client",
+          "argv": [
+            "npm.cmd",
+            "run",
+            "typecheck"
+          ]
+        },
+        {
+          "cwd": "apps/client",
+          "argv": [
+            "npm.cmd",
+            "run",
+            "lint"
+          ]
+        }
+      ],
+      "next": "Client dependencies and package-lock now exist. See AUTH-FIX-01 for passing strict typecheck/lint/web export. Real browser authentication remains blocked by backend packages; manual UI still required.",
+      "security": "SecureStore native tokens; web memory-only session; no token logging.",
+      "status": "unverified",
+      "note": "Checks failed or could not run. Read checkpoint journal before retry.",
+      "implementation": "Expo SDK55 dependencies and package-lock now installed by user. Strict TypeScript, lint and web export passed in AUTH-FIX-01. Live API/Expo authentication remains unverified."
+    },
+    {
+      "id": "CP-05",
+      "title": "Discover, Planner, Profile and five-tab UI",
+      "scope": "Shared UI, loading/empty/error states, account forms, food filters and budget planner.",
+      "files": "apps/client/app, apps/client/src/components, apps/client/src/hooks, docs/UI_STATUS.md",
+      "checks": [
+        {
+          "cwd": "apps/client",
+          "argv": [
+            "npm.cmd",
+            "run",
+            "typecheck"
+          ]
+        },
+        {
+          "cwd": "apps/client",
+          "argv": [
+            "npm.cmd",
+            "run",
+            "lint"
+          ]
+        },
+        {
+          "cwd": "apps/client",
+          "argv": [
+            "npm.cmd",
+            "run",
+            "export:web"
+          ]
+        }
+      ],
+      "next": "Client dependencies and package-lock now exist. See AUTH-FIX-01 for passing strict typecheck/lint/web export. Real browser authentication remains blocked by backend packages; manual UI still required.",
+      "security": "Social/Together policies must be explicitly approved before implementing them.",
+      "status": "unverified",
+      "note": "Checks failed or could not run. Read checkpoint journal before retry.",
+      "implementation": "Functional neutral account/Discover/Planner/Profile screens, shared accessible primitives, guarded five tabs and request cleanup written. Social/Together explicitly unavailable. Premium palette/icons await approval; Expo runtime and UI checks blocked."
+    },
+    {
+      "id": "CP-06A",
+      "title": "Consolidated offline verification and saved database",
+      "scope": "Run all locally executable behavioral tests, Python/TS syntax checks, JSON checks and read-only persisted database integrity smoke.",
+      "files": "scripts/verify_local.py, scripts/database_check.py, docs/checkpoints/CP-06A.json",
+      "status": "verified",
+      "note": "56 Python and 31 Node tests, syntax/JSON and read-only SQLite checks passed. Full FastAPI/manual UI remain unverified.",
+      "checks": [
+        {
+          "cwd": ".",
+          "argv": [
+            "python",
+            "scripts/verify_local.py"
+          ]
+        },
+        {
+          "cwd": ".",
+          "argv": [
+            "python",
+            "scripts/database_check.py"
+          ]
+        }
+      ],
+      "next": "Runtime/API/Expo checks remain CP-06; do not equate offline pass with full MVP acceptance.",
+      "security": "Read-only real DB check; tests use disposable/synthetic data; no dependency download attempt."
+    },
+    {
+      "id": "CP-06",
+      "title": "Integration, startup and delivery evidence",
+      "scope": "Full API test suite, lint, Windows commands, startup smoke, generated OpenAPI and review notes.",
+      "files": "docs/RUNNING.md, docs/PR_DESCRIPTION.md, docs/handoffs, scripts",
+      "checks": [
+        {
+          "cwd": "backend",
+          "argv": [
+            ".venv/Scripts/python.exe",
+            "-m",
+            "pytest",
+            "-q"
+          ]
+        },
+        {
+          "cwd": "backend",
+          "argv": [
+            ".venv/Scripts/python.exe",
+            "-m",
+            "ruff",
+            "check",
+            "."
+          ]
+        },
+        {
+          "cwd": "backend",
+          "argv": [
+            ".venv/Scripts/python.exe",
+            "-m",
+            "ruff",
+            "format",
+            "--check",
+            "."
+          ]
+        },
+        {
+          "cwd": "backend",
+          "argv": [
+            ".venv/Scripts/python.exe",
+            "../scripts/startup_smoke.py"
+          ]
+        }
+      ],
+      "next": "Run scripts/run-local.ps1 -Setup in internet-enabled normal PowerShell, then rerun blocked backend gates and startup smoke. Account file is generated locally through API; record manual browser checks.",
+      "security": "Trusted local network demo with synthetic accounts only; no deployment.",
+      "status": "unverified",
+      "note": "Checks failed or could not run. Read checkpoint journal before retry.",
+      "implementation": "Windows run/recovery/data/API/schema documentation, startup smoke/export scripts and prepared PR description written. Full API/Expo integration cannot be verified without dependencies."
+    },
+    {
+      "id": "AUTH-FIX-01",
+      "title": "Actionable web sign-in and registration errors",
+      "scope": "Expose backend availability and field validation without changing auth policy. Verify client types, lint, web build and Node tests.",
+      "files": "apps/client/app/login.tsx, apps/client/src/auth, apps/client/tests/auth-form.test.mjs",
+      "status": "verified",
+      "checks": [
+        {
+          "cwd": "apps/client",
+          "argv": [
+            "npm.cmd",
+            "test"
+          ]
+        },
+        {
+          "cwd": "apps/client",
+          "argv": [
+            "npm.cmd",
+            "run",
+            "typecheck"
+          ]
+        },
+        {
+          "cwd": "apps/client",
+          "argv": [
+            "npm.cmd",
+            "run",
+            "lint"
+          ]
+        },
+        {
+          "cwd": "apps/client",
+          "argv": [
+            "npm.cmd",
+            "run",
+            "export:web"
+          ]
+        }
+      ],
+      "next": "Run AUTH-FIX-02; real API auth remains blocked until backend dependencies exist.",
+      "security": "No auth bypass, password logging or new permissions.",
+      "note": "Listed automated checks passed; manual UI/review remains separate.",
+      "implementation": "Login now exposes connection state and safe field errors; form tests, strict TS, ESLint and Expo web export executed and passed. Manual browser authentication requires a reachable FastAPI backend."
+    },
+    {
+      "id": "AUTH-FIX-02",
+      "title": "Local startup and real-API test-account provisioning",
+      "scope": "One PowerShell launcher for backend/client and a reusable test account created through existing API, with generated local credentials.",
+      "files": "scripts/run-local.ps1, scripts/create_test_account.py, scripts/test_test_account.py, docs/RUNNING.md, scripts/test_run_local.py, scripts/verify_local.py",
+      "status": "verified",
+      "checks": [
+        {
+          "cwd": ".",
+          "argv": [
+            "python",
+            "-m",
+            "unittest",
+            "discover",
+            "-s",
+            "scripts",
+            "-p",
+            "test_test_account.py",
+            "-v"
+          ]
+        },
+        {
+          "cwd": ".",
+          "argv": [
+            "powershell.exe",
+            "-NoProfile",
+            "-Command",
+            "$t=$null; $e=$null; [System.Management.Automation.Language.Parser]::ParseFile((Join-Path (Get-Location) 'scripts/run-local.ps1'),[ref]$t,[ref]$e) | Out-Null; if ($e.Count) { $e | Out-String | Write-Output; exit 1 }; Write-Output 'PowerShell parser: PASS'"
+          ]
+        },
+        {
+          "cwd": ".",
+          "argv": [
+            "python",
+            "-m",
+            "unittest",
+            "discover",
+            "-s",
+            "scripts",
+            "-p",
+            "test_run_local.py",
+            "-v"
+          ]
+        }
+      ],
+      "next": "Run launcher from user PowerShell with internet using -Setup. Record live backend and account checks in AUTH-FIX-03.",
+      "security": "Never reset existing accounts; random test password stored in ignored .local file; no role bypass.",
+      "note": "Listed provisioning HTTP, Windows preflight and parser checks passed. Full startup and actual account creation remain AUTH-FIX-03, blocked by backend packages.",
+      "implementation": "Launcher, API-based account provisioning, 11 local HTTP provisioning tests and Windows preflight tests. Account creation against FastAPI remains unverified until dependencies are installed."
+    },
+    {
+      "id": "AUTH-FIX-03",
+      "title": "Live backend registration and seeded-account verification",
+      "scope": "Execute real FastAPI API tests and startup smoke, including test-account creation and reuse.",
+      "files": "scripts/startup_smoke.py, docs/handoffs/AUTH-FIX-03.md",
+      "status": "unverified",
+      "checks": [
+        {
+          "cwd": "backend",
+          "argv": [
+            ".venv/Scripts/python.exe",
+            "-m",
+            "pytest",
+            "-q"
+          ]
+        },
+        {
+          "cwd": ".",
+          "argv": [
+            "backend/.venv/Scripts/python.exe",
+            "scripts/startup_smoke.py"
+          ]
+        }
+      ],
+      "next": "Backend packages must be installed by an internet-enabled normal PowerShell. Manual browser sign-in remains separate.",
+      "security": "Disposable smoke DB; do not overwrite working accounts or store tokens in handoff.",
+      "note": "Checks failed or could not run. Read checkpoint journal before retry.",
+      "implementation": "Live FastAPI tests and account-aware smoke are written. Executed checks failed safely due to missing backend packages. Actual account tool also could not reach FastAPI; no real account or credentials file was created."
+    }
+  ]
+}

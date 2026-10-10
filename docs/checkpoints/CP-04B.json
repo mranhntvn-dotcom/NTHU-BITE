@@ -1,0 +1,53 @@
+{
+  "id": "CP-04B",
+  "action": "finish",
+  "started_at": "2026-10-09T19:19:54.385096+00:00",
+  "status": "verified",
+  "results": [
+    {
+      "cwd": "apps/client",
+      "argv": [
+        "node",
+        "--test",
+        "tests/session.test.mjs"
+      ],
+      "status": "passed",
+      "started_at": "2026-10-09T19:19:54.387382+00:00",
+      "exit_code": 0,
+      "output": "\u2714 persisted session contains token and expiry only, never profile/password (24.4743ms)\n\u2714 invalid, expired or extra-field sessions are rejected (0.2005ms)\n\u2714 expired restoration clears storage before any network access (0.3443ms)\n\u2714 valid restoration gets the profile from the API (0.5918ms)\n\u2714 network restoration failure preserves token and allows retry (1.3534ms)\n\u2714 server rejection clears revoked stored session (0.5649ms)\n\u2714 logout keeps session on network failure so revocation can be retried (1.0069ms)\n\u2714 stale restore cannot resurrect a session after logout/clear (4.5872ms)\n\u2714 storage failure leaves an explicit memory-only session (0.7428ms)\n\u2714 local expiry clears auth state and saved token (0.4458ms)\n\u2714 stale logout response cannot clear a newly issued session (2.7813ms)\n\u2139 tests 11\n\u2139 suites 0\n\u2139 pass 11\n\u2139 fail 0\n\u2139 cancelled 0\n\u2139 skipped 0\n\u2139 todo 0\n\u2139 duration_ms 168.3419\n",
+      "finished_at": "2026-10-09T19:19:54.628424+00:00"
+    }
+  ],
+  "history": [
+    {
+      "id": "CP-04B",
+      "action": "start",
+      "started_at": "2026-10-09T19:19:03.943547+00:00",
+      "status": "in_progress",
+      "results": []
+    },
+    {
+      "id": "CP-04B",
+      "action": "finish",
+      "started_at": "2026-10-09T19:19:04.024031+00:00",
+      "status": "verified",
+      "results": [
+        {
+          "cwd": "apps/client",
+          "argv": [
+            "node",
+            "--test",
+            "tests/session.test.mjs"
+          ],
+          "status": "passed",
+          "started_at": "2026-10-09T19:19:04.026227+00:00",
+          "exit_code": 0,
+          "output": "\u2714 persisted session contains token and expiry only, never profile/password (23.2446ms)\n\u2714 invalid, expired or extra-field sessions are rejected (0.1824ms)\n\u2714 expired restoration clears storage before any network access (0.3346ms)\n\u2714 valid restoration gets the profile from the API (0.5133ms)\n\u2714 network restoration failure preserves token and allows retry (1.3244ms)\n\u2714 server rejection clears revoked stored session (0.4934ms)\n\u2714 logout keeps session on network failure so revocation can be retried (0.8518ms)\n\u2714 stale restore cannot resurrect a session after logout/clear (3.417ms)\n\u2714 storage failure leaves an explicit memory-only session (0.6374ms)\n\u2714 local expiry clears auth state and saved token (0.3815ms)\n\u2139 tests 10\n\u2139 suites 0\n\u2139 pass 10\n\u2139 fail 0\n\u2139 cancelled 0\n\u2139 skipped 0\n\u2139 todo 0\n\u2139 duration_ms 160.6286\n",
+          "finished_at": "2026-10-09T19:19:04.256262+00:00"
+        }
+      ],
+      "finished_at": "2026-10-09T19:19:04.257084+00:00"
+    }
+  ],
+  "finished_at": "2026-10-09T19:19:54.629891+00:00"
+}

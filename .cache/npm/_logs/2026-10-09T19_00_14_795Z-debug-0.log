@@ -1,0 +1,47 @@
+0 verbose cli C:\Program Files\nodejs\node.exe C:\Program Files\nodejs\node_modules\npm\bin\npm-cli.js
+1 info using npm@11.19.0
+2 info using node@v24.20.0
+3 silly config load:file:C:\Program Files\nodejs\node_modules\npm\npmrc
+4 silly config load:file:D:\NTHU-BITE\.npmrc
+5 silly config load:file:C:\Users\Nguyen Tien Anh\.npmrc
+6 silly config load:file:C:\Users\Nguyen Tien Anh\AppData\Roaming\npm\etc\npmrc
+7 verbose title npm view expo version
+8 verbose argv "view" "expo" "version" "--cache" ".cache/npm" "--fetch-retries" "0" "--fetch-timeout" "5000"
+9 verbose logfile logs-max:10 dir:D:\NTHU-BITE\.cache\npm\_logs\2026-10-09T19_00_14_795Z-
+10 verbose logfile D:\NTHU-BITE\.cache\npm\_logs\2026-10-09T19_00_14_795Z-debug-0.log
+11 silly logfile done cleaning log files
+12 http fetch GET https://registry.npmjs.org/npm attempt 1 failed with EACCES
+13 http fetch GET https://registry.npmjs.org/expo attempt 1 failed with EACCES
+14 verbose type system
+15 verbose stack FetchError: request to https://registry.npmjs.org/expo failed, reason: 
+15 verbose stack     at ClientRequest.<anonymous> (C:\Program Files\nodejs\node_modules\npm\node_modules\minipass-fetch\lib\index.js:130:14)
+15 verbose stack     at ClientRequest.emit (node:events:514:28)
+15 verbose stack     at emitErrorEvent (node:_http_client:114:11)
+15 verbose stack     at _destroy (node:_http_client:1167:9)
+15 verbose stack     at onSocketNT (node:_http_client:1188:5)
+15 verbose stack     at process.processTicksAndRejections (node:internal/process/task_queues:91:21)
+16 error code EACCES
+17 error errno EACCES
+18 error FetchError: request to https://registry.npmjs.org/expo failed, reason: 
+18 error     at ClientRequest.<anonymous> (C:\Program Files\nodejs\node_modules\npm\node_modules\minipass-fetch\lib\index.js:130:14)
+18 error     at ClientRequest.emit (node:events:514:28)
+18 error     at emitErrorEvent (node:_http_client:114:11)
+18 error     at _destroy (node:_http_client:1167:9)
+18 error     at onSocketNT (node:_http_client:1188:5)
+18 error     at process.processTicksAndRejections (node:internal/process/task_queues:91:21) {
+18 error   code: 'EACCES',
+18 error   errno: 'EACCES',
+18 error   type: 'system'
+18 error }
+19 error
+19 error The operation was rejected by your operating system.
+19 error It's possible that the file was already in use (by a text editor or antivirus), or that you lack permissions to access it.
+19 error
+19 error If you believe this might be a permissions issue, please double-check the permissions of the file and its containing directories, or try running the command again as root/Administrator.
+20 verbose cwd D:\NTHU-BITE
+21 verbose os Windows_NT 10.0.26300
+22 verbose node v24.20.0
+23 verbose npm  v11.19.0
+24 verbose exit 1
+25 verbose code 1
+26 error A complete log of this run can be found in: D:\NTHU-BITE\.cache\npm\_logs\2026-10-09T19_00_14_795Z-debug-0.log
