@@ -122,7 +122,7 @@ def test_rate_limit(client):
 
 
 def test_health_and_startup_use_migrated_db(client):
-    assert client.get("/api/v1/health").json() == {"status": "ok", "schema_version": "0001"}
+    assert client.get("/api/v1/health").json() == {"status": "ok", "schema_version": "0005"}
 
 
 def test_openapi_documents_safe_error_envelope_and_profile(client):

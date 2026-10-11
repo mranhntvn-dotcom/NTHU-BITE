@@ -23,3 +23,12 @@ class AuthSession(Base):
     token_hash: Mapped[str] = mapped_column(String(64), primary_key=True)
     user_id: Mapped[str] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), index=True)
     expires_at: Mapped[int] = mapped_column(Integer)
+
+
+class Avatar(Base):
+    __tablename__ = "avatars"
+    user_id: Mapped[str] = mapped_column(
+        ForeignKey("users.id", ondelete="CASCADE"), primary_key=True,
+    )
+    version: Mapped[str] = mapped_column(String(36), unique=True)
+    media_key: Mapped[str] = mapped_column(String(64))

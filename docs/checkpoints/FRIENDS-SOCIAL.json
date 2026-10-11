@@ -1,0 +1,57 @@
+{
+  "task": "FRIENDS-SOCIAL",
+  "date": "2026-10-11",
+  "status": "unverified",
+  "scope": "API and client builds passed; new rendered UI and live DB upgrade outstanding",
+  "checks": {
+    "python_tests": {
+      "passed": 121,
+      "warnings": "Existing Starlette/AnyIO deprecation"
+    },
+    "ruff": "passed",
+    "node_tests": {
+      "passed": 39
+    },
+    "typecheck": "passed",
+    "eslint": "passed",
+    "test_export_clear": "passed",
+    "normal_export_clear": "passed",
+    "e2e_syntax": "passed",
+    "provisioning_script_tests": {
+      "passed": 11
+    },
+    "launcher_preflight_tests": {
+      "passed": 2,
+      "skipped": 1
+    },
+    "diff_check": "passed",
+    "rendered_multi_account": "unverified: localhost JS denied in normal and escalated runs",
+    "documentation": {
+      "utf8_files": 18,
+      "local_links": 43,
+      "result": "passed"
+    },
+    "api_url_bundle_validation": "passed"
+  },
+  "source_schema": "0005",
+  "saved_database_revision": "0004",
+  "live_backend_revision": "0004",
+  "live_backend_pid_at_inspection": 13592,
+  "runtime_blocker": "Windows denied stopping verified old backend; no live DB migration applied",
+  "dependency": "qrcode==8.2 installed after authorized network escalation",
+  "failure_history": [
+    "Initial120 passed with sandbox cache/cleanup warnings",
+    "Default Windows Temp:79 fixture permission errors/41 passed",
+    "Fresh workspace Temp:119 passed/1 failed; misplaced Friend check fixed",
+    "Final workspace Temp:121 passed",
+    "Normal/escalated browser runs denied JS with ERR_NETWORK_ACCESS_DENIED",
+    "Old backend stop denied normally and escalated"
+  ],
+  "not_run": [
+    "Live DB upgrade/new backend startup",
+    "New rendered/device UI acceptance",
+    "Physical QR scan/native GPS",
+    "Public release"
+  ],
+  "next": "Stop confirmed old backend; run launcher for backup/preservation/migration; rerun browser/device gates"
+}

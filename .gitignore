@@ -2,6 +2,8 @@
 .env
 .env.*
 !.env.example
+.local/
+.cache/
 
 # Node / Expo
 node_modules/
@@ -23,6 +25,8 @@ __pycache__/
 *.sqlite3
 uploads/
 backend/uploads/
+backend/data/private_media/
+artifacts/
 
 # Build and OS
 build/

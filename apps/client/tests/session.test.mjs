@@ -6,6 +6,36 @@ const token = 'a'.repeat(43);
 const user = { id: 'user-1', email: 'synthetic@example.com', display_name: 'Test', bio: '', created_at: 1 };
 const response = { access_token: token, expires_at: 2000, token_type: 'bearer', user };
 const json = (value, status = 200) => new Response(JSON.stringify(value), { status });
+
+test('avatar updates profile state without persisting profile/media into token storage', async () => {
+  const storage = store();
+  const profile = { ...user, avatar_path: '/auth/avatars/aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa/image' };
+  const auth = manager(storage, async url => json(url.endsWith('/auth/login') ? response : profile));
+  await auth.login({ email: user.email, password: 'synthetic-test-password' });
+  await auth.updateAvatar('synthetic-photo');
+  assert.equal(auth.getState().user.avatar_path, profile.avatar_path);
+  assert.deepEqual(JSON.parse(await storage.get()), { access_token: token, expires_at: 2000 });
+});
+
+test('late avatar response cannot restore a cleared account', async () => {
+  let resolveAvatar;
+  let markRequested;
+  const pending = new Promise(resolve => { resolveAvatar = resolve; });
+  const requested = new Promise(resolve => { markRequested = resolve; });
+  const auth = manager(store(), async url => {
+    if (url.endsWith('/auth/login')) return json(response);
+    markRequested();
+    return pending;
+  });
+  await auth.login({ email: user.email, password: 'synthetic-test-password' });
+  const saving = auth.updateAvatar('synthetic-photo');
+  await requested;
+  await auth.clear();
+  resolveAvatar(json({ ...user, avatar_path: '/auth/avatars/example/image' }));
+  await saving;
+  assert.equal(auth.getState().phase, 'anonymous');
+  assert.equal(auth.getState().user, null);
+});
 function store(initial = null) {
   let value = initial;
   return { get: async () => value, set: async v => { value = v; }, remove: async () => { value = null; } };

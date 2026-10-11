@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { Text } from 'react-native';
 import { useAuth } from '../src/auth/AuthProvider';
 import { accountErrorMessage, normalizedAccount, validateAccountForm } from '../src/auth/form.ts';
-import { BiteButton, BiteCard, BiteError, BiteInput, Screen, layout } from '../src/components/ui';
+import { BiteButton, BiteCard, BiteError, BiteInput, BiteWordmark, Screen, layout } from '../src/components/ui';
 
 export default function LoginScreen() {
   const { manager, api, state } = useAuth();
@@ -17,7 +17,7 @@ export default function LoginScreen() {
   useEffect(() => {
     let active = true;
     void api.health().then(result => {
-      if (active) setConnection(result.status === 'ok' && result.schema_version === '0001'
+      if (active) setConnection(result.status === 'ok' && result.schema_version === '0004'
         ? 'ready' : 'unavailable');
     }, () => { if (active) setConnection('unavailable'); });
     return () => { active = false; };
@@ -38,9 +38,8 @@ export default function LoginScreen() {
     } finally { setBusy(false); }
   }
 
-  return <Screen>
-    <Text style={layout.small}>DISCOVER. EAT. CONNECT.</Text>
-    <Text style={layout.title}>NTHU BITE</Text>
+  return <Screen maxWidth={420}>
+    <BiteWordmark />
     <Text style={layout.subtitle}>Find your next meal. Plan within your budget.</Text>
     {connection === 'checking' && <Text accessibilityLiveRegion="polite">Connecting to NTHU BITE…</Text>}
     {connection === 'unavailable' && <BiteError
@@ -58,7 +57,7 @@ export default function LoginScreen() {
         autoComplete={register ? 'new-password' : 'current-password'} editable={!busy} />
       {error && <BiteError message={error} />}
       {state.message && <Text accessibilityRole="alert">{state.message}</Text>}
-      <BiteButton title={busy ? 'Please wait…' : register ? 'Create account' : 'Sign in'}
+      <BiteButton variant="primary" title={busy ? 'Please wait…' : register ? 'Create account' : 'Sign in'}
         disabled={busy} onPress={() => { void submit(); }} />
       <BiteButton title={register ? 'Already have an account? Sign in' : 'New here? Create account'}
         disabled={busy} onPress={() => { setRegister(!register); setError(null); setPassword(''); }} />

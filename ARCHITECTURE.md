@@ -11,7 +11,7 @@ Expo iOS / Android / Web
   ├── core/  auth helpers, config, DB session, permissions
   ├── modules/auth/        users, sessions, profiles
   ├── modules/food/        canteens, dishes, planner
-  ├── modules/social/      posts, feeds, friends later
+  ├── modules/social/      posts, audiences, friends, follows, blocks
   └── modules/together/    check-in, streaks, memories
                  │
          SQLite + private media directory

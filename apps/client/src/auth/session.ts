@@ -152,4 +152,11 @@ export class SessionManager {
     if (generation === this.generation) this.emit({ ...this.state, user });
     return user;
   }
+
+  async updateAvatar(image: string | null) {
+    const generation = this.generation;
+    const user = image === null ? await this.api.removeAvatar() : await this.api.setAvatar(image);
+    if (generation === this.generation) this.emit({ ...this.state, user });
+    return user;
+  }
 }

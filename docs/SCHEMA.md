@@ -1,21 +1,69 @@
-# LOCAL-MVP schema v1
+# LOCAL-MVP schema revision 0005
 
-Authoritative SQLite DDL: backend/migrations/schema_v1.py.
-Alembic revision: 0001. Apply explicitly with python -m alembic upgrade head.
-The API rejects a database without this revision; it does not create tables.
+## Friend, Follow and audiences — 2026-10-11
 
-| Table | Ownership | Main fields | Deletion/constraints |
-| --- | --- | --- | --- |
-| users | Auth | UUID id, normalized unique email, name, Argon2id hash, bio, UTC created_at | Name/bio bounds; no password API output |
-| auth_sessions | Auth | SHA-256 token hash, user FK, UTC expires_at | User delete cascades; logout deletes one session |
-| canteens | Food | integer id, name, area, description, source, is_demo | Provenance required; referenced canteens cannot be deleted |
-| dishes | Food | integer id, canteen FK, name, integer price_twd, diet, tags JSON, available, source, is_demo | TWD 1..3000, supported diets, real FK, provenance |
+Migration 0005 adds Social-owned friend_codes, friendships, follows, blocks and
+posts.visibility with NOT NULL DEFAULT private and a three-value constraint.
+Existing posts retain old fields and receive private; no connections are inferred
+from prior Together sessions. Friendships use canonical sorted pair keys and
+requester/status checks. Follow and Block are directed composite-key tables;
+the server rejects self relationships and serializes mutable edges. Target and
+friend-participant indexes support bounded feeds/lists. No GPS/schema, new auth
+role, nutrition, saved plan or shared-memory edit/delete fields are added.
 
-SQLite foreign_keys is enabled on every SQLAlchemy connection. Tests run DDL
-against disposable SQLite databases; production downgrade would delete data and
-is not part of run commands. No media/social/together tables are invented.
-Prices are whole TWD units for this slice; supporting fractional currency
-would be a future shared-contract change. No nutrition or GPS data is stored.
+Migration preservation, downgrade/upgrade and default privacy are tested on
+disposable databases. See [FRIENDS-SOCIAL.md](features/FRIENDS-SOCIAL.md).
+Current local migration/runtime status is recorded in the task handoff; never
+infer the saved database has been upgraded solely from source revision changes.
 
-Review: new schema authorized as part of the user's initialization task.
-Different-member review remains required before a future merge.
+## UI refresh data delivery — 2026-10-11
+
+[UI-REFRESH.md](features/UI-REFRESH.md) adds targets for avatar, dish nutrition,
+catalog imagery and saved-day plans. Migration 0004 adds only the Auth-owned
+avatars table and preserves every existing table/row. Nutrition/imagery/daily
+plan tables are not added; their source/retention decisions remain pending.
+The saved DB was backed up under ignored .local/backups then upgraded to 0004;
+all original rows and integrity/foreign keys were checked. See
+[ui-refresh-database.json](checkpoints/ui-refresh-database.json).
+
+Apply explicitly from backend with .venv/Scripts/python.exe -m alembic upgrade head.
+The current API checks revision 0005 and never creates tables on startup.
+0001 DDL remains authoritative for Auth/Food; 0002 adds Social/Together tables;
+0003 adds confirmation intent and extends active-pair uniqueness to accepted sessions.
+
+| Table | Ownership | Main fields / constraints |
+| --- | --- | --- |
+| users | Auth | Stable UUID, unique normalized email, Argon2id hash, bounded name/bio, server UTC creation time |
+| auth_sessions | Auth | SHA-256 token digest, user FK, server expiry; user delete cascades |
+| avatars | Auth | User FK/primary key, unique random version UUID, generated private media key; user delete cascades; owner-only read/mutation core |
+| canteens / dishes | Food | Original integer IDs, prices/diets/tags, FKs, provenance, is_demo; unchanged |
+| posts | Social | UUID, owner FK, caption <=1000, private media key, optional dish/canteen FKs, server timestamp; visibility private/friends/public, default private |
+| friend_codes | Social | User FK/primary key, unique 80-bit personal code; own access/rotation |
+| friendships | Social | Canonical pair key PK; sorted user FKs; requester one of pair; pending/accepted; server creation time |
+| follows / blocks | Social | Owner/target user FKs and composite primary key; no self edge; independent directed relationships |
+| together_sessions | Together | Two distinct user FKs, canonical sorted pair key, invited/accepted/completed/cancelled, server times, participant flags/methods, recorded GPS/manual verification, recovery intent |
+| streaks | Together | Pair key, nonnegative count, last credited server timestamp |
+| streak_events | Together | Session FK/primary key prevents duplicate credit; pair/time and successful recovery flag form audit history |
+| memories | Together | Session/owner FKs, append-only photo/caption contribution, server time and private generated media key |
+
+The partial unique index allows one invited OR accepted session per pair.
+Cancelled/completed sessions permit a new invitation. There is no automatic expiry.
+Mutations acquire BEGIN IMMEDIATE before reading mutable session/pair state, and
+commit confirmation/completion/streak/event changes in one transaction.
+
+No raw GPS columns exist. Readings are bounded transient process receipts, valid
+for 120 seconds, swept every 15 seconds and cleared on completion/cancellation/
+shutdown. A process restart requires fresh GPS readings; manual fallback remains.
+No media folder is mounted as public static content.
+
+Migration preservation was tested on a seeded disposable v1 database. During
+MVP-COMPLETION the saved DB was upgraded to 0003, preserving users/sessions before
+explicit demo insertion. UI-REFRESH subsequently upgraded it to 0004 after backup,
+preserving all existing rows. Do not downgrade
+or delete the working DB; downgrade tests use disposable fixtures only.
+
+Existing auth/food contracts remain compatible; current source health revision is 0005.
+Importer accepts known revisions 0001..0005 and stays insert-only/atomic.
+Community requires authentication and is opt-in. No role/admin model or memory
+edit/delete was introduced. Current-friend album access is server policy, not
+deletion of old memories or fabricated friendships.

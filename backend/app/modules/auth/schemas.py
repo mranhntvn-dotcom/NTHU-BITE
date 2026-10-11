@@ -37,6 +37,12 @@ class Profile(BaseModel):
     display_name: str
     bio: str
     created_at: int
+    avatar_path: str | None = None
+
+
+class AvatarInput(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    image_base64: str = Field(min_length=1, max_length=2_666_668)
 
 
 class SessionResponse(BaseModel):

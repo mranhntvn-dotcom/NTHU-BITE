@@ -1,4 +1,6 @@
-from contextlib import asynccontextmanager
+import asyncio
+import time
+from contextlib import asynccontextmanager, suppress
 
 from fastapi import FastAPI, Request
 from fastapi.exceptions import RequestValidationError
@@ -8,13 +10,18 @@ from sqlalchemy.engine import Engine
 from sqlalchemy.exc import SQLAlchemyError
 from starlette.exceptions import HTTPException
 
+from app.core.body_limit import BodyLimitMiddleware
 from app.core.config import settings
 from app.core.database import engine
 from app.core.errors import http_error, validation_error
 from app.modules.auth.router import router as auth_router
 from app.modules.food.router import router as food_router
+from app.modules.social.connections import router as connections_router
+from app.modules.social.router import router as social_router
+from app.modules.together.locations import receipts
+from app.modules.together.router import router as together_router
 
-SCHEMA_VERSION = "0001"
+SCHEMA_VERSION = "0005"
 
 
 def verify_schema(db_engine: Engine):
@@ -34,17 +41,32 @@ def create_app(db_engine: Engine = engine):
     @asynccontextmanager
     async def lifespan(_: FastAPI):
         verify_schema(db_engine)
-        yield
+
+        async def expire_locations():
+            while True:
+                await asyncio.sleep(15)
+                receipts.expire(int(time.time()))
+
+        cleanup = asyncio.create_task(expire_locations())
+        try:
+            yield
+        finally:
+            cleanup.cancel()
+            with suppress(asyncio.CancelledError):
+                await cleanup
+            with receipts.lock:
+                receipts.values.clear()
 
     app = FastAPI(
         title="NTHU BITE Local API", version="0.1.0", lifespan=lifespan,
         description="Local-first auth, food explorer and Python budget planner.",
     )
+    app.add_middleware(BodyLimitMiddleware)
     app.add_middleware(
         CORSMiddleware,
         allow_origins=settings.cors_origins,
         allow_credentials=False,
-        allow_methods=["GET", "POST", "PATCH"],
+        allow_methods=["GET", "POST", "PATCH", "DELETE"],
         allow_headers=["Authorization", "Content-Type"],
     )
     app.add_exception_handler(HTTPException, http_error)
@@ -65,6 +87,9 @@ def create_app(db_engine: Engine = engine):
 
     app.include_router(auth_router, prefix="/api/v1")
     app.include_router(food_router, prefix="/api/v1")
+    app.include_router(social_router, prefix="/api/v1")
+    app.include_router(connections_router, prefix="/api/v1")
+    app.include_router(together_router, prefix="/api/v1")
     return app
 
 

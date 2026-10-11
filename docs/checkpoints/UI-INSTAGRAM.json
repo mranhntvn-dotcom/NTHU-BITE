@@ -1,0 +1,49 @@
+{
+  "task": "UI-INSTAGRAM",
+  "status": "verified",
+  "date": "2026-10-11",
+  "scope": "Visual slice ready for review; earlier daily nutrition/plan requirements incomplete",
+  "checks": {
+    "node_tests": {
+      "passed": 37
+    },
+    "typecheck": "passed",
+    "eslint": "passed",
+    "normal_export_clear": "passed",
+    "test_export_clear": "passed",
+    "api_url_bundle_validation": "passed",
+    "old_green_tokens_absent": "passed",
+    "single_account_edge_320_390_1280": "passed",
+    "ruff_fixture": "passed",
+    "e2e_syntax": "passed",
+    "scoped_diff_check": "passed",
+    "documentation": {
+      "utf8_files": 15,
+      "local_links": 60,
+      "result": "passed"
+    }
+  },
+  "visual_artifacts": ".cache/web-screenshots/instagram-*.png",
+  "failed_attempts": [
+    "Initial blank-page timeouts without browser JS errors",
+    "Old text-based tab selector hit inactive headings; fixed semantic tab locator",
+    "Sidebar flex stretched width; fixed to 220px and verified",
+    "Expanded workflow expected obsolete Discover greeting; now checks persisted name on Profile",
+    "Latest expanded workflow denied Together requests with ERR_NETWORK_ACCESS_DENIED; full gate remains unverified"
+  ],
+  "warnings": [
+    "Successful single-account run logged WinError 10054 transport cleanup warning with exit code 0"
+  ],
+  "not_run": [
+    "Python product/API suite for this visual-only task",
+    "Physical iOS/Android and native GPS/SecureStore/accessibility/release",
+    "Human design acceptance"
+  ],
+  "api_db_changes": false,
+  "new_dependencies": false,
+  "pending_prior_work": [
+    "Nutrition/imagery data choice",
+    "Private day-plan persistence/history",
+    "Partner avatar reader policy"
+  ]
+}

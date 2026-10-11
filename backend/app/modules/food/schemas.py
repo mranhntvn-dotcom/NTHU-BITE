@@ -44,7 +44,7 @@ class PlannerRequest(BaseModel):
     meals: int = Field(default=1, ge=1, le=3, strict=True)
     diet: Diet = "any"
     preferred_tags: list[Tag] = Field(default_factory=list, max_length=5)
-    canteen_id: int | None = Field(default=None, ge=1, strict=True)
+    canteen_id: int | None = Field(default=None, ge=1, le=2**63 - 1, strict=True)
 
 
 class PlanResponse(BaseModel):

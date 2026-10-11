@@ -1,23 +1,30 @@
 {
-  "task": "LOCAL-MVP",
-  "authority": "User explicitly assigned local MVP and checkpoint work; no GitHub setup or merge required.",
+  "task": "FRIENDS-SOCIAL",
+  "authority": "Direct leader approvals: reciprocal code/QR Friend with acceptance/unfriend/block; independent one-way Follow; Private/Friends/Community, Community = BITE sign-ins without NTHU verification; Together/Shared Memories require current Friend. Preserve prior work; no deployment/push/merge.",
   "constraints": [
-    "Preserve all original root documentation.",
+    "Update requirements/contracts within the explicit user assignment; preserve unrelated staged/unstaged work.",
     "Keep source-written and runtime-verified claims distinct.",
     "No deployment, merge, destructive actions or fabricated campus data.",
     "Do not retry unchanged dependency downloads until sandbox/network permissions change."
   ],
   "blockers": [
-    "Dependency download is denied by sandbox network permissions: WinError 10013 for npm and PyPI. Do not retry unchanged install commands.",
-    "Owner decisions pending: exact UI palette/icons, verified food dataset or opt-in synthetic demo, Social/Together policies.",
-    "Current auth diagnosis: Expo installed and port 8081 reachable; backend packages fastapi/uvicorn/sqlalchemy/argon2 absent and port 8000 does not respond. Backend downloads still denied by WinError 10013.",
-    "FastAPI/API/Alembic and actual test-account creation require missing backend packages. Frontend typecheck/lint/web export passed; manual authentication and live API remain unverified."
+    "Physical iOS/Android, native GPS and release performance require device verification.",
+    "Coursework Python metric requires TA confirmation.",
+    "Expanded MVP-WEB gate remains unverified: sandbox intermittently denies JS/font/API requests with ERR_NETWORK_ACCESS_DENIED. Native/device/release checks remain separate.",
+    "Avatar partner readers remain an unanswered product choice; own-avatar core is implemented.",
+    "Nutrition/local DEMO imagery policy and private daily-plan retention are unanswered; daily nutrition/persistence is not implemented.",
+    "FRIENDS-SOCIAL source/API checks passed; new rendered UI remains unverified because localhost JS was denied even after escalation.",
+    "Verified live port8000 backend/saved DB remain0004; Windows denied stopping old Python PID13592. Stop the confirmed current process from its owning terminal then run launcher for backup/upgrade0005.",
+    "Public moderation/reporting/anti-spam, distribution and stable hosting remain incomplete; shared memory editing/deletion remains OPEN.",
+    "Locket widget/photo push and Food Wrapped are not implemented."
   ],
   "decisions": [
-    "Selected stack and five tabs are approved in root DECISIONS.md and the user's request.",
-    "UI hex palette remains a proposal until approved.",
-    "No NTHU food data has been supplied; do not present synthetic records as actual NTHU facts.",
-    "Social/Together lifecycle, feed, GPS, memories and recovery rules remain OPEN."
+    "Root DECISIONS.md 2026-10-10 approvals supersede older pending records: labeled synthetic demo, shared tokens/icons, Together lifecycle/GPS/recovery.",
+    "Historical MVP approval: own-only private Social and participant albums; superseded by latest FRIENDS-SOCIAL audiences and current-friend album access.",
+    "No push, merge, history rewriting or data destruction.",
+    "Latest 2026-10-11 no-green Instagram direction supersedes earlier pastel/appearance requirements; feature and OPEN policies remain applicable.",
+    "Accepted Friend is independent from Follow; mutual follows do not create friendship. Follow reads Community only and grants no meal/album privileges.",
+    "Community requires BITE login and does not verify NTHU membership; old posts remain Private. Unfriend/block revokes album access but retains rows/history."
   ],
   "checkpoints": [
     {
@@ -90,11 +97,11 @@
           ]
         }
       ],
-      "next": "Install requirements only after network permissions change; rerun CP-01. SQLite DDL is independently verified in CP-01A.",
+      "next": "Read MVP-COMPLETION checkpoint and handoff; do not repeat obsolete missing-package diagnoses.",
       "security": "Argon2id passwords, token hashes, expiry, revocation, bounded local rate limiting.",
       "status": "unverified",
-      "note": "Checks failed or could not run. Read checkpoint journal before retry.",
-      "implementation": "FastAPI entry point, Argon2id auth/session/profile source, Alembic wrapper and auth/API tests written; Python compileall passed. Dependencies are unavailable; API behavior is unverified."
+      "note": "Historical failed gate; newer implementation/evidence is in MVP-COMPLETION.",
+      "implementation": "Historical source state superseded by the integrated MVP-COMPLETION implementation."
     },
     {
       "id": "CP-01B",
@@ -165,11 +172,11 @@
           ]
         }
       ],
-      "next": "After package access is restored, run the existing food API tests and startup smoke against written routes. Keep real catalog empty until verified data or demo approval.",
+      "next": "Read MVP-COMPLETION checkpoint and handoff; do not repeat obsolete missing-package diagnoses.",
       "security": "Validated limits, no write API for untrusted catalog edits.",
       "status": "unverified",
-      "note": "Checks failed or could not run. Read checkpoint journal before retry.",
-      "implementation": "Catalog query/router/Pydantic schemas and API tests written; compileall passed. Runtime/API integration remains unverified because dependencies are unavailable."
+      "note": "Historical failed gate; newer implementation/evidence is in MVP-COMPLETION.",
+      "implementation": "Historical source state superseded by the integrated MVP-COMPLETION implementation."
     },
     {
       "id": "CP-03A",
@@ -260,11 +267,11 @@
           ]
         }
       ],
-      "next": "Client dependencies and package-lock now exist. See AUTH-FIX-01 for passing strict typecheck/lint/web export. Real browser authentication remains blocked by backend packages; manual UI still required.",
+      "next": "Read MVP-COMPLETION checkpoint and handoff; do not repeat obsolete missing-package diagnoses.",
       "security": "SecureStore native tokens; web memory-only session; no token logging.",
       "status": "unverified",
-      "note": "Checks failed or could not run. Read checkpoint journal before retry.",
-      "implementation": "Expo SDK55 dependencies and package-lock now installed by user. Strict TypeScript, lint and web export passed in AUTH-FIX-01. Live API/Expo authentication remains unverified."
+      "note": "Historical failed gate; newer implementation/evidence is in MVP-COMPLETION.",
+      "implementation": "Historical source state superseded by the integrated MVP-COMPLETION implementation."
     },
     {
       "id": "CP-05",
@@ -297,11 +304,11 @@
           ]
         }
       ],
-      "next": "Client dependencies and package-lock now exist. See AUTH-FIX-01 for passing strict typecheck/lint/web export. Real browser authentication remains blocked by backend packages; manual UI still required.",
+      "next": "Read MVP-COMPLETION checkpoint and handoff; do not repeat obsolete missing-package diagnoses.",
       "security": "Social/Together policies must be explicitly approved before implementing them.",
       "status": "unverified",
-      "note": "Checks failed or could not run. Read checkpoint journal before retry.",
-      "implementation": "Functional neutral account/Discover/Planner/Profile screens, shared accessible primitives, guarded five tabs and request cleanup written. Social/Together explicitly unavailable. Premium palette/icons await approval; Expo runtime and UI checks blocked."
+      "note": "Historical failed gate; newer implementation/evidence is in MVP-COMPLETION.",
+      "implementation": "Historical source state superseded by the integrated MVP-COMPLETION implementation."
     },
     {
       "id": "CP-06A",
@@ -373,11 +380,11 @@
           ]
         }
       ],
-      "next": "Run scripts/run-local.ps1 -Setup in internet-enabled normal PowerShell, then rerun blocked backend gates and startup smoke. Account file is generated locally through API; record manual browser checks.",
+      "next": "Read MVP-COMPLETION checkpoint and handoff; do not repeat obsolete missing-package diagnoses.",
       "security": "Trusted local network demo with synthetic accounts only; no deployment.",
       "status": "unverified",
-      "note": "Checks failed or could not run. Read checkpoint journal before retry.",
-      "implementation": "Windows run/recovery/data/API/schema documentation, startup smoke/export scripts and prepared PR description written. Full API/Expo integration cannot be verified without dependencies."
+      "note": "Historical failed gate; newer implementation/evidence is in MVP-COMPLETION.",
+      "implementation": "Historical source state superseded by the integrated MVP-COMPLETION implementation."
     },
     {
       "id": "AUTH-FIX-01",
@@ -497,10 +504,268 @@
           ]
         }
       ],
-      "next": "Backend packages must be installed by an internet-enabled normal PowerShell. Manual browser sign-in remains separate.",
+      "next": "Read MVP-COMPLETION checkpoint and handoff; do not repeat obsolete missing-package diagnoses.",
       "security": "Disposable smoke DB; do not overwrite working accounts or store tokens in handoff.",
-      "note": "Checks failed or could not run. Read checkpoint journal before retry.",
-      "implementation": "Live FastAPI tests and account-aware smoke are written. Executed checks failed safely due to missing backend packages. Actual account tool also could not reach FastAPI; no real account or credentials file was created."
+      "note": "Historical failed gate; newer implementation/evidence is in MVP-COMPLETION.",
+      "implementation": "Historical source state superseded by the integrated MVP-COMPLETION implementation."
+    },
+    {
+      "id": "MVP-COMPLETION",
+      "title": "Integrated private Social, Together, Memories and UI",
+      "scope": "Complete approved backend/client slice and verify migration/privacy/concurrency/streak, HTTP, types/lint/build. Rendered web evidence is tracked separately in MVP-WEB.",
+      "files": "backend/app/modules/social, backend/app/modules/together, backend/app/core/media.py, backend/app/main.py, backend/migrations, backend/tests, apps/client, scripts, docs",
+      "status": "verified",
+      "security": "Authenticated private media; server clock/identity; no retained raw GPS; serialized SQLite streak credits; preserve all local accounts/data.",
+      "next": "Review actual checkpoint evidence; perform two-device GPS/native/release checks before demonstration. No automatic push/merge.",
+      "checks": [
+        {
+          "cwd": "backend",
+          "argv": [
+            ".venv/Scripts/python.exe",
+            "-m",
+            "pytest",
+            "-q",
+            "-p",
+            "no:cacheprovider"
+          ]
+        },
+        {
+          "cwd": "backend",
+          "argv": [
+            ".venv/Scripts/python.exe",
+            "-m",
+            "ruff",
+            "check",
+            "app",
+            "migrations",
+            "tests",
+            "../scripts/database_check.py",
+            "../scripts/startup_smoke.py",
+            "../scripts/create_test_account.py",
+            "../scripts/checkpoint.py",
+            "../scripts/web_smoke.py",
+            "../scripts/test_run_local.py",
+            "../scripts/test_test_account.py",
+            "../scripts/rotate_test_credentials.py"
+          ]
+        },
+        {
+          "cwd": ".",
+          "argv": [
+            "backend/.venv/Scripts/python.exe",
+            "scripts/startup_smoke.py"
+          ]
+        },
+        {
+          "cwd": ".",
+          "argv": [
+            "backend/.venv/Scripts/python.exe",
+            "-m",
+            "unittest",
+            "discover",
+            "-s",
+            "scripts",
+            "-p",
+            "test_*.py"
+          ]
+        },
+        {
+          "cwd": "apps/client",
+          "argv": [
+            "npm.cmd",
+            "test"
+          ]
+        },
+        {
+          "cwd": "apps/client",
+          "argv": [
+            "npm.cmd",
+            "run",
+            "typecheck"
+          ]
+        },
+        {
+          "cwd": "apps/client",
+          "argv": [
+            "npm.cmd",
+            "run",
+            "lint"
+          ]
+        },
+        {
+          "cwd": "apps/client",
+          "argv": [
+            "npm.cmd",
+            "run",
+            "export:web"
+          ]
+        },
+        {
+          "cwd": ".",
+          "argv": [
+            "backend/.venv/Scripts/python.exe",
+            "scripts/export_openapi.py"
+          ]
+        },
+        {
+          "cwd": ".",
+          "argv": [
+            "backend/.venv/Scripts/python.exe",
+            "scripts/database_check.py"
+          ]
+        },
+        {
+          "cwd": "apps/client",
+          "argv": [
+            "node",
+            "e2e/export-test.mjs"
+          ]
+        }
+      ],
+      "implementation": "Private posts/media, pair lifecycle and web GPS/manual fallback, atomic streak/recovery and append-only memories connected to approved shared UI. Local DB backed up/migrated/preserved; explicit labeled demo imported.",
+      "note": "11 gates passed: 107 Python, 34 Node, 20 script tests/1 skip; types/lint/build/HTTP/DB/OpenAPI. Browser/device tracked separately."
+    },
+    {
+      "id": "MVP-WEB",
+      "title": "Expanded rendered web workflows",
+      "scope": "Edge against real disposable FastAPI/SQLite: three accounts, auth/food/planner/posts/GPS/manual/streak/memories/profile, retry and 320/390/1280 widths.",
+      "files": "apps/client/e2e/workflows.mjs, apps/client/e2e/export-test.mjs, scripts/web_smoke.py",
+      "status": "unverified",
+      "security": "Synthetic temporary fixtures; tests stop their own servers; credentials and GPS never logged.",
+      "checks": [
+        {
+          "cwd": "apps/client",
+          "argv": [
+            "node",
+            "e2e/export-test.mjs"
+          ]
+        },
+        {
+          "cwd": ".",
+          "argv": [
+            "backend/.venv/Scripts/python.exe",
+            "scripts/web_smoke.py"
+          ]
+        }
+      ],
+      "implementation": "Core rendered workflow run passed; expanded workflows later completed but uncaught font-download failures were diagnosed. BiteIcon now catches font errors and provides accessible labeled navigation fallback. Latest full rerun has no uncaught page errors before sandbox denied a second registration; remains unverified.",
+      "next": "Rerun this gate in a normal terminal with working local browser/socket access. Inspect screenshots. Device/release checks remain separate.",
+      "note": "Unverified: latest browser auth/health requests denied by sandbox; prior core workflows passed. Failure journals retained."
+    },
+    {
+      "id": "UI-REFRESH",
+      "title": "apple-design frontend, avatar and daily nutrition refresh",
+      "scope": "White/pastel layouts and own-avatar core delivered; full daily nutrition/plan and partner-reader choices pending.",
+      "files": "apps/client, backend/auth, migration 0004, tests/scripts/docs; see docs/handoffs/UI-REFRESH.md",
+      "checks": [],
+      "implementation": true,
+      "status": "in_progress",
+      "note": "113 Python, 37 Node, 20 script tests/1 skip; type/lint/build/HTTP/DB and one-account web passed. Full daily nutrition/plans await product decisions.",
+      "next": "Read pending answers, finalize nutrition/retention/partner-reader contracts, implement remaining slice and define complete gates before finish.",
+      "security": "No fake nutrition/food photos; owner avatar only common core; preserve local records/private media."
+    },
+    {
+      "id": "UI-INSTAGRAM",
+      "title": "Remove green and adopt Instagram-style frontend",
+      "status": "verified",
+      "scope": "Monochrome shared UI, Social feed, Explore grid, Profile own photos, Memories grid and responsive sidebar/bottom navigation.",
+      "files": "apps/client, screenshot fixture, design/spec/status/checkpoint/handoff and prepared PR docs",
+      "security": "Same APIs/schema/routes/private bearer media; synthetic disposable review fixtures; no dependency or cloud service.",
+      "checks": [
+        {
+          "cwd": "apps/client",
+          "argv": [
+            "npm.cmd",
+            "test"
+          ]
+        },
+        {
+          "cwd": "apps/client",
+          "argv": [
+            "npm.cmd",
+            "run",
+            "typecheck"
+          ]
+        },
+        {
+          "cwd": "apps/client",
+          "argv": [
+            "npm.cmd",
+            "run",
+            "lint"
+          ]
+        },
+        {
+          "cwd": "apps/client",
+          "argv": [
+            "node",
+            "e2e/export-test.mjs"
+          ]
+        },
+        {
+          "cwd": "apps/client",
+          "argv": [
+            "npm.cmd",
+            "run",
+            "export:web",
+            "--",
+            "--clear"
+          ]
+        }
+      ],
+      "implementation": "No green interface tokens; Instagram-like white/black feed, square grids, compact controls, avatar/wordmark and fixed-width web sidebar. Single-account rendered checks also passed.",
+      "note": "37 Node tests, types/lint, clean normal/test exports and single-account Edge 320/390/1280 passed. Full multi-account/device/human acceptance remains separate; earlier nutrition/plan work stays incomplete.",
+      "next": "Human visual and phone review; rerun expanded multi-account gate when network requests are allowed; preserve pending UI-REFRESH product choices."
+    },
+    {
+      "id": "FRIENDS-SOCIAL",
+      "title": "Reciprocal Friend, one-way Follow and opt-in Social audiences",
+      "status": "unverified",
+      "implementation": "API and UI source implemented;121 Python/39 Node, types/lint/Ruff/exports and13 script tests passed,1 skipped. New UI browser/device and saved-DB upgrade not verified.",
+      "scope": "Personal code/QR and acceptance, unfriend/block, Follow, Private/Friends/Community, Friend gates for Together and participant albums; product market analysis.",
+      "files": "Social/Together API, migration0005, typed client/screens/ConnectionsPanel, tests, migration launcher and task docs; see handoff",
+      "checks": [
+        {
+          "cwd": "apps/client",
+          "argv": [
+            "npm.cmd",
+            "test"
+          ]
+        },
+        {
+          "cwd": "apps/client",
+          "argv": [
+            "npm.cmd",
+            "run",
+            "typecheck"
+          ]
+        },
+        {
+          "cwd": "apps/client",
+          "argv": [
+            "npm.cmd",
+            "run",
+            "lint"
+          ]
+        },
+        {
+          "cwd": "apps/client",
+          "argv": [
+            "node",
+            "e2e/export-test.mjs"
+          ]
+        },
+        {
+          "cwd": ".",
+          "argv": [
+            "backend/.venv/Scripts/python.exe",
+            "scripts/web_smoke.py"
+          ]
+        }
+      ],
+      "note": "API/build gates passed. Live0004 backend could not be stopped; new rendered flow denied JS. See docs/checkpoints/FRIENDS-SOCIAL.json for actual results.",
+      "security": "Authenticated audiences and private QR/media; block both directions; album participation AND current Friend; private backup preserves old posts/rows; no cloud/deployment.",
+      "next": "Stop confirmed old backend from owning terminal, run launcher for backup/preservation/0005, then browser/phone review. Earlier nutrition/plan/moderation choices remain separate."
     }
   ]
 }

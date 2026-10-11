@@ -1,5 +1,15 @@
 # Dependency diagnosis and recovery
 
+## FRIENDS-SOCIAL — 2026-10-11
+
+qrcode==8.2 is a small pure-Python addition for the leader-selected personal QR
+flow, using existing Pillow. Installed and API-tested locally; QR contains the
+personal friend code only. No client dependency, remote QR service or cloud
+integration is added. [Package/source documentation](https://pypi.org/project/qrcode/).
+Fresh environments run backend pip install -r requirements.txt, or the launcher
+-Setup flow. Launcher preflight now checks qrcode as well as existing packages.
+Physical QR scanning is not tested; use a phone QR reader and paste the code.
+
 Diagnosed 2026-10-10; evidence: docs/checkpoints/dependency-diagnosis.json.
 
 - Python 3.13.15 and Node 24.20.0 are installed. backend/.venv exists.
@@ -18,7 +28,19 @@ Diagnosed 2026-10-10; evidence: docs/checkpoints/dependency-diagnosis.json.
 - Sandbox/network approval is disabled for this session. Do not retry unchanged
   installation commands or try to bypass sandbox restrictions.
 
-## When environment permissions change
+## Latest resume evidence
+
+Backend packages, including Pillow, are now installed. Actual FastAPI tests and
+real HTTP smoke executed; client tests/typecheck/lint/web export also execute.
+Playwright drives installed Edge without a browser download. Earlier missing-
+package statements below are historical, not the current implementation state.
+
+No expo-location package or cached package was found. Web GPS/manual fallback is
+implemented; native foreground GPS needs the SDK-compatible adapter before
+device verification. Registry permissions were not assumed restored or bypassed.
+Later local browser requests also hit intermittent ERR_NETWORK_ACCESS_DENIED.
+
+## Historical recovery instructions
 
 Update 2026-10-10: the user installed the Expo dependency tree and package-lock.
 Expo port 8081 is reachable; npm typecheck, lint, Node tests and web export passed

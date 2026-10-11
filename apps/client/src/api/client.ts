@@ -1,6 +1,8 @@
 import type {
+  ConfirmationInput, Memory, PairStreak, PhotoInput, Post, PostInput, TogetherSession,
   Canteen, Credentials, DishFilters, DishPage, ErrorEnvelope, ErrorField,
   PlannerRequest, PlannerResponse, Profile, ProfileUpdate, Registration, SessionResponse,
+  Audience, ConnectionGroup, FeedScope, FriendCode, Person,
 } from './types.ts';
 
 export class ApiError extends Error {
@@ -38,7 +40,7 @@ export function createApiClient(options: ApiOptions) {
   const transport = options.transport ?? fetch;
 
   async function request<T>(
-    path: string, init: RequestInit = {}, protectedRequest = true,
+    path: string, init: RequestInit = {}, protectedRequest = true, format: 'json' | 'blob' = 'json',
   ): Promise<T> {
     const token = protectedRequest ? await options.getToken?.() : null;
     if (protectedRequest && !token) throw new ApiError('Please sign in again', 401, '401');
@@ -54,12 +56,13 @@ export function createApiClient(options: ApiOptions) {
     try {
       if (controller.signal.aborted) throw new ApiError('Request cancelled', 0, 'cancelled');
       const headers = new Headers(init.headers);
-      headers.set('Accept', 'application/json');
+      headers.set('Accept', format === 'blob' ? 'image/jpeg' : 'application/json');
       if (init.body !== undefined) headers.set('Content-Type', 'application/json');
       if (token) headers.set('Authorization', 'Bearer ' + token);
       const response = await transport(baseUrl + path, {
         ...init, headers, signal: controller.signal,
       });
+      if (response.ok && format === 'blob') return await response.blob() as T;
       const text = response.status === 204 ? '' : await response.text();
       let payload: unknown = null;
       try { payload = text ? JSON.parse(text) : null; } catch {
@@ -85,6 +88,55 @@ export function createApiClient(options: ApiOptions) {
   }
 
   return {
+    posts: (offset = 0, signal?: AbortSignal, scope: FeedScope = 'own') =>
+      request<Post[]>('/social/posts?limit=20&offset=' + offset + '&scope=' + scope, { signal }),
+    createPost: (data: PostInput) => request<Post>('/social/posts',
+      { method: 'POST', body: JSON.stringify(data) }),
+    deletePost: (id: string) => request<void>('/social/posts/' + encodeURIComponent(id),
+      { method: 'DELETE' }),
+    setAudience: (id: string, visibility: Audience) => request<Post>(
+      '/social/posts/' + encodeURIComponent(id) + '/audience',
+      { method: 'PATCH', body: JSON.stringify({ visibility }) }),
+    friendCode: (signal?: AbortSignal) => request<FriendCode>('/social/friend-code', { signal }),
+    rotateFriendCode: () => request<FriendCode>('/social/friend-code/rotate', { method: 'POST' }),
+    connections: (group: ConnectionGroup, offset = 0, signal?: AbortSignal) => request<Person[]>(
+      '/social/connections?group=' + group + '&limit=20&offset=' + offset, { signal }),
+    requestFriend: (code: string) => request<Person>('/social/friends',
+      { method: 'POST', body: JSON.stringify({ code }) }),
+    acceptFriend: (id: string) => request<Person>('/social/friends/' + encodeURIComponent(id) + '/accept',
+      { method: 'POST' }),
+    removeFriend: (id: string) => request<void>('/social/friends/' + encodeURIComponent(id), { method: 'DELETE' }),
+    follow: (id: string) => request<Person>('/social/follows/' + encodeURIComponent(id), { method: 'POST' }),
+    unfollow: (id: string) => request<void>('/social/follows/' + encodeURIComponent(id), { method: 'DELETE' }),
+    block: (id: string) => request<void>('/social/blocks/' + encodeURIComponent(id), { method: 'POST' }),
+    unblock: (id: string) => request<void>('/social/blocks/' + encodeURIComponent(id), { method: 'DELETE' }),
+    sessions: (offset = 0, signal?: AbortSignal) =>
+      request<TogetherSession[]>('/together/sessions?limit=20&offset=' + offset, { signal }),
+    inviteSession: (email: string) => request<TogetherSession>('/together/sessions',
+      { method: 'POST', body: JSON.stringify({ email }) }),
+    inviteFriend: (friend_id: string) => request<TogetherSession>('/together/sessions',
+      { method: 'POST', body: JSON.stringify({ friend_id }) }),
+    acceptSession: (id: string) => request<TogetherSession>(
+      '/together/sessions/' + encodeURIComponent(id) + '/accept', { method: 'POST' }),
+    cancelSession: (id: string) => request<TogetherSession>(
+      '/together/sessions/' + encodeURIComponent(id) + '/cancel', { method: 'POST' }),
+    confirmSession: (id: string, data: ConfirmationInput) => request<TogetherSession>(
+      '/together/sessions/' + encodeURIComponent(id) + '/confirm',
+      { method: 'POST', body: JSON.stringify(data) }),
+    streaks: (signal?: AbortSignal) => request<PairStreak[]>('/together/streaks', { signal }),
+    memories: (id: string, offset = 0, signal?: AbortSignal) =>
+      request<Memory[]>('/together/sessions/' + encodeURIComponent(id) +
+        '/memories?limit=20&offset=' + offset, { signal }),
+    addMemory: (id: string, data: PhotoInput) => request<Memory>(
+      '/together/sessions/' + encodeURIComponent(id) + '/memories',
+      { method: 'POST', body: JSON.stringify(data) }),
+    image: (path: string, signal?: AbortSignal) => {
+      if (path !== '/social/friend-code/image' &&
+        !/^\/(social\/posts|together\/memories|auth\/avatars)\/[a-f0-9-]{36}\/image$/.test(path)) {
+        throw new ApiError('Photo unavailable', 404, '404');
+      }
+      return request<Blob>(path, { signal }, true, 'blob');
+    },
     health: () => request<{ status: string; schema_version: string }>('/health', {}, false),
     register: (data: Registration) => request<SessionResponse>(
       '/auth/register', { method: 'POST', body: JSON.stringify(data) }, false,
@@ -97,6 +149,9 @@ export function createApiClient(options: ApiOptions) {
     updateProfile: (data: ProfileUpdate) => request<Profile>(
       '/auth/me', { method: 'PATCH', body: JSON.stringify(data) },
     ),
+    setAvatar: (image_base64: string) => request<Profile>('/auth/me/avatar',
+      { method: 'POST', body: JSON.stringify({ image_base64 }) }),
+    removeAvatar: () => request<Profile>('/auth/me/avatar', { method: 'DELETE' }),
     canteens: (signal?: AbortSignal) => request<Canteen[]>('/food/canteens', { signal }),
     dishes: (filters: DishFilters = {}, signal?: AbortSignal) => {
       const query = new URLSearchParams();

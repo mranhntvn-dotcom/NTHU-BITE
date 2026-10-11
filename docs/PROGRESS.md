@@ -1,9 +1,9 @@
 # NTHU BITE progress
 
 Generated from docs/checkpoints.json. Read docs/RESUME.md before resuming.
-Original root planning documents remain authoritative and unchanged.
+Root planning documents remain authoritative; dated user approvals may update them.
 
-Task: LOCAL-MVP. User explicitly assigned local MVP and checkpoint work; no GitHub setup or merge required.
+Task: FRIENDS-SOCIAL. Direct leader approvals: reciprocal code/QR Friend with acceptance/unfriend/block; independent one-way Follow; Private/Friends/Community, Community = BITE sign-ins without NTHU verification; Together/Shared Memories require current Friend. Preserve prior work; no deployment/push/merge.
 
 ## Checkpoint status
 
@@ -11,20 +11,25 @@ Task: LOCAL-MVP. User explicitly assigned local MVP and checkpoint work; no GitH
 | --- | --- | --- | --- |
 | CP-00 | Durable checkpoints and recovery | verified | Listed automated checks passed; manual UI/review remains separate. |
 | CP-01A | SQLite migration DDL and relational constraints | verified | Listed automated checks passed; manual UI/review remains separate. |
-| CP-01 | Backend infrastructure, migration and auth | unverified | Checks failed or could not run. Read checkpoint journal before retry. |
+| CP-01 | Backend infrastructure, migration and auth | unverified | Historical failed gate; newer implementation/evidence is in MVP-COMPLETION. |
 | CP-01B | Authentication rate-limit correctness | verified | Listed automated checks passed; manual UI/review remains separate. |
 | CP-02 | Pure Python budget recommendation algorithm | verified | Listed automated checks passed; manual UI/review remains separate. |
-| CP-03 | Food catalog and planner REST API | unverified | Checks failed or could not run. Read checkpoint journal before retry. |
+| CP-03 | Food catalog and planner REST API | unverified | Historical failed gate; newer implementation/evidence is in MVP-COMPLETION. |
 | CP-03A | Explicit SQLite bootstrap and atomic supplied-data import | verified | Listed automated checks passed; manual UI/review remains separate. |
 | CP-04A | Typed API transport behavior | verified | Listed automated checks passed; manual UI/review remains separate. |
 | CP-04B | Client session lifecycle | verified | Listed automated checks passed; manual UI/review remains separate. |
-| CP-04 | Expo client foundation and real API requests | unverified | Checks failed or could not run. Read checkpoint journal before retry. |
-| CP-05 | Discover, Planner, Profile and five-tab UI | unverified | Checks failed or could not run. Read checkpoint journal before retry. |
+| CP-04 | Expo client foundation and real API requests | unverified | Historical failed gate; newer implementation/evidence is in MVP-COMPLETION. |
+| CP-05 | Discover, Planner, Profile and five-tab UI | unverified | Historical failed gate; newer implementation/evidence is in MVP-COMPLETION. |
 | CP-06A | Consolidated offline verification and saved database | verified | 56 Python and 31 Node tests, syntax/JSON and read-only SQLite checks passed. Full FastAPI/manual UI remain unverified. |
-| CP-06 | Integration, startup and delivery evidence | unverified | Checks failed or could not run. Read checkpoint journal before retry. |
+| CP-06 | Integration, startup and delivery evidence | unverified | Historical failed gate; newer implementation/evidence is in MVP-COMPLETION. |
 | AUTH-FIX-01 | Actionable web sign-in and registration errors | verified | Listed automated checks passed; manual UI/review remains separate. |
 | AUTH-FIX-02 | Local startup and real-API test-account provisioning | verified | Listed provisioning HTTP, Windows preflight and parser checks passed. Full startup and actual account creation remain AUTH-FIX-03, blocked by backend packages. |
-| AUTH-FIX-03 | Live backend registration and seeded-account verification | unverified | Checks failed or could not run. Read checkpoint journal before retry. |
+| AUTH-FIX-03 | Live backend registration and seeded-account verification | unverified | Historical failed gate; newer implementation/evidence is in MVP-COMPLETION. |
+| MVP-COMPLETION | Integrated private Social, Together, Memories and UI | verified | 11 gates passed: 107 Python, 34 Node, 20 script tests/1 skip; types/lint/build/HTTP/DB/OpenAPI. Browser/device tracked separately. |
+| MVP-WEB | Expanded rendered web workflows | unverified | Unverified: latest browser auth/health requests denied by sandbox; prior core workflows passed. Failure journals retained. |
+| UI-REFRESH | apple-design frontend, avatar and daily nutrition refresh | in_progress | 113 Python, 37 Node, 20 script tests/1 skip; type/lint/build/HTTP/DB and one-account web passed. Full daily nutrition/plans await product decisions. |
+| UI-INSTAGRAM | Remove green and adopt Instagram-style frontend | verified | 37 Node tests, types/lint, clean normal/test exports and single-account Edge 320/390/1280 passed. Full multi-account/device/human acceptance remains separate; earlier nutrition/plan work stays incomplete. |
+| FRIENDS-SOCIAL | Reciprocal Friend, one-way Follow and opt-in Social audiences | unverified | API/build gates passed. Live0004 backend could not be stopped; new rendered flow denied JS. See docs/checkpoints/FRIENDS-SOCIAL.json for actual results. |
 
 ## Completed tasks
 
@@ -38,15 +43,20 @@ Task: LOCAL-MVP. User explicitly assigned local MVP and checkpoint work; no GitH
 - CP-06A: Run all locally executable behavioral tests, Python/TS syntax checks, JSON checks and read-only persisted database integrity smoke.
 - AUTH-FIX-01: Expose backend availability and field validation without changing auth policy. Verify client types, lint, web build and Node tests.
 - AUTH-FIX-02: One PowerShell launcher for backend/client and a reusable test account created through existing API, with generated local credentials.
+- MVP-COMPLETION: Complete approved backend/client slice and verify migration/privacy/concurrency/streak, HTTP, types/lint/build. Rendered web evidence is tracked separately in MVP-WEB.
+- UI-INSTAGRAM: Monochrome shared UI, Social feed, Explore grid, Profile own photos, Memories grid and responsive sidebar/bottom navigation.
 
 ## Source written but runtime unverified
 
-- CP-01: FastAPI entry point, Argon2id auth/session/profile source, Alembic wrapper and auth/API tests written; Python compileall passed. Dependencies are unavailable; API behavior is unverified.
-- CP-03: Catalog query/router/Pydantic schemas and API tests written; compileall passed. Runtime/API integration remains unverified because dependencies are unavailable.
-- CP-04: Expo SDK55 dependencies and package-lock now installed by user. Strict TypeScript, lint and web export passed in AUTH-FIX-01. Live API/Expo authentication remains unverified.
-- CP-05: Functional neutral account/Discover/Planner/Profile screens, shared accessible primitives, guarded five tabs and request cleanup written. Social/Together explicitly unavailable. Premium palette/icons await approval; Expo runtime and UI checks blocked.
-- CP-06: Windows run/recovery/data/API/schema documentation, startup smoke/export scripts and prepared PR description written. Full API/Expo integration cannot be verified without dependencies.
-- AUTH-FIX-03: Live FastAPI tests and account-aware smoke are written. Executed checks failed safely due to missing backend packages. Actual account tool also could not reach FastAPI; no real account or credentials file was created.
+- CP-01: Historical source state superseded by the integrated MVP-COMPLETION implementation.
+- CP-03: Historical source state superseded by the integrated MVP-COMPLETION implementation.
+- CP-04: Historical source state superseded by the integrated MVP-COMPLETION implementation.
+- CP-05: Historical source state superseded by the integrated MVP-COMPLETION implementation.
+- CP-06: Historical source state superseded by the integrated MVP-COMPLETION implementation.
+- AUTH-FIX-03: Historical source state superseded by the integrated MVP-COMPLETION implementation.
+- MVP-WEB: Core rendered workflow run passed; expanded workflows later completed but uncaught font-download failures were diagnosed. BiteIcon now catches font errors and provides accessible labeled navigation fallback. Latest full rerun has no uncaught page errors before sandbox denied a second registration; remains unverified.
+- UI-REFRESH: True
+- FRIENDS-SOCIAL: API and UI source implemented;121 Python/39 Node, types/lint/Ruff/exports and13 script tests passed,1 skipped. New UI browser/device and saved-DB upgrade not verified.
 
 ## Remaining tasks and exact next steps
 
@@ -54,50 +64,72 @@ Task: LOCAL-MVP. User explicitly assigned local MVP and checkpoint work; no GitH
   Files: backend/app/core, backend/app/modules/auth, backend/migrations, backend/tests/test_auth.py.
   Start: python scripts/checkpoint.py start CP-01
   Verify and save: python scripts/checkpoint.py finish CP-01
-  Next: Install requirements only after network permissions change; rerun CP-01. SQLite DDL is independently verified in CP-01A.
+  Next: Read MVP-COMPLETION checkpoint and handoff; do not repeat obsolete missing-package diagnoses.
 - CP-03: DB-backed canteens/dishes, search/diet/price filters, pagination, planner endpoint and tests.
   Files: backend/app/modules/food, backend/tests/test_food.py, docs/API.md.
   Start: python scripts/checkpoint.py start CP-03
   Verify and save: python scripts/checkpoint.py finish CP-03
-  Next: After package access is restored, run the existing food API tests and startup smoke against written routes. Keep real catalog empty until verified data or demo approval.
+  Next: Read MVP-COMPLETION checkpoint and handoff; do not repeat obsolete missing-package diagnoses.
 - CP-04: Expo Router, typed API, authentication provider and secure native session persistence.
   Files: apps/client/package.json, apps/client/src, apps/client/app.
   Start: python scripts/checkpoint.py start CP-04
   Verify and save: python scripts/checkpoint.py finish CP-04
-  Next: Client dependencies and package-lock now exist. See AUTH-FIX-01 for passing strict typecheck/lint/web export. Real browser authentication remains blocked by backend packages; manual UI still required.
+  Next: Read MVP-COMPLETION checkpoint and handoff; do not repeat obsolete missing-package diagnoses.
 - CP-05: Shared UI, loading/empty/error states, account forms, food filters and budget planner.
   Files: apps/client/app, apps/client/src/components, apps/client/src/hooks, docs/UI_STATUS.md.
   Start: python scripts/checkpoint.py start CP-05
   Verify and save: python scripts/checkpoint.py finish CP-05
-  Next: Client dependencies and package-lock now exist. See AUTH-FIX-01 for passing strict typecheck/lint/web export. Real browser authentication remains blocked by backend packages; manual UI still required.
+  Next: Read MVP-COMPLETION checkpoint and handoff; do not repeat obsolete missing-package diagnoses.
 - CP-06: Full API test suite, lint, Windows commands, startup smoke, generated OpenAPI and review notes.
   Files: docs/RUNNING.md, docs/PR_DESCRIPTION.md, docs/handoffs, scripts.
   Start: python scripts/checkpoint.py start CP-06
   Verify and save: python scripts/checkpoint.py finish CP-06
-  Next: Run scripts/run-local.ps1 -Setup in internet-enabled normal PowerShell, then rerun blocked backend gates and startup smoke. Account file is generated locally through API; record manual browser checks.
+  Next: Read MVP-COMPLETION checkpoint and handoff; do not repeat obsolete missing-package diagnoses.
 - AUTH-FIX-03: Execute real FastAPI API tests and startup smoke, including test-account creation and reuse.
   Files: scripts/startup_smoke.py, docs/handoffs/AUTH-FIX-03.md.
   Start: python scripts/checkpoint.py start AUTH-FIX-03
   Verify and save: python scripts/checkpoint.py finish AUTH-FIX-03
-  Next: Backend packages must be installed by an internet-enabled normal PowerShell. Manual browser sign-in remains separate.
+  Next: Read MVP-COMPLETION checkpoint and handoff; do not repeat obsolete missing-package diagnoses.
+- MVP-WEB: Edge against real disposable FastAPI/SQLite: three accounts, auth/food/planner/posts/GPS/manual/streak/memories/profile, retry and 320/390/1280 widths.
+  Files: apps/client/e2e/workflows.mjs, apps/client/e2e/export-test.mjs, scripts/web_smoke.py.
+  Start: python scripts/checkpoint.py start MVP-WEB
+  Verify and save: python scripts/checkpoint.py finish MVP-WEB
+  Next: Rerun this gate in a normal terminal with working local browser/socket access. Inspect screenshots. Device/release checks remain separate.
+- UI-REFRESH: White/pastel layouts and own-avatar core delivered; full daily nutrition/plan and partner-reader choices pending.
+  Files: apps/client, backend/auth, migration 0004, tests/scripts/docs; see docs/handoffs/UI-REFRESH.md.
+  Start: python scripts/checkpoint.py start UI-REFRESH
+  Verify and save: python scripts/checkpoint.py finish UI-REFRESH
+  Next: Read pending answers, finalize nutrition/retention/partner-reader contracts, implement remaining slice and define complete gates before finish.
+- FRIENDS-SOCIAL: Personal code/QR and acceptance, unfriend/block, Follow, Private/Friends/Community, Friend gates for Together and participant albums; product market analysis.
+  Files: Social/Together API, migration0005, typed client/screens/ConnectionsPanel, tests, migration launcher and task docs; see handoff.
+  Start: python scripts/checkpoint.py start FRIENDS-SOCIAL
+  Verify and save: python scripts/checkpoint.py finish FRIENDS-SOCIAL
+  Next: Stop confirmed old backend from owning terminal, run launcher for backup/preservation/0005, then browser/phone review. Earlier nutrition/plan/moderation choices remain separate.
 
 ## Current blockers
 
-- Dependency download is denied by sandbox network permissions: WinError 10013 for npm and PyPI. Do not retry unchanged install commands.
-- Owner decisions pending: exact UI palette/icons, verified food dataset or opt-in synthetic demo, Social/Together policies.
-- Current auth diagnosis: Expo installed and port 8081 reachable; backend packages fastapi/uvicorn/sqlalchemy/argon2 absent and port 8000 does not respond. Backend downloads still denied by WinError 10013.
-- FastAPI/API/Alembic and actual test-account creation require missing backend packages. Frontend typecheck/lint/web export passed; manual authentication and live API remain unverified.
+- Physical iOS/Android, native GPS and release performance require device verification.
+- Coursework Python metric requires TA confirmation.
+- Expanded MVP-WEB gate remains unverified: sandbox intermittently denies JS/font/API requests with ERR_NETWORK_ACCESS_DENIED. Native/device/release checks remain separate.
+- Avatar partner readers remain an unanswered product choice; own-avatar core is implemented.
+- Nutrition/local DEMO imagery policy and private daily-plan retention are unanswered; daily nutrition/persistence is not implemented.
+- FRIENDS-SOCIAL source/API checks passed; new rendered UI remains unverified because localhost JS was denied even after escalation.
+- Verified live port8000 backend/saved DB remain0004; Windows denied stopping old Python PID13592. Stop the confirmed current process from its owning terminal then run launcher for backup/upgrade0005.
+- Public moderation/reporting/anti-spam, distribution and stable hosting remain incomplete; shared memory editing/deletion remains OPEN.
+- Locket widget/photo push and Food Wrapped are not implemented.
 
 ## Decision state
 
-- Selected stack and five tabs are approved in root DECISIONS.md and the user's request.
-- UI hex palette remains a proposal until approved.
-- No NTHU food data has been supplied; do not present synthetic records as actual NTHU facts.
-- Social/Together lifecycle, feed, GPS, memories and recovery rules remain OPEN.
+- Root DECISIONS.md 2026-10-10 approvals supersede older pending records: labeled synthetic demo, shared tokens/icons, Together lifecycle/GPS/recovery.
+- Historical MVP approval: own-only private Social and participant albums; superseded by latest FRIENDS-SOCIAL audiences and current-friend album access.
+- No push, merge, history rewriting or data destruction.
+- Latest 2026-10-11 no-green Instagram direction supersedes earlier pastel/appearance requirements; feature and OPEN policies remain applicable.
+- Accepted Friend is independent from Follow; mutual follows do not create friendship. Follow reads Community only and grants no meal/album privileges.
+- Community requires BITE login and does not verify NTHU membership; old posts remain Private. Unfriend/block revokes album access but retains rows/history.
 
 ## Always follow
 
-- Preserve all original root documentation.
+- Update requirements/contracts within the explicit user assignment; preserve unrelated staged/unstaged work.
 - Keep source-written and runtime-verified claims distinct.
 - No deployment, merge, destructive actions or fabricated campus data.
 - Do not retry unchanged dependency downloads until sandbox/network permissions change.

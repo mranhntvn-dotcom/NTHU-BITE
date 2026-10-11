@@ -38,7 +38,7 @@ def render_progress(manifest, root=ROOT):
     lines = [
         "# NTHU BITE progress", "",
         "Generated from docs/checkpoints.json. Read docs/RESUME.md before resuming.",
-        "Original root planning documents remain authoritative and unchanged.", "",
+        "Root planning documents remain authoritative; dated user approvals may update them.", "",
         f"Task: {manifest['task']}. {manifest['authority']}", "",
         "## Checkpoint status", "",
         "| ID | Task | Status | Evidence / next action |",
@@ -84,7 +84,7 @@ def handoff(cp, journal, root=ROOT):
         f"# {cp['id']} Handoff - {cp['title']}", "",
         "**Owner:** Project lead (user)",
         "**AI agent:** Codex",
-        "**Branch / PR / Issue:** LOCAL-MVP direct user assignment; no Git repository",
+        "**Branch / PR / Issue:** Direct user assignment; feature/mvp-completion; no push or merge",
         f"**Date:** {timestamp()}",
         f"**Status:** {cp['status']} (not merged; human review pending)", "",
         "## Summary", "", cp["scope"], "", cp.get("note", ""),
@@ -92,7 +92,7 @@ def handoff(cp, journal, root=ROOT):
         "", "## Changed files", "", cp["files"],
         "", "## API / schema / shared-contract impact", "",
         "See docs/API.md, docs/SCHEMA.md and docs/features/LOCAL-MVP.md where present.",
-        "Root planning documents are preserved. User authorized core initialization.",
+        "Root planning documents are preserved. See saved MVP-COMPLETION approvals.",
         "", "## Actual tests and results", "",
     ]
     for result in journal.get("results", []):

@@ -1,5 +1,10 @@
 # LOCAL-MVP task specification
 
+**Later requirements:** The 2026-10-11 [UI refresh](UI-REFRESH.md) and root
+[product scope](../../PRODUCT_SCOPE.md) supersede this historical acceptance list
+for target layouts, Profile avatar and Planner daily nutrition. The requirements
+are pending implementation; the existing behavior below remains the baseline.
+
 Source: direct user request, 2026-10-10. Owner: project lead (user).
 No GitHub setup required. User authorized new shared foundation; original
 documentation is preserved. Human review remains necessary before integration.
@@ -17,10 +22,10 @@ documentation is preserved. Human review remains necessary before integration.
 - Shared five tabs with accessible reusable components; no expensive motion.
 - REST connections to the local server. SQLite persists on server laptop.
   Local-first means LAN server with SQLite; offline writes/sync are not specified.
-- Social, Together, Memories and Streak implementation require OPEN policies.
-  Never manufacture acceptance evidence for them.
+- Social/Together scope and approved policies now follow MVP-COMPLETION.md and
+  the 2026-10-10 approvals in root DECISIONS.md. Broad sharing/editing remains OPEN.
 - Food data: no real campus dataset supplied; no actual NTHU venue/menu claims.
-  Synthetic seed remains opt-in and pending approval.
+  Explicit labeled synthetic catalog import is approved and implemented.
 
 ## Validation and security
 

@@ -9,6 +9,7 @@ from sqlalchemy.orm import Session
 
 from app.core.config import settings
 from app.core.database import get_db
+from app.core.media import delete_image, media_path, save_image
 from app.core.rate_limit import RateLimitExceeded, auth_limiter
 from app.core.schemas import ErrorResponse
 from app.core.security import (
@@ -19,10 +20,22 @@ from app.core.security import (
     password_hasher,
     verify_password,
 )
-from app.modules.auth.models import AuthSession, User
+from app.modules.auth.interface import own_avatar_path
+from app.modules.auth.models import AuthSession, Avatar, User
 from app.modules.auth.schemas import (
-    Credentials, Profile, ProfileUpdate, Registration, SessionResponse,
+    AvatarInput,
+    Credentials,
+    Profile,
+    ProfileUpdate,
+    Registration,
+    SessionResponse,
 )
+
+
+def present_profile(db, user):
+    profile = Profile.model_validate(user)
+    profile.avatar_path = own_avatar_path(db, user.id)
+    return profile
 
 router = APIRouter(
     prefix="/auth", tags=["auth"],
@@ -49,7 +62,7 @@ def create_session(db: Session, user: User):
     expiry = now + settings.session_hours * 3600
     db.add(AuthSession(token_hash=digest_token(token), user_id=user.id, expires_at=expiry))
     db.commit()
-    return SessionResponse(access_token=token, expires_at=expiry, user=Profile.model_validate(user))
+    return SessionResponse(access_token=token, expires_at=expiry, user=present_profile(db, user))
 
 
 @router.post("/register", response_model=SessionResponse, status_code=201)
@@ -93,8 +106,8 @@ def logout(
 
 
 @router.get("/me", response_model=Profile)
-def profile(user: User = Depends(current_user)):
-    return user
+def profile(user: User = Depends(current_user), db: Session = Depends(get_db)):
+    return present_profile(db, user)
 
 
 @router.patch("/me", response_model=Profile)
@@ -104,4 +117,53 @@ def update_profile(
     user.display_name = data.display_name
     user.bio = data.bio
     db.commit()
-    return user
+    return present_profile(db, user)
+
+
+@router.post("/me/avatar", response_model=Profile)
+def replace_avatar(data: AvatarInput, user=Depends(current_user), db: Session = Depends(get_db)):
+    db.connection().exec_driver_sql("BEGIN IMMEDIATE")
+    avatar = db.get(Avatar, user.id)
+    old_key = avatar.media_key if avatar else None
+    key = save_image(data.image_base64)
+    if avatar is None:
+        avatar = Avatar(user_id=user.id, version=str(uuid.uuid4()), media_key=key)
+        db.add(avatar)
+    else:
+        avatar.version, avatar.media_key = str(uuid.uuid4()), key
+    try:
+        db.commit()
+    except Exception:
+        db.rollback()
+        delete_image(key)
+        raise
+    if old_key:
+        delete_image(old_key)
+    return present_profile(db, user)
+
+
+@router.delete("/me/avatar", response_model=Profile)
+def remove_avatar(user=Depends(current_user), db: Session = Depends(get_db)):
+    db.connection().exec_driver_sql("BEGIN IMMEDIATE")
+    avatar = db.get(Avatar, user.id)
+    key = avatar.media_key if avatar else None
+    if avatar:
+        db.delete(avatar)
+    db.commit()
+    if key:
+        delete_image(key)
+    return present_profile(db, user)
+
+
+@router.get("/avatars/{version}/image")
+def avatar_image(version: str, user=Depends(current_user), db: Session = Depends(get_db)):
+    avatar = db.scalar(select(Avatar).where(Avatar.version == version, Avatar.user_id == user.id))
+    if avatar is None:
+        raise HTTPException(404, "Avatar unavailable")
+    path = media_path(avatar.media_key)
+    try:
+        image = path.read_bytes()
+    except OSError:
+        raise HTTPException(404, "Avatar unavailable")
+    # Read before responding so a concurrent replace/remove cannot break file streaming.
+    return Response(content=image, media_type="image/jpeg")

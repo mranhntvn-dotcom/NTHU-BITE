@@ -19,7 +19,7 @@
 | Coordination | GitHub Issues + Projects; per-task handoff notes; task-focused AI context |
 | Change control | Impact-based approval for shared code/data contracts |
 | Quality | Balanced testing: Python unit/API tests, manual UI checks, basic CI, PR review |
-| Design | Premium Foundation + Friendly Personality; clean white, pastel green/red/purple, charcoal-black; native-feeling type + editorial headings; shared design tokens |
+| Design | Instagram-inspired white/black interface, gray separators and sparse pink/purple accents; no green. Latest 2026-10-11 refinement supersedes the earlier pastel requirement. |
 | Navigation | Five tabs: **Discover, Planner, Social, Together, Profile** |
 | Motion | Adaptive: restrained everyday motion, expressive special moments; owner creative freedom within system |
 | Scope | Layered Core MVP → High-value Extensions → Experimental |
@@ -37,7 +37,124 @@
 - No WebSocket until a working REST/polling check-in flow is stable.
 - Local backend with a stable LAN address for device demos, with a rehearsal and backup demo video.
 
-## Open questions requiring product-owner approval before related feature implementation
+## Dated approvals and remaining implementation decisions
+
+### Friend, Follow and Social audiences — 2026-10-11
+
+The leader explicitly approves reciprocal friendship using a personal code/QR,
+recipient acceptance, unfriend and block. A subsequent instruction adds independent
+one-way Follow for posts, while Eat Together and Shared Memories require Friend.
+Follow does not become friendship even when both people follow each other.
+
+Social audiences are Private, Friends and Public/Community. Community means every
+signed-in BITE account; NTHU membership is not verified, and anonymous Internet
+access is not approved. Existing posts remain private; owners explicitly select
+or change audience. Followers receive Community posts only. Friends can read a
+friend's Friends/Community posts; Private remains owner-only. Feeds preserve the
+existing newest-first order. Friend and Follow lists are independent.
+
+The direct feature assignment authorizes additive Social relationship tables,
+post audience contracts/client UI, and the necessary Together integration.
+Audience expansion and the current-friend condition on shared albums are High
+privacy impact. Unfriend/block removes current Friends/album access but retains
+historical records; reconnecting restores participant access. Block removes the
+friendship and both follows, hides both users' posts from each other and prevents
+new requests/meal actions. Unblock never restores connections automatically.
+Past sessions/streak history remain participant-readable and cancellable where
+previously permitted; shared album reads require current friendship as well as
+session participation. No other friend gains access to a pair's album.
+
+See [FRIENDS-SOCIAL.md](docs/features/FRIENDS-SOCIAL.md). This supersedes earlier
+own-only Social and participant-only album-reader rules for this assigned slice.
+Own avatar reader policy, nutrition/day retention, shared memory edit/delete,
+likes/comments and moderation operations remain OPEN. Community implementation
+does not authorize a public deployment or establish readiness for broad release.
+No GitHub Issue was supplied; use the direct assignment/task ID FRIENDS-SOCIAL
+on the existing branch and preserve previous work for review.
+
+### Instagram refinement - 2026-10-11
+
+The project leader explicitly rejects green and requests an Instagram-like
+interface throughout the app. The earlier green/red/purple requirement and
+screen appearance references are superseded by white/black surfaces, neutral
+separators, square photo grids, compact controls and sparse pink/purple branding.
+This authorizes Medium-impact shared design-token/component/navigation appearance
+changes, with routes, APIs, schema and privacy policies unchanged. See
+[UI-INSTAGRAM.md](docs/features/UI-INSTAGRAM.md). The prior apple-design instruction
+still applies to interaction quality where compatible with the latest appearance.
+Nutrition, daily-plan retention, partner avatar readers and licensed food imagery
+remain OPEN; this visual instruction does not resolve those choices.
+
+
+### UI and feature requirements refresh — 2026-10-11
+
+Subsequent instructions authorize implementing these updates and explicitly
+select `apple-design` for frontend work. This supersedes the earlier docs-only
+scope for that implementation task. See
+[UI-REFRESH-IMPLEMENTATION.md](docs/features/UI-REFRESH-IMPLEMENTATION.md) for the
+Medium-impact additive own-avatar API/schema and visual changes. Own-avatar
+mutation/access is common to both proposed reader choices; wider partner access
+and the nutrition/retention/asset questions below remain unanswered. No OPEN
+choice is recorded as resolved by elapsed time or a preselected option.
+
+The project leader explicitly requested changes to project requirements:
+
+- White background with pastel green, red and purple accents.
+- Social takes its layout direction from Instagram Home; Discover from
+  ShopeeFood; Planner from MyFitnessPal; Together and Memories from Locket
+  and Strava. These are design references, not new service integrations.
+- Profile must support an avatar.
+- Planner must display nutrition for the plan selected for a day.
+
+These requirements supersede earlier generic/warm-white layout guidance.
+The revised [DESIGN_SYSTEM.md](DESIGN_SYSTEM.md),
+[PRODUCT_SCOPE.md](PRODUCT_SCOPE.md) and
+[detailed refresh specification](docs/features/UI-REFRESH.md) define the target.
+This assignment updates documentation; the current UI, avatar and daily
+nutrition implementation are not thereby complete or runtime-verified.
+
+The detailed breakdown records implementation requirements and proposals;
+exact hex values remain proposed. Existing private Social visibility, Together
+rules and participant-only Memories remain binding. An Instagram-like layout
+does not resolve friends/follows, public sharing, moderation, likes or comments.
+
+Before implementing affected contracts, resolve the following with their owners:
+
+1. Avatar readers: owner-only initially, or also confirmed Together partners?
+   Recommendation: owner-only first; wider access requires an explicit policy.
+2. Nutrition data: reviewed source-backed per-serving records, with separately
+   labeled synthetic fixtures for demos. Exact providers, serving definitions,
+   optional nutrients and verification/update process need approval.
+3. Daily plans: recommendation is one private saved selected plan per user and
+   Asia/Taipei date, replaceable by its owner. Retention/history, any consumption
+   tracking and nutrition goals remain OPEN; goals are not needed for totals.
+4. Discover photographs: approved, licensed/local assets and their provenance;
+   API/schema/media ownership must be reviewed before adding dish images.
+
+Avatar, nutrition and saved-day API/schema designs require impact review before
+coding. No new endpoint, migration, dependency or cloud service is approved by
+an example or implied by these reference apps.
+
+### MVP implementation approvals — 2026-10-10
+
+Project leader approved directly in MVP-COMPLETION and follow-up answers:
+
+- Explicit synthetic DEMO catalog, separated/labeled; no verified campus claims.
+- Shared UI token/icon implementation within the agreed visual direction.
+- Together completes only after both participants confirm. No automatic expiry;
+  either participant may cancel before completion; one pending invitation per pair.
+- GPS: maximum 100m separation, each accuracy <=50m, server-received locations
+  no older than 120s. Mutual confirmation still required. Manual fallback remains
+  a distinct, unverified declaration of presence; GPS is not identity proof.
+- Recovery consumes a use only upon successful valid check-in completion; adds
+  one count; only credited events move the 72h deadline. Usage month is computed
+  in Asia/Taipei at server completion time. Two uses/month/pair; 48h grace.
+- Private own-post Social scope may ship while broader sharing/moderation stays OPEN.
+- Credentials are disposable local test-only; remove tracking/rotate locally;
+  no history rewriting or force push.
+
+These approvals supersede the corresponding OPEN entries below for this MVP.
+Memory shared editing/deletion and broad Social visibility remain OPEN.
 
 1. **Shared Memories ownership/editing:** shared editing vs individual contributions vs creator-only. Default suggestion: shared album, individual contributions.
 2. **Together GPS thresholds:** max distance, accuracy threshold, location freshness, and definition of manual fallback. Never claim GPS establishes real-world identity/colocation with certainty.

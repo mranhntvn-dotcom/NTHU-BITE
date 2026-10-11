@@ -34,7 +34,7 @@ def canteens(db: Session = Depends(get_db)):
 @router.get("/dishes", response_model=DishPage)
 def dishes(
     q: str = Query(default="", max_length=100),
-    canteen_id: int | None = Query(default=None, ge=1),
+    canteen_id: int | None = Query(default=None, ge=1, le=2**63 - 1),
     diet: Diet = "any",
     max_price_twd: int | None = Query(default=None, ge=1, le=3000),
     offset: int = Query(default=0, ge=0, le=100000),

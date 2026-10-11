@@ -1,0 +1,670 @@
+{
+  "id": "MVP-COMPLETION",
+  "action": "finish",
+  "started_at": "2026-10-10T15:22:30.590037+00:00",
+  "status": "verified",
+  "results": [
+    {
+      "cwd": "backend",
+      "argv": [
+        ".venv/Scripts/python.exe",
+        "-m",
+        "pytest",
+        "-q",
+        "-p",
+        "no:cacheprovider"
+      ],
+      "status": "passed",
+      "started_at": "2026-10-10T15:22:30.592727+00:00",
+      "exit_code": 0,
+      "output": "........................................................................ [ 67%]\n...................................                                      [100%]\n============================== warnings summary ===============================\n.venv\\Lib\\site-packages\\starlette\\testclient.py:37\n  D:\\NTHU-BITE\\backend\\.venv\\Lib\\site-packages\\starlette\\testclient.py:37: DeprecationWarning: The anyio.abc.BlockingPortal alias is deprecated, use anyio.from_thread.BlockingPortal instead.\n    _PortalFactoryType = typing.Callable[[], typing.ContextManager[anyio.abc.BlockingPortal]]\n\n-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html\n107 passed, 1 warning in 10.72s\n",
+      "finished_at": "2026-10-10T15:22:42.840981+00:00"
+    },
+    {
+      "cwd": "backend",
+      "argv": [
+        ".venv/Scripts/python.exe",
+        "-m",
+        "ruff",
+        "check",
+        "app",
+        "migrations",
+        "tests",
+        "../scripts/database_check.py",
+        "../scripts/startup_smoke.py",
+        "../scripts/create_test_account.py",
+        "../scripts/checkpoint.py",
+        "../scripts/web_smoke.py",
+        "../scripts/test_run_local.py",
+        "../scripts/test_test_account.py",
+        "../scripts/rotate_test_credentials.py"
+      ],
+      "status": "passed",
+      "started_at": "2026-10-10T15:22:42.842356+00:00",
+      "exit_code": 0,
+      "output": "All checks passed!\n",
+      "finished_at": "2026-10-10T15:22:42.958416+00:00"
+    },
+    {
+      "cwd": ".",
+      "argv": [
+        "backend/.venv/Scripts/python.exe",
+        "scripts/startup_smoke.py"
+      ],
+      "status": "passed",
+      "started_at": "2026-10-10T15:22:42.960409+00:00",
+      "exit_code": 0,
+      "output": "PASS: real FastAPI startup, auth, test-account create/reuse, SQLite catalog, planner, profile and revocation.\n",
+      "finished_at": "2026-10-10T15:22:45.582180+00:00"
+    },
+    {
+      "cwd": ".",
+      "argv": [
+        "backend/.venv/Scripts/python.exe",
+        "-m",
+        "unittest",
+        "discover",
+        "-s",
+        "scripts",
+        "-p",
+        "test_*.py"
+      ],
+      "status": "passed",
+      "started_at": "2026-10-10T15:22:45.583285+00:00",
+      "exit_code": 0,
+      "output": "TEST: D:\\NTHU-BITE\\backend\\.venv\\Scripts\\python.exe -c raise SystemExit(2): failed\nTEST: definitely-nonexistent-bite-command.exe: not_completed\nTEST: D:\\NTHU-BITE\\backend\\.venv\\Scripts\\python.exe -c print('ok'): passed\nTEST: in_progress saved. Implement the documented scope.\n........s............\n----------------------------------------------------------------------\nRan 21 tests in 7.394s\n\nOK (skipped=1)\n",
+      "finished_at": "2026-10-10T15:22:53.213720+00:00"
+    },
+    {
+      "cwd": "apps/client",
+      "argv": [
+        "npm.cmd",
+        "test"
+      ],
+      "status": "passed",
+      "started_at": "2026-10-10T15:22:53.214986+00:00",
+      "exit_code": 0,
+      "output": "\n> nthu-bite-client@0.1.0 test\n> node --test tests/*.test.mjs\n\n\u2714 protected fetch attaches bearer and encodes filters safely (5.3804ms)\n\u2714 login sends JSON credentials with no prior session header (0.8877ms)\n\u2714 missing token rejects before transport (0.6717ms)\n\u2714 expired session notifies with exactly the token used (0.7461ms)\n\u2714 API validation fields survive transport (0.7394ms)\n\u2714 logout handles empty 204 response (0.538ms)\n\u2714 network errors do not leak transport details (0.3859ms)\n\u2714 timeout cancels transport and returns actionable error (22.4856ms)\n\u2714 caller cancellation is distinct from timeout (15.6247ms)\n\u2714 malformed JSON and HTML errors are handled (1.0858ms)\n\u2714 API configuration requires HTTP or HTTPS (0.1787ms)\n\u2714 already cancelled requests do not invoke transport (0.3299ms)\n\u2714 real localhost HTTP round trip sends login JSON and authenticated filters (38.4921ms)\n\u2714 account forms accept valid credentials and registration boundaries (0.9116ms)\n\u2714 account forms explain invalid fields instead of silently disabling submit (0.3162ms)\n\u2714 normalization preserves password characters (0.6374ms)\n\u2714 safe field messages explain server rejection without reflecting submitted values (0.2855ms)\n\u2714 connection and HTTP errors give actionable distinct feedback (0.1508ms)\n\u2714 private images fetch binary using bearer headers and never token URLs (29.7248ms)\n\u2714 media expiry revokes the token used and preserves actionable error (0.7062ms)\n\u2714 manual confirmation omits coordinates and deletion handles 204 (0.9561ms)\n\u2714 persisted session contains token and expiry only, never profile/password (27.9555ms)\n\u2714 invalid, expired or extra-field sessions are rejected (0.2355ms)\n\u2714 expired restoration clears storage before any network access (0.4372ms)\n\u2714 valid restoration gets the profile from the API (0.6706ms)\n\u2714 network restoration failure preserves token and allows retry (1.2901ms)\n\u2714 server rejection clears revoked stored session (0.4941ms)\n\u2714 logout keeps session on network failure so revocation can be retried (0.9474ms)\n\u2714 stale restore cannot resurrect a session after logout/clear (3.4953ms)\n\u2714 storage failure leaves an explicit memory-only session (0.72ms)\n\u2714 local expiry clears auth state and saved token (0.4774ms)\n\u2714 stale logout response cannot clear a newly issued session (2.2703ms)\n\u2714 budget entry accepts boundaries and optional blank filter (1.0313ms)\n\u2714 budget entry rejects ambiguous or invalid currency text (0.7171ms)\n\u2139 tests 34\n\u2139 suites 0\n\u2139 pass 34\n\u2139 fail 0\n\u2139 cancelled 0\n\u2139 skipped 0\n\u2139 todo 0\n\u2139 duration_ms 254.0859\n",
+      "finished_at": "2026-10-10T15:22:53.893521+00:00"
+    },
+    {
+      "cwd": "apps/client",
+      "argv": [
+        "npm.cmd",
+        "run",
+        "typecheck"
+      ],
+      "status": "passed",
+      "started_at": "2026-10-10T15:22:53.895520+00:00",
+      "exit_code": 0,
+      "output": "\n> nthu-bite-client@0.1.0 typecheck\n> tsc --noEmit\n\n",
+      "finished_at": "2026-10-10T15:22:55.789703+00:00"
+    },
+    {
+      "cwd": "apps/client",
+      "argv": [
+        "npm.cmd",
+        "run",
+        "lint"
+      ],
+      "status": "passed",
+      "started_at": "2026-10-10T15:22:55.790926+00:00",
+      "exit_code": 0,
+      "output": "\n> nthu-bite-client@0.1.0 lint\n> eslint app src\n\n",
+      "finished_at": "2026-10-10T15:22:57.893120+00:00"
+    },
+    {
+      "cwd": "apps/client",
+      "argv": [
+        "npm.cmd",
+        "run",
+        "export:web"
+      ],
+      "status": "passed",
+      "started_at": "2026-10-10T15:22:57.894530+00:00",
+      "exit_code": 0,
+      "output": "\n> nthu-bite-client@0.1.0 export:web\n> expo export --platform web\n\nenv: load .env\nenv: export EXPO_PUBLIC_API_URL\nStarting Metro Bundler\n\nWeb node_modules\\expo-router\\entry.js \u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591  0.0% (0/1)\n| (node:11156) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.\n| (Use `node --trace-warnings ...` to show where the warning was created)\n| (node:11156) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.\n| (Use `node --trace-warnings ...` to show where the warning was created)\nWeb Bundled 888ms node_modules\\expo-router\\entry.js (806 modules)\n\n\u203a Assets (19):\nnode_modules\\@expo\\vector-icons\\build\\vendor\\react-native-vector-icons\\Fonts\\Ionicons.b4eb097d35f44ed943676fd56f6bdc51.ttf (390KB)\nnode_modules\\@react-navigation\\elements\\lib\\module\\assets\\back-icon-mask.0a328cd9c1afd0afe8e3b1ec5165b1b4.png (653B)\nnode_modules\\@react-navigation\\elements\\lib\\module\\assets\\back-icon.35ba0eaec5a4f5ed12ca16fabeae451d.png (207B)\nnode_modules\\@react-navigation\\elements\\lib\\module\\assets\\clear-icon.c94f6478e7ae0cdd9f15de1fcb9e5e55.png (4 variations | 425B)\nnode_modules\\@react-navigation\\elements\\lib\\module\\assets\\close-icon.808e1b1b9b53114ec2838071a7e6daa7.png (4 variations | 235B)\nnode_modules\\@react-navigation\\elements\\lib\\module\\assets\\search-icon.286d67d3f74808a60a78d3ebf1a5fb57.png (928B)\nnode_modules\\expo-router\\assets\\arrow_down.017bc6ba3fc25503e5eb5e53826d48a8.png (9.5KB)\nnode_modules\\expo-router\\assets\\error.d1ea1496f9057eb392d5bbf3732a61b7.png (469B)\nnode_modules\\expo-router\\assets\\file.19eeb73b9593a38f8e9f418337fc7d10.png (138B)\nnode_modules\\expo-router\\assets\\forward.d8b800c443b8972542883e0b9de2bdc6.png (188B)\nnode_modules\\expo-router\\assets\\pkg.ab19f4cbc543357183a20571f68380a3.png (364B)\nnode_modules\\expo-router\\assets\\sitemap.412dd9275b6b48ad28f5e3d81bb1f626.png (465B)\nnode_modules\\expo-router\\assets\\unmatched.20e71bdf79e3a97bf55fd9e164041578.png (4.8KB)\n\n\u203a web bundles (1):\n_expo/static/js/web/entry-053a2b2ba76122b56109ed2b4277d53f.js (1.2MB)\n\n\u203a Files (2):\nindex.html (1.2KB)\nmetadata.json (49B)\n\nExported: dist\n",
+      "finished_at": "2026-10-10T15:23:04.367881+00:00"
+    },
+    {
+      "cwd": ".",
+      "argv": [
+        "backend/.venv/Scripts/python.exe",
+        "scripts/export_openapi.py"
+      ],
+      "status": "passed",
+      "started_at": "2026-10-10T15:23:04.369158+00:00",
+      "exit_code": 0,
+      "output": "Exported docs/openapi.json. Review against apps/client/src/api/types.ts.\n",
+      "finished_at": "2026-10-10T15:23:05.213144+00:00"
+    },
+    {
+      "cwd": ".",
+      "argv": [
+        "backend/.venv/Scripts/python.exe",
+        "scripts/database_check.py"
+      ],
+      "status": "passed",
+      "started_at": "2026-10-10T15:23:05.214930+00:00",
+      "exit_code": 0,
+      "output": "PASS: persisted SQLite revision 0003, integrity and foreign keys; row counts: {'users': 3, 'auth_sessions': 4, 'canteens': 2, 'dishes': 8, 'posts': 0, 'together_sessions': 0, 'memories': 0, 'streak_events': 0}\n",
+      "finished_at": "2026-10-10T15:23:05.290052+00:00"
+    },
+    {
+      "cwd": "apps/client",
+      "argv": [
+        "node",
+        "e2e/export-test.mjs"
+      ],
+      "status": "passed",
+      "started_at": "2026-10-10T15:23:05.291580+00:00",
+      "exit_code": 0,
+      "output": "Starting Metro Bundler\n\nWeb node_modules\\expo-router\\entry.js \u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591  0.0% (0/1)\nWeb Bundled 428ms node_modules\\expo-router\\entry.js (677 modules)\n\n\u203a Assets (19):\nnode_modules\\@expo\\vector-icons\\build\\vendor\\react-native-vector-icons\\Fonts\\Ionicons.b4eb097d35f44ed943676fd56f6bdc51.ttf (390KB)\nnode_modules\\@react-navigation\\elements\\lib\\module\\assets\\back-icon-mask.0a328cd9c1afd0afe8e3b1ec5165b1b4.png (653B)\nnode_modules\\@react-navigation\\elements\\lib\\module\\assets\\back-icon.35ba0eaec5a4f5ed12ca16fabeae451d.png (207B)\nnode_modules\\@react-navigation\\elements\\lib\\module\\assets\\clear-icon.c94f6478e7ae0cdd9f15de1fcb9e5e55.png (4 variations | 425B)\nnode_modules\\@react-navigation\\elements\\lib\\module\\assets\\close-icon.808e1b1b9b53114ec2838071a7e6daa7.png (4 variations | 235B)\nnode_modules\\@react-navigation\\elements\\lib\\module\\assets\\search-icon.286d67d3f74808a60a78d3ebf1a5fb57.png (928B)\nnode_modules\\expo-router\\assets\\arrow_down.017bc6ba3fc25503e5eb5e53826d48a8.png (9.5KB)\nnode_modules\\expo-router\\assets\\error.d1ea1496f9057eb392d5bbf3732a61b7.png (469B)\nnode_modules\\expo-router\\assets\\file.19eeb73b9593a38f8e9f418337fc7d10.png (138B)\nnode_modules\\expo-router\\assets\\forward.d8b800c443b8972542883e0b9de2bdc6.png (188B)\nnode_modules\\expo-router\\assets\\pkg.ab19f4cbc543357183a20571f68380a3.png (364B)\nnode_modules\\expo-router\\assets\\sitemap.412dd9275b6b48ad28f5e3d81bb1f626.png (465B)\nnode_modules\\expo-router\\assets\\unmatched.20e71bdf79e3a97bf55fd9e164041578.png (4.8KB)\n\n\u203a web bundles (1):\n_expo/static/js/web/entry-053a2b2ba76122b56109ed2b4277d53f.js (1.2MB)\n\n\u203a Files (2):\nindex.html (1.2KB)\nmetadata.json (49B)\n\nExported: artifacts/web\n",
+      "finished_at": "2026-10-10T15:23:11.071751+00:00"
+    }
+  ],
+  "history": [
+    {
+      "id": "MVP-COMPLETION",
+      "action": "start",
+      "started_at": "2026-10-10T14:48:50.787397+00:00",
+      "status": "in_progress",
+      "results": []
+    },
+    {
+      "id": "MVP-COMPLETION",
+      "action": "finish",
+      "started_at": "2026-10-10T15:16:12.680044+00:00",
+      "status": "unverified",
+      "results": [
+        {
+          "cwd": "backend",
+          "argv": [
+            ".venv/Scripts/python.exe",
+            "-m",
+            "pytest",
+            "-q",
+            "-p",
+            "no:cacheprovider"
+          ],
+          "status": "passed",
+          "started_at": "2026-10-10T15:16:12.682674+00:00",
+          "exit_code": 0,
+          "output": "........................................................................ [ 68%]\n.................................                                        [100%]\n============================== warnings summary ===============================\n.venv\\Lib\\site-packages\\starlette\\testclient.py:37\n  D:\\NTHU-BITE\\backend\\.venv\\Lib\\site-packages\\starlette\\testclient.py:37: DeprecationWarning: The anyio.abc.BlockingPortal alias is deprecated, use anyio.from_thread.BlockingPortal instead.\n    _PortalFactoryType = typing.Callable[[], typing.ContextManager[anyio.abc.BlockingPortal]]\n\n-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html\n105 passed, 1 warning in 10.91s\n",
+          "finished_at": "2026-10-10T15:16:25.347678+00:00"
+        },
+        {
+          "cwd": "backend",
+          "argv": [
+            ".venv/Scripts/python.exe",
+            "-m",
+            "ruff",
+            "check",
+            "app",
+            "migrations",
+            "tests",
+            "../scripts"
+          ],
+          "status": "failed",
+          "started_at": "2026-10-10T15:16:25.348904+00:00",
+          "exit_code": 1,
+          "output": "D:\\NTHU-BITE\\scripts\\database_check.py:22:101: E501 Line too long (136 > 100)\n   |\n20 | \u2026\n21 | \u2026OM {table}\").fetchone()[0]\n22 | \u2026, \"canteens\", \"dishes\", \"posts\", \"together_sessions\", \"memories\", \"streak_events\")\n   |                                                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ E501\n23 | \u2026\n24 | \u2026 error:\n   |\n\nD:\\NTHU-BITE\\scripts\\startup_smoke.py:25:5: I001 [*] Import block is un-sorted or un-formatted\n   |\n23 |           return 2\n24 |       sys.path.insert(0, str(ROOT / \"backend\"))\n25 | /     from app.modules.food.import_catalog import import_catalog\n26 | |     from alembic import command\n27 | |     from alembic.config import Config\n28 | |     from create_test_account import provision_test_account\n29 | |     import uvicorn\n30 | |     from sqlalchemy.orm import sessionmaker\n31 | |     from app.core.database import build_engine, get_db\n32 | |     from app.main import create_app\n   | |___________________________________^ I001\n33 |\n34 |       cache = ROOT / \".cache\"\n   |\n   = help: Organize imports\n\nD:\\NTHU-BITE\\scripts\\startup_smoke.py:117:101: E501 Line too long (117 > 100)\n    |\n115 |                     \"email\": test_credentials[\"email\"], \"password\": test_credentials[\"password\"],\n116 |                 })\n117 |                 assert request(\"GET\", \"/auth/me\", token=test_session[\"access_token\"])[\"id\"] == provisioned[\"user_id\"]\n    |                                                                                                     ^^^^^^^^^^^^^^^^^ E501\n118 |                 request(\"POST\", \"/auth/logout\", token=test_session[\"access_token\"], expected=204)\n119 |                 credentials = {\"email\": \"smoke@example.com\", \"password\": \"synthetic-smoke-password\"}\n    |\n\nD:\\NTHU-BITE\\scripts\\startup_smoke.py:150:101: E501 Line too long (134 > 100)\n    |\n148 |                     \"POST\", \"/auth/logout\", token=registered[\"access_token\"], expected=204,\n149 |                 )\n150 |                 print(\"PASS: real FastAPI startup, auth, test-account create/reuse, SQLite catalog, planner, profile and revocation.\")\n    |                                                                                                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ E501\n151 |                 return 0\n152 |             except (OSError, AssertionError, RuntimeError) as error:\n    |\n\nD:\\NTHU-BITE\\scripts\\test_run_local.py:32:101: E501 Line too long (112 > 100)\n   |\n30 |         result = subprocess.run([str(python), \"-c\",\n31 |             \"import importlib.util,json; print(json.dumps([n for n in \"\n32 |             \"['fastapi','uvicorn','sqlalchemy','alembic','argon2','pydantic_settings','email_validator','PIL'] \"\n   |                                                                                                     ^^^^^^^^^^^^ E501\n33 |             \"if importlib.util.find_spec(n) is None]))\"],\n34 |             capture_output=True, text=True, timeout=5, check=True)\n   |\n\nD:\\NTHU-BITE\\scripts\\test_run_local.py:55:101: E501 Line too long (103 > 100)\n   |\n53 |     def test_missing_dependencies_fail_before_startup_or_configuration_write(self):\n54 |         if not self.missing_backend():\n55 |             self.skipTest(\"Backend dependencies installed; live startup belongs to integration tests.\")\n   |                                                                                                     ^^^ E501\n56 |         before = self.mutable_snapshot()\n57 |         result = self.run_launcher()\n   |\n\nD:\\NTHU-BITE\\scripts\\test_test_account.py:2:1: I001 [*] Import block is un-sorted or un-formatted\n   |\n 1 |   \"\"\"Local HTTP behavior tests; this fake API does not verify FastAPI or Argon2.\"\"\"\n 2 | / import contextlib\n 3 | | import io\n 4 | | import json\n 5 | | import tempfile\n 6 | | import threading\n 7 | | import unittest\n 8 | | from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer\n 9 | | from pathlib import Path\n10 | |\n11 | | from create_test_account import (\n12 | |     TEST_EMAIL, ProvisionError, main, provision_test_account, saved_credentials,\n13 | | )\n   | |_^ I001\n   |\n   = help: Organize imports\n\nD:\\NTHU-BITE\\scripts\\verify_local.py:27:101: E501 Line too long (102 > 100)\n   |\n25 |         checks.append((ROOT, [sys.executable, \"-m\", \"unittest\", \"discover\",\n26 |                               \"-s\", \"scripts\", \"-p\", name, \"-v\"]))\n27 |     for name in (\"test_schema.py\", \"test_rate_limit.py\", \"test_planner.py\", \"test_import_catalog.py\"):\n   |                                                                                                     ^^ E501\n28 |         checks.append((ROOT / \"backend\", [\n29 |             sys.executable, \"-m\", \"unittest\", \"discover\", \"-s\", \"tests\", \"-p\", name, \"-v\",\n   |\n\nFound 8 errors.\n[*] 2 fixable with the `--fix` option.\n",
+          "finished_at": "2026-10-10T15:16:25.462067+00:00"
+        },
+        {
+          "cwd": ".",
+          "argv": [
+            "backend/.venv/Scripts/python.exe",
+            "scripts/startup_smoke.py"
+          ],
+          "status": "passed",
+          "started_at": "2026-10-10T15:16:25.463205+00:00",
+          "exit_code": 0,
+          "output": "PASS: real FastAPI startup, auth, test-account create/reuse, SQLite catalog, planner, profile and revocation.\n",
+          "finished_at": "2026-10-10T15:16:28.132163+00:00"
+        },
+        {
+          "cwd": ".",
+          "argv": [
+            "backend/.venv/Scripts/python.exe",
+            "-m",
+            "unittest",
+            "discover",
+            "-s",
+            "scripts",
+            "-p",
+            "test_*.py"
+          ],
+          "status": "passed",
+          "started_at": "2026-10-10T15:16:28.133233+00:00",
+          "exit_code": 0,
+          "output": "TEST: D:\\NTHU-BITE\\backend\\.venv\\Scripts\\python.exe -c raise SystemExit(2): failed\nTEST: definitely-nonexistent-bite-command.exe: not_completed\nTEST: D:\\NTHU-BITE\\backend\\.venv\\Scripts\\python.exe -c print('ok'): passed\nTEST: in_progress saved. Implement the documented scope.\n........s............\n----------------------------------------------------------------------\nRan 21 tests in 7.503s\n\nOK (skipped=1)\n",
+          "finished_at": "2026-10-10T15:16:35.917630+00:00"
+        },
+        {
+          "cwd": "apps/client",
+          "argv": [
+            "npm.cmd",
+            "test"
+          ],
+          "status": "passed",
+          "started_at": "2026-10-10T15:16:35.918672+00:00",
+          "exit_code": 0,
+          "output": "\n> nthu-bite-client@0.1.0 test\n> node --test tests/*.test.mjs\n\n\u2714 protected fetch attaches bearer and encodes filters safely (6.1702ms)\n\u2714 login sends JSON credentials with no prior session header (0.9234ms)\n\u2714 missing token rejects before transport (0.8651ms)\n\u2714 expired session notifies with exactly the token used (1.0221ms)\n\u2714 API validation fields survive transport (0.795ms)\n\u2714 logout handles empty 204 response (0.4135ms)\n\u2714 network errors do not leak transport details (0.354ms)\n\u2714 timeout cancels transport and returns actionable error (14.0887ms)\n\u2714 caller cancellation is distinct from timeout (15.9188ms)\n\u2714 malformed JSON and HTML errors are handled (1.1026ms)\n\u2714 API configuration requires HTTP or HTTPS (0.1826ms)\n\u2714 already cancelled requests do not invoke transport (0.2613ms)\n\u2714 real localhost HTTP round trip sends login JSON and authenticated filters (43.0117ms)\n\u2714 account forms accept valid credentials and registration boundaries (1.294ms)\n\u2714 account forms explain invalid fields instead of silently disabling submit (0.473ms)\n\u2714 normalization preserves password characters (1.0249ms)\n\u2714 safe field messages explain server rejection without reflecting submitted values (0.4361ms)\n\u2714 connection and HTTP errors give actionable distinct feedback (0.2372ms)\n\u2714 private images fetch binary using bearer headers and never token URLs (32.3845ms)\n\u2714 media expiry revokes the token used and preserves actionable error (0.8095ms)\n\u2714 manual confirmation omits coordinates and deletion handles 204 (1.1049ms)\n\u2714 persisted session contains token and expiry only, never profile/password (27.6792ms)\n\u2714 invalid, expired or extra-field sessions are rejected (0.2325ms)\n\u2714 expired restoration clears storage before any network access (0.5787ms)\n\u2714 valid restoration gets the profile from the API (0.7749ms)\n\u2714 network restoration failure preserves token and allows retry (0.6311ms)\n\u2714 server rejection clears revoked stored session (1.3989ms)\n\u2714 logout keeps session on network failure so revocation can be retried (0.9819ms)\n\u2714 stale restore cannot resurrect a session after logout/clear (5.6634ms)\n\u2714 storage failure leaves an explicit memory-only session (0.879ms)\n\u2714 local expiry clears auth state and saved token (0.6429ms)\n\u2714 stale logout response cannot clear a newly issued session (3.4369ms)\n\u2714 budget entry accepts boundaries and optional blank filter (1.1966ms)\n\u2714 budget entry rejects ambiguous or invalid currency text (0.744ms)\n\u2139 tests 34\n\u2139 suites 0\n\u2139 pass 34\n\u2139 fail 0\n\u2139 cancelled 0\n\u2139 skipped 0\n\u2139 todo 0\n\u2139 duration_ms 251.9229\n",
+          "finished_at": "2026-10-10T15:16:36.621158+00:00"
+        },
+        {
+          "cwd": "apps/client",
+          "argv": [
+            "npm.cmd",
+            "run",
+            "typecheck"
+          ],
+          "status": "passed",
+          "started_at": "2026-10-10T15:16:36.622313+00:00",
+          "exit_code": 0,
+          "output": "\n> nthu-bite-client@0.1.0 typecheck\n> tsc --noEmit\n\n",
+          "finished_at": "2026-10-10T15:16:38.594199+00:00"
+        },
+        {
+          "cwd": "apps/client",
+          "argv": [
+            "npm.cmd",
+            "run",
+            "lint"
+          ],
+          "status": "passed",
+          "started_at": "2026-10-10T15:16:38.595312+00:00",
+          "exit_code": 0,
+          "output": "\n> nthu-bite-client@0.1.0 lint\n> eslint app src\n\n",
+          "finished_at": "2026-10-10T15:16:41.107248+00:00"
+        },
+        {
+          "cwd": "apps/client",
+          "argv": [
+            "npm.cmd",
+            "run",
+            "export:web"
+          ],
+          "status": "passed",
+          "started_at": "2026-10-10T15:16:41.108643+00:00",
+          "exit_code": 0,
+          "output": "\n> nthu-bite-client@0.1.0 export:web\n> expo export --platform web\n\nenv: load .env\nenv: export EXPO_PUBLIC_API_URL\nStarting Metro Bundler\n\nWeb node_modules\\expo-router\\entry.js \u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591  0.0% (0/1)\n| (node:22328) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.\n| (Use `node --trace-warnings ...` to show where the warning was created)\nWeb Bundled 877ms node_modules\\expo-router\\entry.js (805 modules)\n\n\u203a Assets (19):\nnode_modules\\@expo\\vector-icons\\build\\vendor\\react-native-vector-icons\\Fonts\\Ionicons.b4eb097d35f44ed943676fd56f6bdc51.ttf (390KB)\nnode_modules\\@react-navigation\\elements\\lib\\module\\assets\\back-icon-mask.0a328cd9c1afd0afe8e3b1ec5165b1b4.png (653B)\nnode_modules\\@react-navigation\\elements\\lib\\module\\assets\\back-icon.35ba0eaec5a4f5ed12ca16fabeae451d.png (207B)\nnode_modules\\@react-navigation\\elements\\lib\\module\\assets\\clear-icon.c94f6478e7ae0cdd9f15de1fcb9e5e55.png (4 variations | 425B)\nnode_modules\\@react-navigation\\elements\\lib\\module\\assets\\close-icon.808e1b1b9b53114ec2838071a7e6daa7.png (4 variations | 235B)\nnode_modules\\@react-navigation\\elements\\lib\\module\\assets\\search-icon.286d67d3f74808a60a78d3ebf1a5fb57.png (928B)\nnode_modules\\expo-router\\assets\\arrow_down.017bc6ba3fc25503e5eb5e53826d48a8.png (9.5KB)\nnode_modules\\expo-router\\assets\\error.d1ea1496f9057eb392d5bbf3732a61b7.png (469B)\nnode_modules\\expo-router\\assets\\file.19eeb73b9593a38f8e9f418337fc7d10.png (138B)\nnode_modules\\expo-router\\assets\\forward.d8b800c443b8972542883e0b9de2bdc6.png (188B)\nnode_modules\\expo-router\\assets\\pkg.ab19f4cbc543357183a20571f68380a3.png (364B)\nnode_modules\\expo-router\\assets\\sitemap.412dd9275b6b48ad28f5e3d81bb1f626.png (465B)\nnode_modules\\expo-router\\assets\\unmatched.20e71bdf79e3a97bf55fd9e164041578.png (4.8KB)\n\n\u203a web bundles (1):\n_expo/static/js/web/entry-2560b03970128ccb0b8cfc398f413371.js (1.2MB)\n\n\u203a Files (2):\nindex.html (1.2KB)\nmetadata.json (49B)\n\nExported: dist\n",
+          "finished_at": "2026-10-10T15:16:47.827636+00:00"
+        },
+        {
+          "cwd": ".",
+          "argv": [
+            "backend/.venv/Scripts/python.exe",
+            "scripts/export_openapi.py"
+          ],
+          "status": "passed",
+          "started_at": "2026-10-10T15:16:47.828789+00:00",
+          "exit_code": 0,
+          "output": "Exported docs/openapi.json. Review against apps/client/src/api/types.ts.\n",
+          "finished_at": "2026-10-10T15:16:48.706293+00:00"
+        },
+        {
+          "cwd": ".",
+          "argv": [
+            "backend/.venv/Scripts/python.exe",
+            "scripts/database_check.py"
+          ],
+          "status": "passed",
+          "started_at": "2026-10-10T15:16:48.707770+00:00",
+          "exit_code": 0,
+          "output": "PASS: persisted SQLite revision 0003, integrity and foreign keys; row counts: {'users': 3, 'auth_sessions': 4, 'canteens': 2, 'dishes': 8, 'posts': 0, 'together_sessions': 0, 'memories': 0, 'streak_events': 0}\n",
+          "finished_at": "2026-10-10T15:16:48.777721+00:00"
+        },
+        {
+          "cwd": "apps/client",
+          "argv": [
+            "node",
+            "e2e/export-test.mjs"
+          ],
+          "status": "passed",
+          "started_at": "2026-10-10T15:16:48.778797+00:00",
+          "exit_code": 0,
+          "output": "Starting Metro Bundler\n\nWeb node_modules\\expo-router\\entry.js \u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591  0.0% (0/1)\nWeb Bundled 383ms node_modules\\expo-router\\entry.js (733 modules)\n\n\u203a Assets (19):\nnode_modules\\@expo\\vector-icons\\build\\vendor\\react-native-vector-icons\\Fonts\\Ionicons.b4eb097d35f44ed943676fd56f6bdc51.ttf (390KB)\nnode_modules\\@react-navigation\\elements\\lib\\module\\assets\\back-icon-mask.0a328cd9c1afd0afe8e3b1ec5165b1b4.png (653B)\nnode_modules\\@react-navigation\\elements\\lib\\module\\assets\\back-icon.35ba0eaec5a4f5ed12ca16fabeae451d.png (207B)\nnode_modules\\@react-navigation\\elements\\lib\\module\\assets\\clear-icon.c94f6478e7ae0cdd9f15de1fcb9e5e55.png (4 variations | 425B)\nnode_modules\\@react-navigation\\elements\\lib\\module\\assets\\close-icon.808e1b1b9b53114ec2838071a7e6daa7.png (4 variations | 235B)\nnode_modules\\@react-navigation\\elements\\lib\\module\\assets\\search-icon.286d67d3f74808a60a78d3ebf1a5fb57.png (928B)\nnode_modules\\expo-router\\assets\\arrow_down.017bc6ba3fc25503e5eb5e53826d48a8.png (9.5KB)\nnode_modules\\expo-router\\assets\\error.d1ea1496f9057eb392d5bbf3732a61b7.png (469B)\nnode_modules\\expo-router\\assets\\file.19eeb73b9593a38f8e9f418337fc7d10.png (138B)\nnode_modules\\expo-router\\assets\\forward.d8b800c443b8972542883e0b9de2bdc6.png (188B)\nnode_modules\\expo-router\\assets\\pkg.ab19f4cbc543357183a20571f68380a3.png (364B)\nnode_modules\\expo-router\\assets\\sitemap.412dd9275b6b48ad28f5e3d81bb1f626.png (465B)\nnode_modules\\expo-router\\assets\\unmatched.20e71bdf79e3a97bf55fd9e164041578.png (4.8KB)\n\n\u203a web bundles (1):\n_expo/static/js/web/entry-2560b03970128ccb0b8cfc398f413371.js (1.2MB)\n\n\u203a Files (2):\nindex.html (1.2KB)\nmetadata.json (49B)\n\nExported: artifacts/web\n",
+          "finished_at": "2026-10-10T15:16:54.523668+00:00"
+        }
+      ],
+      "finished_at": "2026-10-10T15:16:54.525314+00:00"
+    },
+    {
+      "id": "MVP-COMPLETION",
+      "action": "finish",
+      "started_at": "2026-10-10T15:18:40.753542+00:00",
+      "status": "unverified",
+      "results": [
+        {
+          "cwd": "backend",
+          "argv": [
+            ".venv/Scripts/python.exe",
+            "-m",
+            "pytest",
+            "-q",
+            "-p",
+            "no:cacheprovider"
+          ],
+          "status": "passed",
+          "started_at": "2026-10-10T15:18:40.756026+00:00",
+          "exit_code": 0,
+          "output": "........................................................................ [ 67%]\n...................................                                      [100%]\n============================== warnings summary ===============================\n.venv\\Lib\\site-packages\\starlette\\testclient.py:37\n  D:\\NTHU-BITE\\backend\\.venv\\Lib\\site-packages\\starlette\\testclient.py:37: DeprecationWarning: The anyio.abc.BlockingPortal alias is deprecated, use anyio.from_thread.BlockingPortal instead.\n    _PortalFactoryType = typing.Callable[[], typing.ContextManager[anyio.abc.BlockingPortal]]\n\n-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html\n107 passed, 1 warning in 10.75s\n",
+          "finished_at": "2026-10-10T15:18:52.975876+00:00"
+        },
+        {
+          "cwd": "backend",
+          "argv": [
+            ".venv/Scripts/python.exe",
+            "-m",
+            "ruff",
+            "check",
+            "app",
+            "migrations",
+            "tests",
+            "../scripts/database_check.py",
+            "../scripts/startup_smoke.py",
+            "../scripts/create_test_account.py",
+            "../scripts/checkpoint.py",
+            "../scripts/web_smoke.py",
+            "../scripts/test_run_local.py",
+            "../scripts/test_test_account.py",
+            "../scripts/rotate_test_credentials.py"
+          ],
+          "status": "failed",
+          "started_at": "2026-10-10T15:18:52.977028+00:00",
+          "exit_code": 1,
+          "output": "D:\\NTHU-BITE\\scripts\\startup_smoke.py:25:5: I001 [*] Import block is un-sorted or un-formatted\n   |\n23 |           return 2\n24 |       sys.path.insert(0, str(ROOT / \"backend\"))\n25 | /     import uvicorn\n26 | |     from alembic import command\n27 | |     from alembic.config import Config\n28 | |     from app.core.database import build_engine, get_db\n29 | |     from app.main import create_app\n30 | |     from app.modules.food.import_catalog import import_catalog\n31 | |     from create_test_account import provision_test_account\n32 | |     from sqlalchemy.orm import sessionmaker\n   | |___________________________________________^ I001\n33 |\n34 |       cache = ROOT / \".cache\"\n   |\n   = help: Organize imports\n\nFound 1 error.\n[*] 1 fixable with the `--fix` option.\n",
+          "finished_at": "2026-10-10T15:18:53.085625+00:00"
+        },
+        {
+          "cwd": ".",
+          "argv": [
+            "backend/.venv/Scripts/python.exe",
+            "scripts/startup_smoke.py"
+          ],
+          "status": "passed",
+          "started_at": "2026-10-10T15:18:53.087238+00:00",
+          "exit_code": 0,
+          "output": "PASS: real FastAPI startup, auth, test-account create/reuse, SQLite catalog, planner, profile and revocation.\n",
+          "finished_at": "2026-10-10T15:18:55.610262+00:00"
+        },
+        {
+          "cwd": ".",
+          "argv": [
+            "backend/.venv/Scripts/python.exe",
+            "-m",
+            "unittest",
+            "discover",
+            "-s",
+            "scripts",
+            "-p",
+            "test_*.py"
+          ],
+          "status": "passed",
+          "started_at": "2026-10-10T15:18:55.611900+00:00",
+          "exit_code": 0,
+          "output": "TEST: D:\\NTHU-BITE\\backend\\.venv\\Scripts\\python.exe -c raise SystemExit(2): failed\nTEST: definitely-nonexistent-bite-command.exe: not_completed\nTEST: D:\\NTHU-BITE\\backend\\.venv\\Scripts\\python.exe -c print('ok'): passed\nTEST: in_progress saved. Implement the documented scope.\n........s............\n----------------------------------------------------------------------\nRan 21 tests in 7.249s\n\nOK (skipped=1)\n",
+          "finished_at": "2026-10-10T15:19:03.109527+00:00"
+        },
+        {
+          "cwd": "apps/client",
+          "argv": [
+            "npm.cmd",
+            "test"
+          ],
+          "status": "passed",
+          "started_at": "2026-10-10T15:19:03.110566+00:00",
+          "exit_code": 0,
+          "output": "\n> nthu-bite-client@0.1.0 test\n> node --test tests/*.test.mjs\n\n\u2714 protected fetch attaches bearer and encodes filters safely (5.1215ms)\n\u2714 login sends JSON credentials with no prior session header (0.7085ms)\n\u2714 missing token rejects before transport (0.7655ms)\n\u2714 expired session notifies with exactly the token used (0.5847ms)\n\u2714 API validation fields survive transport (0.5537ms)\n\u2714 logout handles empty 204 response (0.2689ms)\n\u2714 network errors do not leak transport details (0.2315ms)\n\u2714 timeout cancels transport and returns actionable error (24.795ms)\n\u2714 caller cancellation is distinct from timeout (14.9919ms)\n\u2714 malformed JSON and HTML errors are handled (1.1074ms)\n\u2714 API configuration requires HTTP or HTTPS (0.1999ms)\n\u2714 already cancelled requests do not invoke transport (0.2139ms)\n\u2714 real localhost HTTP round trip sends login JSON and authenticated filters (37.6256ms)\n\u2714 account forms accept valid credentials and registration boundaries (0.9134ms)\n\u2714 account forms explain invalid fields instead of silently disabling submit (0.2862ms)\n\u2714 normalization preserves password characters (0.6458ms)\n\u2714 safe field messages explain server rejection without reflecting submitted values (0.2401ms)\n\u2714 connection and HTTP errors give actionable distinct feedback (0.1223ms)\n\u2714 private images fetch binary using bearer headers and never token URLs (28.4685ms)\n\u2714 media expiry revokes the token used and preserves actionable error (0.9901ms)\n\u2714 manual confirmation omits coordinates and deletion handles 204 (1.3817ms)\n\u2714 persisted session contains token and expiry only, never profile/password (25.8367ms)\n\u2714 invalid, expired or extra-field sessions are rejected (0.2447ms)\n\u2714 expired restoration clears storage before any network access (0.3509ms)\n\u2714 valid restoration gets the profile from the API (0.616ms)\n\u2714 network restoration failure preserves token and allows retry (0.5972ms)\n\u2714 server rejection clears revoked stored session (1.208ms)\n\u2714 logout keeps session on network failure so revocation can be retried (1.1076ms)\n\u2714 stale restore cannot resurrect a session after logout/clear (3.3805ms)\n\u2714 storage failure leaves an explicit memory-only session (0.6522ms)\n\u2714 local expiry clears auth state and saved token (0.4269ms)\n\u2714 stale logout response cannot clear a newly issued session (2.282ms)\n\u2714 budget entry accepts boundaries and optional blank filter (0.8125ms)\n\u2714 budget entry rejects ambiguous or invalid currency text (0.4964ms)\n\u2139 tests 34\n\u2139 suites 0\n\u2139 pass 34\n\u2139 fail 0\n\u2139 cancelled 0\n\u2139 skipped 0\n\u2139 todo 0\n\u2139 duration_ms 260.2456\n",
+          "finished_at": "2026-10-10T15:19:03.794451+00:00"
+        },
+        {
+          "cwd": "apps/client",
+          "argv": [
+            "npm.cmd",
+            "run",
+            "typecheck"
+          ],
+          "status": "passed",
+          "started_at": "2026-10-10T15:19:03.795754+00:00",
+          "exit_code": 0,
+          "output": "\n> nthu-bite-client@0.1.0 typecheck\n> tsc --noEmit\n\n",
+          "finished_at": "2026-10-10T15:19:05.613746+00:00"
+        },
+        {
+          "cwd": "apps/client",
+          "argv": [
+            "npm.cmd",
+            "run",
+            "lint"
+          ],
+          "status": "passed",
+          "started_at": "2026-10-10T15:19:05.615389+00:00",
+          "exit_code": 0,
+          "output": "\n> nthu-bite-client@0.1.0 lint\n> eslint app src\n\n",
+          "finished_at": "2026-10-10T15:19:07.739813+00:00"
+        },
+        {
+          "cwd": "apps/client",
+          "argv": [
+            "npm.cmd",
+            "run",
+            "export:web"
+          ],
+          "status": "passed",
+          "started_at": "2026-10-10T15:19:07.741071+00:00",
+          "exit_code": 0,
+          "output": "\n> nthu-bite-client@0.1.0 export:web\n> expo export --platform web\n\nenv: load .env\nenv: export EXPO_PUBLIC_API_URL\nStarting Metro Bundler\n\nWeb node_modules\\expo-router\\entry.js \u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591  0.0% (0/1)\nWeb Bundled 414ms node_modules\\expo-router\\entry.js (805 modules)\n\n\u203a Assets (19):\nnode_modules\\@expo\\vector-icons\\build\\vendor\\react-native-vector-icons\\Fonts\\Ionicons.b4eb097d35f44ed943676fd56f6bdc51.ttf (390KB)\nnode_modules\\@react-navigation\\elements\\lib\\module\\assets\\back-icon-mask.0a328cd9c1afd0afe8e3b1ec5165b1b4.png (653B)\nnode_modules\\@react-navigation\\elements\\lib\\module\\assets\\back-icon.35ba0eaec5a4f5ed12ca16fabeae451d.png (207B)\nnode_modules\\@react-navigation\\elements\\lib\\module\\assets\\clear-icon.c94f6478e7ae0cdd9f15de1fcb9e5e55.png (4 variations | 425B)\nnode_modules\\@react-navigation\\elements\\lib\\module\\assets\\close-icon.808e1b1b9b53114ec2838071a7e6daa7.png (4 variations | 235B)\nnode_modules\\@react-navigation\\elements\\lib\\module\\assets\\search-icon.286d67d3f74808a60a78d3ebf1a5fb57.png (928B)\nnode_modules\\expo-router\\assets\\arrow_down.017bc6ba3fc25503e5eb5e53826d48a8.png (9.5KB)\nnode_modules\\expo-router\\assets\\error.d1ea1496f9057eb392d5bbf3732a61b7.png (469B)\nnode_modules\\expo-router\\assets\\file.19eeb73b9593a38f8e9f418337fc7d10.png (138B)\nnode_modules\\expo-router\\assets\\forward.d8b800c443b8972542883e0b9de2bdc6.png (188B)\nnode_modules\\expo-router\\assets\\pkg.ab19f4cbc543357183a20571f68380a3.png (364B)\nnode_modules\\expo-router\\assets\\sitemap.412dd9275b6b48ad28f5e3d81bb1f626.png (465B)\nnode_modules\\expo-router\\assets\\unmatched.20e71bdf79e3a97bf55fd9e164041578.png (4.8KB)\n\n\u203a web bundles (1):\n_expo/static/js/web/entry-2560b03970128ccb0b8cfc398f413371.js (1.2MB)\n\n\u203a Files (2):\nindex.html (1.2KB)\nmetadata.json (49B)\n\nExported: dist\n",
+          "finished_at": "2026-10-10T15:19:13.832997+00:00"
+        },
+        {
+          "cwd": ".",
+          "argv": [
+            "backend/.venv/Scripts/python.exe",
+            "scripts/export_openapi.py"
+          ],
+          "status": "passed",
+          "started_at": "2026-10-10T15:19:13.834922+00:00",
+          "exit_code": 0,
+          "output": "Exported docs/openapi.json. Review against apps/client/src/api/types.ts.\n",
+          "finished_at": "2026-10-10T15:19:14.707241+00:00"
+        },
+        {
+          "cwd": ".",
+          "argv": [
+            "backend/.venv/Scripts/python.exe",
+            "scripts/database_check.py"
+          ],
+          "status": "passed",
+          "started_at": "2026-10-10T15:19:14.708561+00:00",
+          "exit_code": 0,
+          "output": "PASS: persisted SQLite revision 0003, integrity and foreign keys; row counts: {'users': 3, 'auth_sessions': 4, 'canteens': 2, 'dishes': 8, 'posts': 0, 'together_sessions': 0, 'memories': 0, 'streak_events': 0}\n",
+          "finished_at": "2026-10-10T15:19:14.783339+00:00"
+        },
+        {
+          "cwd": "apps/client",
+          "argv": [
+            "node",
+            "e2e/export-test.mjs"
+          ],
+          "status": "passed",
+          "started_at": "2026-10-10T15:19:14.784662+00:00",
+          "exit_code": 0,
+          "output": "Starting Metro Bundler\n\nWeb node_modules\\expo-router\\entry.js \u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591  0.0% (0/1)\nWeb Bundled 391ms node_modules\\expo-router\\entry.js (703 modules)\n\n\u203a Assets (19):\nnode_modules\\@expo\\vector-icons\\build\\vendor\\react-native-vector-icons\\Fonts\\Ionicons.b4eb097d35f44ed943676fd56f6bdc51.ttf (390KB)\nnode_modules\\@react-navigation\\elements\\lib\\module\\assets\\back-icon-mask.0a328cd9c1afd0afe8e3b1ec5165b1b4.png (653B)\nnode_modules\\@react-navigation\\elements\\lib\\module\\assets\\back-icon.35ba0eaec5a4f5ed12ca16fabeae451d.png (207B)\nnode_modules\\@react-navigation\\elements\\lib\\module\\assets\\clear-icon.c94f6478e7ae0cdd9f15de1fcb9e5e55.png (4 variations | 425B)\nnode_modules\\@react-navigation\\elements\\lib\\module\\assets\\close-icon.808e1b1b9b53114ec2838071a7e6daa7.png (4 variations | 235B)\nnode_modules\\@react-navigation\\elements\\lib\\module\\assets\\search-icon.286d67d3f74808a60a78d3ebf1a5fb57.png (928B)\nnode_modules\\expo-router\\assets\\arrow_down.017bc6ba3fc25503e5eb5e53826d48a8.png (9.5KB)\nnode_modules\\expo-router\\assets\\error.d1ea1496f9057eb392d5bbf3732a61b7.png (469B)\nnode_modules\\expo-router\\assets\\file.19eeb73b9593a38f8e9f418337fc7d10.png (138B)\nnode_modules\\expo-router\\assets\\forward.d8b800c443b8972542883e0b9de2bdc6.png (188B)\nnode_modules\\expo-router\\assets\\pkg.ab19f4cbc543357183a20571f68380a3.png (364B)\nnode_modules\\expo-router\\assets\\sitemap.412dd9275b6b48ad28f5e3d81bb1f626.png (465B)\nnode_modules\\expo-router\\assets\\unmatched.20e71bdf79e3a97bf55fd9e164041578.png (4.8KB)\n\n\u203a web bundles (1):\n_expo/static/js/web/entry-2560b03970128ccb0b8cfc398f413371.js (1.2MB)\n\n\u203a Files (2):\nindex.html (1.2KB)\nmetadata.json (49B)\n\nExported: artifacts/web\n",
+          "finished_at": "2026-10-10T15:19:20.485903+00:00"
+        }
+      ],
+      "finished_at": "2026-10-10T15:19:20.487059+00:00"
+    },
+    {
+      "id": "MVP-COMPLETION",
+      "action": "finish",
+      "started_at": "2026-10-10T15:20:02.102556+00:00",
+      "status": "verified",
+      "results": [
+        {
+          "cwd": "backend",
+          "argv": [
+            ".venv/Scripts/python.exe",
+            "-m",
+            "pytest",
+            "-q",
+            "-p",
+            "no:cacheprovider"
+          ],
+          "status": "passed",
+          "started_at": "2026-10-10T15:20:02.105039+00:00",
+          "exit_code": 0,
+          "output": "........................................................................ [ 67%]\n...................................                                      [100%]\n============================== warnings summary ===============================\n.venv\\Lib\\site-packages\\starlette\\testclient.py:37\n  D:\\NTHU-BITE\\backend\\.venv\\Lib\\site-packages\\starlette\\testclient.py:37: DeprecationWarning: The anyio.abc.BlockingPortal alias is deprecated, use anyio.from_thread.BlockingPortal instead.\n    _PortalFactoryType = typing.Callable[[], typing.ContextManager[anyio.abc.BlockingPortal]]\n\n-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html\n107 passed, 1 warning in 10.54s\n",
+          "finished_at": "2026-10-10T15:20:14.092280+00:00"
+        },
+        {
+          "cwd": "backend",
+          "argv": [
+            ".venv/Scripts/python.exe",
+            "-m",
+            "ruff",
+            "check",
+            "app",
+            "migrations",
+            "tests",
+            "../scripts/database_check.py",
+            "../scripts/startup_smoke.py",
+            "../scripts/create_test_account.py",
+            "../scripts/checkpoint.py",
+            "../scripts/web_smoke.py",
+            "../scripts/test_run_local.py",
+            "../scripts/test_test_account.py",
+            "../scripts/rotate_test_credentials.py"
+          ],
+          "status": "passed",
+          "started_at": "2026-10-10T15:20:14.093498+00:00",
+          "exit_code": 0,
+          "output": "All checks passed!\n",
+          "finished_at": "2026-10-10T15:20:14.205056+00:00"
+        },
+        {
+          "cwd": ".",
+          "argv": [
+            "backend/.venv/Scripts/python.exe",
+            "scripts/startup_smoke.py"
+          ],
+          "status": "passed",
+          "started_at": "2026-10-10T15:20:14.206981+00:00",
+          "exit_code": 0,
+          "output": "PASS: real FastAPI startup, auth, test-account create/reuse, SQLite catalog, planner, profile and revocation.\n",
+          "finished_at": "2026-10-10T15:20:16.758433+00:00"
+        },
+        {
+          "cwd": ".",
+          "argv": [
+            "backend/.venv/Scripts/python.exe",
+            "-m",
+            "unittest",
+            "discover",
+            "-s",
+            "scripts",
+            "-p",
+            "test_*.py"
+          ],
+          "status": "passed",
+          "started_at": "2026-10-10T15:20:16.760339+00:00",
+          "exit_code": 0,
+          "output": "TEST: D:\\NTHU-BITE\\backend\\.venv\\Scripts\\python.exe -c raise SystemExit(2): failed\nTEST: definitely-nonexistent-bite-command.exe: not_completed\nTEST: D:\\NTHU-BITE\\backend\\.venv\\Scripts\\python.exe -c print('ok'): passed\nTEST: in_progress saved. Implement the documented scope.\n........s............\n----------------------------------------------------------------------\nRan 21 tests in 7.345s\n\nOK (skipped=1)\n",
+          "finished_at": "2026-10-10T15:20:24.349907+00:00"
+        },
+        {
+          "cwd": "apps/client",
+          "argv": [
+            "npm.cmd",
+            "test"
+          ],
+          "status": "passed",
+          "started_at": "2026-10-10T15:20:24.351960+00:00",
+          "exit_code": 0,
+          "output": "\n> nthu-bite-client@0.1.0 test\n> node --test tests/*.test.mjs\n\n\u2714 protected fetch attaches bearer and encodes filters safely (6.2623ms)\n\u2714 login sends JSON credentials with no prior session header (0.9327ms)\n\u2714 missing token rejects before transport (0.7163ms)\n\u2714 expired session notifies with exactly the token used (0.8405ms)\n\u2714 API validation fields survive transport (0.8142ms)\n\u2714 logout handles empty 204 response (0.3767ms)\n\u2714 network errors do not leak transport details (0.3802ms)\n\u2714 timeout cancels transport and returns actionable error (24.0904ms)\n\u2714 caller cancellation is distinct from timeout (14.5749ms)\n\u2714 malformed JSON and HTML errors are handled (1.0194ms)\n\u2714 API configuration requires HTTP or HTTPS (0.18ms)\n\u2714 already cancelled requests do not invoke transport (0.2077ms)\n\u2714 real localhost HTTP round trip sends login JSON and authenticated filters (38.4327ms)\n\u2714 account forms accept valid credentials and registration boundaries (0.99ms)\n\u2714 account forms explain invalid fields instead of silently disabling submit (0.3138ms)\n\u2714 normalization preserves password characters (0.6848ms)\n\u2714 safe field messages explain server rejection without reflecting submitted values (0.2729ms)\n\u2714 connection and HTTP errors give actionable distinct feedback (0.1515ms)\n\u2714 private images fetch binary using bearer headers and never token URLs (30.9035ms)\n\u2714 media expiry revokes the token used and preserves actionable error (0.6994ms)\n\u2714 manual confirmation omits coordinates and deletion handles 204 (0.9456ms)\n\u2714 persisted session contains token and expiry only, never profile/password (29.1655ms)\n\u2714 invalid, expired or extra-field sessions are rejected (0.4461ms)\n\u2714 expired restoration clears storage before any network access (0.6662ms)\n\u2714 valid restoration gets the profile from the API (0.7776ms)\n\u2714 network restoration failure preserves token and allows retry (0.7026ms)\n\u2714 server rejection clears revoked stored session (1.3399ms)\n\u2714 logout keeps session on network failure so revocation can be retried (0.9651ms)\n\u2714 stale restore cannot resurrect a session after logout/clear (3.3974ms)\n\u2714 storage failure leaves an explicit memory-only session (0.8345ms)\n\u2714 local expiry clears auth state and saved token (0.7398ms)\n\u2714 stale logout response cannot clear a newly issued session (2.4193ms)\n\u2714 budget entry accepts boundaries and optional blank filter (1.2138ms)\n\u2714 budget entry rejects ambiguous or invalid currency text (0.7697ms)\n\u2139 tests 34\n\u2139 suites 0\n\u2139 pass 34\n\u2139 fail 0\n\u2139 cancelled 0\n\u2139 skipped 0\n\u2139 todo 0\n\u2139 duration_ms 262.1544\n",
+          "finished_at": "2026-10-10T15:20:25.062477+00:00"
+        },
+        {
+          "cwd": "apps/client",
+          "argv": [
+            "npm.cmd",
+            "run",
+            "typecheck"
+          ],
+          "status": "passed",
+          "started_at": "2026-10-10T15:20:25.063633+00:00",
+          "exit_code": 0,
+          "output": "\n> nthu-bite-client@0.1.0 typecheck\n> tsc --noEmit\n\n",
+          "finished_at": "2026-10-10T15:20:26.883011+00:00"
+        },
+        {
+          "cwd": "apps/client",
+          "argv": [
+            "npm.cmd",
+            "run",
+            "lint"
+          ],
+          "status": "passed",
+          "started_at": "2026-10-10T15:20:26.884849+00:00",
+          "exit_code": 0,
+          "output": "\n> nthu-bite-client@0.1.0 lint\n> eslint app src\n\n",
+          "finished_at": "2026-10-10T15:20:29.017059+00:00"
+        },
+        {
+          "cwd": "apps/client",
+          "argv": [
+            "npm.cmd",
+            "run",
+            "export:web"
+          ],
+          "status": "passed",
+          "started_at": "2026-10-10T15:20:29.018793+00:00",
+          "exit_code": 0,
+          "output": "\n> nthu-bite-client@0.1.0 export:web\n> expo export --platform web\n\nenv: load .env\nenv: export EXPO_PUBLIC_API_URL\nStarting Metro Bundler\n\nWeb node_modules\\expo-router\\entry.js \u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591  0.0% (0/1)\nWeb Bundled 390ms node_modules\\expo-router\\entry.js (725 modules)\n\n\u203a Assets (19):\nnode_modules\\@expo\\vector-icons\\build\\vendor\\react-native-vector-icons\\Fonts\\Ionicons.b4eb097d35f44ed943676fd56f6bdc51.ttf (390KB)\nnode_modules\\@react-navigation\\elements\\lib\\module\\assets\\back-icon-mask.0a328cd9c1afd0afe8e3b1ec5165b1b4.png (653B)\nnode_modules\\@react-navigation\\elements\\lib\\module\\assets\\back-icon.35ba0eaec5a4f5ed12ca16fabeae451d.png (207B)\nnode_modules\\@react-navigation\\elements\\lib\\module\\assets\\clear-icon.c94f6478e7ae0cdd9f15de1fcb9e5e55.png (4 variations | 425B)\nnode_modules\\@react-navigation\\elements\\lib\\module\\assets\\close-icon.808e1b1b9b53114ec2838071a7e6daa7.png (4 variations | 235B)\nnode_modules\\@react-navigation\\elements\\lib\\module\\assets\\search-icon.286d67d3f74808a60a78d3ebf1a5fb57.png (928B)\nnode_modules\\expo-router\\assets\\arrow_down.017bc6ba3fc25503e5eb5e53826d48a8.png (9.5KB)\nnode_modules\\expo-router\\assets\\error.d1ea1496f9057eb392d5bbf3732a61b7.png (469B)\nnode_modules\\expo-router\\assets\\file.19eeb73b9593a38f8e9f418337fc7d10.png (138B)\nnode_modules\\expo-router\\assets\\forward.d8b800c443b8972542883e0b9de2bdc6.png (188B)\nnode_modules\\expo-router\\assets\\pkg.ab19f4cbc543357183a20571f68380a3.png (364B)\nnode_modules\\expo-router\\assets\\sitemap.412dd9275b6b48ad28f5e3d81bb1f626.png (465B)\nnode_modules\\expo-router\\assets\\unmatched.20e71bdf79e3a97bf55fd9e164041578.png (4.8KB)\n\n\u203a web bundles (1):\n_expo/static/js/web/entry-2560b03970128ccb0b8cfc398f413371.js (1.2MB)\n\n\u203a Files (2):\nindex.html (1.2KB)\nmetadata.json (49B)\n\nExported: dist\n",
+          "finished_at": "2026-10-10T15:20:35.382532+00:00"
+        },
+        {
+          "cwd": ".",
+          "argv": [
+            "backend/.venv/Scripts/python.exe",
+            "scripts/export_openapi.py"
+          ],
+          "status": "passed",
+          "started_at": "2026-10-10T15:20:35.383918+00:00",
+          "exit_code": 0,
+          "output": "Exported docs/openapi.json. Review against apps/client/src/api/types.ts.\n",
+          "finished_at": "2026-10-10T15:20:36.225717+00:00"
+        },
+        {
+          "cwd": ".",
+          "argv": [
+            "backend/.venv/Scripts/python.exe",
+            "scripts/database_check.py"
+          ],
+          "status": "passed",
+          "started_at": "2026-10-10T15:20:36.227152+00:00",
+          "exit_code": 0,
+          "output": "PASS: persisted SQLite revision 0003, integrity and foreign keys; row counts: {'users': 3, 'auth_sessions': 4, 'canteens': 2, 'dishes': 8, 'posts': 0, 'together_sessions': 0, 'memories': 0, 'streak_events': 0}\n",
+          "finished_at": "2026-10-10T15:20:36.299875+00:00"
+        },
+        {
+          "cwd": "apps/client",
+          "argv": [
+            "node",
+            "e2e/export-test.mjs"
+          ],
+          "status": "passed",
+          "started_at": "2026-10-10T15:20:36.301684+00:00",
+          "exit_code": 0,
+          "output": "Starting Metro Bundler\n\nWeb node_modules\\expo-router\\entry.js \u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591  0.0% (0/1)\nWeb Bundled 412ms node_modules\\expo-router\\entry.js (805 modules)\n\n\u203a Assets (19):\nnode_modules\\@expo\\vector-icons\\build\\vendor\\react-native-vector-icons\\Fonts\\Ionicons.b4eb097d35f44ed943676fd56f6bdc51.ttf (390KB)\nnode_modules\\@react-navigation\\elements\\lib\\module\\assets\\back-icon-mask.0a328cd9c1afd0afe8e3b1ec5165b1b4.png (653B)\nnode_modules\\@react-navigation\\elements\\lib\\module\\assets\\back-icon.35ba0eaec5a4f5ed12ca16fabeae451d.png (207B)\nnode_modules\\@react-navigation\\elements\\lib\\module\\assets\\clear-icon.c94f6478e7ae0cdd9f15de1fcb9e5e55.png (4 variations | 425B)\nnode_modules\\@react-navigation\\elements\\lib\\module\\assets\\close-icon.808e1b1b9b53114ec2838071a7e6daa7.png (4 variations | 235B)\nnode_modules\\@react-navigation\\elements\\lib\\module\\assets\\search-icon.286d67d3f74808a60a78d3ebf1a5fb57.png (928B)\nnode_modules\\expo-router\\assets\\arrow_down.017bc6ba3fc25503e5eb5e53826d48a8.png (9.5KB)\nnode_modules\\expo-router\\assets\\error.d1ea1496f9057eb392d5bbf3732a61b7.png (469B)\nnode_modules\\expo-router\\assets\\file.19eeb73b9593a38f8e9f418337fc7d10.png (138B)\nnode_modules\\expo-router\\assets\\forward.d8b800c443b8972542883e0b9de2bdc6.png (188B)\nnode_modules\\expo-router\\assets\\pkg.ab19f4cbc543357183a20571f68380a3.png (364B)\nnode_modules\\expo-router\\assets\\sitemap.412dd9275b6b48ad28f5e3d81bb1f626.png (465B)\nnode_modules\\expo-router\\assets\\unmatched.20e71bdf79e3a97bf55fd9e164041578.png (4.8KB)\n\n\u203a web bundles (1):\n_expo/static/js/web/entry-2560b03970128ccb0b8cfc398f413371.js (1.2MB)\n\n\u203a Files (2):\nindex.html (1.2KB)\nmetadata.json (49B)\n\nExported: artifacts/web\n",
+          "finished_at": "2026-10-10T15:20:42.314607+00:00"
+        }
+      ],
+      "finished_at": "2026-10-10T15:20:42.316111+00:00"
+    }
+  ],
+  "finished_at": "2026-10-10T15:23:11.073435+00:00"
+}

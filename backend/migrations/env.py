@@ -4,6 +4,8 @@ from app.core.config import settings
 from app.core.database import Base, build_engine
 from app.modules.auth import models as auth_models  # noqa: F401
 from app.modules.food import models as food_models  # noqa: F401
+from app.modules.social import models as social_models  # noqa: F401
+from app.modules.together import models as together_models  # noqa: F401
 
 config = context.config
 target_metadata = Base.metadata

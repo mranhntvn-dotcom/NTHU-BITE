@@ -9,7 +9,11 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
 from create_test_account import (
-    TEST_EMAIL, ProvisionError, main, provision_test_account, saved_credentials,
+    TEST_EMAIL,
+    ProvisionError,
+    main,
+    provision_test_account,
+    saved_credentials,
 )
 
 
@@ -49,7 +53,7 @@ class TestProvisioning(unittest.TestCase):
                         self.send_header("Location", case.url + "/unexpected")
                         self.end_headers()
                         return
-                    return self.reply(200, {"status": "ok", "schema_version": "0001"})
+                    return self.reply(200, {"status": "ok", "schema_version": "0005"})
                 if self.path == "/api/v1/auth/me":
                     token = self.headers.get("Authorization", "").removeprefix("Bearer ")
                     user = case.sessions.get(token)

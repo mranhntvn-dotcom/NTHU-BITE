@@ -1,8 +1,8 @@
 import copy
 import sqlite3
-from contextlib import closing
 import tempfile
 import unittest
+from contextlib import closing
 from pathlib import Path
 from unittest.mock import patch
 

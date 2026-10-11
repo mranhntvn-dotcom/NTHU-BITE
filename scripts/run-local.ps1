@@ -16,7 +16,7 @@ $KeepBackend = $false
 
 function Get-MissingBackendPackages {
     if (-not (Test-Path -LiteralPath $BackendPython)) { return 'virtualenv' }
-    $Missing = & $BackendPython -c "import importlib.util; names=['fastapi','uvicorn','sqlalchemy','alembic','argon2','pydantic_settings','email_validator']; print(', '.join(n for n in names if importlib.util.find_spec(n) is None))"
+    $Missing = & $BackendPython -c "import importlib.util; names=['fastapi','uvicorn','sqlalchemy','alembic','argon2','pydantic_settings','email_validator','PIL','qrcode']; print(', '.join(n for n in names if importlib.util.find_spec(n) is None))"
     if ($LASTEXITCODE -ne 0) { throw 'Cannot inspect the backend Python environment.' }
     return ($Missing | Out-String).Trim()
 }
@@ -24,7 +24,7 @@ function Get-MissingBackendPackages {
 function Test-BackendReady {
     try {
         $Health = Invoke-RestMethod -Uri "$ApiUrl/health" -TimeoutSec 2
-        return ($Health.status -eq 'ok' -and $Health.schema_version -eq '0001')
+        return ($Health.status -eq 'ok' -and $Health.schema_version -eq '0005')
     } catch { return $false }
 }
 
@@ -95,11 +95,17 @@ try {
 
     if (-not (Test-BackendReady)) {
         if (Test-LocalPort 8000) {
+            try { $ExistingBiteHealth = Invoke-RestMethod -Uri "$ApiUrl/health" -TimeoutSec 2 }
+            catch { $ExistingBiteHealth = $null }
+            if ($ExistingBiteHealth -and $ExistingBiteHealth.status -eq 'ok' -and
+                $ExistingBiteHealth.schema_version -in @('0001','0002','0003','0004')) {
+                throw "NTHU BITE backend on port 8000 is still using schema $($ExistingBiteHealth.schema_version). Stop its terminal/process, then rerun this script to back up and migrate to 0005. See docs/RUNNING.md."
+            }
             throw 'Port 8000 is occupied but the NTHU BITE health check failed. Inspect the existing server before continuing.'
         }
         Push-Location $BackendDirectory
         try {
-            & $BackendPython -m alembic upgrade head
+            & $BackendPython (Join-Path $PSScriptRoot 'migrate_local.py')
             if ($LASTEXITCODE -ne 0) { throw 'Database migration failed. Inspect the database before continuing.' }
         } finally { Pop-Location }
         $LogDirectory = Join-Path $ProjectRoot '.cache\run'

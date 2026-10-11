@@ -29,7 +29,8 @@ class LauncherPreflightTests(unittest.TestCase):
             return True
         result = subprocess.run([str(python), "-c",
             "import importlib.util,json; print(json.dumps([n for n in "
-            "['fastapi','uvicorn','sqlalchemy','alembic','argon2','pydantic_settings','email_validator'] "
+            "['fastapi','uvicorn','sqlalchemy','alembic','argon2',"
+            "'pydantic_settings','email_validator','PIL','qrcode'] "
             "if importlib.util.find_spec(n) is None]))"],
             capture_output=True, text=True, timeout=5, check=True)
         return bool(json.loads(result.stdout))
@@ -52,7 +53,9 @@ class LauncherPreflightTests(unittest.TestCase):
 
     def test_missing_dependencies_fail_before_startup_or_configuration_write(self):
         if not self.missing_backend():
-            self.skipTest("Backend dependencies installed; live startup belongs to integration tests.")
+            self.skipTest(
+                "Backend dependencies installed; live startup belongs to integration tests."
+            )
         before = self.mutable_snapshot()
         result = self.run_launcher()
         self.assertEqual(result.returncode, 1)

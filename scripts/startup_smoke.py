@@ -1,11 +1,10 @@
 """Run a real FastAPI smoke test against a disposable synthetic SQLite database."""
 import importlib.util
 import json
-import os
 import socket
-import subprocess
 import sys
 import tempfile
+import threading
 import time
 import urllib.error
 import urllib.request
@@ -16,22 +15,31 @@ ROOT = Path(__file__).resolve().parents[1]
 
 def main():
     packages = (
-        "fastapi", "uvicorn", "sqlalchemy", "argon2", "pydantic_settings", "email_validator",
+        "fastapi", "uvicorn", "sqlalchemy", "argon2", "pydantic_settings", "email_validator", "PIL",
     )
     missing = [name for name in packages if importlib.util.find_spec(name) is None]
     if missing:
         print("BLOCKED: missing dependencies: " + ", ".join(missing))
         return 2
     sys.path.insert(0, str(ROOT / "backend"))
-    from app.modules.food.import_catalog import import_catalog
-    from migrations.bootstrap import bootstrap
+    import uvicorn
+    from alembic import command
+    from alembic.config import Config
     from create_test_account import provision_test_account
+    from sqlalchemy.orm import sessionmaker
+
+    from app.core.database import build_engine, get_db
+    from app.main import create_app
+    from app.modules.food.import_catalog import import_catalog
 
     cache = ROOT / ".cache"
     cache.mkdir(exist_ok=True)
     with tempfile.TemporaryDirectory(prefix="bite-smoke-", dir=cache) as directory:
         db_path = Path(directory) / "smoke.db"
-        bootstrap(db_path)
+        config = Config(str(ROOT / "backend/alembic.ini"))
+        config.set_main_option("script_location", str(ROOT / "backend/migrations"))
+        config.set_main_option("sqlalchemy.url", "sqlite:///" + db_path.as_posix())
+        command.upgrade(config, "head")
         import_catalog(db_path, {
             "canteens": [{
                 "id": 1, "name": "[DEMO] Smoke venue", "area": "Synthetic", "description": "",
@@ -49,15 +57,21 @@ def main():
         with socket.socket() as probe:
             probe.bind(("127.0.0.1", 0))
             port = probe.getsockname()[1]
-        environment = {**os.environ, "DATABASE_URL": "sqlite:///" + db_path.as_posix()}
-        log_path = Path(directory) / "uvicorn.log"
-        with log_path.open("w", encoding="utf-8") as log:
-            process = subprocess.Popen(
-                [sys.executable, "-m", "uvicorn", "app.main:app",
-                 "--host", "127.0.0.1", "--port", str(port)],
-                cwd=ROOT / "backend", env=environment, stdout=log, stderr=subprocess.STDOUT,
-                creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0),
-            )
+        # A Windows virtualenv executable can be a redirector: terminating its
+        # launcher does not guarantee that the server child released SQLite.
+        # Own the server thread and test engine explicitly, then close both.
+        engine = build_engine("sqlite:///" + db_path.as_posix())
+        factory = sessionmaker(bind=engine, expire_on_commit=False)
+        app = create_app(engine)
+        def test_db():
+            with factory() as db:
+                yield db
+        app.dependency_overrides[get_db] = test_db
+        server = uvicorn.Server(uvicorn.Config(app, host="127.0.0.1", port=port,
+                                               log_level="warning"))
+        thread = threading.Thread(target=server.run, daemon=True)
+        thread.start()
+        try:
             url = f"http://127.0.0.1:{port}/api/v1"
 
             def request(method, path, body=None, token=None, expected=200):
@@ -81,7 +95,7 @@ def main():
             try:
                 deadline = time.monotonic() + 20
                 while True:
-                    if process.poll() is not None:
+                    if not thread.is_alive():
                         raise RuntimeError("FastAPI exited during startup")
                     try:
                         assert request("GET", "/health")["status"] == "ok"
@@ -101,7 +115,8 @@ def main():
                 test_session = request("POST", "/auth/login", {
                     "email": test_credentials["email"], "password": test_credentials["password"],
                 })
-                assert request("GET", "/auth/me", token=test_session["access_token"])["id"] == provisioned["user_id"]
+                verified_user = request("GET", "/auth/me", token=test_session["access_token"])
+                assert verified_user["id"] == provisioned["user_id"]
                 request("POST", "/auth/logout", token=test_session["access_token"], expected=204)
                 credentials = {"email": "smoke@example.com", "password": "synthetic-smoke-password"}
                 registered = request("POST", "/auth/register", {
@@ -134,18 +149,19 @@ def main():
                 request(
                     "POST", "/auth/logout", token=registered["access_token"], expected=204,
                 )
-                print("PASS: real FastAPI startup, auth, test-account create/reuse, SQLite catalog, planner, profile and revocation.")
+                print("PASS: real FastAPI startup, auth, test-account create/reuse, "
+                      "SQLite catalog, planner, profile and revocation.")
                 return 0
             except (OSError, AssertionError, RuntimeError) as error:
                 print("FAILED: " + str(error))
                 return 1
-            finally:
-                process.terminate()
-                try:
-                    process.wait(timeout=5)
-                except subprocess.TimeoutExpired:
-                    process.kill()
-                    process.wait(timeout=5)
+        finally:
+            server.should_exit = True
+            thread.join(timeout=10)
+            if thread.is_alive():
+                raise RuntimeError("Smoke server did not stop; temporary database preserved")
+            app.dependency_overrides.clear()
+            engine.dispose()
 
 
 if __name__ == "__main__":

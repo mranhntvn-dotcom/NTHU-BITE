@@ -1,11 +1,13 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Text, View } from 'react-native';
 import { ApiError } from '../../src/api/client.ts';
-import type { Diet, PlannerResponse, PreferenceTag } from '../../src/api/types.ts';
+import type { Diet, Plan, PlannerResponse, PreferenceTag } from '../../src/api/types.ts';
 import { useAuth } from '../../src/auth/AuthProvider';
 import { DishCard } from '../../src/components/DishCard';
+import { NutritionSummary } from '../../src/components/NutritionSummary';
 import {
-  BiteButton, BiteCard, BiteEmptyState, BiteError, BiteInput, BiteLoadingState, Screen, layout,
+  BiteButton, BiteCard, BiteEmptyState, BiteError, BiteInput, BiteLoadingState,
+  BiteSheet, PageHeader, Screen, layout,
 } from '../../src/components/ui';
 import { useResource } from '../../src/hooks/useResource';
 import { wholeTwd } from '../../src/validation.ts';
@@ -22,6 +24,8 @@ export default function PlannerScreen() {
   const [result, setResult] = useState<PlannerResponse | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+  const [generating, setGenerating] = useState(false);
+  const [preview, setPreview] = useState<Plan | null>(null);
   const request = useRef<AbortController | null>(null);
   const loadCanteens = useCallback((signal: AbortSignal) => api.canteens(signal), [api]);
   const canteens = useResource(loadCanteens);
@@ -49,9 +53,24 @@ export default function PlannerScreen() {
   }
 
   return <Screen>
-    <Text style={layout.small}>NTHU BITE · PLANNER</Text>
-    <Text style={layout.title}>A good meal.{ '\n' }A better budget.</Text>
-    <Text style={layout.subtitle}>Choose 1–3 distinct meals within your total budget.</Text>
+    <PageHeader title="Planner" subtitle={new Date().toLocaleDateString(undefined,
+      { timeZone: 'Asia/Taipei', weekday: 'long', month: 'long', day: 'numeric' })}
+      action={<BiteButton title="Build a plan" onPress={() => setGenerating(true)} />} />
+    {preview ? <View style={layout.section}>
+      <View style={layout.between}><Text style={layout.heading}>Plan preview</Text>
+        <Text style={layout.heading}>NT$ {preview.total_twd}</Text></View>
+      <NutritionSummary meals={preview.dishes.length} />
+      <Text style={layout.small}>Nutrition needs source-backed serving data. This preview is not a saved daily plan.</Text>
+      {preview.dishes.map((dish, index) => <View key={dish.id} style={layout.section}>
+        <Text style={layout.heading}>Meal {index + 1}</Text><DishCard dish={dish} compact />
+        <View style={layout.divider} />
+      </View>)}
+    </View> : <View style={layout.section}>
+      <Text style={layout.heading}>Your day, one meal at a time.</Text>
+      <NutritionSummary meals={0} />
+      <BiteEmptyState title="No plan selected" message="Find a few meals within your budget, then preview your favorite option." />
+    </View>}
+    <BiteSheet title="Plan your meals" visible={generating} onClose={() => setGenerating(false)}>
     <BiteInput label="Total budget (TWD, 1–3000)" value={budget} editable={!busy}
       onChangeText={value => { setBudget(value); setResult(null); }} keyboardType="number-pad" maxLength={4} />
     <Text style={layout.heading}>Number of meals</Text>
@@ -77,7 +96,7 @@ export default function PlannerScreen() {
         selected={canteenId === canteen.id} disabled={busy}
         onPress={() => { setCanteenId(canteen.id); setResult(null); }} />)}
     </View>
-    <BiteButton title={busy ? 'Planning…' : 'Find my meals'} disabled={busy} onPress={() => { void generate(); }} />
+    <BiteButton variant="primary" title={busy ? 'Planning…' : 'Find my meals'} disabled={busy} onPress={() => { void generate(); }} />
     {error && <BiteError message={error} retry={() => { void generate(); }} />}
     {busy && <BiteLoadingState />}
     {result && <>
@@ -87,9 +106,12 @@ export default function PlannerScreen() {
       {result.options.map((option, index) => <BiteCard key={index}>
         <Text style={layout.heading}>Option {index + 1} · NT$ {option.total_twd}</Text>
         <Text>NT$ {option.remaining_twd} left in your budget</Text>
-        {option.dishes.map(dish => <DishCard key={dish.id} dish={dish} />)}
+        {option.dishes.map(dish => <DishCard key={dish.id} dish={dish} compact />)}
         <Text style={layout.small}>{option.explanation}</Text>
+        <BiteButton title={'Preview option ' + (index + 1)} variant="primary"
+          onPress={() => { setPreview(option); setGenerating(false); }} />
       </BiteCard>)}
     </>}
+    </BiteSheet>
   </Screen>;
 }
