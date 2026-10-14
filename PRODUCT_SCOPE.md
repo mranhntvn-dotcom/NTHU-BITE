@@ -10,7 +10,7 @@ NTHU BITE helps NTHU students **discover meals**, **plan within a budget**, **sh
 
 | Feature | Owner (provisional) | Minimal observable acceptance criteria |
 |---|---|---|
-| Accounts / Profile | B | Register/log in/log out; stable user IDs and secure passwords; edit profile; choose/preview/upload/replace/remove own avatar with fallback and authorized media access |
+| Accounts / Profile | B | Register/log in using username and password only; log out; stable user IDs and secure passwords; edit profile; choose/preview/upload/replace/remove own avatar with fallback and authorized media access |
 | Discover | A | ShopeeFood-inspired food discovery: prominent search, category/filter chips, photo-led dish/venue entries with TWD prices; DB-backed filters and loading/empty/error states; source-backed imagery or honest placeholders |
 | Planner | A | MyFitnessPal-inspired daily plan: budget/preferences, Python affordable options or explicit no-match, select a plan for a day, display planned energy and protein/carbohydrate/fat totals with per-meal details, units, provenance and missing-data states |
 | Social | B | Instagram-inspired author/photo/caption feed; Private/Friends/Community audiences; own, following, friend and community feeds; owner-only delete/audience change; Community requires BITE login and is not verified NTHU membership |
@@ -43,6 +43,12 @@ implemented. Product positioning and proposed pilot are in
 public deployment, analytics or contact with student organizations.
 
 ## Scope and rollout gates
+
+**2026-10-14 leader clarification:** Proposal on **31/10** targets **50% Core MVP**;
+**24/11** is the integrated MVP first pitch; final remains **27/12**, correcting
+the briefly mentioned 27/11. [ROADMAP.md](docs/ROADMAP.md) proposes measurable gates
+and an extension/freeze/rehearsal schedule. No current completion percentage is
+asserted. Existing feature acceptance criteria and OPEN product decisions remain.
 
 - **2026-10-31 proposal:** believable scope, module boundaries, data strategy, division of work and timeline.
 - **2026-11-24 first pitch:** strive for a running representative slice across food, users and social/Together, not screenshots only.

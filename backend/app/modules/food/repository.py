@@ -1,7 +1,14 @@
-from sqlalchemy import func, or_, select
+from sqlalchemy import func, literal_column, or_, select
 from sqlalchemy.orm import Session
 
 from app.modules.food.models import Canteen, Dish
+
+SORT_ORDERS = {
+    "id": (Dish.id.asc(),),
+    "price_asc": (Dish.price_twd.asc(), Dish.id.asc()),
+    "price_desc": (Dish.price_twd.desc(), Dish.id.asc()),
+    "name": (Dish.name.asc(), Dish.id.asc()),
+}
 
 
 def dish_query(
@@ -9,6 +16,8 @@ def dish_query(
     canteen_id: int | None = None,
     diet: str = "any",
     max_price_twd: int | None = None,
+    min_price_twd: int | None = None,
+    tag: str | None = None,
 ):
     query = select(Dish).join(Canteen).where(Dish.available.is_(True))
     if q.strip():
@@ -25,8 +34,17 @@ def dish_query(
         query = query.where(Dish.diet == "vegan")
     elif diet == "vegetarian":
         query = query.where(Dish.diet.in_(["vegetarian", "vegan"]))
+    if min_price_twd is not None:
+        query = query.where(Dish.price_twd >= min_price_twd)
     if max_price_twd is not None:
         query = query.where(Dish.price_twd <= max_price_twd)
+    if tag:
+        query = query.where(
+            select(1)
+            .select_from(func.json_each(Dish.tags))
+            .where(literal_column("value") == tag)
+            .exists()
+        )
     return query
 
 
@@ -36,13 +54,24 @@ def list_dishes(
     q: str = "",
     canteen_id: int | None = None,
     diet: str = "any",
+    min_price_twd: int | None = None,
     max_price_twd: int | None = None,
+    tag: str | None = None,
+    sort_by: str = "id",
     offset: int = 0,
     limit: int = 20,
 ):
-    query = dish_query(q, canteen_id, diet, max_price_twd)
+    query = dish_query(
+        q=q,
+        canteen_id=canteen_id,
+        diet=diet,
+        max_price_twd=max_price_twd,
+        min_price_twd=min_price_twd,
+        tag=tag,
+    )
     total = db.scalar(select(func.count()).select_from(query.subquery()))
-    items = list(db.scalars(query.order_by(Dish.id).offset(offset).limit(limit)).unique())
+    order = SORT_ORDERS.get(sort_by, (Dish.id.asc(),))
+    items = list(db.scalars(query.order_by(*order).offset(offset).limit(limit)).unique())
     return items, total
 
 

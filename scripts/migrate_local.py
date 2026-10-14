@@ -30,13 +30,13 @@ def migrate_database(path, backup_directory):
     if path.is_file():
         with closing(sqlite3.connect(path.as_uri() + "?mode=ro", uri=True)) as source:
             revision = source.execute("SELECT version_num FROM alembic_version").fetchone()
-            if revision not in {(f"000{i}",) for i in range(1, 6)}:
+            if revision not in {(f"000{i}",) for i in range(1, 7)}:
                 raise ValueError("Unknown database revision; inspect before migrating")
             if source.execute("PRAGMA integrity_check").fetchone() != ("ok",):
                 raise ValueError("Database integrity failed; inspect before migrating")
             if source.execute("PRAGMA foreign_key_check").fetchall():
                 raise ValueError("Database foreign keys failed; inspect before migrating")
-            if revision == ("0005",):
+            if revision == ("0006",):
                 return None
             tables = [row[0] for row in source.execute(
                 "SELECT name FROM sqlite_master WHERE type='table' "
@@ -49,14 +49,14 @@ def migrate_database(path, backup_directory):
             directory = Path(backup_directory).resolve()
             directory.mkdir(parents=True, exist_ok=True)
             stamp = datetime.now(UTC).strftime("%Y%m%dT%H%M%SZ")
-            backup = directory / f"bite-before-0005-{stamp}-{uuid.uuid4().hex[:8]}.db"
+            backup = directory / f"bite-before-0006-{stamp}-{uuid.uuid4().hex[:8]}.db"
             with closing(sqlite3.connect(backup)) as target:
                 source.backup(target)
     else:
         path.parent.mkdir(parents=True, exist_ok=True)
     command.upgrade(config, "head")
     with closing(sqlite3.connect(path.as_uri() + "?mode=ro", uri=True)) as db:
-        if db.execute("SELECT version_num FROM alembic_version").fetchone() != ("0005",):
+        if db.execute("SELECT version_num FROM alembic_version").fetchone() != ("0006",):
             raise RuntimeError("Migration revision verification failed; keep backup and inspect")
         for table, (columns, rows) in baseline.items():
             fields = ",".join(quoted(column) for column in columns)
@@ -81,8 +81,11 @@ def main():
     url = make_url(settings.database_url)
     if url.get_backend_name() != "sqlite" or not url.database or url.database == ":memory:":
         raise ValueError("Local migration requires a file-backed SQLite database")
-    backup = migrate_database(url.database, ROOT / ".local/backups")
-    print("SQLite 0005 ready; existing rows preserved.")
+    db_path = Path(url.database)
+    if not db_path.is_absolute():
+        db_path = ROOT / "backend" / db_path
+    backup = migrate_database(db_path, ROOT / ".local/backups")
+    print("SQLite 0006 ready; existing rows preserved.")
     if backup:
         print("Private pre-upgrade backup:", backup)
     return 0

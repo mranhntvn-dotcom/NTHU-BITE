@@ -1,33 +1,33 @@
-# Implementation and recovery index
+# Chỉ mục tài liệu
 
-Read [PROGRESS.md](PROGRESS.md) first when resuming.
+## Đọc khi vào dự án
 
-Latest implementation: [UI-REFRESH handoff](handoffs/UI-REFRESH.md) and
-[implementation contract](features/UI-REFRESH-IMPLEMENTATION.md). White/pastel
-apple-design frontend and own avatar are delivered; daily nutrition/plans and
-product choices remain pending. Current API/DB revision is 0004.
+Thành viên clone lần đầu: [GETTING_STARTED.md](GETTING_STARTED.md), dùng đúng
+nhánh team/development-baseline trong giai đoạn baseline chưa merge main.
 
-Requirements update: [UI-REFRESH.md](features/UI-REFRESH.md) (2026-10-11),
-with root [design requirements](../DESIGN_SYSTEM.md),
-[product scope](../PRODUCT_SCOPE.md) and [decisions](../DECISIONS.md).
-Historical MVP checkpoints do not establish completion of the full refresh.
+1. [README gốc](../README.md): tổng quan, cấu trúc và deadline.
+2. [TEAM_WORKFLOW](../TEAM_WORKFLOW.md): clone/cài/chạy, branch, AI, review.
+3. [FEATURE_OWNERSHIP](FEATURE_OWNERSHIP.md): ai sửa file nào, shared hotspots, cấu trúc code đích và công cụ kiểm tra scope.
+4. [ROADMAP](ROADMAP.md): 31/10, 24/11, 27/12 và cách đo tiến độ.
+5. [DECISIONS](../DECISIONS.md), [PRODUCT_SCOPE](../PRODUCT_SCOPE.md), [ARCHITECTURE](../ARCHITECTURE.md), [AGENTS](../AGENTS.md): quy tắc và hợp đồng.
 
-- [RESUME.md](RESUME.md): restore context from disk after interruption.
-- [RUNNING.md](RUNNING.md): exact Windows install/start/test commands.
-- [DEPENDENCIES.md](DEPENDENCIES.md): network permission diagnosis; no repeated install retries.
-- [API.md](API.md) and [SCHEMA.md](SCHEMA.md): current written contracts and migration.
-- [DATA.md](DATA.md): provenance rules and insert-only supplied-data import.
-- [APPROVALS.md](APPROVALS.md): direct task authorization and pending decisions.
-- [UI_STATUS.md](UI_STATUS.md) and [MANUAL_TESTS.md](MANUAL_TESTS.md): honest UI limitations.
-- [PR_DESCRIPTION.md](PR_DESCRIPTION.md): prepared review description, not a published PR.
-- [PR_UI_REFRESH.md](PR_UI_REFRESH.md): latest visual/own-avatar review description,
-  with the remaining daily nutrition and product choices called out.
-- [checkpoints.json](checkpoints.json): checkpoint definitions/state; journals in checkpoints/.
-- [handoffs](handoffs): per-checkpoint summaries and actual command results.
+## Vận hành và phát triển
 
-Original planning documents remain at the repository root: AGENTS.md,
-ARCHITECTURE.md, DECISIONS.md, TECH_STACK.md, PRODUCT_SCOPE.md, DESIGN_SYSTEM.md,
-TEAM_WORKFLOW.md, QUALITY_SECURITY_DEMO.md and README.md. Original docs/ links
-inside them were already stale when this task began; do not silently rewrite them.
+- [RUNNING](RUNNING.md): lệnh local; các đoạn ghi nhận PID/DB cũ chỉ là lịch sử.
+- [DEPENDENCIES](DEPENDENCIES.md): môi trường và chẩn đoán dependency.
+- [API](API.md), [SCHEMA](SCHEMA.md), [OpenAPI](openapi.json): đối chiếu với code của branch/commit đang review; phát hiện lệch phải ghi Issue, không âm thầm sửa contract.
+- [DATA](DATA.md), [catalog mẫu](data/food-catalog.template.json), [catalog DEMO](data/demo-catalog.json): dữ liệu và provenance.
+- [DESIGN_SYSTEM](../DESIGN_SYSTEM.md), [QUALITY_SECURITY_DEMO](../QUALITY_SECURITY_DEMO.md), [MANUAL_TESTS](MANUAL_TESTS.md), [VERIFICATION](VERIFICATION.md): design và checks.
+- [REPOSITORY_CLEANUP](REPOSITORY_CLEANUP.md): audit, việc đã dọn, việc đề xuất.
+- Templates: [Issue](../templates/ISSUE_TEMPLATE.md), [AI task](../templates/AI_TASK_TEMPLATE.md), [PR](../templates/PR_TEMPLATE.md), [handoff](../templates/HANDOFF_TEMPLATE.md).
 
-Latest Instagram revision: [specification](features/UI-INSTAGRAM.md), [handoff](handoffs/UI-INSTAGRAM.md), [prepared PR description](PR_UI_INSTAGRAM.md).
+## Đặc tả và lịch sử
+
+- features/: phạm vi từng feature/đợt thay đổi; quyết định mới trong DECISIONS và approval cụ thể có ưu tiên hơn ví dụ cũ.
+- handoffs/: một file mỗi task, giữ test/limitation tại thời điểm bàn giao.
+- checkpoints.json, checkpoints/, [PROGRESS](PROGRESS.md), [RESUME](RESUME.md): cơ chế checkpoint/recovery đang được scripts sử dụng; không coi là dashboard tiến độ nhóm tự cập nhật. Không sửa file generated để tạo trạng thái hoàn thành.
+- PR_*.md: bản mô tả review từng task; không đồng nghĩa PR đã được mở/merge.
+- [PROJECT_STATUS_2026-10-11](PROJECT_STATUS_2026-10-11.md), [UI_STATUS](UI_STATUS.md): snapshot; có thể cũ so với code hiện tại.
+- [PRODUCT_STRATEGY](PRODUCT_STRATEGY.md): phân tích/đề xuất, không tự cấp quyền triển khai mọi tính năng hoặc public release.
+
+Source hiện yêu cầu schema 0006 và có daily plans/nutrition implementation. Điều này không chứng minh DB thật đã upgrade hoặc các product decisions OPEN đã được chốt. Entry point này không dùng lại khẳng định 0004/“chưa có code” từ tài liệu cũ. Xem diff, test và bằng chứng theo đúng branch/commit.

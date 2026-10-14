@@ -21,7 +21,7 @@ from app.modules.social.router import router as social_router
 from app.modules.together.locations import receipts
 from app.modules.together.router import router as together_router
 
-SCHEMA_VERSION = "0005"
+SCHEMA_VERSION = "0006"
 
 
 def verify_schema(db_engine: Engine):

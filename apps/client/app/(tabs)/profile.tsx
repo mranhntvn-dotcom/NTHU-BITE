@@ -45,7 +45,7 @@ export default function ProfileScreen() {
         <BiteAvatar name={state.user?.display_name ?? 'You'} size={88} path={state.user?.avatar_path} ring />
         <View style={{ flex: 1, gap: 4 }}>
           <Text style={layout.heading}>{state.user?.display_name}</Text>
-          <Text style={layout.small}>{state.user?.email}</Text>
+          <Text style={layout.small}>{state.user?.username}</Text>
         </View>
       </View>
       {!!state.user?.bio && <Text style={{ fontSize: 14, lineHeight: 22, color: colors.text }}>{state.user.bio}</Text>}

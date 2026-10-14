@@ -24,7 +24,7 @@ function Get-MissingBackendPackages {
 function Test-BackendReady {
     try {
         $Health = Invoke-RestMethod -Uri "$ApiUrl/health" -TimeoutSec 2
-        return ($Health.status -eq 'ok' -and $Health.schema_version -eq '0005')
+        return ($Health.status -eq 'ok' -and $Health.schema_version -eq '0006')
     } catch { return $false }
 }
 
@@ -98,8 +98,8 @@ try {
             try { $ExistingBiteHealth = Invoke-RestMethod -Uri "$ApiUrl/health" -TimeoutSec 2 }
             catch { $ExistingBiteHealth = $null }
             if ($ExistingBiteHealth -and $ExistingBiteHealth.status -eq 'ok' -and
-                $ExistingBiteHealth.schema_version -in @('0001','0002','0003','0004')) {
-                throw "NTHU BITE backend on port 8000 is still using schema $($ExistingBiteHealth.schema_version). Stop its terminal/process, then rerun this script to back up and migrate to 0005. See docs/RUNNING.md."
+                $ExistingBiteHealth.schema_version -in @('0001','0002','0003','0004','0005')) {
+                throw "NTHU BITE backend on port 8000 is still using schema $($ExistingBiteHealth.schema_version). Stop its terminal/process, then rerun this script to back up and migrate to 0006. See docs/RUNNING.md."
             }
             throw 'Port 8000 is occupied but the NTHU BITE health check failed. Inspect the existing server before continuing.'
         }
@@ -137,7 +137,7 @@ try {
     }
     & $BackendPython (Join-Path $PSScriptRoot 'create_test_account.py') --api-url $ApiUrl
     if ($LASTEXITCODE -ne 0) { throw 'Test account setup failed. No existing account was overwritten.' }
-    Write-Host "Read test login details with: Get-Content '$ProjectRoot\.local\test-account.json'"
+    Write-Host "Read test login details with: Get-Content '$ProjectRoot\.local\test-account-username.json'"
     Write-Host 'Web address: http://localhost:8081'
     if ($NoWeb) { $KeepBackend = $true; return }
     if (Test-ExpoReady) {

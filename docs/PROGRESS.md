@@ -1,5 +1,19 @@
 # NTHU BITE progress
 
+**AUTH-USERNAME — 2026-10-11:** New registration/login forms require only username
+and password. Existing accounts retain their identifiers/passwords/IDs and can
+use their old email as username. No DDL or original saved-data migration is part
+of this task. See [task handoff](handoffs/AUTH-USERNAME.md) for actual checks and
+local snapshot runtime details. Integration/device acceptance remains separate.
+
+**Saved integration checkpoint — 2026-10-11:** See
+[project status and unfinished items](PROJECT_STATUS_2026-10-11.md).
+Approved Lead Auth correction, isolated Food QA and final Social/Auth browser
+checks pass. Combined demo candidate, persistent0004→0005 upgrade, full Food M2A,
+native/device QA and imagery/nutrition/saved-day decisions remain pending.
+Historical generated checkpoint rows below are preserved; this update does not
+mark them verified or claim demo readiness.
+
 Generated from docs/checkpoints.json. Read docs/RESUME.md before resuming.
 Root planning documents remain authoritative; dated user approvals may update them.
 

@@ -1,5 +1,5 @@
 from sqlalchemy import CheckConstraint, ForeignKey, Integer, String
-from sqlalchemy.orm import Mapped, mapped_column
+from sqlalchemy.orm import Mapped, mapped_column, synonym
 
 from app.core.database import Base
 
@@ -11,7 +11,9 @@ class User(Base):
         CheckConstraint("length(bio) <= 240", name="ck_users_bio"),
     )
     id: Mapped[str] = mapped_column(String(36), primary_key=True)
-    email: Mapped[str] = mapped_column(String(254), unique=True)
+    # Preserve the existing unique identifier column and all legacy accounts.
+    username: Mapped[str] = mapped_column("email", String(254), unique=True)
+    email = synonym("username")  # Legacy Together email lookup; new users need no email.
     display_name: Mapped[str] = mapped_column(String(60))
     password_hash: Mapped[str] = mapped_column(String(255))
     bio: Mapped[str] = mapped_column(String(240), default="", server_default="")

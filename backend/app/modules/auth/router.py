@@ -70,8 +70,8 @@ def register(data: Registration, request: Request, db: Session = Depends(get_db)
     check_auth_rate(request)
     user = User(
         id=str(uuid.uuid4()),
-        email=str(data.email),
-        display_name=data.display_name,
+        username=data.username,
+        display_name=data.display_name or data.username,
         password_hash=password_hasher.hash(data.password),
         created_at=int(time.time()),
     )
@@ -80,17 +80,17 @@ def register(data: Registration, request: Request, db: Session = Depends(get_db)
         db.flush()
     except IntegrityError:
         db.rollback()
-        raise HTTPException(409, "An account with this email already exists") from None
+        raise HTTPException(409, "This username is already taken") from None
     return create_session(db, user)
 
 
 @router.post("/login", response_model=SessionResponse)
 def login(data: Credentials, request: Request, db: Session = Depends(get_db)):
     check_auth_rate(request)
-    user = db.scalar(select(User).where(User.email == str(data.email)))
+    user = db.scalar(select(User).where(User.username == data.username))
     valid = verify_password(user.password_hash if user else dummy_hash, data.password)
     if not valid or user is None:
-        raise HTTPException(401, "Email or password is incorrect")
+        raise HTTPException(401, "Username or password is incorrect")
     if password_hasher.check_needs_rehash(user.password_hash):
         user.password_hash = password_hasher.hash(data.password)
     return create_session(db, user)

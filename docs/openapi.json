@@ -689,6 +689,24 @@
             }
           },
           {
+            "name": "min_price_twd",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "integer",
+                  "maximum": 3000,
+                  "minimum": 1
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Min Price Twd"
+            }
+          },
+          {
             "name": "max_price_twd",
             "in": "query",
             "required": false,
@@ -704,6 +722,45 @@
                 }
               ],
               "title": "Max Price Twd"
+            }
+          },
+          {
+            "name": "tag",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "enum": [
+                    "rice",
+                    "noodles",
+                    "soup",
+                    "light",
+                    "comfort"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Tag"
+            }
+          },
+          {
+            "name": "sort_by",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "enum": [
+                "id",
+                "price_asc",
+                "price_desc",
+                "name"
+              ],
+              "type": "string",
+              "default": "id",
+              "title": "Sort By"
             }
           },
           {
@@ -819,6 +876,247 @@
             "HTTPBearer": []
           }
         ]
+      }
+    },
+    "/api/v1/food/plans/daily": {
+      "get": {
+        "tags": [
+          "food"
+        ],
+        "summary": "Get Daily Plan",
+        "operationId": "get_daily_plan_api_v1_food_plans_daily_get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "date",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+              "title": "Date"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "anyOf": [
+                    {
+                      "$ref": "#/components/schemas/DailyPlanResponse"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ],
+                  "title": "Response Get Daily Plan Api V1 Food Plans Daily Get"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentication rejected",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Invalid input or catalog limit",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "tags": [
+          "food"
+        ],
+        "summary": "Save Daily Plan",
+        "operationId": "save_daily_plan_api_v1_food_plans_daily_put",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DailyPlanSaveRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DailyPlanResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentication rejected",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Invalid input or catalog limit",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "food"
+        ],
+        "summary": "Delete Daily Plan",
+        "operationId": "delete_daily_plan_api_v1_food_plans_daily_delete",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "date",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+              "title": "Date"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "401": {
+            "description": "Authentication rejected",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Invalid input or catalog limit",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/food/plans/schedule": {
+      "get": {
+        "tags": [
+          "food"
+        ],
+        "summary": "Get Schedule Summary",
+        "operationId": "get_schedule_summary_api_v1_food_plans_schedule_get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "start_date",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+              "title": "Start Date"
+            }
+          },
+          {
+            "name": "end_date",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+              "title": "End Date"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/DayScheduleSummary"
+                  },
+                  "title": "Response Get Schedule Summary Api V1 Food Plans Schedule Get"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentication rejected",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Invalid input or catalog limit",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
       }
     },
     "/api/v1/social/posts": {
@@ -3231,11 +3529,11 @@
       },
       "Credentials": {
         "properties": {
-          "email": {
+          "username": {
             "type": "string",
             "maxLength": 254,
-            "format": "email",
-            "title": "Email"
+            "minLength": 3,
+            "title": "Username"
           },
           "password": {
             "type": "string",
@@ -3247,10 +3545,225 @@
         "additionalProperties": false,
         "type": "object",
         "required": [
-          "email",
+          "username",
           "password"
         ],
         "title": "Credentials"
+      },
+      "DailyMealSlot": {
+        "properties": {
+          "slot": {
+            "type": "string",
+            "title": "Slot"
+          },
+          "dish": {
+            "$ref": "#/components/schemas/DishResponse"
+          }
+        },
+        "type": "object",
+        "required": [
+          "slot",
+          "dish"
+        ],
+        "title": "DailyMealSlot"
+      },
+      "DailyPlanResponse": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "plan_date": {
+            "type": "string",
+            "title": "Plan Date"
+          },
+          "budget_twd": {
+            "type": "integer",
+            "title": "Budget Twd"
+          },
+          "total_twd": {
+            "type": "integer",
+            "title": "Total Twd"
+          },
+          "remaining_twd": {
+            "type": "integer",
+            "title": "Remaining Twd"
+          },
+          "total_kcal": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Total Kcal"
+          },
+          "total_protein_g": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Total Protein G"
+          },
+          "total_carb_g": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Total Carb G"
+          },
+          "total_fat_g": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Total Fat G"
+          },
+          "mode": {
+            "type": "string",
+            "title": "Mode"
+          },
+          "dishes": {
+            "items": {
+              "$ref": "#/components/schemas/DishResponse"
+            },
+            "type": "array",
+            "title": "Dishes"
+          },
+          "meal_slots": {
+            "items": {
+              "$ref": "#/components/schemas/DailyMealSlot"
+            },
+            "type": "array",
+            "title": "Meal Slots"
+          },
+          "created_at": {
+            "type": "integer",
+            "title": "Created At"
+          },
+          "updated_at": {
+            "type": "integer",
+            "title": "Updated At"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "plan_date",
+          "budget_twd",
+          "total_twd",
+          "remaining_twd",
+          "total_kcal",
+          "total_protein_g",
+          "total_carb_g",
+          "total_fat_g",
+          "mode",
+          "dishes",
+          "meal_slots",
+          "created_at",
+          "updated_at"
+        ],
+        "title": "DailyPlanResponse"
+      },
+      "DailyPlanSaveRequest": {
+        "properties": {
+          "plan_date": {
+            "type": "string",
+            "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+            "title": "Plan Date"
+          },
+          "budget_twd": {
+            "type": "integer",
+            "maximum": 3000.0,
+            "minimum": 1.0,
+            "title": "Budget Twd"
+          },
+          "dish_ids": {
+            "items": {
+              "type": "integer"
+            },
+            "type": "array",
+            "maxItems": 6,
+            "minItems": 1,
+            "title": "Dish Ids"
+          },
+          "mode": {
+            "type": "string",
+            "enum": [
+              "balanced",
+              "budget",
+              "nutrition",
+              "calories",
+              "survival"
+            ],
+            "title": "Mode",
+            "default": "balanced"
+          },
+          "meal_slots": {
+            "items": {
+              "$ref": "#/components/schemas/MealSlotItem"
+            },
+            "type": "array",
+            "title": "Meal Slots"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "plan_date",
+          "budget_twd",
+          "dish_ids"
+        ],
+        "title": "DailyPlanSaveRequest"
+      },
+      "DayScheduleSummary": {
+        "properties": {
+          "date": {
+            "type": "string",
+            "title": "Date"
+          },
+          "total_twd": {
+            "type": "integer",
+            "title": "Total Twd"
+          },
+          "total_kcal": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Total Kcal"
+          },
+          "meals_count": {
+            "type": "integer",
+            "title": "Meals Count"
+          }
+        },
+        "type": "object",
+        "required": [
+          "date",
+          "total_twd",
+          "total_kcal",
+          "meals_count"
+        ],
+        "title": "DayScheduleSummary"
       },
       "DishPage": {
         "properties": {
@@ -3335,6 +3848,50 @@
           },
           "canteen": {
             "$ref": "#/components/schemas/CanteenResponse"
+          },
+          "kcal": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Kcal"
+          },
+          "protein_g": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Protein G"
+          },
+          "carb_g": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Carb G"
+          },
+          "fat_g": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Fat G"
           }
         },
         "type": "object",
@@ -3470,6 +4027,30 @@
         ],
         "title": "LocationInput"
       },
+      "MealSlotItem": {
+        "properties": {
+          "slot": {
+            "type": "string",
+            "enum": [
+              "breakfast",
+              "lunch",
+              "dinner",
+              "snack"
+            ],
+            "title": "Slot"
+          },
+          "dish_id": {
+            "type": "integer",
+            "title": "Dish Id"
+          }
+        },
+        "type": "object",
+        "required": [
+          "slot",
+          "dish_id"
+        ],
+        "title": "MealSlotItem"
+      },
       "MemoryInput": {
         "properties": {
           "caption": {
@@ -3595,6 +4176,62 @@
             "type": "integer",
             "title": "Preference Matches"
           },
+          "total_kcal": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Total Kcal"
+          },
+          "total_protein_g": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Total Protein G"
+          },
+          "total_carb_g": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Total Carb G"
+          },
+          "total_fat_g": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Total Fat G"
+          },
+          "mode": {
+            "type": "string",
+            "enum": [
+              "balanced",
+              "budget",
+              "nutrition",
+              "calories",
+              "survival"
+            ],
+            "title": "Mode",
+            "default": "balanced"
+          },
           "explanation": {
             "type": "string",
             "title": "Explanation"
@@ -3662,6 +4299,31 @@
               }
             ],
             "title": "Canteen Id"
+          },
+          "mode": {
+            "type": "string",
+            "enum": [
+              "balanced",
+              "budget",
+              "nutrition",
+              "calories",
+              "survival"
+            ],
+            "title": "Mode",
+            "default": "balanced"
+          },
+          "target_kcal": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "maximum": 5000.0,
+                "minimum": 100.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Target Kcal"
           }
         },
         "additionalProperties": false,
@@ -3680,6 +4342,18 @@
           "meals": {
             "type": "integer",
             "title": "Meals"
+          },
+          "mode": {
+            "type": "string",
+            "enum": [
+              "balanced",
+              "budget",
+              "nutrition",
+              "calories",
+              "survival"
+            ],
+            "title": "Mode",
+            "default": "balanced"
           },
           "options": {
             "items": {
@@ -3849,9 +4523,9 @@
             "type": "string",
             "title": "Id"
           },
-          "email": {
+          "username": {
             "type": "string",
-            "title": "Email"
+            "title": "Username"
           },
           "display_name": {
             "type": "string",
@@ -3880,7 +4554,7 @@
         "type": "object",
         "required": [
           "id",
-          "email",
+          "username",
           "display_name",
           "bio",
           "created_at"
@@ -3911,11 +4585,11 @@
       },
       "Registration": {
         "properties": {
-          "email": {
+          "username": {
             "type": "string",
-            "maxLength": 254,
-            "format": "email",
-            "title": "Email"
+            "maxLength": 30,
+            "minLength": 3,
+            "title": "Username"
           },
           "password": {
             "type": "string",
@@ -3924,18 +4598,24 @@
             "title": "Password"
           },
           "display_name": {
-            "type": "string",
-            "maxLength": 60,
-            "minLength": 1,
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 60,
+                "minLength": 1
+              },
+              {
+                "type": "null"
+              }
+            ],
             "title": "Display Name"
           }
         },
         "additionalProperties": false,
         "type": "object",
         "required": [
-          "email",
-          "password",
-          "display_name"
+          "username",
+          "password"
         ],
         "title": "Registration"
       },

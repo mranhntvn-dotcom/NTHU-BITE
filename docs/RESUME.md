@@ -1,5 +1,38 @@
 # Resume NTHU BITE
 
+## Latest task — AUTH-USERNAME, 2026-10-11
+
+Direct leader request replaces email/display-name forms with username/password.
+See [AUTH-USERNAME handoff](handoffs/AUTH-USERNAME.md). Source/API/Profile now
+use username; existing email-based users can log in using their old email as
+username. Database schema remains 0005, with the existing identifier column
+mapped to username; no original DB migration/reset occurred.
+
+The current local backend runs against the preserved snapshot recorded in
+`.local/runtime-local-server/runtime.json`; Expo remains on8081 and API on8000.
+Use the snapshot restart procedure in the handoff, not the standard launcher,
+while the original DB stays0004. Prior Food/Social/integration work remains dirty
+and pending review; this Auth task does not complete combined release acceptance.
+
+## Latest checkpoint — INTEGRATION-CYCLE-001, 2026-10-11
+
+Read [current project status](PROJECT_STATUS_2026-10-11.md) before historical
+sections below. Both Food and Lead branches remain at c9ceeb9 with dirty work
+preserved. Lead Auth health0004→0005 correction was explicitly approved and passes
+21 final browser groups; final Social regression11 passes. Saved DB remains0004
+and requires a separately authorized upgrade. No merge/push/live-data write.
+
+Independent Food combination/race/invalid-price QA passes. Seven critical journeys
+passed on the earlier export; repeat them on final `ic-auth-56331565`, then on a
+reviewed combined candidate. Food M2A owner handoff/tests and final acceptance,
+combined integration, physical/native/LAN rehearsal and product decisions remain
+pending. AGY quota unavailable; do not repeatedly retry. Detailed Lead handoff is
+`.local/worktrees/lead-social/docs/handoffs/INTEGRATION-CYCLE-001.md`.
+
+QA listeners8765..8768 were absent at checkpoint. Historical PID/service and
+browser-blocker statements below are not current process inventories or permission
+to stop/migrate anything. Preserve existing source, untracked files and test artifacts.
+
 ## Latest task — FRIENDS-SOCIAL, 2026-10-11
 
 Read [feature contract](features/FRIENDS-SOCIAL.md),

@@ -1,24 +1,22 @@
 import { ApiError } from '../api/client.ts';
 import type { Credentials, Registration } from '../api/types.ts';
 
-export function validateAccountForm(data: Credentials, displayName?: string): string | null {
-  const email = data.email.trim();
-  if (email.length > 254 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/u.test(email)) {
-    return 'Enter a valid email address, such as name@example.com.';
+export function validateAccountForm(data: Credentials, register = false): string | null {
+  const username = data.username.trim().toLowerCase();
+  const validUsername = /^[a-z0-9][a-z0-9_.]{2,29}$/u.test(username);
+  const legacyEmail = username.length <= 254 && /^[^\s@]+@[^\s@]+\.[^\s@]+$/u.test(username);
+  if (!validUsername && (register || !legacyEmail)) {
+    return 'Use 3–30 letters, numbers, dots or underscores; start with a letter or number.';
   }
   const passwordLength = Array.from(data.password).length;
   if (passwordLength < 10 || passwordLength > 128) {
     return 'Use a password with 10–128 characters.';
   }
-  if (displayName !== undefined &&
-      (displayName.trim().length === 0 || Array.from(displayName.trim()).length > 60)) {
-    return 'Use a display name with 1–60 nonblank characters.';
-  }
   return null;
 }
 
 const fieldMessages: Record<string, string> = {
-  email: 'Enter a valid email address.',
+  username: 'Use a valid username.',
   password: 'Use a password with 10–128 characters.',
   display_name: 'Use a display name with 1–60 nonblank characters.',
 };
@@ -39,6 +37,5 @@ export function accountErrorMessage(reason: unknown): string {
 }
 
 export function normalizedAccount(data: Registration): Registration {
-  return { email: data.email.trim().toLowerCase(), password: data.password,
-    display_name: data.display_name.trim() };
+  return { username: data.username.trim().toLowerCase(), password: data.password };
 }

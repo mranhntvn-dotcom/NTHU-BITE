@@ -10,8 +10,8 @@ from app.modules.auth.models import AuthSession, User
 AUTH = "/api/v1/auth"
 
 
-def credentials(email="synthetic@example.com", password="synthetic-test-password"):
-    return {"email": email, "password": password}
+def credentials(username="synthetic", password="synthetic-test-password"):
+    return {"username": username, "password": password}
 
 
 def test_register_hashes_password_and_token(client, account, session_factory):
@@ -29,8 +29,8 @@ def test_register_hashes_password_and_token(client, account, session_factory):
     assert len(account["access_token"]) >= 40
 
 
-def test_login_normalizes_email_and_preserves_id(client, account):
-    result = client.post(f"{AUTH}/login", json=credentials("SYNTHETIC@example.com"))
+def test_login_normalizes_username_and_preserves_id(client, account):
+    result = client.post(f"{AUTH}/login", json=credentials(" SYNTHETIC "))
     assert result.status_code == 200
     assert result.json()["user"]["id"] == account["user"]["id"]
     assert result.json()["access_token"] != account["access_token"]
@@ -45,11 +45,11 @@ def test_duplicate_registration(client, account):
     assert "error" in result.json()
 
 
-@pytest.mark.parametrize("email", ["synthetic@example.com", "unknown@example.com"])
-def test_bad_credentials_have_same_error(client, account, email):
-    result = client.post(f"{AUTH}/login", json=credentials(email, "incorrect-password"))
+@pytest.mark.parametrize("username", ["synthetic", "unknown"])
+def test_bad_credentials_have_same_error(client, account, username):
+    result = client.post(f"{AUTH}/login", json=credentials(username, "incorrect-password"))
     assert result.status_code == 401
-    assert result.json()["error"]["message"] == "Email or password is incorrect"
+    assert result.json()["error"]["message"] == "Username or password is incorrect"
 
 
 def test_missing_and_invalid_auth_rejected(client):
@@ -79,7 +79,7 @@ def test_logout_revokes_only_current_session(client, account, headers):
 def test_profile_updates_are_isolated(client, account, headers):
     other = client.post(
         f"{AUTH}/register",
-        json={**credentials("other@example.com"), "display_name": "Other"},
+        json={**credentials("other"), "display_name": "Other"},
     ).json()
     result = client.patch(
         f"{AUTH}/me", headers=headers,
@@ -87,7 +87,7 @@ def test_profile_updates_are_isolated(client, account, headers):
     )
     assert result.status_code == 200
     assert result.json()["display_name"] == "Updated"
-    assert result.json()["email"] == "synthetic@example.com"
+    assert result.json()["username"] == "synthetic"
     other_headers = {"Authorization": f"Bearer {other['access_token']}"}
     assert client.get(f"{AUTH}/me", headers=other_headers).json()["display_name"] == "Other"
     assert client.patch(
@@ -99,9 +99,9 @@ def test_profile_updates_are_isolated(client, account, headers):
 @pytest.mark.parametrize(
     "changes",
     [
-        {"display_name": "   "}, {"password": "short"}, {"email": "invalid"},
+        {"display_name": "   "}, {"password": "short"}, {"username": "invalid username"},
         {"password": "x" * 129}, {"display_name": "x" * 61},
-        {"user_id": "forged"}, {"email": "x" * 255 + "@example.com"},
+        {"user_id": "forged"}, {"username": "x" * 31},
     ],
 )
 def test_validation_never_echoes_password(client, changes):
@@ -114,15 +114,16 @@ def test_validation_never_echoes_password(client, changes):
 def test_rate_limit(client):
     for _ in range(10):
         assert client.post(
-            f"{AUTH}/login", json=credentials("missing@example.com")
+            f"{AUTH}/login", json=credentials("missing")
         ).status_code == 401
-    limited = client.post(f"{AUTH}/login", json=credentials("missing@example.com"))
+    limited = client.post(f"{AUTH}/login", json=credentials("missing"))
     assert limited.status_code == 429
     assert limited.headers["retry-after"] == "60"
 
 
 def test_health_and_startup_use_migrated_db(client):
-    assert client.get("/api/v1/health").json() == {"status": "ok", "schema_version": "0005"}
+    from app.main import SCHEMA_VERSION
+    assert client.get("/api/v1/health").json() == {"status": "ok", "schema_version": SCHEMA_VERSION}
 
 
 def test_openapi_documents_safe_error_envelope_and_profile(client):
@@ -132,3 +133,54 @@ def test_openapi_documents_safe_error_envelope_and_profile(client):
     assert reference.endswith("/ErrorResponse")
     profile = contract["components"]["schemas"]["Profile"]["properties"]
     assert "password_hash" not in profile and "password" not in profile
+    assert "username" in profile and "email" not in profile
+
+
+def test_register_requires_only_username_and_password(client, session_factory):
+    response = client.post(f"{AUTH}/register", json=credentials(" Student_01 "))
+    assert response.status_code == 201
+    user = response.json()["user"]
+    assert user["username"] == user["display_name"] == "student_01"
+    assert "email" not in user
+    with session_factory() as db:
+        stored = db.get(User, user["id"])
+        assert stored.username == "student_01"
+        assert verify_password(stored.password_hash, credentials()["password"])
+    assert client.post(f"{AUTH}/register", json=credentials("STUDENT_01")).status_code == 409
+
+
+@pytest.mark.parametrize("username", [
+    "ab", "a" * 31, "two words", "_start", "student@example.com", "tên", "🙂🙂🙂",
+])
+def test_new_username_validation(client, username):
+    result = client.post(f"{AUTH}/register", json=credentials(username))
+    assert result.status_code == 422
+    assert credentials()["password"] not in result.text
+
+
+def test_legacy_account_identifier_hash_and_session_survive(
+    client, account, headers, session_factory,
+):
+    with session_factory() as db:
+        user = db.get(User, account["user"]["id"])
+        original_hash = user.password_hash
+        user.email = "legacy@example.com"
+        db.commit()
+    response = client.post(f"{AUTH}/login", json=credentials(" LEGACY@EXAMPLE.COM "))
+    assert response.status_code == 200
+    assert response.json()["user"]["id"] == account["user"]["id"]
+    assert response.json()["user"]["username"] == "legacy@example.com"
+    assert client.get(f"{AUTH}/me", headers=headers).status_code == 200
+    with session_factory() as db:
+        assert db.get(User, account["user"]["id"]).password_hash == original_hash
+
+
+def test_email_is_not_an_auth_input_and_password_spaces_are_preserved(client):
+    data = credentials("spaced", "  synthetic-test-password  ")
+    assert client.post(f"{AUTH}/register", json=data).status_code == 201
+    assert client.post(f"{AUTH}/login", json=data).status_code == 200
+    assert client.post(f"{AUTH}/login", json=credentials("spaced")).status_code == 401
+    for action in ("register", "login"):
+        assert client.post(f"{AUTH}/{action}", json={
+            **data, "email": "unneeded@example.com",
+        }).status_code == 422

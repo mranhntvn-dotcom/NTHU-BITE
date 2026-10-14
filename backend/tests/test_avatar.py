@@ -71,7 +71,7 @@ def test_avatar_persistence_metadata_replacement_and_idempotent_removal(
 def test_other_account_cannot_read_or_mutate_owner_avatar(client, headers, photo):
     path = upload(client, headers, photo)
     account = client.post("/api/v1/auth/register", json={
-        "email": "other-avatar@example.com", "display_name": "Other",
+        "username": "other.avatar", "display_name": "Other",
         "password": "disposable-other-password",
     }).json()
     other = {"Authorization": "Bearer " + account["access_token"]}

@@ -39,6 +39,59 @@
 
 ## Dated approvals and remaining implementation decisions
 
+### Publish development snapshot for teammates — 2026-10-14
+
+The leader explicitly asks to push the current project to GitHub and explain how
+the other members clone it for feature development. This authorizes committing
+and pushing the current workspace snapshot plus teamwork materials to a new
+review branch, `team/development-baseline`; main is left unchanged. The existing
+uncommitted feature work is preserved in the snapshot, not reset or overwritten.
+This does not approve merge, release, unresolved product policies or public
+deployment. A minimal onboarding fix allows the existing catalog importer to
+accept the already implemented 0006 schema; no API, DDL or auth policy changes.
+
+### Three-person teamwork and milestones — 2026-10-14
+
+The leader directly requests repository cleanup, feature ownership for three
+developers using separate AI assistants, an independent-development workflow and
+a milestone plan. Final date was explicitly corrected from 27 November back to
+**27 December 2026**. Proposal is **31 October**, with a target of **50% Core MVP**;
+first pitch requires **MVP on 24 November**. See [ROADMAP](docs/ROADMAP.md) for
+proposed evidence gates; weights are a planning proposal, not measured progress
+or a course grading metric.
+
+This assignment covers documentation/index cleanup, file ownership rules,
+scoped agent instructions, local scope-check tooling and removing tracked cache
+from the Git index while preserving local files. A/B/C names and GitHub handles
+remain unassigned. Existing Food / Accounts-Social / Together ownership is retained.
+It does not settle existing nutrition/retention/privacy OPEN decisions, authorize
+runtime contract changes or approve every future extension. Cross-feature runtime
+extraction is a separately reviewed plan in
+[FEATURE_OWNERSHIP](docs/FEATURE_OWNERSHIP.md); no routes/API/schema moved here.
+No automatic push, merge, public deployment, original saved-DB upgrade or Git
+history rewrite. Preserve unrelated uncommitted work for its owners' review.
+
+### Username/password accounts — 2026-10-11
+
+The leader directly requests registration and login using only username and
+password. Email and display-name inputs are removed from both account forms;
+new profiles default their display name to their normalized username and remain
+editable afterward. This supersedes email-required local registration.
+
+Implementation uses 3–30 ASCII letters/digits/dots/underscores, starts with a
+letter or digit, and trims/lowercases usernames. Existing password length,
+Argon2id hashing, stable IDs, session handling and authorization remain unchanged.
+Legacy accounts can log in using their previous email in the username field.
+The existing unique SQLite `users.email` column remains the storage identifier,
+mapped as `User.username`, preserving accounts/data without a migration.
+Profile responses expose `username` instead of `email`; auth requests require
+`username`. Optional API `display_name` is retained for existing integrations,
+but neither account form asks for it. No Firebase/Google/Supabase integration,
+paid service, wider data access or original saved-DB upgrade is part of this task.
+
+This direct assignment authorizes the Medium-impact Auth/client/API changes.
+Review before integration; no merge/push/public deployment.
+
 ### Friend, Follow and Social audiences — 2026-10-11
 
 The leader explicitly approves reciprocal friendship using a personal code/QR,

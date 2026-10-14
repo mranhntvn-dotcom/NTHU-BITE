@@ -20,7 +20,8 @@ def rotate(database: Path, credentials: Path):
     if credentials.is_symlink() or not credentials.is_file() or not database.is_file():
         raise ValueError("Existing regular credential file and database required")
     data = json.loads(credentials.read_text(encoding="utf-8"))
-    if data.get("email") != "test.account@example.com":
+    identifier = data.get("username", data.get("email"))
+    if identifier not in {"test.account", "test.account@example.com"}:
         raise ValueError("Refusing to change any account except the dedicated demo account")
     pending = credentials.with_suffix(".pending.json")
     if pending.exists():
@@ -29,7 +30,7 @@ def rotate(database: Path, credentials: Path):
     with closing(sqlite3.connect(database, timeout=10)) as db, db:
         db.execute("BEGIN IMMEDIATE")
         row = db.execute("SELECT id,password_hash FROM users WHERE email=?",
-                         (data["email"],)).fetchone()
+                         (identifier,)).fetchone()
         if row is None:
             raise ValueError("Demo account absent; credentials preserved")
         try:
@@ -54,7 +55,7 @@ def rotate(database: Path, credentials: Path):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--database", type=Path, default=ROOT / "backend/data/bite.db")
-    parser.add_argument("--credentials", type=Path, default=ROOT / ".local/test-account.json")
+    parser.add_argument("--credentials", type=Path, default=ROOT / ".local/test-account-username.json")
     args = parser.parse_args()
     try:
         rotate(args.database, args.credentials)

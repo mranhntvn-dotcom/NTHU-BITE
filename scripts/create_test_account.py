@@ -13,8 +13,8 @@ from pathlib import Path
 from urllib.parse import urlsplit
 
 ROOT = Path(__file__).resolve().parents[1]
-TEST_EMAIL = "test.account@example.com"
-DEFAULT_FILE = ROOT / ".local" / "test-account.json"
+TEST_USERNAME = "test.account"
+DEFAULT_FILE = ROOT / ".local" / "test-account-username.json"
 
 
 class ProvisionError(RuntimeError):
@@ -77,9 +77,8 @@ def saved_credentials(path):
     if not path.exists():
         path.parent.mkdir(parents=True, exist_ok=True)
         generated = {
-            "email": TEST_EMAIL,
+            "username": TEST_USERNAME,
             "password": secrets.token_urlsafe(24),
-            "display_name": "BITE Test Account",
         }
         try:
             descriptor = os.open(path, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600)
@@ -97,12 +96,10 @@ def saved_credentials(path):
         data = json.loads(path.read_text(encoding="utf-8"))
         if (
             not isinstance(data, dict)
-            or set(data) != {"email", "password", "display_name"}
-            or data["email"] != TEST_EMAIL
+            or set(data) != {"username", "password"}
+            or data["username"] != TEST_USERNAME
             or not isinstance(data["password"], str)
             or not 10 <= len(data["password"]) <= 128
-            or not isinstance(data["display_name"], str)
-            or not 1 <= len(data["display_name"].strip()) <= 60
         ):
             raise ValueError("Invalid credentials")
     except (OSError, ValueError):
@@ -115,7 +112,7 @@ def saved_credentials(path):
 def provision_test_account(base_url="http://127.0.0.1:8000/api/v1", credentials_path=DEFAULT_FILE):
     base_url = local_api_url(base_url)
     status, health = api_request(base_url, "GET", "/health")
-    if status != 200 or health != {"status": "ok", "schema_version": "0005"}:
+    if status != 200 or health != {"status": "ok", "schema_version": "0006"}:
         raise ProvisionError("FastAPI health/schema check failed; test account was not changed.")
     credentials = saved_credentials(credentials_path)
     status, session = api_request(base_url, "POST", "/auth/register", credentials)
@@ -123,11 +120,11 @@ def provision_test_account(base_url="http://127.0.0.1:8000/api/v1", credentials_
     if status == 409:
         outcome = "reused"
         status, session = api_request(base_url, "POST", "/auth/login", {
-            "email": credentials["email"], "password": credentials["password"],
+            "username": credentials["username"], "password": credentials["password"],
         })
         if status == 401:
             raise ProvisionError(
-                "This test email already has another password. Preserved the existing account."
+                "This test username already has another password. Preserved the existing account."
             )
     if status not in {200, 201}:
         raise ProvisionError(f"Test account setup failed (HTTP {status}); no account was reset.")
@@ -142,7 +139,7 @@ def provision_test_account(base_url="http://127.0.0.1:8000/api/v1", credentials_
         status, user = api_request(base_url, "GET", "/auth/me", token=token)
         if (
             status != 200 or not isinstance(user, dict)
-            or user.get("email") != credentials["email"]
+            or user.get("username") != credentials["username"]
             or not user.get("id")
             or user.get("id") != session.get("user", {}).get("id")
         ):
@@ -151,7 +148,7 @@ def provision_test_account(base_url="http://127.0.0.1:8000/api/v1", credentials_
         logout_status, _ = api_request(base_url, "POST", "/auth/logout", token=token)
         if logout_status != 204:
             raise ProvisionError("Test-account verification session could not be revoked.")
-    return {"outcome": outcome, "email": credentials["email"], "user_id": user["id"],
+    return {"outcome": outcome, "username": credentials["username"], "user_id": user["id"],
             "credentials_path": str(Path(credentials_path).resolve())}
 
 
@@ -165,7 +162,7 @@ def main(argv=None):
     except (ProvisionError, OSError) as error:
         print("BLOCKED: " + str(error))
         return 1
-    print(f"Test account {result['outcome']}: {result['email']}")
+    print(f"Test account {result['outcome']}: {result['username']}")
     print("Permissions: access to all currently implemented account/food/planner features.")
     print("No administrator role exists in the current schema.")
     print("Password saved locally in " + result["credentials_path"])

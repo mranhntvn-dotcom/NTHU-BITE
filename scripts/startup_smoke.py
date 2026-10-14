@@ -113,12 +113,12 @@ def main():
                 assert reused["user_id"] == provisioned["user_id"]
                 test_credentials = json.loads(credential_path.read_text(encoding="utf-8"))
                 test_session = request("POST", "/auth/login", {
-                    "email": test_credentials["email"], "password": test_credentials["password"],
+                    "username": test_credentials["username"], "password": test_credentials["password"],
                 })
                 verified_user = request("GET", "/auth/me", token=test_session["access_token"])
                 assert verified_user["id"] == provisioned["user_id"]
                 request("POST", "/auth/logout", token=test_session["access_token"], expected=204)
-                credentials = {"email": "smoke@example.com", "password": "synthetic-smoke-password"}
+                credentials = {"username": "smoke", "password": "synthetic-smoke-password"}
                 registered = request("POST", "/auth/register", {
                     **credentials, "display_name": "Synthetic smoke account",
                 }, expected=201)

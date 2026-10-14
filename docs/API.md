@@ -16,9 +16,9 @@ manual TypeScript types against the generated docs/openapi.json. API behavior is
 
 | Method / path | Body / parameters | Success | Permissions and errors |
 | --- | --- | --- | --- |
-| GET /health | none | status=ok, schema_version=0005 | Public; unmigrated DB prevents startup |
-| POST /auth/register | email, password, display_name | 201 session + own profile | Public; 409 duplicate, 422 invalid, 429 throttle |
-| POST /auth/login | email, password | 200 session + own profile | Public; 401 invalid, 422 invalid, 429 throttle |
+| GET /health | none | status=ok, schema_version=0006 | Public; unmigrated DB prevents startup |
+| POST /auth/register | username, password; optional display_name for API compatibility | 201 session + own profile | Public; 409 duplicate username, 422 invalid, 429 throttle |
+| POST /auth/login | username, password | 200 session + own profile | Public; 401 invalid, 422 invalid, 429 throttle |
 | POST /auth/logout | none | 204 empty | Bearer; revokes only current session; 401 missing/expired |
 | GET /auth/me | none | Own profile | Bearer; 401 missing/expired/revoked |
 | PATCH /auth/me | display_name, optional bio | Updated own profile | Bearer; 401 auth, 422 invalid/extra fields |
@@ -26,8 +26,12 @@ manual TypeScript types against the generated docs/openapi.json. API behavior is
 | DELETE /auth/me/avatar | none | Own Profile with avatar_path=null | Bearer; idempotent, revokes old image identifier |
 | GET /auth/avatars/{version}/image | none | Metadata-free JPEG | Bearer; current owner only; 404 missing/stale/unauthorized; partner reads pending |
 | GET /food/canteens | none | Canteen array sorted by name/id | Bearer; 401 auth |
-| GET /food/dishes | q, canteen_id, diet, max_price_twd, offset, limit | DishPage | Bearer; 401 auth, 422 invalid |
-| POST /food/planner | budget_twd, meals, diet, preferred_tags, optional canteen_id | PlannerResponse | Bearer; 401 auth, 422 invalid/catalog too large |
+| GET /food/dishes | q, canteen_id, diet, min_price_twd, max_price_twd, tag, sort_by, offset, limit | DishPage (items contain optional kcal, protein_g, carb_g, fat_g) | Bearer; 401 auth, 422 invalid |
+| POST /food/planner | budget_twd, meals, diet, preferred_tags, optional canteen_id, mode (balanced/budget/nutrition/calories/survival), target_calories | PlannerResponse | Bearer; 401 auth, 422 invalid/catalog too large |
+| GET /food/plans/daily | date (YYYY-MM-DD in Asia/Taipei) | DailyPlanResponse or 200 null | Bearer; 401 auth, 422 invalid date |
+| PUT /food/plans/daily | plan_date, target_calories, meals [{slot, dish_ids, note}] | DailyPlanResponse | Bearer; 401 auth, 422 invalid |
+| DELETE /food/plans/daily | date (YYYY-MM-DD in Asia/Taipei) | 204 empty | Bearer; 401 auth, 422 invalid date |
+| GET /food/plans/schedule | start_date, end_date (max 31 days) | DayScheduleSummary[] | Bearer; 401 auth, 422 invalid date range |
 
 ## Input bounds and filter behavior
 
@@ -37,38 +41,62 @@ serialize with SQLite BEGIN IMMEDIATE. Rollback removes the new file and preserv
 the old avatar; successful replacement/removal cleans up the old file. No user ID,
 path, media key or timestamp can be supplied by the client.
 
-Email <=254, normalized lower-case; password 10..128; name nonblank <=60;
-bio <=240. Registration/login/profile reject extra fields. User ID is never
-an input to identity or profile ownership. No email/password change endpoint.
+New username: 3..30 ASCII letters/digits/dots/underscores, starts with a letter
+or digit, trimmed and normalized lower-case; uniqueness is case-insensitive
+through normalization. Password 10..128 characters, never trimmed or lowercased.
+New registration needs only username/password; display_name defaults to username
+and can be edited through Profile. The optional API display_name is nonblank
+and <=60; bio <=240. Registration/login/profile reject extra fields, including
+email in auth bodies. Legacy accounts may supply their previous email (<=254)
+as username on login only; new registration rejects email-shaped usernames.
+User ID is never an input to identity or profile ownership. No username/password
+change or password-recovery endpoint is added.
 
 Search <=100 characters, trimmed; literal substring matching on dish name,
 description or canteen name. Wildcards escaped and SQL parameters bound.
 Unavailable dishes excluded. Vegetarian includes vegan; vegan excludes vegetarian
 and omnivore. Missing/unknown canteen produces an empty dish page.
-Price filter 1..3000 TWD; offset 0..100000; limit 1..100, default 20.
-Dish order is stable by ID. Canteens are a small local catalog without pagination.
+Price filter 1..3000 TWD for min_price_twd and max_price_twd; min_price_twd must be <= max_price_twd when both provided.
+Tags: optional single tag filter from rice/noodles/soup/light/comfort.
+Sorting: sort_by one of id (default), price_asc, price_desc, name. Deterministic tie-breaking orders by dish ID ascending.
+Offset 0..100000; limit 1..100, default 20. Filtering and sorting apply before pagination.
+Canteens are a small local catalog without pagination.
 
 Planner: budget whole integer 1..3000 TWD, meals 1..3, diet any/vegetarian/vegan.
 Tags: rice/noodles/soup/light/comfort, at most 5. Hard diet/budget/availability
 filters; 300 eligible-dish cap returns explicit 422 requiring narrower filters.
-Dynamic programming maximizes additive preferred-tag matches, then minimizes
-cost, then orders by dish IDs. Exactly the requested number of distinct dishes.
+Supports multi-objective optimization via `mode`:
+- `balanced` (default): maximizes tag matches, then minimizes cost.
+- `budget`: minimizes cost first.
+- `nutrition`: maximizes protein per TWD.
+- `calories`: minimizes deviation from `target_calories` (500..5000 kcal).
+- `survival`: End-of-month student survival mode (maximizes kcal per TWD).
+Dynamic programming scores candidate meal combinations and breaks ties deterministically
+by dish IDs. Exactly the requested number of distinct dishes.
 Up to 3 alternatives with distinct total costs. No-match is a successful 200 with
 options=[] and no_match_reason; no fallback fabricated food or nutrition claim.
 A combination is a shopping suggestion, not a nutrition/allergy guarantee.
 
+Daily plan schedule:
+Dates are formatted as YYYY-MM-DD in Asia/Taipei timezone.
+Users can save a meal plan for a specific date with meal slots (breakfast, lunch, dinner, snack),
+subtotal calories, and macros calculated server-side.
+Schedule summary returns daily counts and totals for up to 31 days.
+
 ## Output shapes
 
-Profile: id UUID, email, display_name, bio, created_at UTC epoch seconds,
+Profile: id UUID, username, display_name, bio, created_at UTC epoch seconds,
 avatar_path nullable relative /auth/avatars/{version}/image. Version is random;
 paths never carry tokens. Registration/login/me/profile updates return this field.
 Session: access_token, token_type=bearer, expires_at UTC epoch seconds, user Profile.
 Canteen: id, name, area, description, source, is_demo.
 Dish: id, canteen_id, name, description, price_twd, diet, tags, available,
-source, is_demo, nested canteen.
+source, is_demo, nested canteen, optional kcal, protein_g, carb_g, fat_g.
 DishPage: items, total, offset, limit.
-Plan: dishes, total_twd, remaining_twd, preference_matches, explanation.
-PlannerResponse: budget_twd, meals, options, no_match_reason.
+Plan: dishes, total_twd, remaining_twd, preference_matches, explanation, total_kcal, total_protein_g, total_carb_g, total_fat_g.
+PlannerResponse: budget_twd, meals, options, no_match_reason, mode, target_calories.
+DailyPlanResponse: id, user_id, plan_date, target_calories, total_price_twd, total_kcal, total_protein_g, total_carb_g, total_fat_g, meals, created_at, updated_at.
+DayScheduleSummary: plan_date, has_plan, total_price_twd, total_kcal, meals_count.
 
 Errors: { "error": { "code": "401", "message": "Please sign in again" } }.
 Validation adds fields [{field, message}], code=validation. Submitted input,

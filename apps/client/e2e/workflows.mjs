@@ -30,8 +30,7 @@ async function register(page, email, name) {
   await page.waitForFunction(() => document.querySelector('[role=button]'), undefined, { timeout: 5000 });
   console.log('Registering synthetic browser account:', name);
   await page.getByRole('button', { name: 'New here? Create account' }).click();
-  await page.getByRole('textbox', { name: 'Display name', exact: true }).fill(name);
-  await page.getByRole('textbox', { name: 'Email', exact: true }).fill(email);
+  await page.getByRole('textbox', { name: 'Username', exact: true }).fill(email.split('@')[0]);
   await page.getByLabel('Password (10–128 characters)', { exact: true }).fill('synthetic-browser-password');
   await page.getByRole('button', { name: 'Create account', exact: true }).click();
   await expect(page.getByText('8 matching dishes', { exact: true })).toBeVisible();
@@ -161,7 +160,7 @@ try {
   await expect(a.getByText('Profile saved.', { exact: true })).toBeVisible();
   await a.getByRole('button', { name: 'Sign out', exact: true }).click();
   await expect(a.getByText('Welcome back', { exact: true })).toBeVisible();
-  await a.getByRole('textbox', { name: 'Email', exact: true }).fill('browser.a@example.com');
+  await a.getByRole('textbox', { name: 'Username', exact: true }).fill('browser.a');
   await a.getByLabel('Password (10–128 characters)', { exact: true }).fill('synthetic-browser-password');
   await a.getByRole('button', { name: 'Sign in', exact: true }).click();
   await tab(a, 'Profile');
@@ -182,7 +181,7 @@ try {
     status: 503, contentType: 'application/json',
     body: JSON.stringify({ error: { code: '503', message: 'Temporary test outage' } }),
   }));
-  await a.getByRole('textbox', { name: 'Email', exact: true }).fill('browser.a@example.com');
+  await a.getByRole('textbox', { name: 'Username', exact: true }).fill('browser.a');
   await a.getByLabel('Password (10–128 characters)', { exact: true }).fill('synthetic-browser-password');
   await a.getByRole('button', { name: 'Sign in', exact: true }).click();
   await expect(a.getByText('Temporary test outage', { exact: true })).toBeVisible();

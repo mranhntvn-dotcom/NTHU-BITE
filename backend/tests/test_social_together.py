@@ -38,7 +38,7 @@ def photo():
 @pytest.fixture
 def partner(client, headers):
     response = client.post("/api/v1/auth/register", json={
-        "email": "partner@example.com", "password": "synthetic-partner-password",
+        "username": "partner", "password": "synthetic-partner-password",
         "display_name": "Partner",
     })
     assert response.status_code == 201
@@ -55,15 +55,34 @@ def partner(client, headers):
 @pytest.fixture
 def outsider(client):
     response = client.post("/api/v1/auth/register", json={
-        "email": "outsider@example.com", "password": "synthetic-outsider-password",
+        "username": "outsider", "password": "synthetic-outsider-password",
         "display_name": "Outsider",
     })
     return {"Authorization": "Bearer " + response.json()["access_token"]}
 
 
+def person_id(client, headers):
+    return client.get("/api/v1/auth/me", headers=headers).json()["id"]
+
+
+def test_legacy_email_invite_preserves_friendship_and_identity(
+    client, headers, partner, session_factory,
+):
+    from app.modules.auth.models import User
+
+    identifier = person_id(client, partner)
+    with session_factory() as db:
+        db.get(User, identifier).email = "partner@example.com"
+        db.commit()
+    response = client.post(TOGETHER + "/sessions", headers=headers,
+                           json={"email": "PARTNER@example.com"})
+    assert response.status_code == 201
+    assert response.json()["invitee_id"] == identifier
+
+
 def invitation(client, headers, partner):
     response = client.post(TOGETHER + "/sessions", headers=headers,
-                           json={"email": "partner@example.com"})
+                           json={"friend_id": person_id(client, partner)})
     assert response.status_code == 201, response.text
     identifier = response.json()["id"]
     assert client.post(TOGETHER + f"/sessions/{identifier}/accept",
@@ -128,7 +147,7 @@ def test_body_limit_and_cors_delete(client):
 
 def test_invite_accept_mutual_confirmation_idempotency(client, headers, partner, outsider):
     response = client.post(TOGETHER + "/sessions", headers=headers,
-                           json={"email": "PARTNER@example.com"})
+                           json={"friend_id": person_id(client, partner)})
     identifier = response.json()["id"]
     url = TOGETHER + f"/sessions/{identifier}"
     assert client.post(url + "/accept", headers=headers).status_code == 403
@@ -158,9 +177,9 @@ def test_invite_accept_mutual_confirmation_idempotency(client, headers, partner,
 def test_one_active_pair_even_after_accept_and_cancellation(client, headers, partner):
     identifier = invitation(client, headers, partner)
     assert client.post(TOGETHER + "/sessions", headers=headers,
-                       json={"email": "partner@example.com"}).status_code == 409
+                       json={"friend_id": person_id(client, partner)}).status_code == 409
     assert client.post(TOGETHER + "/sessions", headers=partner,
-                       json={"email": "synthetic@example.com"}).status_code == 409
+                       json={"friend_id": person_id(client, headers)}).status_code == 409
     assert client.post(TOGETHER + f"/sessions/{identifier}/cancel",
                        headers=partner).json()["status"] == "cancelled"
     invitation(client, headers, partner)
@@ -177,7 +196,7 @@ def test_invitation_validation(client, headers, account):
 def test_concurrent_invites_and_confirmation_credit_once(client, headers, partner, session_factory):
     def invite():
         return client.post(TOGETHER + "/sessions", headers=headers,
-                           json={"email": "partner@example.com"})
+                           json={"friend_id": person_id(client, partner)})
     with ThreadPoolExecutor(max_workers=4) as executor:
         results = list(executor.map(lambda _: invite(), range(4)))
     assert sorted(r.status_code for r in results) == [201, 409, 409, 409]

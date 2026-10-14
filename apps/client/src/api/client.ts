@@ -3,6 +3,7 @@ import type {
   Canteen, Credentials, DishFilters, DishPage, ErrorEnvelope, ErrorField,
   PlannerRequest, PlannerResponse, Profile, ProfileUpdate, Registration, SessionResponse,
   Audience, ConnectionGroup, FeedScope, FriendCode, Person,
+  DailyPlanResponse, DailyPlanSaveRequest, DayScheduleSummary,
 } from './types.ts';
 
 export class ApiError extends Error {
@@ -164,6 +165,20 @@ export function createApiClient(options: ApiOptions) {
     plan: (data: PlannerRequest, signal?: AbortSignal) => request<PlannerResponse>(
       '/food/planner', { method: 'POST', body: JSON.stringify(data), signal },
     ),
+    dailyPlan: (date: string, signal?: AbortSignal) => request<DailyPlanResponse | null>(
+      '/food/plans/daily?date=' + encodeURIComponent(date), { signal },
+    ),
+    saveDailyPlan: (data: DailyPlanSaveRequest) => request<DailyPlanResponse>(
+      '/food/plans/daily', { method: 'PUT', body: JSON.stringify(data) },
+    ),
+    deleteDailyPlan: (date: string) => request<void>(
+      '/food/plans/daily?date=' + encodeURIComponent(date), { method: 'DELETE' },
+    ),
+    planSchedule: (startDate: string, endDate: string, signal?: AbortSignal) =>
+      request<DayScheduleSummary[]>(
+        '/food/plans/schedule?start_date=' + encodeURIComponent(startDate) +
+        '&end_date=' + encodeURIComponent(endDate), { signal },
+      ),
   };
 }
 

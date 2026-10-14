@@ -52,7 +52,7 @@ def account(client):
     result = client.post(
         "/api/v1/auth/register",
         json={
-            "email": "synthetic@example.com",
+            "username": "synthetic",
             "display_name": "Synthetic student",
             "password": "synthetic-test-password",
         },

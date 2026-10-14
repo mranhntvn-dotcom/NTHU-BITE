@@ -20,7 +20,7 @@ class LauncherPreflightTests(unittest.TestCase):
 
     def mutable_snapshot(self):
         paths = [ROOT / "backend/.env", ROOT / "apps/client/.env",
-                 ROOT / ".local/test-account.json"]
+                 ROOT / ".local/test-account-username.json"]
         return {str(path): path.read_bytes() if path.exists() else None for path in paths}
 
     def missing_backend(self):

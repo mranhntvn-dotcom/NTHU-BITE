@@ -126,3 +126,162 @@ def test_exact_no_match_budget_and_canteen_filter(client, headers, catalog):
         json={"budget_twd": 140, "meals": 2, "canteen_id": 1},
     ).json()
     assert result["options"][0]["total_twd"] == 140
+
+
+def test_sorting_options_and_deterministic_order(client, headers, catalog):
+    default_page = client.get("/api/v1/food/dishes", headers=headers).json()
+    assert [d["id"] for d in default_page["items"]] == [1, 2, 3]
+
+    id_page = client.get("/api/v1/food/dishes", headers=headers, params={"sort_by": "id"}).json()
+    assert [d["id"] for d in id_page["items"]] == [1, 2, 3]
+
+    asc_page = client.get(
+        "/api/v1/food/dishes", headers=headers, params={"sort_by": "price_asc"},
+    ).json()
+    assert [d["id"] for d in asc_page["items"]] == [1, 2, 3]
+    assert [d["price_twd"] for d in asc_page["items"]] == [60, 80, 100]
+
+    desc_page = client.get(
+        "/api/v1/food/dishes", headers=headers, params={"sort_by": "price_desc"},
+    ).json()
+    assert [d["id"] for d in desc_page["items"]] == [3, 2, 1]
+    assert [d["price_twd"] for d in desc_page["items"]] == [100, 80, 60]
+
+    name_page = client.get(
+        "/api/v1/food/dishes", headers=headers, params={"sort_by": "name"},
+    ).json()
+    assert [d["name"] for d in name_page["items"]] == [
+        "[DEMO] Bowl", "[DEMO] Noodles", "[DEMO] Rice",
+    ]
+    assert [d["id"] for d in name_page["items"]] == [3, 2, 1]
+
+
+def test_sorting_tie_breaking_with_equal_values(client, headers, session_factory):
+    with session_factory() as db:
+        db.add(
+            Canteen(id=10, name="[DEMO] Tie Venue", area="Synthetic", source="test", is_demo=True)
+        )
+        db.flush()
+        db.add_all([
+            Dish(id=103, canteen_id=10, name="[DEMO] Beta", price_twd=50, diet="omnivore",
+                 tags=[], source="test", is_demo=True),
+            Dish(id=101, canteen_id=10, name="[DEMO] Alpha", price_twd=50, diet="omnivore",
+                 tags=[], source="test", is_demo=True),
+            Dish(id=102, canteen_id=10, name="[DEMO] Alpha", price_twd=50, diet="omnivore",
+                 tags=[], source="test", is_demo=True),
+        ])
+        db.commit()
+
+    price_asc = client.get(
+        "/api/v1/food/dishes", headers=headers,
+        params={"canteen_id": 10, "sort_by": "price_asc"},
+    ).json()
+    assert [d["id"] for d in price_asc["items"]] == [101, 102, 103]
+
+    price_desc = client.get(
+        "/api/v1/food/dishes", headers=headers,
+        params={"canteen_id": 10, "sort_by": "price_desc"},
+    ).json()
+    assert [d["id"] for d in price_desc["items"]] == [101, 102, 103]
+
+    name_order = client.get(
+        "/api/v1/food/dishes", headers=headers,
+        params={"canteen_id": 10, "sort_by": "name"},
+    ).json()
+    assert [d["id"] for d in name_order["items"]] == [101, 102, 103]
+
+
+def test_tag_filtering(client, headers, catalog):
+    rice_page = client.get("/api/v1/food/dishes", headers=headers, params={"tag": "rice"}).json()
+    assert rice_page["total"] == 1
+    assert rice_page["items"][0]["id"] == 1
+    assert "rice" in rice_page["items"][0]["tags"]
+
+    noodles_page = client.get(
+        "/api/v1/food/dishes", headers=headers, params={"tag": "noodles"},
+    ).json()
+    assert noodles_page["total"] == 1
+    assert noodles_page["items"][0]["id"] == 2
+
+    comfort_page = client.get(
+        "/api/v1/food/dishes", headers=headers, params={"tag": "comfort"},
+    ).json()
+    assert comfort_page["total"] == 1
+    assert comfort_page["items"][0]["id"] == 3
+
+    soup_page = client.get("/api/v1/food/dishes", headers=headers, params={"tag": "soup"}).json()
+    assert soup_page["total"] == 0
+    assert soup_page["items"] == []
+
+
+def test_price_range_filtering(client, headers, catalog):
+    min_only = client.get(
+        "/api/v1/food/dishes", headers=headers, params={"min_price_twd": 70},
+    ).json()
+    assert min_only["total"] == 2
+    assert [d["id"] for d in min_only["items"]] == [2, 3]
+
+    max_only = client.get(
+        "/api/v1/food/dishes", headers=headers, params={"max_price_twd": 70},
+    ).json()
+    assert max_only["total"] == 1
+    assert [d["id"] for d in max_only["items"]] == [1]
+
+    bounded = client.get(
+        "/api/v1/food/dishes", headers=headers,
+        params={"min_price_twd": 60, "max_price_twd": 80},
+    ).json()
+    assert bounded["total"] == 2
+    assert [d["id"] for d in bounded["items"]] == [1, 2]
+
+    no_match = client.get(
+        "/api/v1/food/dishes", headers=headers,
+        params={"min_price_twd": 81, "max_price_twd": 99},
+    ).json()
+    assert no_match["total"] == 0
+    assert no_match["items"] == []
+
+
+def test_price_range_and_query_validation(client, headers, catalog):
+    crossed_price = client.get(
+        "/api/v1/food/dishes", headers=headers,
+        params={"min_price_twd": 100, "max_price_twd": 50},
+    )
+    assert crossed_price.status_code == 422
+    assert crossed_price.json()["error"]["message"] == "Minimum price cannot exceed maximum price"
+
+    for bad_params in [
+        {"min_price_twd": 0},
+        {"min_price_twd": 3001},
+        {"sort_by": "unsupported"},
+        {"tag": "unsupported"},
+    ]:
+        assert client.get(
+            "/api/v1/food/dishes", headers=headers, params=bad_params,
+        ).status_code == 422
+
+
+def test_combined_filtering_sorting_and_pagination(client, headers, catalog):
+    first_page = client.get(
+        "/api/v1/food/dishes", headers=headers,
+        params={
+            "diet": "vegetarian", "max_price_twd": 100, "sort_by": "price_desc",
+            "limit": 1, "offset": 0,
+        },
+    ).json()
+    assert first_page["total"] == 2
+    assert len(first_page["items"]) == 1
+    assert first_page["items"][0]["id"] == 2
+    assert first_page["items"][0]["price_twd"] == 80
+
+    second_page = client.get(
+        "/api/v1/food/dishes", headers=headers,
+        params={
+            "diet": "vegetarian", "max_price_twd": 100, "sort_by": "price_desc",
+            "limit": 1, "offset": 1,
+        },
+    ).json()
+    assert second_page["total"] == 2
+    assert len(second_page["items"]) == 1
+    assert second_page["items"][0]["id"] == 1
+    assert second_page["items"][0]["price_twd"] == 60

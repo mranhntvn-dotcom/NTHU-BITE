@@ -1,45 +1,63 @@
-# NTHU BITE — Project Handbook
+# NTHU BITE
 
-> **Discover. Eat. Connect. Remember.**  
-> Team: 3 students · NTHU Introduction to Programming (I) · Target demo: **2026-12-27**  
-> Proposal: **2026-10-31** · First pitch: **2026-11-24**
+Discover. Eat. Connect. Remember.
 
-This documentation package is a **project planning and engineering baseline**, not an implemented codebase. It is designed for a three-person, AI-assisted team using **Codex CLI, Claude Code, and/or Antigravity**. All three members develop both frontend and Python backend within their feature ownership areas.
+Ứng dụng food/social cho sinh viên NTHU, phát triển bởi **3 thành viên, mỗi người một mảng full-stack và một AI hỗ trợ**. Repository đã có Expo/React Native/TypeScript, FastAPI/Python, SQLite, API và kiểm thử. Có mã nguồn không đồng nghĩa đã nghiệm thu.
 
-## Read first
+| Mốc năm 2026 | Kết quả cần đạt |
+| --- | --- |
+| **31/10 — Proposal** | Proposal và mục tiêu 50% Core MVP theo acceptance criteria đã kiểm chứng |
+| **24/11 — First pitch** | Core MVP tích hợp, chạy được hành trình nhiều tài khoản |
+| **27/12 — Final** | Sản phẩm ổn định, tính năng điểm nhấn đã chọn, kiểm thử thiết bị và demo |
 
-| Reader | Read order |
-|---|---|
-| All members | `README.md` → `docs/PRODUCT_SCOPE.md` → `docs/TEAM_WORKFLOW.md` → `docs/DECISIONS.md` |
-| Any AI coding agent | `AGENTS.md` → assigned GitHub Issue → `docs/ARCHITECTURE.md` → relevant feature/API/design specs → existing code/tests |
-| PR reviewer | Issue → changed code → tests → `docs/handoffs/<ISSUE-ID>.md` → affected source-of-truth docs |
+## Bắt đầu làm việc
 
-## Documentation index
+**Bản chia sẻ hiện tại:** nhánh `team/development-baseline`, chưa merge `main`.
+Thành viên mới đọc [GETTING_STARTED.md](docs/GETTING_STARTED.md) để clone đúng
+nhánh, cài dependency, chạy local và tạo branch task. Quy trình dựa trên `main`
+bên dưới áp dụng sau khi baseline được nhóm review/merge.
 
-- [`docs/DECISIONS.md`](docs/DECISIONS.md) — agreed decisions versus implementation recommendations versus unresolved product rules.
-- [`docs/PRODUCT_SCOPE.md`](docs/PRODUCT_SCOPE.md) — MVP, feature acceptance criteria, stretch goals and boundaries.
-- [`docs/TECH_STACK.md`](docs/TECH_STACK.md) — stack, development standards and zero-cost choices.
-- [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) — modular monolith, modules, data ownership, API, auth, media.
-- [`docs/TEAM_WORKFLOW.md`](docs/TEAM_WORKFLOW.md) — ownership, GitHub Issues/Projects, Git branching, PR approval, AI sessions and handoff.
-- [`docs/DESIGN_SYSTEM.md`](docs/DESIGN_SYSTEM.md) — visual/motion guidelines and freedom for feature owners.
-- [`docs/QUALITY_SECURITY_DEMO.md`](docs/QUALITY_SECURITY_DEMO.md) — definition of done, CI, security and multi-device demo.
-- [`docs/templates/ISSUE_TEMPLATE.md`](docs/templates/ISSUE_TEMPLATE.md) — issue definition template.
-- [`docs/templates/HANDOFF_TEMPLATE.md`](docs/templates/HANDOFF_TEMPLATE.md) — required per-task handoff.
-- [`docs/templates/PR_TEMPLATE.md`](docs/templates/PR_TEMPLATE.md) — required PR checklist.
-- [`AGENTS.md`](AGENTS.md) — shared instructions for *all* coding agents.
+1. Đọc [phạm vi](PRODUCT_SCOPE.md), [quy trình nhóm](TEAM_WORKFLOW.md) và [phân quyền file](docs/FEATURE_OWNERSHIP.md).
+2. Làm theo [hướng dẫn clone/cài/chạy](TEAM_WORKFLOW.md#thiết-lập-máy-của-mỗi-thành-viên). Lệnh chi tiết và chẩn đoán môi trường nằm trong [docs/RUNNING.md](docs/RUNNING.md).
+3. Nhận một Issue có owner, acceptance criteria và phạm vi file; tạo branch từ main đã tích hợp. Dùng [mẫu giao việc cho AI](templates/AI_TASK_TEMPLATE.md).
+4. Code → kiểm tra scope/test → handoff → PR → người khác review → người merge kiểm tra lại luồng chung. Không chép thư mục code qua lại giữa các máy.
 
-## Guiding rules
+## Cấu trúc đang dùng
 
-1. **Build the core flow before extras.** A working integrated product beats a large collection of partial screens.
-2. **One source of truth.** Approved decisions and current contracts beat old chat histories. Conflicts go to humans.
-3. **Every member is full-stack.** Ownership is by *feature*, not by programming language.
-4. **AI proposes and implements; humans decide and own quality.** Never merge unreviewed agent output.
-5. **Zero-cost, local-first MVP; cloud-ready boundaries.** No paid hosting required for the final demo.
+~~~text
+apps/client/app/                 Expo routes và các tab
+apps/client/src/                 API client, auth, components và logic client
+backend/app/core/                Hạ tầng dùng chung
+backend/app/modules/food/        A: Discover + Planner
+backend/app/modules/auth/        B: Accounts + Profile
+backend/app/modules/social/      B: Social + Friend/Follow
+backend/app/modules/together/    C: Together + Memories + Streak
+backend/migrations/              Một chuỗi migration chung, phối hợp trước khi sửa
+backend/tests/                   Unit/API/migration tests
+scripts/                        Công cụ local và kiểm tra phạm vi thay đổi
+docs/features/                  Đặc tả theo tính năng/task
+docs/handoffs/                  Một bàn giao cho mỗi task
+templates/                     Mẫu Issue, AI task, PR, handoff
+~~~
 
-## What to do next (no code assumed)
+Các tab hiện là file riêng; API client/types và một số component vẫn tập trung. [Kế hoạch tách theo feature](docs/FEATURE_OWNERSHIP.md#cấu-trúc-code-đích-đề-xuất) ghi rõ phần chưa refactor. Không giả định các thư mục đích đã tồn tại.
 
-1. Confirm member names against provisional feature assignments.
-2. Create one private GitHub repository and GitHub Project. Apply protected `main` + PR reviews if supported by the team's repository settings.
-3. Convert scoped slices into Issues with acceptance criteria, prerequisites and a single owner.
-4. Resolve items flagged **OPEN** in `docs/DECISIONS.md` only when they block the relevant task.
-5. Implement the smallest end-to-end path first: local sign-in → find food → create post → two-user Together check-in → shared memory.
+## Tài liệu gốc
+
+| Cần biết | Nguồn chính |
+| --- | --- |
+| Quyết định đã duyệt và OPEN | [DECISIONS.md](DECISIONS.md) |
+| Phạm vi, tiêu chí sản phẩm | [PRODUCT_SCOPE.md](PRODUCT_SCOPE.md) |
+| Lộ trình và cách đo 50% | [docs/ROADMAP.md](docs/ROADMAP.md) |
+| Owner, shared files, dependencies | [docs/FEATURE_OWNERSHIP.md](docs/FEATURE_OWNERSHIP.md) |
+| Git, AI, review, integration | [TEAM_WORKFLOW.md](TEAM_WORKFLOW.md) |
+| Kiến trúc | [ARCHITECTURE.md](ARCHITECTURE.md) |
+| Công nghệ, thiết kế, chất lượng | [TECH_STACK.md](TECH_STACK.md), [DESIGN_SYSTEM.md](DESIGN_SYSTEM.md), [QUALITY_SECURITY_DEMO.md](QUALITY_SECURITY_DEMO.md) |
+| API và DB | [docs/API.md](docs/API.md), [docs/SCHEMA.md](docs/SCHEMA.md), [docs/openapi.json](docs/openapi.json) |
+| Agent bắt buộc đọc | [AGENTS.md](AGENTS.md) |
+| Audit phần dư thừa và dọn repo | [docs/REPOSITORY_CLEANUP.md](docs/REPOSITORY_CLEANUP.md) |
+| Tài liệu triển khai, lịch sử | [docs/README.md](docs/README.md) |
+
+MVP local/LAN; mỗi người có env, database và media riêng. Không commit credential, SQLite, ảnh riêng tư, dependency hay cache. Không cần dịch vụ trả phí.
+
+Các báo cáo/checkpoint cũ là bằng chứng tại thời điểm ghi, không phải trạng thái release hiện tại. Đối chiếu branch/commit, code, test và PR trước khi kết luận hoàn thành.

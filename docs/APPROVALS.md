@@ -1,5 +1,41 @@
 # Task authorization and pending owner decisions
 
+## TEAM-PUBLISH-001 — 2026-10-14
+
+The leader explicitly requests GitHub push and teammate clone/development
+instructions. Commit/push of the current snapshot on team/development-baseline
+is authorized; this supersedes the prior no-push limit for this publication only.
+No main merge, force push, release or public deployment. The source snapshot
+includes existing Food/Auth changes and TEAMWORK-SETUP materials for review.
+Fresh onboarding exposed the catalog importer's stale revision allowlist;
+accepting 0006 and a migration/import regression test are included to make the
+documented fresh-clone path work. Existing product/privacy OPEN stays unresolved.
+
+## TEAMWORK-SETUP — 2026-10-14
+
+Direct assignment authorizes repository hygiene, teamwork documentation, explicit
+feature/shared file boundaries and local scope-check tooling for three developers
+with individual AI assistants. The leader corrected final to 2026-12-27; 2026-10-31
+Proposal targets 50%, and 2026-11-24 requires MVP. Acceptance weights and the
+refactor sequence remain proposals, not evidence of completion or product-policy
+approval. Cache is removed from the index only; local files are retained.
+Shared runtime/API/schema extraction, CI/remote settings, real account data,
+existing OPEN decisions, public deployment and Git history rewriting are outside
+this implementation. See root DECISIONS.md, docs/REPOSITORY_CLEANUP.md and
+docs/FEATURE_OWNERSHIP.md. Existing dirty work is preserved; no branch switch,
+commit, push or merge is performed by this task.
+
+## AUTH-USERNAME authorization — 2026-10-11
+
+The leader explicitly requests username/password registration and login, with
+no email or display-name input required in either form. This authorizes the
+Medium-impact Auth request/Profile contract, client forms/types, supporting
+tests/tooling and documentation changes. Existing hashing/session/ownership
+rules remain binding. Legacy users retain their identifier/password/ID; the
+existing SQLite column is mapped as username without a migration. Continue
+using the already running private snapshot; no original saved-data migration
+or external auth provider is authorized or needed by this request.
+
 ## FRIENDS-SOCIAL authorization — 2026-10-11
 
 The leader explicitly approved reciprocal Friend by personal code/QR, recipient

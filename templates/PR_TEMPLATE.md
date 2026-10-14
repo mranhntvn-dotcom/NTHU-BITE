@@ -31,6 +31,9 @@
 - [ ] `docs/handoffs/TASK-ID.md` included
 - [ ] Relevant human approvals received
 - [ ] Different member reviewed PR
+- [ ] Diff stays within Issue paths; scope check result attached
+- [ ] Shared exceptions identify exact paths and human approval links
+- [ ] Branch is current with integrated main; dependency/migration ordering checked
 
 ## Reviewer notes / screenshots
 

@@ -19,7 +19,7 @@ Expo iOS / Android / Web
 
 One process, logically separate services/modules. No cross-module imports of another feature's internal repository/service unless explicitly agreed. Prefer module-facing interfaces with documented contracts.
 
-## Suggested monorepo layout (not created yet)
+## Current monorepo layout
 
 ```text
 nthubite/
@@ -38,13 +38,18 @@ nthubite/
     migrations/
     tests/
   docs/
-    decisions/                 # optional ADRs
     features/
     handoffs/
-  .github/
-    workflows/
-    PULL_REQUEST_TEMPLATE.md
+  templates/                   # Issue / AI task / PR / handoff
+  scripts/                     # local tools, scope gate
 ```
+
+The core implementation exists. The diagram above describes the stack and module
+boundaries, not release readiness; WebSocket remains optional here. GitHub CI and
+CODEOWNERS are proposed follow-ups, not installed infrastructure. See
+[file ownership and proposed feature extraction](docs/FEATURE_OWNERSHIP.md) and
+[cleanup audit](docs/REPOSITORY_CLEANUP.md). Root planning documents live at the
+repository root; implementation contracts live in `docs/`.
 
 ### Ownership boundary
 

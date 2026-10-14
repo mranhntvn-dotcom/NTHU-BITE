@@ -1,5 +1,15 @@
 # Run NTHU BITE on Windows PowerShell
 
+## Fresh clone update — 2026-10-14
+
+New teammates should follow [GETTING_STARTED.md](GETTING_STARTED.md), cloning
+`team/development-baseline` until the team reviews/merges it into main. Current
+source and launcher require schema **0006**. Older 0004/0005 saved-DB/PID notes
+below describe past runs, not the state of a new clone or this machine now.
+The catalog importer now supports 0006; fresh migration + DEMO import and real
+HTTP startup were verified for TEAM-PUBLISH-001. Do not apply old PID instructions
+or infer that an original saved database was upgraded by this verification.
+
 Python 3.13 and Node 24.20 are the recorded local environment. Backend and client
 packages are present. API unit/integration and rendered web evidence are recorded
 in VERIFICATION.md; physical-device verification remains separate.
@@ -39,9 +49,17 @@ confirmed BITE process in an administrator PowerShell. PIDs can change; never
 blindly kill the recorded number. Then run the launcher command above; use
 -Setup if qrcode is missing on another machine. Open localhost:8081 after startup.
 
-Test credentials live only in ignored .local/test-account.json. View them locally;
+Registration/login use username and password only. New usernames are 3–30
+letters/numbers/dots/underscores and case-insensitive; existing accounts can use
+their previous email in the username field, with their original password.
+No account/database migration is needed for this login change. Profile display
+name starts as username and remains editable.
+
+Test credentials live only in ignored .local/test-account-username.json. View them locally;
 do not paste them into docs/PRs. There is no administrator role. The account has
 normal authenticated access and all ownership/participant checks apply.
+The old `.local/test-account.json` is preserved; it is not overwritten or used
+as the new username test-account file.
 
 ## Database and explicit synthetic catalog
 

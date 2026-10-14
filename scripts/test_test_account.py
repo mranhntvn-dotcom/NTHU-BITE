@@ -9,7 +9,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
 from create_test_account import (
-    TEST_EMAIL,
+    TEST_USERNAME,
     ProvisionError,
     main,
     provision_test_account,
@@ -53,13 +53,13 @@ class TestProvisioning(unittest.TestCase):
                         self.send_header("Location", case.url + "/unexpected")
                         self.end_headers()
                         return
-                    return self.reply(200, {"status": "ok", "schema_version": "0005"})
+                    return self.reply(200, {"status": "ok", "schema_version": "0006"})
                 if self.path == "/api/v1/auth/me":
                     token = self.headers.get("Authorization", "").removeprefix("Bearer ")
                     user = case.sessions.get(token)
                     if user is None:
                         return self.reply(401, {})
-                    return self.reply(200, {"id": "wrong", "email": "other@example.com"}
+                    return self.reply(200, {"id": "wrong", "username": "other@example.com"}
                                       if case.fault == "profile" else user)
                 self.reply(404, {})
 
@@ -74,20 +74,20 @@ class TestProvisioning(unittest.TestCase):
                 if self.path == "/api/v1/auth/register":
                     if case.fault == "register":
                         return self.reply(422, {"error": {"message": data.get("password")}})
-                    if data["email"] in case.users:
+                    if data["username"] in case.users:
                         return self.reply(409, {})
-                    case.users[data["email"]] = {"id": "test-user-id",
-                        "email": data["email"], "password": data["password"],
-                        "display_name": data["display_name"]}
+                    case.users[data["username"]] = {"id": "test-user-id",
+                        "username": data["username"], "password": data["password"],
+                        "display_name": data["username"]}
                     status = 201
                 elif self.path == "/api/v1/auth/login":
-                    stored = case.users.get(data["email"])
+                    stored = case.users.get(data["username"])
                     if stored is None or stored["password"] != data["password"]:
                         return self.reply(401, {})
                     status = 200
                 else:
                     return self.reply(404, {})
-                user = {key: value for key, value in case.users[data["email"]].items()
+                user = {key: value for key, value in case.users[data["username"]].items()
                         if key != "password"}
                 token = "synthetic-" + "x" * 40
                 case.sessions[token] = user
@@ -110,10 +110,10 @@ class TestProvisioning(unittest.TestCase):
     def test_creates_account_via_api_verifies_identity_and_revokes_session(self):
         result = self.provision()
         self.assertEqual(result["outcome"], "created")
-        self.assertEqual(result["email"], TEST_EMAIL)
+        self.assertEqual(result["username"], TEST_USERNAME)
         credentials = json.loads(self.path.read_text())
         self.assertGreaterEqual(len(credentials["password"]), 24)
-        self.assertEqual(set(credentials), {"email", "password", "display_name"})
+        self.assertEqual(set(credentials), {"username", "password"})
         self.assertEqual(self.sessions, {})
         self.assertIn(("GET", "/api/v1/auth/me"), self.requests)
         self.assertIn(("POST", "/api/v1/auth/logout"), self.requests)
@@ -121,20 +121,20 @@ class TestProvisioning(unittest.TestCase):
     def test_repeat_setup_reuses_same_account_and_preserves_credentials(self):
         self.provision()
         previous = self.path.read_bytes()
-        account = dict(self.users[TEST_EMAIL])
+        account = dict(self.users[TEST_USERNAME])
         result = self.provision()
         self.assertEqual(result["outcome"], "reused")
-        self.assertEqual(self.users[TEST_EMAIL], account)
+        self.assertEqual(self.users[TEST_USERNAME], account)
         self.assertEqual(self.path.read_bytes(), previous)
         self.assertEqual(self.sessions, {})
 
     def test_existing_unrelated_password_never_reset(self):
-        self.users[TEST_EMAIL] = {"id": "other-id", "email": TEST_EMAIL,
+        self.users[TEST_USERNAME] = {"id": "other-id", "username": TEST_USERNAME,
             "display_name": "Existing", "password": "different-password"}
-        existing = dict(self.users[TEST_EMAIL])
+        existing = dict(self.users[TEST_USERNAME])
         with self.assertRaisesRegex(ProvisionError, "Preserved the existing account"):
             self.provision()
-        self.assertEqual(self.users[TEST_EMAIL], existing)
+        self.assertEqual(self.users[TEST_USERNAME], existing)
 
     def test_failed_health_does_not_write_credentials_or_call_register(self):
         self.fault = "health"

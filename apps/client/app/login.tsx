@@ -7,9 +7,8 @@ import { BiteButton, BiteCard, BiteError, BiteInput, BiteWordmark, Screen, layou
 export default function LoginScreen() {
   const { manager, api, state } = useAuth();
   const [register, setRegister] = useState(false);
-  const [email, setEmail] = useState('');
+  const [username, setUsername] = useState('');
   const [password, setPassword] = useState('');
-  const [name, setName] = useState('');
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [connection, setConnection] = useState<'checking' | 'ready' | 'unavailable'>('checking');
@@ -17,21 +16,21 @@ export default function LoginScreen() {
   useEffect(() => {
     let active = true;
     void api.health().then(result => {
-      if (active) setConnection(result.status === 'ok' && result.schema_version === '0004'
+      if (active) setConnection(result.status === 'ok' && result.schema_version === '0006'
         ? 'ready' : 'unavailable');
     }, () => { if (active) setConnection('unavailable'); });
     return () => { active = false; };
   }, [api, connectionAttempt]);
 
   async function submit() {
-    const data = normalizedAccount({ email, password, display_name: name });
-    const validation = validateAccountForm(data, register ? data.display_name : undefined);
+    const data = normalizedAccount({ username, password });
+    const validation = validateAccountForm(data, register);
     if (validation) { setError(validation); return; }
     setBusy(true);
     setError(null);
     try {
       if (register) await manager.register(data);
-      else await manager.login({ email: data.email, password: data.password });
+      else await manager.login(data);
       setPassword('');
     } catch (reason) {
       setError(accountErrorMessage(reason));
@@ -47,11 +46,12 @@ export default function LoginScreen() {
       retry={() => { setConnection('checking'); setConnectionAttempt(value => value + 1); }} />}
     <BiteCard>
       <Text style={layout.heading}>{register ? 'Create your local account' : 'Welcome back'}</Text>
-      {register && <BiteInput label="Display name" value={name} onChangeText={setName}
-        maxLength={60} autoComplete="name" editable={!busy} />}
-      <BiteInput label="Email" value={email} onChangeText={setEmail} maxLength={254}
-        keyboardType="email-address" autoCapitalize="none" autoCorrect={false}
-        autoComplete="email" editable={!busy} />
+      <BiteInput label="Username" value={username} onChangeText={setUsername}
+        maxLength={register ? 30 : 254} autoCapitalize="none" autoCorrect={false}
+        autoComplete="username" editable={!busy} />
+      <Text style={layout.small}>{register
+        ? '3–30 letters, numbers, dots or underscores. Start with a letter or number.'
+        : 'Existing account? Use your previous email as your username.'}</Text>
       <BiteInput label="Password (10–128 characters)" value={password} onChangeText={setPassword}
         maxLength={128} secureTextEntry autoCapitalize="none" autoCorrect={false}
         autoComplete={register ? 'new-password' : 'current-password'} editable={!busy} />

@@ -98,8 +98,10 @@ def import_catalog(path: Path, data):
             version = db.execute("SELECT version_num FROM alembic_version").fetchall()
         except sqlite3.OperationalError as error:
             raise ValueError("Database is not migrated") from error
-        if version not in ([("0001",)], [("0002",)], [("0003",)], [("0004",)], [("0005",)]):
-            raise ValueError("This importer requires a known schema revision 0001..0005")
+        if version not in (
+            [("0001",)], [("0002",)], [("0003",)], [("0004",)], [("0005",)], [("0006",)],
+        ):
+            raise ValueError("This importer requires a known schema revision 0001..0006")
         for row in canteens:
             db.execute(
                 "INSERT INTO canteens (id, name, area, description, source, is_demo) "

@@ -1,3 +1,7 @@
 # Handoffs
 
-One Markdown handoff per task: `<TASK-ID>.md`, created from `../templates/HANDOFF_TEMPLATE.md`. Do not write all teammates' updates into one ever-changing shared changelog. Each handoff accompanies its PR and records what the coding agent actually did and tested.
+Canonical location: [`docs/handoffs/<TASK-ID>.md`](../docs/handoffs), created from
+[`templates/HANDOFF_TEMPLATE.md`](../templates/HANDOFF_TEMPLATE.md). Do not add
+task handoffs to this legacy directory. Do not write all teammates' updates into
+one shared changelog. Each handoff accompanies its PR and records actual changes
+and checks. This pointer is retained for old links.

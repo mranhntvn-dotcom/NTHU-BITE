@@ -19,7 +19,7 @@ def people(client, headers, account, tmp_path, monkeypatch):
         response = client.post(
             "/api/v1/auth/register",
             json={
-                "email": f"connection{index}@example.com",
+                "username": f"connection{index}",
                 "password": "synthetic-connection-password",
                 "display_name": f"Person {index}",
             },

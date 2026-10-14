@@ -4,12 +4,12 @@ Applies to **Codex CLI, Claude Code, Antigravity, and any future agent**. This i
 
 ## Mission and boundaries
 
-Build NTHU BITE as an NTHU campus food/social app, with **Expo + React Native + TypeScript** client and **Python FastAPI modular monolith** server. MVP is **local-first** with SQLite and secure local photo storage. Target final demonstration: **2026-12-27**. Maintain **>=50% Python** in line with the *actual* I2P grading definition (verify with TA). See `docs/DECISIONS.md` for binding versus recommended choices.
+Build NTHU BITE as an NTHU campus food/social app, with **Expo + React Native + TypeScript** client and **Python FastAPI modular monolith** server. MVP is **local-first** with SQLite and secure local photo storage. Milestones: **2026-10-31 Proposal / target 50% Core MVP**, **2026-11-24 MVP first pitch**, **2026-12-27 final demonstration**. See `docs/ROADMAP.md` for proposed measurable gates; do not claim a current completion percentage without evidence. Maintain **>=50% Python** in line with the *actual* I2P grading definition (verify with TA). See `DECISIONS.md` for binding versus recommended choices.
 
 ## Required startup checklist
 
-1. Read this file and the assigned GitHub Issue.
-2. Read `docs/DECISIONS.md`, relevant parts of `docs/ARCHITECTURE.md`, relevant feature/design/API specifications, and linked prior handoff.
+1. Read this file and the assigned GitHub Issue or explicit direct task assignment. Do not invent an Issue number.
+2. Read `DECISIONS.md`, relevant parts of `ARCHITECTURE.md`, `TEAM_WORKFLOW.md`, `docs/FEATURE_OWNERSHIP.md`, nested AGENTS.md instructions, relevant feature/design/API specifications, and linked prior handoff.
 3. Examine repository status and existing implementation; **do not assume the codebase matches examples in docs**.
 4. State task goals, planned files, dependencies, security implications, test plan and uncertainties. Ask a person before proceeding if a binding rule is unclear.
 
@@ -23,6 +23,10 @@ Build NTHU BITE as an NTHU campus food/social app, with **Expo + React Native + 
 - No paid services, no implicit cloud dependency in the local MVP. Never leak private images, precise locations, secrets or credentials.
 - Avoid large dependency additions without rationale and human approval.
 - If specs are OPEN, present options and ask owner; **do not silently decide**.
+- Read any feature to understand dependencies, but edit only the task's allowed paths and owner scope. `docs/ownership.json` is the machine-readable file map; unclassified paths are shared. Run `scripts/check_scope.py --owner <food|social|together> --base origin/main` before handoff when that reference is available. Otherwise use an explicitly reviewed alternative base.
+- Shared-file command-line exemptions are bookkeeping, not approval. Never change ownership policy, use a misleading diff base, or reclassify a file to hide out-of-scope edits.
+- Each developer uses a separate clone/database/env. Never overwrite another developer's local work or share credentials/DB/media as source. Do not switch/pull/stash a dirty mixed-task workspace without resolving ownership first.
+- Prefer small feature PRs. Moving routes, shared API/types, feature directories, migrations or public exports is not incidental cleanup; cross-feature refactors require impact approval under TEAM_WORKFLOW.md.
 
 ## Required completion checklist
 

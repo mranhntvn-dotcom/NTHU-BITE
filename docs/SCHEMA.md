@@ -1,4 +1,27 @@
-# LOCAL-MVP schema revision 0005
+# LOCAL-MVP schema revision 0006
+
+## Meal Planner Nutrition and Daily Plan Schedule — 2026-10-12
+
+Migration 0006 adds Food-owned `dish_nutritions` and `daily_plans` tables.
+- `dish_nutritions`: dish FK primary key (ON DELETE CASCADE), estimate kcal, protein_g, carb_g, fat_g.
+  Separating nutrition into its own table preserves the baseline schema tuple shape of `dishes`,
+  preventing regression on migration preservation baseline tests while enriching dishes with nutrition fields.
+- `daily_plans`: Integer primary key, user FK (ON DELETE CASCADE), `plan_date` (TEXT, YYYY-MM-DD in Asia/Taipei),
+  `target_calories` (INTEGER, default 2000), `meals_json` (TEXT JSON array of meal slots and dish IDs),
+  computed nutritional and price totals, `created_at` and `updated_at`. Unique index on `(user_id, plan_date)`.
+  All date parsing, time calculations, and macro calculations are strictly server-side.
+
+## Username accounts — 2026-10-11
+
+No DDL/migration change is required. The existing unique normalized identifier
+column `users.email` is mapped as ORM `User.username` and stores normalized
+usernames for new accounts. Existing email identifiers, UUIDs, password hashes,
+sessions, profiles and related records remain unchanged; legacy email identifiers
+are accepted as username on login only. API/Profile now use `username`, not
+`email`. The ORM's legacy `email` synonym keeps Together's existing email lookup
+compatible for old accounts; new users connect/invite through Friend code/ID.
+Account creation does not fabricate an email address. Do not rename the physical
+column, reset accounts or infer that the original saved DB was upgraded.
 
 ## Friend, Follow and audiences — 2026-10-11
 
@@ -33,10 +56,12 @@ The current API checks revision 0005 and never creates tables on startup.
 
 | Table | Ownership | Main fields / constraints |
 | --- | --- | --- |
-| users | Auth | Stable UUID, unique normalized email, Argon2id hash, bounded name/bio, server UTC creation time |
+| users | Auth | Stable UUID, unique normalized username/legacy identifier stored in `email`, Argon2id hash, bounded name/bio, server UTC creation time |
 | auth_sessions | Auth | SHA-256 token digest, user FK, server expiry; user delete cascades |
 | avatars | Auth | User FK/primary key, unique random version UUID, generated private media key; user delete cascades; owner-only read/mutation core |
 | canteens / dishes | Food | Original integer IDs, prices/diets/tags, FKs, provenance, is_demo; unchanged |
+| dish_nutritions | Food | Dish FK primary key (cascade delete), kcal, protein_g, carb_g, fat_g estimates |
+| daily_plans | Food | Unique user FK + plan_date, target calories, meals json, server computed macro/price totals |
 | posts | Social | UUID, owner FK, caption <=1000, private media key, optional dish/canteen FKs, server timestamp; visibility private/friends/public, default private |
 | friend_codes | Social | User FK/primary key, unique 80-bit personal code; own access/rotation |
 | friendships | Social | Canonical pair key PK; sorted user FKs; requester one of pair; pending/accepted; server creation time |
@@ -62,8 +87,8 @@ explicit demo insertion. UI-REFRESH subsequently upgraded it to 0004 after backu
 preserving all existing rows. Do not downgrade
 or delete the working DB; downgrade tests use disposable fixtures only.
 
-Existing auth/food contracts remain compatible; current source health revision is 0005.
-Importer accepts known revisions 0001..0005 and stays insert-only/atomic.
+Existing auth/food contracts remain compatible; current source health revision is 0006.
+Importer accepts known revisions 0001..0006 and stays insert-only/atomic.
 Community requires authentication and is opt-in. No role/admin model or memory
 edit/delete was introduced. Current-friend album access is server policy, not
 deletion of old memories or fabricated friendships.

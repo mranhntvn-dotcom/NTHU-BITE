@@ -6,6 +6,9 @@
 **Date:** ...  
 **Status:** In Progress / Ready for Review / Merged
 
+**Owner scope / base commit:** ...
+**Shared changes and approval links:** None / exact paths and approvals
+
 ## Summary (human-readable)
 
 What user-facing or backend behavior was implemented? ...

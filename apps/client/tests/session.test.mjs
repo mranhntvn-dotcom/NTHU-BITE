@@ -3,7 +3,7 @@ import { test } from 'node:test';
 import { SessionManager, parseSavedSession } from '../src/auth/session.ts';
 
 const token = 'a'.repeat(43);
-const user = { id: 'user-1', email: 'synthetic@example.com', display_name: 'Test', bio: '', created_at: 1 };
+const user = { id: 'user-1', username: 'synthetic', display_name: 'Test', bio: '', created_at: 1 };
 const response = { access_token: token, expires_at: 2000, token_type: 'bearer', user };
 const json = (value, status = 200) => new Response(JSON.stringify(value), { status });
 
@@ -11,7 +11,7 @@ test('avatar updates profile state without persisting profile/media into token s
   const storage = store();
   const profile = { ...user, avatar_path: '/auth/avatars/aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa/image' };
   const auth = manager(storage, async url => json(url.endsWith('/auth/login') ? response : profile));
-  await auth.login({ email: user.email, password: 'synthetic-test-password' });
+  await auth.login({ username: user.username, password: 'synthetic-test-password' });
   await auth.updateAvatar('synthetic-photo');
   assert.equal(auth.getState().user.avatar_path, profile.avatar_path);
   assert.deepEqual(JSON.parse(await storage.get()), { access_token: token, expires_at: 2000 });
@@ -27,7 +27,7 @@ test('late avatar response cannot restore a cleared account', async () => {
     markRequested();
     return pending;
   });
-  await auth.login({ email: user.email, password: 'synthetic-test-password' });
+  await auth.login({ username: user.username, password: 'synthetic-test-password' });
   const saving = auth.updateAvatar('synthetic-photo');
   await requested;
   await auth.clear();
@@ -47,7 +47,7 @@ function manager(storage, transport, now = () => 1000) {
 test('persisted session contains token and expiry only, never profile/password', async () => {
   const storage = store();
   const auth = manager(storage, async () => json(response));
-  await auth.login({ email: user.email, password: 'synthetic-test-password' });
+  await auth.login({ username: user.username, password: 'synthetic-test-password' });
   assert.deepEqual(JSON.parse(await storage.get()), { access_token: token, expires_at: 2000 });
   assert.equal(auth.getState().phase, 'authenticated');
   assert.equal(auth.getState().user.id, user.id);
@@ -114,7 +114,7 @@ test('logout keeps session on network failure so revocation can be retried', asy
     if (!reachable) throw new Error('offline');
     return new Response(null, { status: 204 });
   });
-  await auth.login({ email: user.email, password: 'synthetic-test-password' });
+  await auth.login({ username: user.username, password: 'synthetic-test-password' });
   reachable = false;
   await assert.rejects(auth.logout(), /Cannot reach/);
   assert.equal(auth.getState().phase, 'authenticated');
@@ -140,7 +140,7 @@ test('storage failure leaves an explicit memory-only session', async () => {
   const storage = store();
   storage.set = async () => { throw new Error('keychain locked'); };
   const auth = manager(storage, async () => json(response));
-  await auth.login({ email: user.email, password: 'synthetic-test-password' });
+  await auth.login({ username: user.username, password: 'synthetic-test-password' });
   assert.equal(auth.getState().phase, 'authenticated');
   assert.match(auth.getState().message, /Secure storage is unavailable/);
   assert.equal(await storage.get(), null);
@@ -150,7 +150,7 @@ test('local expiry clears auth state and saved token', async () => {
   let now = 1000;
   const storage = store();
   const auth = manager(storage, async () => json(response), () => now);
-  await auth.login({ email: user.email, password: 'synthetic-test-password' });
+  await auth.login({ username: user.username, password: 'synthetic-test-password' });
   now = 2000;
   await auth.expireIfNeeded();
   assert.equal(auth.getState().phase, 'anonymous');
@@ -166,10 +166,10 @@ test('stale logout response cannot clear a newly issued session', async () => {
     loginCount += 1;
     return json({ ...response, access_token: (loginCount === 1 ? 'a' : 'b').repeat(43) });
   });
-  await auth.login({ email: user.email, password: 'synthetic-test-password' });
+  await auth.login({ username: user.username, password: 'synthetic-test-password' });
   const logout = auth.logout();
   await new Promise(resolve => setImmediate(resolve));
-  await auth.login({ email: user.email, password: 'synthetic-test-password' });
+  await auth.login({ username: user.username, password: 'synthetic-test-password' });
   resolveLogout(new Response(null, { status: 204 }));
   await logout;
   assert.equal(auth.getState().phase, 'authenticated');

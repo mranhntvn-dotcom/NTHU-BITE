@@ -25,6 +25,23 @@ test('protected fetch attaches bearer and encodes filters safely', async () => {
   assert.equal(received.init.headers.get('Accept'), 'application/json');
 });
 
+test('dishes query encodes sort_by, tag, and min_price_twd filters safely', async () => {
+  let received;
+  const api = createApiClient({
+    baseUrl, getToken: async () => 'synthetic-token',
+    transport: async (url, init) => {
+      received = { url, init };
+      return jsonResponse({ items: [], total: 0, offset: 0, limit: 20 });
+    },
+  });
+  await api.dishes({ min_price_twd: 50, max_price_twd: 150, tag: 'rice', sort_by: 'price_asc' });
+  const url = new URL(received.url);
+  assert.equal(url.searchParams.get('min_price_twd'), '50');
+  assert.equal(url.searchParams.get('max_price_twd'), '150');
+  assert.equal(url.searchParams.get('tag'), 'rice');
+  assert.equal(url.searchParams.get('sort_by'), 'price_asc');
+});
+
 test('login sends JSON credentials with no prior session header', async () => {
   let received;
   const api = createApiClient({
@@ -34,12 +51,12 @@ test('login sends JSON credentials with no prior session header', async () => {
       return jsonResponse({ access_token: 'new-token' });
     },
   });
-  await api.login({ email: 'synthetic@example.com', password: 'synthetic-test-password' });
+  await api.login({ username: 'synthetic', password: 'synthetic-test-password' });
   assert.equal(received.url, baseUrl + '/auth/login');
   assert.equal(received.init.method, 'POST');
   assert.equal(received.init.headers.has('Authorization'), false);
   assert.equal(received.init.headers.get('Content-Type'), 'application/json');
-  assert.equal(JSON.parse(received.init.body).email, 'synthetic@example.com');
+  assert.equal(JSON.parse(received.init.body).username, 'synthetic');
 });
 
 test('missing token rejects before transport', async () => {
@@ -156,15 +173,72 @@ test('real localhost HTTP round trip sends login JSON and authenticated filters'
       baseUrl: 'http://127.0.0.1:' + server.address().port + '/api/v1',
       getToken: async () => 'roundtrip-token',
     });
-    assert.equal((await api.login({ email: 'synthetic@example.com', password: 'synthetic-test-password' })).access_token,
+    assert.equal((await api.login({ username: 'synthetic', password: 'synthetic-test-password' })).access_token,
       'roundtrip-token');
     const result = await api.dishes({ q: 'rice & noodles' });
     assert.equal(result.total, 0);
-    assert.equal(JSON.parse(received[0].body).email, 'synthetic@example.com');
+    assert.equal(JSON.parse(received[0].body).username, 'synthetic');
     assert.equal(received[0].headers.authorization, undefined);
     assert.equal(received[1].headers.authorization, 'Bearer roundtrip-token');
     assert.equal(new URL(received[1].url, 'http://localhost').searchParams.get('q'), 'rice & noodles');
   } finally {
     await new Promise((resolve, reject) => server.close(error => error ? reject(error) : resolve()));
   }
+});
+
+test('dailyPlan, saveDailyPlan, deleteDailyPlan, and planSchedule route requests correctly', async () => {
+  const requests = [];
+  const api = createApiClient({
+    baseUrl, getToken: async () => 'test-token',
+    transport: async (url, init) => {
+      requests.push({ url, init });
+      if (init.method === 'DELETE') {
+        return new Response(null, { status: 204 });
+      }
+      return jsonResponse({ plan_date: '2026-10-12', meals: [] });
+    },
+  });
+
+  await api.dailyPlan('2026-10-12');
+  assert.equal(requests[0].url, baseUrl + '/food/plans/daily?date=2026-10-12');
+  assert.equal(requests[0].init.headers.get('Authorization'), 'Bearer test-token');
+
+  await api.saveDailyPlan({
+    plan_date: '2026-10-12',
+    target_calories: 2000,
+    meals: [{ slot: 'breakfast', dish_ids: [1, 2] }],
+  });
+  assert.equal(requests[1].url, baseUrl + '/food/plans/daily');
+  assert.equal(requests[1].init.method, 'PUT');
+  assert.equal(JSON.parse(requests[1].init.body).target_calories, 2000);
+
+  const deleteRes = await api.deleteDailyPlan('2026-10-12');
+  assert.equal(deleteRes, null);
+  assert.equal(requests[2].url, baseUrl + '/food/plans/daily?date=2026-10-12');
+  assert.equal(requests[2].init.method, 'DELETE');
+
+  await api.planSchedule('2026-10-12', '2026-10-18');
+  assert.equal(requests[3].url, baseUrl + '/food/plans/schedule?start_date=2026-10-12&end_date=2026-10-18');
+});
+
+test('planner request transmits mode and target calories', async () => {
+  let captured;
+  const api = createApiClient({
+    baseUrl, getToken: async () => 'synthetic-token',
+    transport: async (url, init) => {
+      captured = { url, init };
+      return jsonResponse({ plans: [], candidate_count: 0 });
+    },
+  });
+  await api.plan({
+    budget_twd: 100,
+    meals: 2,
+    mode: 'survival',
+    target_calories: 1200,
+  });
+  assert.equal(captured.url, baseUrl + '/food/planner');
+  assert.equal(captured.init.method, 'POST');
+  const body = JSON.parse(captured.init.body);
+  assert.equal(body.mode, 'survival');
+  assert.equal(body.target_calories, 1200);
 });

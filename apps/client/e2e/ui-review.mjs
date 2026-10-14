@@ -39,8 +39,7 @@ const capture = async name => {
 try {
   await page.goto('http://127.0.0.1:8766');
   await page.getByRole('button', { name: 'New here? Create account' }).click();
-  await page.getByRole('textbox', { name: 'Display name', exact: true }).fill('Visual review');
-  await page.getByRole('textbox', { name: 'Email', exact: true }).fill('visual-review@example.com');
+  await page.getByRole('textbox', { name: 'Username', exact: true }).fill('visual.review');
   await page.getByLabel('Password (10–128 characters)', { exact: true }).fill('disposable-ui-fixture-password');
   await page.getByRole('button', { name: 'Create account', exact: true }).click();
   await expect(page.getByText('8 matching dishes', { exact: true })).toBeVisible();
