@@ -23,7 +23,7 @@
 | Navigation | Five tabs: **Discover, Planner, Social, Together, Profile** |
 | Motion | Adaptive: restrained everyday motion, expressive special moments; owner creative freedom within system |
 | Scope | Layered Core MVP → High-value Extensions → Experimental |
-| Together | GPS attempt + mutual confirmation + manual fallback; verification method recorded |
+| Together | V2: venue-bound mutual GPS + two camera photos; no fallback. Temporary explicitly labeled dorm test mode approved 2026-10-15; preserve historical V1 verification. |
 | Streak | Per pair; one qualifying meal = +1; max **3 streak points per pair per Taiwan-local day**; >=**3h** between credited events; **72h** continuity threshold |
 | Recovery | One-Tap Recovery; **2 uses per month per streak**; **48h** recovery window after 72h lapse; successful recovery requires valid Together check-in; group streaks future |
 
@@ -38,6 +38,61 @@
 - Local backend with a stable LAN address for device demos, with a rehearsal and backup demo video.
 
 ## Dated approvals and remaining implementation decisions
+
+### Publish current project and clear local test data — 2026-10-15
+
+The leader directly requests “push dự án lên github đi, xóa các cache thừa và
+data tôi đã dùng để test”. This authorizes committing/pushing the current
+workspace snapshot to the existing `team/development-baseline` review branch,
+removing disposable caches and clearing this clone's local test accounts,
+sessions, social/relationship/Together/activity records, private test media and
+synthetic DEMO catalog. Back up local data privately first; retain sourced NTHU
+venues/shops, environment configuration, dependencies and other worktrees.
+Include the current previously approved feature work and documentation. No
+merge to main, force push, public app deployment or product-policy change.
+See [publication handoff](docs/handoffs/TEAM-PUBLISH-002.md) for actual results.
+
+### Social, notifications and Together V2 — approved implementation, 2026-10-15
+
+The leader explicitly instructs: “thực hiện hoàn toàn tất cả những thay đổi vừa
+được góp ý”. This authorizes the coordinated High-impact Social/Together/Food
+API/schema/client/config changes described in
+[the implementation contract](docs/features/SHARED-SOCIAL-TOGETHER-V2.md), following
+the two prior plans. This is a direct task, with no invented Issue. Preserve
+unrelated dirty files and use the current development branch; no merge/push or
+public deployment is requested.
+
+Agreed: avatar positioning/crop; camera-only new post/Together photos; blog4:5,
+Together1:1; Question/Blog/Poll; likes and own-deletable flat comments; optional
+post venue/shop; mandatory Together canteen; counterpart-approved changes only
+before the first valid confirmation, permanently locked afterward; each person
+chooses their own shop once (after lock, optionally after completion); both
+confirmations plus two fresh photos before completion. Keep all existing streak
+and recovery limits. Polls allow changing the one selected answer; aggregate
+results appear after voting without voter identities. Implement in-app activity,
+server-persistent read state and red unread dots; no OS push was requested.
+
+Implementation defaults are explicitly documented/reviewable in the contract:
+2–4 poll options, existing1000-character text limit,10-minute camera/photo
+window, existing120-second paired GPS freshness/100m proximity/<=50m accuracy,
+100m building geofences, flame milestones1/3/7/14/30. No wider avatar readership,
+moderator powers or anonymous Community are introduced.
+
+The leader supplies Xiao Chi Bu (campus McDonald's), FamilyMart Shuimu and
+Fengyun building. Ship sourced building coordinates and local configuration;
+on-site GPS testing remains outstanding. Do not substitute synthetic DEMO
+coordinates or invent menus/prices. Preserve V1 history/credit/albums; pending
+V1 meals require cancel/reinvite; historical albums become read-only under the
+camera-only requirement. No automatic conversion to invented GPS/photo proof.
+
+Latest explicit steering: “cứ thêm sẵn vào nhưng tạm thời tắt chức năng xác nhận
+bằng GPS để tôi test tại dorm”. Configure the local app for dorm testing:
+server-owned per-meal test provenance, no location permission, both participants'
+confirmation plus two camera photos, clear test labels, unchanged local streak
+policy. Restoring GPS never relabels old test meals. The core server defaults to
+GPS; local development config opts into the temporary test mode. This authorizes
+adding these venues and preparing the local configuration/database with a backup;
+it does not authorize resetting private data.
 
 ### Publish development snapshot for teammates — 2026-10-14
 

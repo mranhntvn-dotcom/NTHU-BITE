@@ -4,49 +4,86 @@ from typing import Literal
 
 from fastapi import APIRouter, Depends, HTTPException, Query, Response
 from fastapi.responses import FileResponse
-from sqlalchemy import and_, exists, or_, select
-from sqlalchemy.exc import IntegrityError
-from sqlalchemy.orm import Session
+from sqlalchemy import exists, func, select
 
 from app.core.database import get_db
 from app.core.media import delete_image, media_path, save_image
 from app.core.schemas import ErrorResponse
 from app.core.security import current_user
 from app.modules.auth.interface import account_name
-from app.modules.food.interface import validate_reference
-from app.modules.social.interface import friends_expression, unblocked_expression
-from app.modules.social.models import Follow, Post
-from app.modules.social.schemas import AudienceInput, PostInput, PostResponse
-
-router = APIRouter(prefix="/social", tags=["social"],
-    responses={code: {"model": ErrorResponse} for code in (401, 403, 404, 409, 413, 422)},
+from app.modules.capture.interface import ticket_for
+from app.modules.food.interface import shop_reference, validate_reference, venue
+from app.modules.notifications.interface import emit, invalidate_target
+from app.modules.social.interface import friends_expression, readable_post, unblocked_expression
+from app.modules.social.models import Comment, Follow, PollOption, PollVote, Post, PostLike
+from app.modules.social.schemas import (
+    AudienceInput,
+    CommentInput,
+    CommentResponse,
+    PollOptionResponse,
+    PollResponse,
+    PostInput,
+    PostResponse,
+    VoteInput,
 )
 
+router = APIRouter(prefix="/social", tags=["social"],
+    responses={code: {"model": ErrorResponse} for code in (401, 403, 404, 409, 413, 422)})
 
-def present(db, post, viewer):
-    return PostResponse(id=post.id, caption=post.caption, created_at=post.created_at,
-                        dish_id=post.dish_id, canteen_id=post.canteen_id,
-                        visibility=post.visibility, owner_id=post.owner_id,
-                        author_name=account_name(db, post.owner_id),
-                        following_author=db.get(Follow, (viewer.id, post.owner_id)) is not None,
-                        image_path=f"/social/posts/{post.id}/image")
+
+def lock(db):
+    db.connection().exec_driver_sql("BEGIN IMMEDIATE")
 
 
 def readable(viewer):
-    return or_(Post.owner_id == viewer, and_(unblocked_expression(viewer, Post.owner_id),
-        or_(Post.visibility == "public", and_(Post.visibility == "friends",
-            friends_expression(viewer, Post.owner_id)))))
+    return readable_post(viewer)
+
+
+def find_post(db, identifier, user):
+    row = db.scalar(select(Post).where(Post.id == identifier, readable(user.id)))
+    if row is None:
+        raise HTTPException(404, "Post unavailable")
+    return row
 
 
 def own_post(db, identifier, user):
-    post = db.get(Post, identifier)
-    if post is None or post.owner_id != user.id:
+    row = find_post(db, identifier, user)
+    if row.owner_id != user.id:
         raise HTTPException(404, "Post unavailable")
-    return post
+    return row
+
+
+def present(db, post, viewer):
+    def count(model):
+        query = select(func.count()).select_from(model).where(model.post_id == post.id)
+        return db.scalar(query) or 0
+
+    poll = None
+    if post.purpose == "poll":
+        selected = db.get(PollVote, (post.id, viewer.id))
+        totals = dict(db.execute(select(PollVote.option_id, func.count()).where(
+            PollVote.post_id == post.id).group_by(PollVote.option_id)).all()) if selected else {}
+        options = list(db.scalars(select(PollOption).where(PollOption.post_id == post.id)
+                                  .order_by(PollOption.position)))
+        poll = PollResponse(selected_id=selected.option_id if selected else None,
+            total_votes=sum(totals.values()) if selected else None,
+            options=[PollOptionResponse(id=o.id, label=o.label,
+                votes=totals.get(o.id, 0) if selected else None) for o in options])
+    canteen = venue(db, post.canteen_id) if post.canteen_id else None
+    shop = shop_reference(db, post.shop_id, post.canteen_id)
+    return PostResponse(id=post.id, caption=post.caption, created_at=post.created_at,
+        dish_id=post.dish_id, canteen_id=post.canteen_id, visibility=post.visibility,
+        owner_id=post.owner_id, author_name=account_name(db, post.owner_id),
+        following_author=db.get(Follow, (viewer.id, post.owner_id)) is not None,
+        image_path=f"/social/posts/{post.id}/image" if post.media_key else None,
+        purpose=post.purpose, shop_id=post.shop_id,
+        canteen_name=canteen.name if canteen else None, shop_name=shop.name if shop else None,
+        liked=db.get(PostLike, (post.id, viewer.id)) is not None,
+        likes_count=count(PostLike), comments_count=count(Comment), poll=poll)
 
 
 @router.get("/posts", response_model=list[PostResponse])
-def feed(db: Session = Depends(get_db), user=Depends(current_user),
+def feed(db=Depends(get_db), user=Depends(current_user),
          scope: Literal["own", "following", "friends", "community"] = "own",
          offset: int = Query(0, ge=0, le=100000), limit: int = Query(20, ge=1, le=50)):
     filters = [readable(user.id)]
@@ -63,41 +100,147 @@ def feed(db: Session = Depends(get_db), user=Depends(current_user),
             .order_by(Post.created_at.desc(), Post.id).offset(offset).limit(limit))]
 
 
+@router.get("/posts/{identifier}", response_model=PostResponse)
+def detail(identifier: str, db=Depends(get_db), user=Depends(current_user)):
+    return present(db, find_post(db, identifier, user), user)
+
+
 @router.post("/posts", response_model=PostResponse, status_code=201)
-def create(data: PostInput, db: Session = Depends(get_db), user=Depends(current_user)):
+def create(data: PostInput, db=Depends(get_db), user=Depends(current_user)):
+    lock(db)
     validate_reference(db, data.dish_id, data.canteen_id)
-    key = save_image(data.image_base64)
-    post = Post(id=str(uuid.uuid4()), owner_id=user.id, caption=data.caption.strip(),
+    shop_reference(db, data.shop_id, data.canteen_id)
+    ticket = None
+    if data.capture_ticket:
+        ticket = ticket_for(db, data.capture_ticket, user.id, data.purpose)
+        if ticket.target_id:
+            return present(db, find_post(db, ticket.target_id, user), user)
+    key = save_image(data.image_base64, aspect_ratio=4 / 5) if data.image_base64 else ""
+    post = Post(id=str(uuid.uuid4()), owner_id=user.id, caption=data.caption,
                 media_key=key, dish_id=data.dish_id, canteen_id=data.canteen_id,
-                visibility=data.visibility, created_at=int(time.time()))
+                visibility=data.visibility, created_at=int(time.time()),
+                purpose=data.purpose, shop_id=data.shop_id)
     db.add(post)
+    if ticket:
+        ticket.target_id = post.id
     try:
+        db.flush()
+        for index, label in enumerate(data.poll_options):
+            db.add(PollOption(id=str(uuid.uuid4()), post_id=post.id, label=label, position=index))
         db.commit()
-    except IntegrityError:
-        db.rollback()
-        delete_image(key)
-        raise HTTPException(422, "Dish or canteen reference is unavailable") from None
     except Exception:
         db.rollback()
-        delete_image(key)
+        if key:
+            delete_image(key)
         raise
     return present(db, post, user)
 
 
 @router.patch("/posts/{identifier}/audience", response_model=PostResponse)
-def audience(identifier: str, data: AudienceInput, db: Session = Depends(get_db),
-             user=Depends(current_user)):
+def audience(identifier: str, data: AudienceInput, db=Depends(get_db), user=Depends(current_user)):
+    lock(db)
     post = own_post(db, identifier, user)
     post.visibility = data.visibility
     db.commit()
     return present(db, post, user)
 
 
+@router.post("/posts/{identifier}/like", response_model=PostResponse)
+def like(identifier: str, db=Depends(get_db), user=Depends(current_user)):
+    lock(db)
+    post = find_post(db, identifier, user)
+    if db.get(PostLike, (identifier, user.id)) is None:
+        db.add(PostLike(post_id=identifier, user_id=user.id))
+        emit(db, post.owner_id, user.id, "like", "post", identifier)
+    db.commit()
+    return present(db, post, user)
+
+
+@router.delete("/posts/{identifier}/like", response_model=PostResponse)
+def unlike(identifier: str, db=Depends(get_db), user=Depends(current_user)):
+    lock(db)
+    post = find_post(db, identifier, user)
+    row = db.get(PostLike, (identifier, user.id))
+    if row:
+        db.delete(row)
+    invalidate_target(db, "post", identifier, kind="like", actor=user.id)
+    db.commit()
+    return present(db, post, user)
+
+
+@router.post("/posts/{identifier}/vote", response_model=PostResponse)
+def vote(identifier: str, data: VoteInput, db=Depends(get_db), user=Depends(current_user)):
+    lock(db)
+    post = find_post(db, identifier, user)
+    option = db.get(PollOption, data.option_id)
+    if post.purpose != "poll" or option is None or option.post_id != post.id:
+        raise HTTPException(422, "Choose an option from this poll")
+    row = db.get(PollVote, (identifier, user.id))
+    if row is None:
+        db.add(PollVote(post_id=identifier, user_id=user.id, option_id=option.id))
+    else:
+        row.option_id = option.id
+    db.commit()
+    return present(db, post, user)
+
+
+def present_comment(db, row):
+    return CommentResponse(id=row.id, owner_id=row.owner_id,
+        author_name=account_name(db, row.owner_id), text=row.text, created_at=row.created_at)
+
+
+@router.get("/posts/{identifier}/comments", response_model=list[CommentResponse])
+def comments(identifier: str, db=Depends(get_db), user=Depends(current_user),
+             offset: int = Query(0, ge=0, le=100000), limit: int = Query(20, ge=1, le=50)):
+    find_post(db, identifier, user)
+    return [present_comment(db, r) for r in db.scalars(select(Comment).where(
+        Comment.post_id == identifier, unblocked_expression(user.id, Comment.owner_id))
+        .order_by(Comment.created_at, Comment.id).offset(offset).limit(limit))]
+
+
+@router.post("/posts/{identifier}/comments", response_model=CommentResponse, status_code=201)
+def add_comment(identifier: str, data: CommentInput,
+                db=Depends(get_db), user=Depends(current_user)):
+    lock(db)
+    post = find_post(db, identifier, user)
+    row = Comment(id=str(uuid.uuid4()), owner_id=user.id, post_id=identifier,
+                  text=data.text, created_at=int(time.time()))
+    db.add(row)
+    emit(db, post.owner_id, user.id, "comment", "post", identifier, detail_id=row.id)
+    db.commit()
+    return present_comment(db, row)
+
+
+@router.get("/posts/{identifier}/comments/{comment_id}", response_model=CommentResponse)
+def comment_detail(identifier: str, comment_id: str,
+                   db=Depends(get_db), user=Depends(current_user)):
+    find_post(db, identifier, user)
+    row = db.scalar(select(Comment).where(Comment.id == comment_id, Comment.post_id == identifier,
+                                        unblocked_expression(user.id, Comment.owner_id)))
+    if row is None:
+        raise HTTPException(404, "Comment unavailable")
+    return present_comment(db, row)
+
+
+@router.delete("/posts/{identifier}/comments/{comment_id}", status_code=204)
+def remove_comment(identifier: str, comment_id: str,
+                   db=Depends(get_db), user=Depends(current_user)):
+    lock(db)
+    find_post(db, identifier, user)
+    row = db.get(Comment, comment_id)
+    if row is None or row.post_id != identifier or row.owner_id != user.id:
+        raise HTTPException(404, "Comment unavailable")
+    invalidate_target(db, "post", identifier, detail_id=comment_id)
+    db.delete(row)
+    db.commit()
+    return Response(status_code=204)
+
+
 @router.get("/posts/{identifier}/image")
-def image(identifier: str, db: Session = Depends(get_db), user=Depends(current_user)):
-    post = db.scalar(select(Post).where(Post.id == identifier, readable(user.id)))
-    if post is None:
-        raise HTTPException(404, "Post unavailable")
+def image(identifier: str, db=Depends(get_db), user=Depends(current_user)):
+    post = find_post(db, identifier, user)
+    if not post.media_key:
+        raise HTTPException(404, "This post has no photo")
     path = media_path(post.media_key)
     if not path.is_file():
         raise HTTPException(404, "Photo unavailable")
@@ -105,10 +248,13 @@ def image(identifier: str, db: Session = Depends(get_db), user=Depends(current_u
 
 
 @router.delete("/posts/{identifier}", status_code=204)
-def delete(identifier: str, db: Session = Depends(get_db), user=Depends(current_user)):
+def delete(identifier: str, db=Depends(get_db), user=Depends(current_user)):
+    lock(db)
     post = own_post(db, identifier, user)
     key = post.media_key
+    invalidate_target(db, "post", identifier)
     db.delete(post)
     db.commit()
-    delete_image(key)
+    if key:
+        delete_image(key)
     return Response(status_code=204)

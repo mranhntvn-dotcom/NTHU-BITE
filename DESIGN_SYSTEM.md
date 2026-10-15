@@ -1,5 +1,17 @@
 # NTHU BITE Design System
 
+## Social/Together V2 — 2026-10-15
+
+New blog/question photos use4:5; legacy images keep their content. Together uses
+two rounded square photos beside each other, with viewport-driven card-draw
+transforms and a restrained opening spring; reduced motion renders static cards.
+Avatar crop provides drag/pinch, zoom buttons, rotate/reset and circular preview.
+Unread activity uses the semantic red notification token and accessible labels
+on the bell, five-tab navigation and exact target rows, without changing routes.
+Flame milestones1/3/7/14/30 use orange/red/purple/blue; no green. Dorm test labels
+must remain visible on every test meal, including after GPS is restored.
+See [the current contract](docs/features/SHARED-SOCIAL-TOGETHER-V2.md).
+
 ## Current authority - Instagram refinement, 2026-10-11
 
 The project leader explicitly rejected green and requested the closest practical

@@ -91,7 +91,10 @@ export default function ProfileScreen() {
       {posts.data?.length === 0 && <Text style={layout.small}>Your food photos will appear here.</Text>}
       <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 3 }}>
         {posts.data?.map(post => <View key={post.id} style={{ width: '32.5%' }}>
-          <BitePhoto path={post.image_path} label={post.caption || 'Your food photo'} square />
+          {post.image_path ? <BitePhoto path={post.image_path} label={post.caption || 'Your food photo'} square /> :
+            <View style={{ aspectRatio: 1, padding: 10, backgroundColor: colors.neutral }}>
+              <Text numberOfLines={5} style={layout.small}>{post.purpose === 'poll' ? 'Poll · ' : 'Question · '}{post.caption}</Text>
+            </View>}
         </View>)}
       </View>
       {(posts.data?.length ?? 0) >= 20 && <Text style={layout.small}>Showing your latest 20 posts. Open your posts to browse more.</Text>}

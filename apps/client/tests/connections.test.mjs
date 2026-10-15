@@ -13,11 +13,11 @@ test('profile/default feed stays own-only; following scope and friend invite are
   });
   await api.posts();
   await api.posts(20, undefined, 'following');
-  await api.inviteFriend('aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa');
+  await api.inviteFriend('aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa', 1001);
   assert.equal(calls[0].url.searchParams.get('scope'), 'own');
   assert.equal(calls[1].url.searchParams.get('scope'), 'following');
   assert.equal(calls[1].url.searchParams.get('offset'), '20');
-  assert.deepEqual(JSON.parse(calls[2].init.body), { friend_id: 'aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa' });
+  assert.deepEqual(JSON.parse(calls[2].init.body), { friend_id: 'aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa', canteen_id: 1001 });
   assert.ok(calls.every(call => call.init.headers.get('Authorization') === 'Bearer synthetic-session'));
   assert.ok(calls.every(call => !call.url.href.includes('synthetic-session')));
 });

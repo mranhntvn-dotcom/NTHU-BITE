@@ -3,24 +3,22 @@ import { Text, View } from 'react-native';
 import { useAuth } from '../auth/AuthProvider';
 import { useResource } from '../hooks/useResource';
 import { BitePhoto } from './BitePhoto';
-import { PhotoComposer } from './PhotoComposer';
 import { colors } from './tokens';
-import { BiteButton, BiteEmptyState, BiteError, BiteLoadingState, BiteSheet, PageHeader, layout } from './ui';
+import { BiteButton, BiteEmptyState, BiteError, BiteLoadingState, PageHeader, layout } from './ui';
 
 export function MemoryAlbum({ sessionId }: { sessionId: string }) {
   const { api } = useAuth();
   const [offset, setOffset] = useState(0);
-  const [composer, setComposer] = useState(false);
   const load = useCallback((signal: AbortSignal) => api.memories(sessionId, offset, signal),
     [api, sessionId, offset]);
   const memories = useResource(load);
   return <View style={{ gap: 20, paddingTop: 12 }}>
     <PageHeader title="Memories" subtitle="A little album, just for you two." />
-    <BiteButton title="Add a memory" onPress={() => setComposer(true)} />
+    <Text style={layout.small}>Historical album. Start a new Together meal to capture new photos.</Text>
     {memories.loading && <BiteLoadingState />}
     {memories.error && <BiteError message={memories.error} retry={memories.reload} />}
     {memories.data?.length === 0 && <BiteEmptyState title="Keep this meal"
-      message="Add a photo and a few words about your time together." />}
+      message="No photos were saved for this historical meal." />}
     <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 4 }}>
       {memories.data?.map(memory => <View key={memory.id} style={{ width: '32%', gap: 4, paddingBottom: 12 }}>
         <BitePhoto path={memory.image_path} label={memory.caption || 'Shared meal memory'} square />
@@ -35,9 +33,5 @@ export function MemoryAlbum({ sessionId }: { sessionId: string }) {
       <BiteButton title="More memories" disabled={memories.data?.length !== 20 || memories.loading}
         onPress={() => setOffset(value => value + 20)} />
     </View>}
-    <BiteSheet title="A shared moment" visible={composer} onClose={() => setComposer(false)}>
-      <PhotoComposer title="Add memory" submit={data => api.addMemory(sessionId, data)}
-        onCreated={() => { setOffset(0); setComposer(false); memories.reload(); }} />
-    </BiteSheet>
   </View>;
 }

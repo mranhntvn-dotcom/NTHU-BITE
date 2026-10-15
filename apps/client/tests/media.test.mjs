@@ -35,7 +35,7 @@ test('media expiry revokes the token used and preserves actionable error', async
     error => error.status === 401);
   assert.equal(expired, 'expired');
 });
-test('manual confirmation omits coordinates and deletion handles 204', async () => {
+test('dorm test confirmation omits coordinates and deletion handles 204', async () => {
   const calls = [];
   const api = createApiClient({
     baseUrl: 'http://localhost:8000/api/v1', getToken: async () => 'synthetic',
@@ -44,9 +44,9 @@ test('manual confirmation omits coordinates and deletion handles 204', async () 
       return new Response(null, { status: 204 });
     },
   });
-  await api.confirmSession(id, { method: 'manual', recover: true });
+  await api.confirmSession(id, { method: 'test', recover: true });
   await api.deletePost(id);
-  assert.deepEqual(JSON.parse(calls[0].init.body), { method: 'manual', recover: true });
+  assert.deepEqual(JSON.parse(calls[0].init.body), { method: 'test', recover: true });
   assert.equal(calls[1].init.method, 'DELETE');
 });
 

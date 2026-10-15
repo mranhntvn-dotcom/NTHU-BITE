@@ -1,4 +1,4 @@
-from sqlalchemy import Boolean, ForeignKey, Integer, String
+from sqlalchemy import Boolean, Float, ForeignKey, Integer, String, UniqueConstraint
 from sqlalchemy.orm import Mapped, mapped_column
 
 from app.core.database import Base
@@ -19,6 +19,43 @@ class TogetherSession(Base):
     invitee_method: Mapped[str | None] = mapped_column(String(8))
     verification: Mapped[str | None] = mapped_column(String(8))
     recovery_requested: Mapped[bool] = mapped_column(Boolean, default=False)
+    policy_version: Mapped[int] = mapped_column(Integer, default=1, server_default="1")
+    confirmation_mode: Mapped[str] = mapped_column(String(8), default="gps", server_default="gps")
+    canteen_id: Mapped[int | None] = mapped_column(ForeignKey("canteens.id"))
+    venue_latitude: Mapped[float | None] = mapped_column(Float)
+    venue_longitude: Mapped[float | None] = mapped_column(Float)
+    venue_radius_m: Mapped[int | None] = mapped_column(Integer)
+    venue_version: Mapped[int] = mapped_column(Integer, default=1, server_default="1")
+    venue_locked: Mapped[bool] = mapped_column(Boolean, default=False, server_default="0")
+    gps_verified_at: Mapped[int | None] = mapped_column(Integer)
+
+
+class VenueChange(Base):
+    __tablename__ = "together_venue_changes"
+    id: Mapped[str] = mapped_column(String(36), primary_key=True)
+    session_id: Mapped[str] = mapped_column(ForeignKey("together_sessions.id"), index=True)
+    requester_id: Mapped[str] = mapped_column(ForeignKey("users.id"))
+    canteen_id: Mapped[int] = mapped_column(ForeignKey("canteens.id"))
+    venue_version: Mapped[int] = mapped_column(Integer)
+    status: Mapped[str] = mapped_column(String(12), default="pending")
+    created_at: Mapped[int] = mapped_column(Integer)
+
+
+class MealPhoto(Base):
+    __tablename__ = "together_meal_photos"
+    __table_args__ = (UniqueConstraint("session_id", "owner_id"),)
+    id: Mapped[str] = mapped_column(String(36), primary_key=True)
+    session_id: Mapped[str] = mapped_column(ForeignKey("together_sessions.id"), index=True)
+    owner_id: Mapped[str] = mapped_column(ForeignKey("users.id"))
+    media_key: Mapped[str] = mapped_column(String(40))
+    created_at: Mapped[int] = mapped_column(Integer)
+
+
+class MealShop(Base):
+    __tablename__ = "together_meal_shops"
+    session_id: Mapped[str] = mapped_column(ForeignKey("together_sessions.id"), primary_key=True)
+    user_id: Mapped[str] = mapped_column(ForeignKey("users.id"), primary_key=True)
+    shop_id: Mapped[int] = mapped_column(ForeignKey("food_shops.id"))
 
 
 class Streak(Base):

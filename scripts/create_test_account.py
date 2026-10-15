@@ -112,7 +112,8 @@ def saved_credentials(path):
 def provision_test_account(base_url="http://127.0.0.1:8000/api/v1", credentials_path=DEFAULT_FILE):
     base_url = local_api_url(base_url)
     status, health = api_request(base_url, "GET", "/health")
-    if status != 200 or health != {"status": "ok", "schema_version": "0006"}:
+    if (status != 200 or not isinstance(health, dict) or health.get("status") != "ok"
+            or health.get("schema_version") != "0007"):
         raise ProvisionError("FastAPI health/schema check failed; test account was not changed.")
     credentials = saved_credentials(credentials_path)
     status, session = api_request(base_url, "POST", "/auth/register", credentials)

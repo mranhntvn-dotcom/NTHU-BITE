@@ -11,6 +11,13 @@ from app.core.rate_limit import auth_limiter
 from app.main import create_app
 
 
+@pytest.fixture(autouse=True)
+def default_gps_mode(monkeypatch):
+    # Local dorm configuration must not silently change unrelated API regressions.
+    from app.core.config import settings
+    monkeypatch.setattr(settings, "together_gps_enabled", True)
+
+
 def migrate(engine):
     config = Config(str(Path(__file__).resolve().parents[1] / "alembic.ini"))
     with engine.begin() as connection:

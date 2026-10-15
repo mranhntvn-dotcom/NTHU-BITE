@@ -3,7 +3,9 @@ from alembic import context
 from app.core.config import settings
 from app.core.database import Base, build_engine
 from app.modules.auth import models as auth_models  # noqa: F401
+from app.modules.capture import models as capture_models  # noqa: F401
 from app.modules.food import models as food_models  # noqa: F401
+from app.modules.notifications import models as notification_models  # noqa: F401
 from app.modules.social import models as social_models  # noqa: F401
 from app.modules.together import models as together_models  # noqa: F401
 

@@ -17,6 +17,16 @@ class CanteenResponse(BaseModel):
     description: str
     source: str
     is_demo: bool
+    gps_enabled: bool = False
+
+
+class ShopResponse(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+    id: int
+    canteen_id: int
+    name: str
+    source: str
+    is_demo: bool
 
 
 class DishResponse(BaseModel):

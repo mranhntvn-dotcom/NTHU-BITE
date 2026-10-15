@@ -15,6 +15,7 @@ from app.core.database import get_db
 from app.core.schemas import ErrorResponse
 from app.core.security import current_user
 from app.modules.auth.interface import account_by_id, account_name
+from app.modules.notifications.interface import emit, invalidate_connection, invalidate_pair
 from app.modules.social.interface import blocked, pair_key
 from app.modules.social.models import Block, Follow, FriendCode, Friendship
 
@@ -172,6 +173,8 @@ def request_friend(data: CodeInput, db: Session = Depends(get_db), user=Depends(
     row = db.get(Friendship, key)
     if row is None:
         first, second = sorted((user.id, target.id))
+        invalidate_connection(db, user.id, target.id, kind="friend_request")
+        emit(db, target.id, user.id, "friend_request", "connection", user.id)
         db.add(
             Friendship(
                 pair_key=key,
@@ -196,9 +199,18 @@ def accept_friend(identifier: UUID, db: Session = Depends(get_db), user=Depends(
         raise HTTPException(404, "Request unavailable")
     if row.requester_id == user.id:
         raise HTTPException(403, "Only the recipient can accept")
-    row.status = "accepted"
+    if row.status != "accepted":
+        invalidate_connection(db, user.id, str(identifier), kind="friend_request")
+        emit(db, str(identifier), user.id, "friend_accepted", "connection", user.id)
+        row.status = "accepted"
     db.commit()
     return person(db, user.id, str(identifier))
+
+
+@router.get("/people/{identifier}", response_model=PersonResponse)
+def connection_person(identifier: UUID, db: Session = Depends(get_db), user=Depends(current_user)):
+    target = target_account(db, user.id, identifier)
+    return person(db, user.id, target.id)
 
 
 @router.delete("/friends/{identifier}", status_code=204)
@@ -207,6 +219,9 @@ def remove_friend(identifier: UUID, db: Session = Depends(get_db), user=Depends(
     row = db.get(Friendship, pair_key(user.id, str(identifier)))
     if row:
         db.delete(row)
+        invalidate_pair(db, user.id, str(identifier), albums_only=True)
+        invalidate_connection(db, user.id, str(identifier), kind="friend_request")
+        invalidate_connection(db, user.id, str(identifier), kind="friend_accepted")
     db.commit()
     return Response(status_code=204)
 
@@ -218,6 +233,7 @@ def follow(identifier: UUID, db: Session = Depends(get_db), user=Depends(current
     key = (user.id, str(identifier))
     if db.get(Follow, key) is None:
         db.add(Follow(owner_id=user.id, target_id=str(identifier)))
+        emit(db, str(identifier), user.id, "follow", "connection", user.id)
     db.commit()
     return person(db, user.id, str(identifier))
 
@@ -225,6 +241,7 @@ def follow(identifier: UUID, db: Session = Depends(get_db), user=Depends(current
 @router.delete("/follows/{identifier}", status_code=204)
 def unfollow(identifier: UUID, db: Session = Depends(get_db), user=Depends(current_user)):
     lock(db)
+    invalidate_connection(db, user.id, str(identifier), kind="follow")
     db.execute(
         delete(Follow).where(Follow.owner_id == user.id, Follow.target_id == str(identifier))
     )
@@ -243,6 +260,7 @@ def block(identifier: UUID, db: Session = Depends(get_db), user=Depends(current_
     if db.get(Block, (user.id, target)) is None:
         db.add(Block(owner_id=user.id, target_id=target))
     db.execute(delete(Friendship).where(Friendship.pair_key == pair_key(user.id, target)))
+    invalidate_pair(db, user.id, target)
     db.execute(
         delete(Follow).where(
             or_(

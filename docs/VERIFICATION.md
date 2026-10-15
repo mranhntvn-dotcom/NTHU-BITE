@@ -1,5 +1,27 @@
 # Actual verification — MVP-COMPLETION resume
 
+## Social/Together V2 — 2026-10-15
+
+153 backend tests passed; Ruff passed;42 Node tests, TypeScript and ESLint passed;
+root script tests31 run/one expected skip passed. Clean test/normal web exports,
+generated OpenAPI, real HTTP startup smoke and persisted schema0007/integrity/FKs
+passed. Three-account Edge V2 rendering passed via **in-process FastAPI transport**,
+with synthetic camera and no GPS permission for dorm mode; no page errors.
+This is separate from real-browser TCP/CORS and real-device verification.
+
+Saved DB backed up/upgraded, three sourced campus venues configured and local
+GPS temporarily disabled by explicit leader instruction. The initial startup
+blocker (old backend PID2212) was resolved through a guarded Windows/UAC restart
+on2026-10-15. Backend0007 and Expo now run locally; health reports test mode.
+Real-HTTP Edge login and the Together dorm banner were verified with no page
+errors; evidence `.cache/restart-bite-20261015/live-report.json`.
+Fixed the launcher decoding Metro's `/status` byte-array body; the user's exact
+startup command now exits0 and reuses the healthy backend and Expo. Launcher
+preflight2 passed/one expected skip; no full app-suite rerun for this script-only fix.
+Native camera/GPS/device motion remain untested. Required owner scope gates fail on the older origin/main baseline
+and approved coordinated changes; no policy bypass. Full commands/evidence and
+resolved failures: [current handoff](handoffs/SHARED-SOCIAL-TOGETHER-V2.md).
+
 ## Latest FRIENDS-SOCIAL evidence — 2026-10-11
 
 121 Python tests,39 Node tests, Ruff, client types/lint, clean test/normal exports

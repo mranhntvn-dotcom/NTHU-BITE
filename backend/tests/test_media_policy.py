@@ -8,6 +8,7 @@ from types import SimpleNamespace
 import pytest
 from fastapi import HTTPException
 from PIL import Image
+from v2_support import blog_body
 
 from app.core.body_limit import BodyLimitMiddleware
 from app.core.media import media_path
@@ -22,10 +23,9 @@ def test_media_keys_reject_traversal_and_non_generated_names(key):
 
 
 def test_chunked_request_cannot_exceed_limit_before_json_parsing():
-    messages = deque([
-        {"type": "http.request", "body": b"x" * 1_000_000, "more_body": True}
-        for _ in range(4)
-    ])
+    messages = deque(
+        [{"type": "http.request", "body": b"x" * 1_000_000, "more_body": True} for _ in range(4)]
+    )
     responses = []
 
     async def downstream(*_):
@@ -37,9 +37,13 @@ def test_chunked_request_cannot_exceed_limit_before_json_parsing():
     async def send(message):
         responses.append(message)
 
-    asyncio.run(BodyLimitMiddleware(downstream)(
-        {"type": "http", "method": "POST"}, receive, send,
-    ))
+    asyncio.run(
+        BodyLimitMiddleware(downstream)(
+            {"type": "http", "method": "POST"},
+            receive,
+            send,
+        )
+    )
     assert responses[0]["status"] == 413
 
 
@@ -47,8 +51,11 @@ def test_unsupported_image_format_is_rejected(client, headers):
     image = Image.new("RGB", (20, 20), "green")
     stream = io.BytesIO()
     image.save(stream, format="GIF")
-    result = client.post("/api/v1/social/posts", headers=headers,
-                         json={"image_base64": base64.b64encode(stream.getvalue()).decode()})
+    result = client.post(
+        "/api/v1/social/posts",
+        headers=headers,
+        json=blog_body(client, headers, base64.b64encode(stream.getvalue()).decode()),
+    )
     assert result.status_code == 422
 
 
@@ -64,18 +71,31 @@ def test_exact_taiwan_day_and_month_boundary():
     assert decide_credit(5, before - 73 * HOUR, events, after, True).recovered
 
 
-
 def test_oversized_reference_ids_are_validation_errors(client, headers):
     huge = 2**63
-    assert client.get("/api/v1/food/dishes", headers=headers,
-                      params={"canteen_id": huge}).status_code == 422
-    assert client.post("/api/v1/food/planner", headers=headers,
-                       json={"budget_twd": 100, "canteen_id": huge}).status_code == 422
-    assert client.post("/api/v1/social/posts", headers=headers,
-                       json={"image_base64": "AAAA", "dish_id": huge}).status_code == 422
+    assert (
+        client.get("/api/v1/food/dishes", headers=headers, params={"canteen_id": huge}).status_code
+        == 422
+    )
+    assert (
+        client.post(
+            "/api/v1/food/planner", headers=headers, json={"budget_twd": 100, "canteen_id": huge}
+        ).status_code
+        == 422
+    )
+    assert (
+        client.post(
+            "/api/v1/social/posts",
+            headers=headers,
+            json=blog_body(client, headers, "AAAA", dish_id=huge),
+        ).status_code
+        == 422
+    )
 
 
 def test_raw_upload_size_limit(client, headers):
     encoded = base64.b64encode(b"x" * 2_000_001).decode()
-    result = client.post("/api/v1/social/posts", headers=headers, json={"image_base64": encoded})
+    result = client.post(
+        "/api/v1/social/posts", headers=headers, json=blog_body(client, headers, encoded)
+    )
     assert result.status_code == 422

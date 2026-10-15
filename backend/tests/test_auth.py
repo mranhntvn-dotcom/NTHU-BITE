@@ -123,7 +123,10 @@ def test_rate_limit(client):
 
 def test_health_and_startup_use_migrated_db(client):
     from app.main import SCHEMA_VERSION
-    assert client.get("/api/v1/health").json() == {"status": "ok", "schema_version": SCHEMA_VERSION}
+    assert client.get("/api/v1/health").json() == {
+        "status": "ok", "schema_version": SCHEMA_VERSION,
+        "together_confirmation_mode": "gps",
+    }
 
 
 def test_openapi_documents_safe_error_envelope_and_profile(client):

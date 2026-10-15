@@ -1,5 +1,55 @@
 # LOCAL-MVP REST contract
 
+## Current Social/Together V2 contract — 2026-10-15
+
+Schema0007 and the following changes supersede the older Social/Together rows
+and manual-fallback descriptions below. See the
+[implementation contract](features/SHARED-SOCIAL-TOGETHER-V2.md) for full state,
+provenance, privacy and temporary dorm-mode rules. All paths below use /api/v1;
+all require Bearer except /health. Generated OpenAPI is authoritative.
+
+| Method / path | Input / result |
+| --- | --- |
+| GET /health | status, schema_version=0007, together_confirmation_mode=gps or test |
+| GET /food/canteens | Existing fields plus gps_enabled; no user's coordinates |
+| GET /food/shops?canteen_id=ID | Sourced optional shops belonging to the canteen |
+| POST /capture/tickets | purpose=blog/question/together; Together also session_id; 201 id/expires_at |
+| POST /social/posts | purpose, nonblank caption<=1000, visibility default private, optional venue/shop/dish; blog needs image_base64+capture_ticket; question optional photo; poll requires2–4 poll_options and no image; 201 Post |
+| GET /social/posts/{id} | Exact currently readable post; image_path nullable, purpose, likes/counts/poll/venue fields |
+| POST /social/posts/{id}/like; DELETE same | Idempotent like/unlike, updated Post |
+| POST /social/posts/{id}/vote | option_id; inserts or changes own vote; aggregate results hidden until own vote |
+| GET/POST /social/posts/{id}/comments | offset/limit; POST text, 201 Comment |
+| GET/DELETE /social/posts/{id}/comments/{comment_id} | Exact comment; delete own only, 204 |
+| GET /social/people/{user_id} | Exact current relationship target for notification navigation |
+| POST /together/sessions | friend_id (or legacy account email) and mandatory configured canteen_id; 201 Session |
+| GET /together/sessions/{id} | Exact participant-readable session and currently permitted photos/shop names |
+| POST /together/sessions/{id}/confirm | method=gps+location {latitude,longitude,accuracy<=50}, or method=test without location only for server-created test meals while dorm mode is enabled; optional recover; never completes before photos |
+| POST /together/sessions/{id}/venue-change | canteen_id, venue_version; before first confirmation |
+| POST /together/sessions/{id}/venue-change/{change_id}/accept | Counterpart only; version/lock checks |
+| DELETE /together/sessions/{id}/venue-change/{change_id} | Reject/withdraw pending proposal |
+| POST /together/sessions/{id}/shop | shop_id; own one-time choice after venue lock, optional after completion |
+| POST /together/sessions/{id}/photos | capture_ticket, image_base64; 200 updated Session; one square camera photo/person, both fresh photos complete atomically |
+| GET /together/photos/{id}/image | Participant plus current accepted friendship; private JPEG |
+| GET /together/sessions/{id}/memories; GET /together/memories/{id}/image | Historical albums remain readable; POST legacy memory uploads now409 |
+| GET /notifications | cursor or after, unread_only, limit1..50; items,next_cursor,watermark |
+| GET /notifications/summary | total/social/together/incoming,watermark, unread counts by target/kind |
+| POST /notifications/read | ids1..100, authenticated recipient only; updated Summary |
+| POST /notifications/read-all | watermark and optional group social/together; only events<=watermark; updated Summary |
+
+Session adds policy_version, confirmation_mode, canteen_id/name, venue_version,
+venue_locked, gps_ready, gps_expires_at, photos, shops, venue_change. gps_ready /
+gps_expires_at describe mutual confirmation freshness in test mode too; they do
+not claim GPS proof there. Completed test meals return verification=test.
+Client-supplied policy/mode/owner/time/credit fields are rejected. GPS failure
+keeps pending; first valid individual confirmation locks the venue permanently.
+Auth/Friend/Block gates and protected binary routes remain server-owned.
+
+Media decode/size errors remain422, missing auth401, wrong actor403, unavailable
+target404, stale/wrong state409. Old V1 pending invite accepts return409 and
+require cancel/reinvite. Current post deletion also removes its reactions and
+invalidates associated notifications. Image bytes and precise user GPS are not
+included in notification content.
+
 ## UI refresh delivery and planned extensions — 2026-10-11
 
 [UI-REFRESH.md](features/UI-REFRESH.md) requires Profile avatar and daily selected

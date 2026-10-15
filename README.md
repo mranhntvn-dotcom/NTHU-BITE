@@ -44,6 +44,10 @@ Các tab hiện là file riêng; API client/types và một số component vẫn
 
 ## Tài liệu gốc
 
+**Mô tả ứng dụng từ tổng quan đến từng tính năng:**
+[APP_DESCRIPTION.md](docs/APP_DESCRIPTION.md) — người dùng, hành trình, nghiệp vụ,
+phân quyền, dữ liệu/API, kiến trúc, giới hạn hiện tại và hướng phát triển.
+
 | Cần biết | Nguồn chính |
 | --- | --- |
 | Quyết định đã duyệt và OPEN | [DECISIONS.md](DECISIONS.md) |

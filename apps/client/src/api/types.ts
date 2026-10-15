@@ -17,7 +17,9 @@ export type MealSlot = 'breakfast' | 'lunch' | 'dinner' | 'snack';
 
 export type Canteen = {
   id: number; name: string; area: string; description: string; source: string; is_demo: boolean;
+  gps_enabled: boolean;
 };
+export type Shop = { id: number; canteen_id: number; name: string; source: string; is_demo: boolean };
 export type Dish = {
   id: number; canteen_id: number; name: string; description: string; price_twd: number;
   diet: 'omnivore' | 'vegetarian' | 'vegan'; tags: string[]; available: boolean;
@@ -75,23 +77,40 @@ export type Person = {
   following: boolean; followed_by: boolean; blocked: boolean;
 };
 export type FriendCode = { code: string; qr_path: string };
-export type PostInput = PhotoInput & { dish_id?: number; canteen_id?: number; visibility?: Audience };
+export type PostPurpose = 'blog' | 'question' | 'poll';
+export type PostInput = {
+  purpose: PostPurpose; caption: string; image_base64?: string; capture_ticket?: string;
+  dish_id?: number; canteen_id?: number; shop_id?: number; visibility?: Audience; poll_options?: string[];
+};
+export type Poll = {
+  options: { id: string; label: string; votes: number | null }[];
+  selected_id: string | null; total_votes: number | null;
+};
+export type Comment = { id: string; owner_id: string; author_name: string; text: string; created_at: number };
 export type Post = {
   id: string; caption: string; created_at: number; dish_id: number | null;
-  canteen_id: number | null; visibility: Audience; image_path: string;
+  canteen_id: number | null; visibility: Audience; image_path: string | null;
   owner_id: string; author_name: string; following_author: boolean;
+  purpose: PostPurpose | 'legacy'; shop_id: number | null; canteen_name: string | null;
+  shop_name: string | null; liked: boolean; likes_count: number; comments_count: number; poll: Poll | null;
 };
 export type LocationInput = { latitude: number; longitude: number; accuracy: number };
 export type ConfirmationInput = {
-  method: 'manual' | 'gps'; location?: LocationInput; recover?: boolean;
+  method: 'manual' | 'gps' | 'test'; location?: LocationInput; recover?: boolean;
 };
 export type TogetherSession = {
   id: string; inviter_id: string; invitee_id: string; partner_name: string;
   status: 'invited' | 'accepted' | 'completed' | 'cancelled'; created_at: number;
   completed_at: number | null; inviter_confirmed: boolean; invitee_confirmed: boolean;
-  verification: 'manual' | 'gps' | null; recovery_requested: boolean;
+  verification: 'manual' | 'gps' | 'test' | null; recovery_requested: boolean;
   credited: boolean; recovered: boolean;
   friendship_active: boolean;
+  policy_version: number; canteen_id: number | null; canteen_name: string | null;
+  confirmation_mode: 'gps' | 'test';
+  venue_version: number; venue_locked: boolean; gps_ready: boolean; gps_expires_at: number | null;
+  photos: { id: string; owner_id: string; author_name: string; image_path: string; created_at: number }[];
+  shops: { user_id: string; shop_id: number; shop_name: string }[];
+  venue_change: { id: string; requester_id: string; canteen_id: number; canteen_name: string; venue_version: number } | null;
 };
 export type PairStreak = {
   partner_id: string; partner_name: string; count: number; last_credit_at: number | null;
@@ -100,4 +119,15 @@ export type PairStreak = {
 export type Memory = {
   id: string; session_id: string; contributor_name: string; caption: string;
   created_at: number; image_path: string;
+};
+
+export type Activity = {
+  id: number; kind: string; actor_name: string; target_type: 'post' | 'session' | 'connection';
+  target_id: string; detail_id: string | null; group_key: 'social' | 'together';
+  created_at: number; read_at: number | null;
+};
+export type ActivityPage = { items: Activity[]; next_cursor: number | null; watermark: number };
+export type ActivitySummary = {
+  total: number; social: number; together: number; incoming: number; watermark: number;
+  targets: { target_type: string; target_id: string; kind: string; count: number }[];
 };

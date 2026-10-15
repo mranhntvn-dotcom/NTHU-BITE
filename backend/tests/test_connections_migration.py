@@ -67,6 +67,11 @@ def test_v4_posts_and_pair_history_preserved_and_default_private(db_engine):
         command.upgrade(config, "head")
         for table, rows in before.items():
             assert connection.execute(text(f"SELECT * FROM {table}")).fetchall() == rows
-        assert connection.execute(text("SELECT * FROM posts")).fetchone() == (*post, "private")
+        assert connection.execute(text("SELECT * FROM posts")).fetchone() == (
+            *post,
+            "private",
+            "legacy",
+            None,
+        )
         assert connection.execute(text("PRAGMA foreign_key_check")).fetchall() == []
         assert connection.scalar(text("SELECT COUNT(*) FROM friendships")) == 0

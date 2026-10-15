@@ -24,14 +24,17 @@ function Get-MissingBackendPackages {
 function Test-BackendReady {
     try {
         $Health = Invoke-RestMethod -Uri "$ApiUrl/health" -TimeoutSec 2
-        return ($Health.status -eq 'ok' -and $Health.schema_version -eq '0006')
+        return ($Health.status -eq 'ok' -and $Health.schema_version -eq '0007')
     } catch { return $false }
 }
 
 function Test-ExpoReady {
     try {
         $Response = Invoke-WebRequest -Uri 'http://127.0.0.1:8081/status' -UseBasicParsing -TimeoutSec 2
-        return ($Response.Content.Trim() -eq 'packager-status:running')
+        $ExpoStatus = if ($Response.Content -is [byte[]]) {
+            [System.Text.Encoding]::UTF8.GetString($Response.Content)
+        } else { [string]$Response.Content }
+        return ($ExpoStatus.Trim() -eq 'packager-status:running')
     } catch { return $false }
 }
 
@@ -98,8 +101,8 @@ try {
             try { $ExistingBiteHealth = Invoke-RestMethod -Uri "$ApiUrl/health" -TimeoutSec 2 }
             catch { $ExistingBiteHealth = $null }
             if ($ExistingBiteHealth -and $ExistingBiteHealth.status -eq 'ok' -and
-                $ExistingBiteHealth.schema_version -in @('0001','0002','0003','0004','0005')) {
-                throw "NTHU BITE backend on port 8000 is still using schema $($ExistingBiteHealth.schema_version). Stop its terminal/process, then rerun this script to back up and migrate to 0006. See docs/RUNNING.md."
+                $ExistingBiteHealth.schema_version -in @('0001','0002','0003','0004','0005','0006')) {
+                throw "NTHU BITE backend on port 8000 is still using schema $($ExistingBiteHealth.schema_version). Stop its terminal/process, then rerun this script to back up and migrate to 0007. See docs/RUNNING.md."
             }
             throw 'Port 8000 is occupied but the NTHU BITE health check failed. Inspect the existing server before continuing.'
         }
@@ -107,6 +110,8 @@ try {
         try {
             & $BackendPython (Join-Path $PSScriptRoot 'migrate_local.py')
             if ($LASTEXITCODE -ne 0) { throw 'Database migration failed. Inspect the database before continuing.' }
+            & $BackendPython -m app.modules.food.venues (Join-Path $ProjectRoot 'docs\data\nthu-venues.json')
+            if ($LASTEXITCODE -ne 0) { throw 'Campus venue configuration failed; no conflicting catalog rows were overwritten.' }
         } finally { Pop-Location }
         $LogDirectory = Join-Path $ProjectRoot '.cache\run'
         New-Item -ItemType Directory -Path $LogDirectory -Force | Out-Null

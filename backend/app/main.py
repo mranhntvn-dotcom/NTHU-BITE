@@ -15,13 +15,16 @@ from app.core.config import settings
 from app.core.database import engine
 from app.core.errors import http_error, validation_error
 from app.modules.auth.router import router as auth_router
+from app.modules.capture.router import router as capture_router
 from app.modules.food.router import router as food_router
+from app.modules.food.venues import router as venues_router
+from app.modules.notifications.router import router as notifications_router
 from app.modules.social.connections import router as connections_router
 from app.modules.social.router import router as social_router
 from app.modules.together.locations import receipts
 from app.modules.together.router import router as together_router
 
-SCHEMA_VERSION = "0006"
+SCHEMA_VERSION = "0007"
 
 
 def verify_schema(db_engine: Engine):
@@ -66,7 +69,7 @@ def create_app(db_engine: Engine = engine):
         CORSMiddleware,
         allow_origins=settings.cors_origins,
         allow_credentials=False,
-        allow_methods=["GET", "POST", "PATCH", "DELETE"],
+        allow_methods=["GET", "POST", "PATCH", "DELETE", "PUT"],
         allow_headers=["Authorization", "Content-Type"],
     )
     app.add_exception_handler(HTTPException, http_error)
@@ -83,13 +86,17 @@ def create_app(db_engine: Engine = engine):
     @app.get("/api/v1/health", tags=["system"])
     def health():
         verify_schema(db_engine)
-        return {"status": "ok", "schema_version": SCHEMA_VERSION}
+        return {"status": "ok", "schema_version": SCHEMA_VERSION,
+                "together_confirmation_mode": "gps" if settings.together_gps_enabled else "test"}
 
     app.include_router(auth_router, prefix="/api/v1")
     app.include_router(food_router, prefix="/api/v1")
     app.include_router(social_router, prefix="/api/v1")
     app.include_router(connections_router, prefix="/api/v1")
     app.include_router(together_router, prefix="/api/v1")
+    app.include_router(venues_router, prefix="/api/v1")
+    app.include_router(capture_router, prefix="/api/v1")
+    app.include_router(notifications_router, prefix="/api/v1")
     return app
 
 

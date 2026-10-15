@@ -26,6 +26,34 @@ class Canteen(Base):
     description: Mapped[str] = mapped_column(String(300), default="", server_default="")
     source: Mapped[str] = mapped_column(String(300))
     is_demo: Mapped[bool] = mapped_column(Boolean, default=False, server_default="0")
+    location: Mapped["CanteenLocation | None"] = relationship(lazy="joined", uselist=False)
+
+    @property
+    def gps_enabled(self) -> bool:
+        return self.location is not None
+
+
+class CanteenLocation(Base):
+    __tablename__ = "canteen_locations"
+    __table_args__ = (
+        CheckConstraint("latitude BETWEEN -90 AND 90"),
+        CheckConstraint("longitude BETWEEN -180 AND 180"),
+        CheckConstraint("radius_m BETWEEN 30 AND 300"),
+    )
+    canteen_id: Mapped[int] = mapped_column(ForeignKey("canteens.id"), primary_key=True)
+    latitude: Mapped[float] = mapped_column(Float)
+    longitude: Mapped[float] = mapped_column(Float)
+    radius_m: Mapped[int] = mapped_column(Integer)
+    source: Mapped[str] = mapped_column(String(500))
+
+
+class Shop(Base):
+    __tablename__ = "food_shops"
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    canteen_id: Mapped[int] = mapped_column(ForeignKey("canteens.id"), index=True)
+    name: Mapped[str] = mapped_column(String(100))
+    source: Mapped[str] = mapped_column(String(500))
+    is_demo: Mapped[bool] = mapped_column(Boolean, default=False)
 
 
 class DishNutrition(Base):

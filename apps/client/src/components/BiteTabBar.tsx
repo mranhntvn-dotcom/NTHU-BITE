@@ -7,6 +7,8 @@ import { BiteAvatar } from './BiteAvatar';
 import { BiteIcon } from './BiteIcon';
 import { colors } from './tokens';
 import { BiteWordmark, isFocusVisible } from './ui';
+import { useNotifications } from '../notifications/NotificationProvider';
+import { UnreadBadge } from './UnreadBadge';
 
 const icons = {
   index: ['compass-outline', 'compass'], planner: ['nutrition-outline', 'nutrition'],
@@ -18,6 +20,7 @@ export function BiteTabBar({ state, descriptors, navigation }: BottomTabBarProps
   const { width } = useWindowDimensions();
   const inset = useSafeAreaInsets();
   const { state: auth } = useAuth();
+  const { summary } = useNotifications();
   const [focusedRoute, setFocusedRoute] = useState<string | null>(null);
   const sidebar = Platform.OS === 'web' && width >= 1000;
   return <View style={sidebar ? {
@@ -33,7 +36,8 @@ export function BiteTabBar({ state, descriptors, navigation }: BottomTabBarProps
       const focused = state.index === index;
       const title = descriptors[route.key].options.title ?? route.name;
       const icon = icons[route.name as keyof typeof icons] ?? icons.index;
-      return <Pressable key={route.key} accessibilityRole="tab" accessibilityLabel={title}
+      const unread = route.name === 'social' ? summary.social : route.name === 'together' ? summary.together : 0;
+      return <Pressable key={route.key} accessibilityRole="tab" accessibilityLabel={title + (unread ? ', ' + unread + ' unread' : '')}
         accessibilityState={{ selected: focused }}
         onPress={() => {
           const event = navigation.emit({ type: 'tabPress', target: route.key, canPreventDefault: true });
@@ -50,7 +54,7 @@ export function BiteTabBar({ state, descriptors, navigation }: BottomTabBarProps
         {route.name === 'profile' ? <View style={{ borderRadius: 18, padding: 2, borderWidth: 1,
           borderColor: focused ? colors.text : 'transparent' }}>
           <BiteAvatar name={auth.user?.display_name ?? 'You'} path={auth.user?.avatar_path} size={24} />
-        </View> : <BiteIcon name={icon[focused ? 1 : 0]} color={colors.text} size={26} />}
+        </View> : <View><BiteIcon name={icon[focused ? 1 : 0]} color={colors.text} size={26} /><UnreadBadge count={unread} /></View>}
         <Text style={{ fontSize: sidebar ? 16 : 10, lineHeight: sidebar ? 24 : 16,
           fontWeight: focused ? '700' : '400', color: colors.text, flexShrink: 1 }}>{title}</Text>
       </Pressable>;

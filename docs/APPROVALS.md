@@ -140,3 +140,14 @@ This resume preserves feature/mvp-completion and implements that approved scope.
 Broad Social sharing/moderation, shared memory editing/deletion, admin roles and
 the TA's Python grading definition remain pending. Human review before merge
 remains mandatory. The user explicitly requested no automatic push or merge.
+
+## Current snapshot publication and local cleanup — 2026-10-15
+
+Direct leader instruction: “push dự án lên github đi, xóa các cache thừa và data
+tôi đã dùng để test”. Publish the current source/documentation snapshot on
+`team/development-baseline` after checks. Clear local test user/activity/media
+and DEMO catalog with a private recovery backup; retain sourced venues/shops,
+configuration, installed dependencies and unrelated worktrees. Delete disposable
+caches/build artifacts and exclude all local data/backups/secrets from Git.
+No merge, force push or public deployment is authorized. Actual execution is
+recorded in [TEAM-PUBLISH-002](handoffs/TEAM-PUBLISH-002.md).

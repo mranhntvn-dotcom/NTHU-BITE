@@ -19,7 +19,7 @@ def media_path(key: str) -> Path:
     return Path(settings.media_directory).resolve() / key
 
 
-def save_image(encoded: str) -> str:
+def save_image(encoded: str, *, aspect_ratio: float | None = None) -> str:
     try:
         raw = base64.b64decode(encoded, validate=True)
         if not raw or len(raw) > 2_000_000:
@@ -33,6 +33,10 @@ def save_image(encoded: str) -> str:
                 source.verify()
             with Image.open(io.BytesIO(raw)) as source:
                 photo = ImageOps.exif_transpose(source).convert("RGB")
+                if aspect_ratio is not None:
+                    width = min(photo.width, round(photo.height * aspect_ratio))
+                    height = round(width / aspect_ratio)
+                    photo = ImageOps.fit(photo, (width, height))
                 photo.thumbnail((1600, 1600))
                 output = io.BytesIO()
                 photo.save(output, format="JPEG", quality=85)  # no EXIF/GPS or input filename

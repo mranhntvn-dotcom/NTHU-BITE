@@ -15,6 +15,40 @@ class Post(Base):
     canteen_id: Mapped[int | None] = mapped_column(ForeignKey("canteens.id"))
     created_at: Mapped[int] = mapped_column(Integer)
     visibility: Mapped[str] = mapped_column(String(10), default="private", server_default="private")
+    purpose: Mapped[str] = mapped_column(String(12), default="legacy", server_default="legacy")
+    shop_id: Mapped[int | None] = mapped_column(ForeignKey("food_shops.id"))
+
+
+class PostLike(Base):
+    __tablename__ = "post_likes"
+    post_id: Mapped[str] = mapped_column(
+        ForeignKey("posts.id", ondelete="CASCADE"), primary_key=True)
+    user_id: Mapped[str] = mapped_column(ForeignKey("users.id"), primary_key=True)
+
+
+class Comment(Base):
+    __tablename__ = "post_comments"
+    id: Mapped[str] = mapped_column(String(36), primary_key=True)
+    post_id: Mapped[str] = mapped_column(ForeignKey("posts.id", ondelete="CASCADE"), index=True)
+    owner_id: Mapped[str] = mapped_column(ForeignKey("users.id"))
+    text: Mapped[str] = mapped_column(String(1000))
+    created_at: Mapped[int] = mapped_column(Integer)
+
+
+class PollOption(Base):
+    __tablename__ = "poll_options"
+    id: Mapped[str] = mapped_column(String(36), primary_key=True)
+    post_id: Mapped[str] = mapped_column(ForeignKey("posts.id", ondelete="CASCADE"), index=True)
+    label: Mapped[str] = mapped_column(String(100))
+    position: Mapped[int] = mapped_column(Integer)
+
+
+class PollVote(Base):
+    __tablename__ = "poll_votes"
+    post_id: Mapped[str] = mapped_column(
+        ForeignKey("posts.id", ondelete="CASCADE"), primary_key=True)
+    user_id: Mapped[str] = mapped_column(ForeignKey("users.id"), primary_key=True)
+    option_id: Mapped[str] = mapped_column(ForeignKey("poll_options.id", ondelete="CASCADE"))
 
 
 class FriendCode(Base):

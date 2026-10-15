@@ -1,4 +1,29 @@
-# LOCAL-MVP schema revision 0006
+# LOCAL-MVP schema revision 0007
+
+## Social/Together V2 and activity — 2026-10-15
+
+Additive migration0007 over0006 adds `canteen_locations`, `food_shops`,
+`post_likes`, `post_comments`, `poll_options`, `poll_votes`,
+`together_venue_changes`, `together_meal_photos`, `together_meal_shops`,
+`capture_tickets`, and `notifications`. Posts add purpose (legacy by default)
+and shop reference. Together sessions add policy_version (1 for history),
+confirmation_mode (gps/test), canteen/snapshotted building coordinates/radius,
+venue_version/locked and gps_verified_at (both-confirmation time in test mode).
+No user GPS coordinates are persisted. All original columns and values remain.
+
+Photo ownership is unique per session/user. Votes/likes are unique per post/user;
+shops per session/user. A unique StreakEvent session PK prevents duplicate credit.
+Tickets are user/purpose/session-bound, expiring and idempotently consumed.
+Notifications have monotonic IDs, recipient/actor/target, group, optional detail,
+created/read/invalidated server timestamps and recipient/read indexes. Unread
+state never exposes other users' events and is filtered by current target access.
+
+Text-only posts use an empty legacy NOT NULL media_key, exposed as a null image.
+Test completions retain confirmation_mode=test and physical verification=NULL
+(old CHECK retained); API derives verification=test without claiming GPS proof.
+Existing V1 historical records are not recredited or assigned fabricated photos.
+See [implementation contract](features/SHARED-SOCIAL-TOGETHER-V2.md) for constraints,
+venue provenance and dorm-mode semantics. The launcher backs up before upgrading.
 
 ## Meal Planner Nutrition and Daily Plan Schedule — 2026-10-12
 

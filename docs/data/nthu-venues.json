@@ -1,0 +1,16 @@
+{
+  "canteens": [
+    {"id": 1001, "name": "Xiao Chi Bu · 小吃部", "area": "NTHU main campus", "description": "Campus snack court, including McDonald's. Building GPS anchor; not an individual counter.", "source": "https://oga.site.nthu.edu.tw/p/406-1524-252538,r10325.php?Lang=en", "is_demo": false},
+    {"id": 1002, "name": "Shuimu · 水木餐廳", "area": "NTHU main campus", "description": "Shuimu dining area / FamilyMart meeting point. Building GPS anchor; verify on site before assessed use.", "source": "https://oga.site.nthu.edu.tw/p/406-1524-252538,r10325.php?Lang=en", "is_demo": false},
+    {"id": 1003, "name": "Fengyun · 風雲樓", "area": "NTHU main campus", "description": "Fengyun building dining area. Building GPS anchor; verify on site before assessed use.", "source": "https://oga.site.nthu.edu.tw/p/406-1524-252538,r10325.php?Lang=en", "is_demo": false}
+  ],
+  "locations": [
+    {"canteen_id": 1001, "latitude": 24.7931395, "longitude": 120.9931042, "radius_m": 100, "source": "https://goo.gl/maps/nsCnxDtBtgrFT4Vq8 | NTHU OGA dining map; Google place !3d/!4d, resolved 2026-10-15. Building anchor; field verification pending."},
+    {"canteen_id": 1002, "latitude": 24.7921988, "longitude": 120.9943571, "radius_m": 100, "source": "https://goo.gl/maps/6H5vBBmfezozYtbf7 | NTHU OGA dining map; Google place !3d/!4d, resolved 2026-10-15. Building anchor; field verification pending."},
+    {"canteen_id": 1003, "latitude": 24.7922363, "longitude": 120.9949011, "radius_m": 100, "source": "https://goo.gl/maps/VH1F6e3MXzc6GPW99 | NTHU OGA dining map; Google place !3d/!4d, resolved 2026-10-15. Building anchor; field verification pending."}
+  ],
+  "shops": [
+    {"id": 1001, "canteen_id": 1001, "name": "McDonald's", "source": "https://yushan.site.nthu.edu.tw/p/412-1518-17642.php?Lang=zh-tw", "is_demo": false},
+    {"id": 1002, "canteen_id": 1002, "name": "FamilyMart Shuimu", "source": "Leader-provided venue name, 2026-10-15; parent dining area: https://oga.site.nthu.edu.tw/p/406-1524-252538,r10325.php?Lang=en", "is_demo": false}
+  ]
+}

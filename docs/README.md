@@ -2,6 +2,11 @@
 
 ## Đọc khi vào dự án
 
+[APP_DESCRIPTION.md](APP_DESCRIPTION.md) là tài liệu mô tả ứng dụng toàn diện
+bằng tiếng Việt: tổng quan → từng feature → hành trình → phân quyền → kiến trúc,
+API/dữ liệu → kiểm chứng, giới hạn, teamwork và lộ trình. Tài liệu phân biệt rõ
+code hiện có, yêu cầu, OPEN và ý tưởng tương lai; không thay thế contracts gốc.
+
 Thành viên clone lần đầu: [GETTING_STARTED.md](GETTING_STARTED.md), dùng đúng
 nhánh team/development-baseline trong giai đoạn baseline chưa merge main.
 

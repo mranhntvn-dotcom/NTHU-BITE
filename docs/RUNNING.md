@@ -1,5 +1,40 @@
 # Run NTHU BITE on Windows PowerShell
 
+## Current V2 setup — 2026-10-15
+
+Source now requires schema0007. From the repository run
+`powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\scripts\run-local.ps1`;
+open http://localhost:8081. The launcher backs up/migrates an older local SQLite
+database and configures the three sourced campus venues from
+`docs/data/nthu-venues.json`, without replacing conflicting catalog rows or DEMO
+data. Stop an old API first; the launcher never kills an unknown process.
+
+Temporary dorm testing is leader-approved: put `TOGETHER_GPS_ENABLED=false` in
+`backend/.env`, then restart the backend. New invitations show a Dorm test label;
+each person confirms without location permission and takes one camera photo.
+Both confirmations and both photos are still required, and local streak limits
+still apply. Test provenance persists on historical meals. Set true and restart
+to restore GPS; pending test meals then need cancellation/reinvitation. Existing
+GPS meals cannot silently become test meals. Core config defaults true; the
+development `.env.example` explicitly opts into false. Native camera/GPS requires
+permission; phone web over plain HTTP LAN cannot use camera like localhost can.
+
+Camera/location/manipulator/gesture dependencies and Expo config are updated.
+Use `-Setup` only if this clone lacks packages. Native development builds should
+be rebuilt for changed plugins. Physical-device verification is still required.
+
+Browser QA defaults to the current V2 workflow, replacing the obsolete default
+V1 workflow contract. Run `node e2e/export-test.mjs` from apps/client, then
+`backend/.venv/Scripts/python.exe -B scripts/web_smoke.py` from root for real HTTP.
+When host networking blocks browser assets, an explicitly distinct in-process
+render check is available from apps/client:
+`$env:BITE_WEB_TRANSPORT='in-process'; $env:BITE_DORM_TESTING='1'; node e2e/social-v2.mjs`.
+It runs the actual compiled UI and FastAPI over stdio with disposable synthetic
+DB/media and simulated camera; it does not validate TCP/CORS or real-device GPS.
+Regular exports should use the normal local API URL, not the test port8765.
+
+Earlier setup/version/run notes below are historical and superseded here.
+
 ## Fresh clone update — 2026-10-14
 
 New teammates should follow [GETTING_STARTED.md](GETTING_STARTED.md), cloning

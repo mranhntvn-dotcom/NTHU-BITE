@@ -4,6 +4,7 @@ from concurrent.futures import ThreadPoolExecutor
 
 import pytest
 from PIL import Image
+from v2_support import CANTEEN_ID, GPS, blog_body, finish_photos, seed_canteen
 
 from app.core.config import settings
 
@@ -12,8 +13,9 @@ TOGETHER = "/api/v1/together"
 
 
 @pytest.fixture
-def people(client, headers, account, tmp_path, monkeypatch):
+def people(client, headers, account, tmp_path, monkeypatch, session_factory):
     monkeypatch.setattr(settings, "media_directory", str(tmp_path / "photos"))
+    seed_canteen(session_factory)
     result = [(headers, account["user"]["id"])]
     for index in range(1, 4):
         response = client.post(
@@ -128,6 +130,7 @@ def test_follow_audience_and_direct_image_authorization_matrix(client, people, p
             SOCIAL + "/posts",
             headers=owner[0],
             json={
+                **blog_body(client, owner[0], photo),
                 "image_base64": photo,
                 "visibility": visibility,
                 "caption": visibility,
@@ -183,7 +186,9 @@ def test_block_is_bidirectional_for_access_but_unblock_is_not_reconnect(client, 
     for viewer, author in ((first, second), (second, first)):
         client.post(SOCIAL + f"/follows/{author[1]}", headers=viewer[0])
     post = client.post(
-        SOCIAL + "/posts", headers=first[0], json={"image_base64": photo, "visibility": "public"}
+        SOCIAL + "/posts",
+        headers=first[0],
+        json=blog_body(client, first[0], photo, visibility="public"),
     ).json()
     assert client.post(SOCIAL + f"/blocks/{second[1]}", headers=first[0]).status_code == 204
     assert client.get("/api/v1" + post["image_path"], headers=second[0]).status_code == 404
@@ -209,7 +214,7 @@ def test_block_is_bidirectional_for_access_but_unblock_is_not_reconnect(client, 
 
 def test_together_and_album_require_current_friendship_and_participation(client, people, photo):
     first, second, outsider, _ = people
-    invitation = {"friend_id": second[1]}
+    invitation = {"friend_id": second[1], "canteen_id": CANTEEN_ID}
     client.post(SOCIAL + f"/follows/{second[1]}", headers=first[0])
     assert client.post(TOGETHER + "/sessions", headers=first[0], json=invitation).status_code == 403
     befriend(client, first, second)
@@ -220,10 +225,13 @@ def test_together_and_album_require_current_friendship_and_participation(client,
     client.post(url + "/accept", headers=second[0])
     for actor in (first, second):
         assert (
-            client.post(url + "/confirm", headers=actor[0], json={"method": "manual"}).status_code
+            client.post(
+                url + "/confirm", headers=actor[0], json={"method": "gps", "location": GPS}
+            ).status_code
             == 200
         )
-    memory = client.post(url + "/memories", headers=first[0], json={"image_base64": photo}).json()
+    completed = finish_photos(client, url, first[0], second[0], photo)
+    memory = completed["photos"][0]
     path = "/api/v1" + memory["image_path"]
     assert client.get(path, headers=second[0]).status_code == 200
     assert client.get(path, headers=outsider[0]).status_code == 404
