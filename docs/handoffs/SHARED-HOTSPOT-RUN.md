@@ -22,7 +22,7 @@ real venues/two shops remain; DEMO dishes were removed. See
 [TEAM-PUBLISH-002](TEAM-PUBLISH-002.md) for the exact cleanup and verification.
 The startup records below refer to previous processes/logs removed during cleanup.
 
-Latest restart, 2026-10-15: direct user request “chạy app đi”. Started the
+Latest restart, 2026-10-15: direct user request (English translation) “run the app”. Started the
 existing FastAPI/Expo application outside the sandbox on the current Wi-Fi IP
 `192.168.103.40`, using process-only API/CORS/packager overrides. Computer web:
 http://localhost:8081; LAN web: http://192.168.103.40:8081; Expo Go:
@@ -139,7 +139,7 @@ row counts preserved. Reran native bundle and rendered-browser checks. Never
 start LAN demo services from the offline sandbox; use normal user PowerShell or
 approved execution outside it. Current logs are in
 `.cache/run/hotspot-20261015-143815/`. User then explicitly confirmed:
-"Cả Chrome và Expo Go đã vào được". Physical-phone connectivity is user-confirmed;
+English translation: "Both Chrome and Expo Go can connect". Physical-phone connectivity is user-confirmed;
 camera, authentication and other feature workflows were not newly tested here.
 
 Use Expo Go for phone camera testing. Plain HTTP LAN web does not provide the

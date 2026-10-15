@@ -141,10 +141,23 @@ Broad Social sharing/moderation, shared memory editing/deletion, admin roles and
 the TA's Python grading definition remain pending. Human review before merge
 remains mandatory. The user explicitly requested no automatic push or merge.
 
+## English language and teammate onboarding — 2026-10-15
+
+The leader directly requests an English Antigravity/Social guide first, translation
+and normalization of all project documentation into English, and a GitHub push.
+English is required for maintained documentation and app interface text across
+features, including accessibility labels, errors and server-generated messages.
+This authorizes the coordinated documentation/rules and existing-copy translations
+in SHARED-ENGLISH-DOCS, their validation, commit and push to the existing
+`team/development-baseline` review branch. Preserve user content, verified proper
+names, source URLs, API identifiers and historical evidence. No API/schema/auth
+behavior change, main merge or public deployment is authorized. See
+[the handoff](handoffs/SHARED-ENGLISH-DOCS.md).
+
 ## Current snapshot publication and local cleanup — 2026-10-15
 
-Direct leader instruction: “push dự án lên github đi, xóa các cache thừa và data
-tôi đã dùng để test”. Publish the current source/documentation snapshot on
+Direct leader instruction (English translation): “push the project to GitHub and
+remove unnecessary caches and the data I used for testing”. Publish the current source/documentation snapshot on
 `team/development-baseline` after checks. Clear local test user/activity/media
 and DEMO catalog with a private recovery backup; retain sourced venues/shops,
 configuration, installed dependencies and unrelated worktrees. Delete disposable

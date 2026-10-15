@@ -1,5 +1,9 @@
 # Client ownership rules
 
+All app interface text and maintained documentation must be in English, including
+accessibility labels, validation/errors, permission prompts and empty states.
+Preserve user-generated content and verified proper names.
+
 Read root AGENTS.md and docs/FEATURE_OWNERSHIP.md. A owns Discover/Planner; B
 owns login/Profile/Social and auth feature logic; C owns Together/Memories.
 Use docs/ownership.json for exact current paths. Do not infer ownership from

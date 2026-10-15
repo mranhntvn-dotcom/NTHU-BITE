@@ -112,24 +112,24 @@ def planner(data: PlannerRequest, db: Session = Depends(get_db)):
         if plan.mode == "survival":
             eff = round((plan.total_kcal or 0) / max(plan.total_twd, 1), 1)
             return (
-                f"Chế độ sinh tồn cuối tháng: {plan.total_kcal or '—'} kcal "
-                f"với NT$ {plan.total_twd} ({eff} kcal/NT$). "
-                "Tối đa hóa năng lượng trên mỗi đồng tiền!"
+                f"End-of-month saver: {plan.total_kcal or '—'} kcal "
+                f"for NT$ {plan.total_twd} ({eff} kcal/NT$). "
+                "Maximize calories per TWD."
             )
         elif plan.mode == "nutrition":
             return (
-                f"Ưu tiên dinh dưỡng: {plan.total_protein_g or 0}g protein "
-                f"trong ngân sách NT$ {data.budget_twd}."
+                f"Protein priority: {plan.total_protein_g or 0}g protein "
+                f"within a budget of NT$ {data.budget_twd}."
             )
         elif plan.mode == "calories":
             target = data.target_kcal if data.target_kcal is not None else 650 * data.meals
             diff = abs((plan.total_kcal or target) - target)
             return (
-                f"Mục tiêu calo: {plan.total_kcal or '—'} kcal "
-                f"(lệch {diff} kcal so với mục tiêu {target} kcal)."
+                f"Calorie target: {plan.total_kcal or '—'} kcal "
+                f"({diff} kcal from the target of {target} kcal)."
             )
         elif plan.mode == "budget":
-            return f"Ưu tiên tiết kiệm: Tổng cộng chỉ NT$ {plan.total_twd} cho {data.meals} bữa ăn."
+            return f"Cost saver: NT$ {plan.total_twd} total for {data.meals} meal(s)."
         return (
             f"{data.meals} distinct meal(s) within your total budget; "
             f"{plan.preference_matches} preferred tag match(es). "

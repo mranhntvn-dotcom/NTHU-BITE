@@ -2,66 +2,64 @@
 
 Discover. Eat. Connect. Remember.
 
-Ứng dụng food/social cho sinh viên NTHU, phát triển bởi **3 thành viên, mỗi người một mảng full-stack và một AI hỗ trợ**. Repository đã có Expo/React Native/TypeScript, FastAPI/Python, SQLite, API và kiểm thử. Có mã nguồn không đồng nghĩa đã nghiệm thu.
+A campus food/social app for NTHU students, built by **three teammates, each owning a full-stack feature area with an AI assistant**. The repository contains an Expo/React Native/TypeScript client, FastAPI/Python server, SQLite storage, APIs, and tests. Existing code does not imply product acceptance.
 
-| Mốc năm 2026 | Kết quả cần đạt |
+| 2026 milestone | Expected outcome |
 | --- | --- |
-| **31/10 — Proposal** | Proposal và mục tiêu 50% Core MVP theo acceptance criteria đã kiểm chứng |
-| **24/11 — First pitch** | Core MVP tích hợp, chạy được hành trình nhiều tài khoản |
-| **27/12 — Final** | Sản phẩm ổn định, tính năng điểm nhấn đã chọn, kiểm thử thiết bị và demo |
+| **31 October - Proposal** | Proposal and a target of 50% Core MVP supported by verified acceptance criteria |
+| **24 November - First pitch** | Integrated Core MVP with working multi-account journeys |
+| **27 December - Final** | Stable product, selected differentiating features, device verification, and demonstration |
 
-## Bắt đầu làm việc
+## Start working
 
-**Bản chia sẻ hiện tại:** nhánh `team/development-baseline`, chưa merge `main`.
-Thành viên mới đọc [GETTING_STARTED.md](docs/GETTING_STARTED.md) để clone đúng
-nhánh, cài dependency, chạy local và tạo branch task. Quy trình dựa trên `main`
-bên dưới áp dụng sau khi baseline được nhóm review/merge.
+**Current shared branch: `team/development-baseline`; it has not been merged into `main`.**
+Follow [GETTING_STARTED.md](docs/GETTING_STARTED.md) to clone the correct branch, install dependencies, run locally, and create a task branch. For a teammate starting Social in Antigravity, use [the Social quickstart](docs/ANTIGRAVITY_SOCIAL_QUICKSTART.md). Workflows based on `main` apply after the team reviews and merges the baseline.
 
-1. Đọc [phạm vi](PRODUCT_SCOPE.md), [quy trình nhóm](TEAM_WORKFLOW.md) và [phân quyền file](docs/FEATURE_OWNERSHIP.md).
-2. Làm theo [hướng dẫn clone/cài/chạy](TEAM_WORKFLOW.md#thiết-lập-máy-của-mỗi-thành-viên). Lệnh chi tiết và chẩn đoán môi trường nằm trong [docs/RUNNING.md](docs/RUNNING.md).
-3. Nhận một Issue có owner, acceptance criteria và phạm vi file; tạo branch từ main đã tích hợp. Dùng [mẫu giao việc cho AI](templates/AI_TASK_TEMPLATE.md).
-4. Code → kiểm tra scope/test → handoff → PR → người khác review → người merge kiểm tra lại luồng chung. Không chép thư mục code qua lại giữa các máy.
+**Project language: English for all maintained documentation and app interface text.** User-generated content and verified source names retain their original meaning; see [DECISIONS.md](DECISIONS.md).
 
-## Cấu trúc đang dùng
+1. Read [product scope](PRODUCT_SCOPE.md), [team workflow](TEAM_WORKFLOW.md), and [file ownership](docs/FEATURE_OWNERSHIP.md).
+2. Follow [setup instructions](TEAM_WORKFLOW.md#setting-up-each-teammates-machine). Detailed commands and environment troubleshooting are in [RUNNING.md](docs/RUNNING.md).
+3. Receive an Issue with an owner, acceptance criteria, and allowed paths. Branch from the agreed baseline and use [the AI task template](templates/AI_TASK_TEMPLATE.md).
+4. Implement -> check scope and tests -> write a handoff -> open a PR -> obtain another teammate's review -> have the integrator verify shared journeys. Do not exchange copied source folders.
 
-~~~text
-apps/client/app/                 Expo routes và các tab
-apps/client/src/                 API client, auth, components và logic client
-backend/app/core/                Hạ tầng dùng chung
+## Current layout
+
+```text
+apps/client/app/                 Expo routes and tabs
+apps/client/src/                 API client, auth, components, and client logic
+backend/app/core/                Shared infrastructure
 backend/app/modules/food/        A: Discover + Planner
 backend/app/modules/auth/        B: Accounts + Profile
 backend/app/modules/social/      B: Social + Friend/Follow
 backend/app/modules/together/    C: Together + Memories + Streak
-backend/migrations/              Một chuỗi migration chung, phối hợp trước khi sửa
+backend/migrations/              One shared migration history; coordinate edits
 backend/tests/                   Unit/API/migration tests
-scripts/                        Công cụ local và kiểm tra phạm vi thay đổi
-docs/features/                  Đặc tả theo tính năng/task
-docs/handoffs/                  Một bàn giao cho mỗi task
-templates/                     Mẫu Issue, AI task, PR, handoff
-~~~
+scripts/                        Local tools and scope checks
+docs/features/                  Feature/task specifications
+docs/handoffs/                  One handoff per task
+templates/                     Issue, AI task, PR, and handoff templates
+```
 
-Các tab hiện là file riêng; API client/types và một số component vẫn tập trung. [Kế hoạch tách theo feature](docs/FEATURE_OWNERSHIP.md#cấu-trúc-code-đích-đề-xuất) ghi rõ phần chưa refactor. Không giả định các thư mục đích đã tồn tại.
+Tabs currently have separate files; API client/types and some components remain centralized. [The feature extraction plan](docs/FEATURE_OWNERSHIP.md#proposed-target-code-layout) identifies work not yet performed. Do not assume target directories already exist.
 
-## Tài liệu gốc
+## Sources of truth
 
-**Mô tả ứng dụng từ tổng quan đến từng tính năng:**
-[APP_DESCRIPTION.md](docs/APP_DESCRIPTION.md) — người dùng, hành trình, nghiệp vụ,
-phân quyền, dữ liệu/API, kiến trúc, giới hạn hiện tại và hướng phát triển.
+[APP_DESCRIPTION.md](docs/APP_DESCRIPTION.md) introduces the product, users, journeys, business rules, permissions, data/API, architecture, limitations, and future directions.
 
-| Cần biết | Nguồn chính |
+| Topic | Primary source |
 | --- | --- |
-| Quyết định đã duyệt và OPEN | [DECISIONS.md](DECISIONS.md) |
-| Phạm vi, tiêu chí sản phẩm | [PRODUCT_SCOPE.md](PRODUCT_SCOPE.md) |
-| Lộ trình và cách đo 50% | [docs/ROADMAP.md](docs/ROADMAP.md) |
-| Owner, shared files, dependencies | [docs/FEATURE_OWNERSHIP.md](docs/FEATURE_OWNERSHIP.md) |
-| Git, AI, review, integration | [TEAM_WORKFLOW.md](TEAM_WORKFLOW.md) |
-| Kiến trúc | [ARCHITECTURE.md](ARCHITECTURE.md) |
-| Công nghệ, thiết kế, chất lượng | [TECH_STACK.md](TECH_STACK.md), [DESIGN_SYSTEM.md](DESIGN_SYSTEM.md), [QUALITY_SECURITY_DEMO.md](QUALITY_SECURITY_DEMO.md) |
-| API và DB | [docs/API.md](docs/API.md), [docs/SCHEMA.md](docs/SCHEMA.md), [docs/openapi.json](docs/openapi.json) |
-| Agent bắt buộc đọc | [AGENTS.md](AGENTS.md) |
-| Audit phần dư thừa và dọn repo | [docs/REPOSITORY_CLEANUP.md](docs/REPOSITORY_CLEANUP.md) |
-| Tài liệu triển khai, lịch sử | [docs/README.md](docs/README.md) |
+| Approved and OPEN decisions | [DECISIONS.md](DECISIONS.md) |
+| Product scope and criteria | [PRODUCT_SCOPE.md](PRODUCT_SCOPE.md) |
+| Roadmap and measuring the 50% target | [ROADMAP](docs/ROADMAP.md) |
+| Owners, shared files, dependencies | [FEATURE_OWNERSHIP](docs/FEATURE_OWNERSHIP.md) |
+| Git, AI, review, integration | [TEAM_WORKFLOW](TEAM_WORKFLOW.md) |
+| Architecture | [ARCHITECTURE](ARCHITECTURE.md) |
+| Technology, design, quality | [TECH_STACK](TECH_STACK.md), [DESIGN_SYSTEM](DESIGN_SYSTEM.md), [QUALITY_SECURITY_DEMO](QUALITY_SECURITY_DEMO.md) |
+| API and database | [API](docs/API.md), [SCHEMA](docs/SCHEMA.md), [OpenAPI](docs/openapi.json) |
+| Mandatory agent rules | [AGENTS](AGENTS.md) |
+| Cleanup audit | [REPOSITORY_CLEANUP](docs/REPOSITORY_CLEANUP.md) |
+| Implementation and historical records | [Documentation index](docs/README.md) |
 
-MVP local/LAN; mỗi người có env, database và media riêng. Không commit credential, SQLite, ảnh riêng tư, dependency hay cache. Không cần dịch vụ trả phí.
+The MVP runs locally/on a LAN. Each developer has separate environment files, database, and media. Do not commit credentials, SQLite files, private images, dependencies, or caches. No paid services are required.
 
-Các báo cáo/checkpoint cũ là bằng chứng tại thời điểm ghi, không phải trạng thái release hiện tại. Đối chiếu branch/commit, code, test và PR trước khi kết luận hoàn thành.
+Older reports/checkpoints are evidence from their recorded date, not current release status. Check branch/commit, code, tests, and PR review before claiming completion.

@@ -15,6 +15,7 @@ Build NTHU BITE as an NTHU campus food/social app, with **Expo + React Native + 
 
 ## Coding rules
 
+- Use **English for all maintained project documentation and app interface text**, including labels, accessibility text, errors, onboarding, and server-generated user messages. This is the leader's explicit 2026-10-15 requirement for the multilingual team. Preserve user-generated content, identifiers, source URLs, and verified proper names; do not translate private user data or alter contracts as a language cleanup.
 - Respect **Feature Ownership**. Stay inside the named task; avoid unrequested refactors and unrelated formatting.
 - Never change shared APIs, schemas, authentication, navigation, design tokens or build configuration without classification/approval under Impact-Based Approval.
 - Favor code reuse: existing services, typed API client, shared tokens/components before building duplicates.

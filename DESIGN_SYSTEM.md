@@ -1,5 +1,13 @@
 # NTHU BITE Design System
 
+## Product language — 2026-10-15
+
+All app interface text and maintained project documentation use English, including
+labels, accessibility text, permission prompts, validation/errors, empty states,
+onboarding and server-generated explanations. Preserve user-generated content
+and verified proper names. This requirement does not add a language switch or
+change the meaning of existing API values. See DECISIONS.md.
+
 ## Social/Together V2 — 2026-10-15
 
 New blog/question photos use4:5; legacy images keep their content. Together uses

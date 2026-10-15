@@ -64,7 +64,7 @@ def test_planner_modes_and_nutrition_optimization(client, headers, session_facto
     ).json()
     assert res_surv["options"][0]["dishes"][0]["id"] == 103
     assert res_surv["options"][0]["total_kcal"] == 850
-    assert "sinh tồn cuối tháng" in res_surv["options"][0]["explanation"].lower()
+    assert "end-of-month saver" in res_surv["options"][0]["explanation"].lower()
 
     # 4. Target Calories Mode: target 800 kcal
     res_cal = client.post(

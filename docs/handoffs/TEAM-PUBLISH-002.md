@@ -6,7 +6,7 @@
 **Date:** 2026-10-15\
 **Status:** Ready for review; local cleanup completed and publication authorized\
 **Base:** a700d9e; existing feature work included by explicit publication request\
-**Authorization:** “push dự án lên github đi, xóa các cache thừa và data tôi đã dùng để test”
+**Authorization (English translation):** “push the project to GitHub and remove unnecessary caches and the data I used for testing”
 
 ## Summary and scope
 

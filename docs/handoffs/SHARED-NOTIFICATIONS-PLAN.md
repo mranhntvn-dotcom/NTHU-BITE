@@ -1,62 +1,38 @@
-# SHARED-NOTIFICATIONS-PLAN — Bàn giao phương án
+# SHARED-NOTIFICATIONS-PLAN - proposal handoff
 
-**Owner:** shared; đề xuất B phụ trách Social, C phụ trách Together và cùng review.\
-**AI agent:** Codex; dùng skill apple-design cho nguyên tắc hiển thị/tương tác.\
-**Branch / PR / Issue:** team/development-baseline; yêu cầu trực tiếp, không có Issue;
-không tạo PR, commit, push hoặc merge.\
-**Date:** 2026-10-14.\
-**Status:** Ready for Review — chỉ tài liệu, runtime chưa triển khai.\
-**Owner scope / base:** shared documentation; giữ nguyên workspace đang có thay đổi
-README, docs/README, APP_DESCRIPTION và handoff tương ứng của task khác.
+**Owner:** shared; proposed B/Social and C/Together implementation/review
+**AI:** Codex; apple-design skill used for interaction/presentation principles
+**Branch / Issue:** team/development-baseline; direct assignment, no Issue
+**Date:** 2026-10-14
+**Original status:** Ready for Review; documentation only, runtime not implemented
+**Scope/base:** shared documentation; preserved other tasks' README/docs index/APP_DESCRIPTION/handoff edits
 
-## Summary
+Historical planning handoff. Later V2 implementation/current contract supersedes its unimplemented statements. No PR/commit/push/merge was performed in the original planning task.
 
-Đã khảo sát code và viết [phương án](../features/SHARED-NOTIFICATIONS-PLAN.md) cho
-notification center, chấm unread theo nhóm/object, trạng thái đọc server-side,
-event producers Social/Together và polling foreground. Phân biệt unread với lời
-mời cần xử lý, feed chưa xem và OS push; có event matrix, API/schema dự kiến,
-privacy, race/rollback, phạm vi file, thứ tự thực hiện và tiêu chí nghiệm thu.
+## Summary and files
 
-## Changed files
+Inspected code and wrote [the proposal](../features/SHARED-NOTIFICATIONS-PLAN.md): notification center, group/object dots, persistent server read state, Social/Together event producers, foreground polling. Distinguished unread from pending actions, unseen feed, and OS push. Included event matrix, proposed API/schema, privacy/races/rollback, paths/order/acceptance.
 
-- `docs/features/SHARED-NOTIFICATIONS-PLAN.md`: đề xuất kỹ thuật/sản phẩm để review.
-- `docs/handoffs/SHARED-NOTIFICATIONS-PLAN.md`: bàn giao task lập phương án.
+- docs/features/SHARED-NOTIFICATIONS-PLAN.md: proposal for review.
+- docs/handoffs/SHARED-NOTIFICATIONS-PLAN.md: this handoff.
 
-## API / schema / shared-contract impact
+## Impact
 
-Không đổi runtime, API, DB, token hoặc navigation. Các hợp đồng trong phương án
-chưa được duyệt. Trước implementation cần leader và owner bị ảnh hưởng review
-route/privacy mức High; API/schema additive/shared component mức Medium. Không
-tự sửa ownership map hay các quyết định đang OPEN.
+No runtime/API/database/token/navigation change. Proposed contracts were unapproved at planning time. Route/privacy needs High leader/affected-owner approval; additive API/schema/shared components Medium review. Do not edit ownership or settle OPEN choices silently.
 
-## Actual tests and results
+## Actual checks at planning time
 
-- Đã đọc source tab bar/layout, API types, useResource, Social/Connections,
-  Together/router/models và MemoryAlbum; đối chiếu docs/decisions/ownership.
-- `git diff --check`: Passed; Git chỉ cảnh báo LF/CRLF ở README thuộc task khác.
-- Kiểm tra Python read-only cho hai tài liệu mới: Passed UTF-8, liên kết local,
-  newline cuối file và whitespace; script chạy bằng backend virtualenv.
-- Python/API/migration/client tests, typecheck/lint/build và manual UI: Not run,
-  task chỉ lập phương án, không sửa implementation.
+- Read tab/layout/API types/useResource/Social/Connections/Together router-models/MemoryAlbum; compared rules/decisions/ownership.
+- git diff --check: Passed; only another task's README LF/CRLF warning.
+- Read-only Python using backend virtualenv: UTF-8/local links/final newline/whitespace passed for both new docs.
+- Python/API/migration/client tests/typecheck/lint/build/manual UI: **Not run**, documentation-only proposal.
 
-## Known problems / incomplete criteria
+## Original limitations and next steps
 
-Chưa có thông báo hoặc chấm unread chạy thật. Các lựa chọn phạm vi/push/feed,
-read semantics, notification lifecycle, retention và nhập lời mời đang chờ cần
-chốt trước code. Module mới và shared paths cần phân công owner. Head migration
-phải kiểm tra lại tại thời điểm implementation.
+No working notifications/dots existed yet. Decide scope/push/feed/read/lifecycle/retention/pending-invitation import; assign new module/shared paths and recheck actual migration head. Review first, then create a bounded implementation task with approvals. Proposals do not become AGREED decisions automatically. Preserve other uncommitted work; no switch/pull/stash in mixed workspaces.
 
-## Integration notes and next agent instructions
+Prepared PR description: Propose notification center/unread signals on existing Social/Together flows, contracts/access/assignment/test criteria. Documentation only, unchanged app behavior. Validation: diff/content checks.
 
-Review phương án trước; tạo task implementation có allowed paths và approval.
-Không coi đề xuất là thay đổi DECISIONS đã duyệt. Giữ nguyên các thay đổi chưa
-commit của task khác; không switch/pull/stash workspace trộn task. Chuẩn bị PR
-description: “Đề xuất notification center và dấu chưa đọc dựa trên các luồng
-Social/Together hiện có; mô tả hợp đồng, quyền, phân việc và tiêu chí kiểm thử.
-Chỉ thay tài liệu, chưa đổi hành vi app. Validation: kiểm tra diff và nội dung.”
+## Security
 
-## Security/privacy notes
-
-Read/list/summary gắn current user; notification không cấp quyền đọc object.
-Plan yêu cầu kiểm tra block/quyền album hiện hành, không lộ ảnh/caption riêng/GPS,
-không mở rộng avatar readers và xóa cache khi đổi tài khoản. Chưa thêm push/cloud.
+List/read/summary bind current user; a notification never grants target access. Recheck block/current album rights, avoid private captions/photos/GPS, preserve avatar reader policy, clear account-switch cache. No push/cloud added.

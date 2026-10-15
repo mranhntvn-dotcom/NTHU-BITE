@@ -10,6 +10,10 @@ docs/FEATURE_OWNERSHIP.md, applicable specs/contracts and previous handoff.
 Inspect git status and actual code. Report unrelated existing changes without
 overwriting, staging or undoing them.
 
+Write maintained documentation and app interface text in English, including
+accessibility labels and server-generated user messages. Preserve user content
+and verified proper names; follow the language decision in DECISIONS.md.
+
 ## Outcome and acceptance
 
 - User-visible result: ...

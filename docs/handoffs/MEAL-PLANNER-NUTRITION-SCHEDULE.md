@@ -15,7 +15,7 @@ Implemented multi-objective Meal Planner optimization with nutrition and price, 
    - `budget`: Lowest total cost first.
    - `nutrition`: Maximize protein per TWD.
    - `calories`: Minimize deviation from target kcal (target calories selectable 500..5000 kcal).
-   - `survival` (**Chế độ sinh tồn cuối tháng**): Maximize energy kcal efficiency per TWD (TWD per calorie ratio) for student budget survival at the end of the month.
+   - `survival` (**End-of-month survival mode**): Maximize energy kcal efficiency per TWD (TWD per calorie ratio) for student budget survival at the end of the month.
    - All optimization algorithms run server-side using dynamic programming with deterministic tie-breaking.
 
 2. **MyFitnessPal-Style Nutrition Dashboard:**

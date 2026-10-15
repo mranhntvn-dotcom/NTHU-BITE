@@ -1,60 +1,44 @@
-# Repository cleanup audit — 2026-10-14
+# Repository cleanup audit - 2026-10-14
 
-Task trực tiếp: TEAMWORK-SETUP. Phạm vi: vệ sinh source tree, tài liệu và workflow
-ba người/ba AI. Không thay đổi business logic, API, schema hay dữ liệu thật.
+Direct task: TEAMWORK-SETUP. Scope: source tree hygiene, documentation, and three-person/three-AI workflow. No business logic, API, schema, or real-data changes. This is a historical audit; later publication records describe subsequent commits/cleanup.
 
-## Phát hiện và xử lý
+## Findings and actions
 
-| Hạng mục | Nhận xét | Xử lý |
+| Item | Finding | Action at audit time |
 | --- | --- | --- |
-| .cache/ bị Git track | 3.769 file, khoảng 647,69 MiB working-tree lúc audit; npm/pip cache và run logs | Đã git rm --cached: bỏ khỏi index, giữ file local; .gitignore đã có rule |
-| README nói chưa implement | Sai với code hiện có; link docs/ tới tài liệu thực tế ở root | Đã viết lại điểm vào và sửa đường dẫn startup của AGENTS |
-| docs/README ghi schema 0004, daily plans chưa có | Cũ so với source 0006 | Đã thay bằng index hiện hành, phân biệt source và runtime verification |
-| handoffs/ và docs/handoffs/ | Hai nơi dễ khiến AI ghi nhầm | docs/handoffs/ là canonical; root handoffs/README là pointer tương thích |
-| PR_*.md, checkpoint, nhiều snapshot tiến độ | Phân tán và có trạng thái cũ; vẫn chứa evidence/path được scripts dùng | Giữ lịch sử, phân loại rõ ở index; không xem như nhiều nguồn trạng thái release |
-| API client/types tập trung | Dễ conflict khi cả ba thêm API | File map shared, gate kiểm tra scope, có kế hoạch extraction riêng |
-| components chứa cả riêng/chung | Khó nhìn owner | Bản đồ từng file hiện tại; đề xuất chuyển component riêng theo feature |
-| Không có CI/CODEOWNERS thực tế | Quy trình cũ có nhắc như định hướng | Ghi rõ chưa triển khai; chờ tên GitHub và task setup/review riêng |
+| Tracked .cache/ | 3,769 files, approximately 647.69MiB in the working tree; npm/pip cache and run logs | `git rm --cached` removed index entries while retaining local files; ignore rule already existed |
+| README claimed no implementation | Inconsistent with existing code; docs links pointed to root documents incorrectly | Rewrote entry point and corrected AGENTS startup paths |
+| docs/README claimed schema 0004 and no daily plans | Older than source 0006 | Replaced index, distinguishing source from runtime verification |
+| handoffs/ and docs/handoffs/ | Two locations could misdirect agents | docs/handoffs/ canonical; root handoffs/README compatibility pointer |
+| PR drafts, checkpoints, progress snapshots | Scattered/stale but retain evidence and script-used paths | Preserved history, classified in index; not multiple release-status sources |
+| Central API client/types | Concurrent API additions cause conflicts | Shared file map, scope gate, separate extraction plan |
+| Mixed private/shared components | Owners unclear | File-level current map and proposed feature extraction |
+| No actual CI/CODEOWNERS | Earlier workflow mentioned them as goals | Explicitly recorded as unimplemented, pending usernames and separate setup/review |
 
-Cache removal hiện là **staged deletion**, chưa commit. Khi commit/merge, snapshot
-source mới không chứa cache; file cache trên máy vẫn còn. Nó **không xóa cache
-khỏi lịch sử Git**, không bảo đảm full clone lập tức giảm 648 MiB. Không rewrite
-history, force push hay garbage collect repo dùng chung trong task này.
+Cache removal was **staged deletion**, not yet committed at this audit. A committed/merged source snapshot excludes cache while local files remain. It **does not remove cache from Git history** or guarantee full clones immediately shrink by 648MiB. No history rewriting, force push, or shared-repository garbage collection was performed.
 
-## Giữ lại, không xem là dư thừa
+## Retained items are not clutter
 
-- package-lock.json, requirements.txt: tái lập môi trường, không xóa để “gọn”.
-- migrations và tests: lịch sử schema, bảo toàn dữ liệu, regression evidence.
-- __init__.py, pyproject.toml, alembic.ini, Expo/TS/lint config: vai trò kỹ thuật.
-- .env.example, catalog template và DEMO: onboarding và dữ liệu kiểm thử.
-- docs/openapi.json: hợp đồng xuất từ backend; giữ cùng API/types, tránh sửa tay.
-- .venv/node_modules/.cache: có thể tạo lại nhưng là local tool state; đã ignore,
-  không cần xóa vật lý để source sạch. Không xóa .local vì có worktree/backup.
-- DB, media, credentials: local/private, không phải source; không xóa để reset app.
-- AGENTS/skills: hỗ trợ quy trình AI; không phải runtime app và không xóa chỉ vì
-  người khác dùng một loại AI khác. Không chia sẻ cache cài đặt của AI.
+- package-lock.json and requirements.txt reproduce environments; do not delete them for tidiness.
+- Migrations/tests retain schema history, data preservation, and regression evidence.
+- __init__.py, pyproject.toml, alembic.ini, Expo/TS/lint configuration serve technical purposes.
+- .env.example, catalog template/DEMO support onboarding and testing.
+- docs/openapi.json is exported from backend contracts; keep aligned with API/types rather than hand-editing.
+- .venv/node_modules/.cache are reproducible ignored local tool state; deleting them physically is unnecessary for clean source. Do not delete .local, which contains worktrees/backups.
+- Databases, media, credentials are local/private, not source; do not delete them to reset the app.
+- AGENTS/skills support AI workflows, are not app runtime, and should not be deleted because another teammate uses a different assistant. Do not share AI installation caches.
 
-## Việc không thực hiện trong task này
+## Work not performed in this task
 
-1. Không di chuyển hàng loạt docs/handoffs/checkpoints/PR drafts: scripts và link
-   hiện phụ thuộc path. Nếu muốn docs/archive/, lập task với reference scan,
-   update generator/tests/link checker và mapping đường dẫn cũ → mới.
-2. Không gom mọi tài liệu vào một README: owner cần spec/contract/test evidence
-   riêng. Một index rõ giúp đọc ít hơn mà không mất lịch sử.
-3. Không refactor runtime giữa workspace có nhiều thay đổi chưa commit. Lập
-   baseline và theo chuỗi PR trong FEATURE_OWNERSHIP trước khi move screens/API.
-4. Không xóa file được cho là unused chỉ dựa vào tên. Cần tìm imports, dynamic
-   routes, scripts/tests và chứng minh build/test trước PR xóa.
-5. Không resolve hộ các lệch contract: API.md còn đoạn cũ “không có daily-plan
-   endpoint”; SCHEMA.md mô tả daily_plans không khớp DDL (id/field names). Giao
-   Food + integrator reconcile theo source/approval trong task contract riêng.
-6. Không coi mọi gate xanh từ branch cũ là trạng thái tích hợp của workspace mới.
+1. No bulk moves of docs/handoffs/checkpoints/PR drafts: scripts/links depend on paths. A docs/archive task needs reference scans, generator/test/link updates, and old-to-new mapping.
+2. No consolidation into a single README: owners need separate specifications/contracts/test evidence. A clear index reduces reading without losing history.
+3. No runtime refactor in a mixed dirty workspace. Establish a baseline and follow FEATURE_OWNERSHIP's reviewed extraction sequence.
+4. No deletion based on filenames alone. Check imports, dynamic routes, scripts/tests, build/test evidence before a removal PR.
+5. No silent contract reconciliation. API.md still had a no-daily-plan-endpoint claim; SCHEMA.md daily_plans names/fields differed from DDL. Food + integrator must reconcile source/approvals in a separate contract task.
+6. Passing gates on an old branch do not establish integration status for a newer workspace.
 
-## Bàn giao source tree sạch cho cả ba
+## Handoff of a clean source tree
 
-Leader/owner kiểm kê diff hiện có, tách Food/Auth/Social/Shared thành các commit/PR
-review được; không tự dùng add-all hoặc stash/reset chung. Review baseline, chạy
-full regression và smoke, người phụ trách merge main. Cả ba clone/pull đúng
-baseline, tạo branch task ngắn, dùng env/database riêng và handoff theo task.
-Các thay đổi TEAMWORK-SETUP phải được chọn theo path riêng, không kéo business
-diff đang dở vào cùng PR. Cache deletions đã stage riêng; kiểm tra index trước commit.
+Leader/owners inventory current diffs and separate Food/Auth/Social/Shared into reviewable commits/PRs, without indiscriminate add-all or combined stash/reset. Review the baseline, run full regression/smoke, and have a human merge into main. All three clone/pull the same baseline, use short task branches and separate env/databases, and write task handoffs.
+
+Select TEAMWORK-SETUP changes by exact path rather than including unfinished business changes in the PR. Cache deletions were separately staged; inspect the index before committing.

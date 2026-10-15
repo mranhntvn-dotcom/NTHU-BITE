@@ -6,6 +6,7 @@
 
 | Area | Decision |
 |---|---|
+| Language | English for all maintained project documentation and app interface text; explicitly requested by the leader on 2026-10-15 for the multilingual team |
 | Product | Modular food/social super-app for NTHU; long-term vision separated from MVP |
 | Client | React Native + Expo + TypeScript, targeting iOS, Android, Web |
 | API | Python FastAPI; REST/OpenAPI primarily, WebSocket where real-time delivers value; REST-first MVP |
@@ -39,10 +40,27 @@
 
 ## Dated approvals and remaining implementation decisions
 
+### English project language and teammate onboarding — 2026-10-15
+
+The leader directly requests an English Antigravity/Social onboarding guide first,
+then normalization of all project documentation into English and publication to
+GitHub. All maintained documentation and app interface text must use English,
+including server-generated explanations, errors, accessibility labels and setup
+instructions. This supersedes earlier multilingual-interface suggestions for the
+current scope. Preserve user content, verified proper names, source URLs, API
+identifiers and historical evidence. Historical non-English user instructions
+are rendered as English translations, retaining their date and authorization scope.
+
+This authorizes coordinated documentation/rules and existing UI/backend copy
+translations, validation, commit and push to `team/development-baseline`; it does
+not change API/schema/auth behavior, authorize a merge to main or public deployment,
+or approve new Social features. Direct assignment: SHARED-ENGLISH-DOCS, no invented
+GitHub Issue. See [handoff](docs/handoffs/SHARED-ENGLISH-DOCS.md).
+
 ### Publish current project and clear local test data — 2026-10-15
 
-The leader directly requests “push dự án lên github đi, xóa các cache thừa và
-data tôi đã dùng để test”. This authorizes committing/pushing the current
+The leader directly requests (English translation) “push the project to GitHub
+and remove unnecessary caches and the data I used for testing”. This authorizes committing/pushing the current
 workspace snapshot to the existing `team/development-baseline` review branch,
 removing disposable caches and clearing this clone's local test accounts,
 sessions, social/relationship/Together/activity records, private test media and
@@ -54,8 +72,8 @@ See [publication handoff](docs/handoffs/TEAM-PUBLISH-002.md) for actual results.
 
 ### Social, notifications and Together V2 — approved implementation, 2026-10-15
 
-The leader explicitly instructs: “thực hiện hoàn toàn tất cả những thay đổi vừa
-được góp ý”. This authorizes the coordinated High-impact Social/Together/Food
+The leader explicitly instructs (English translation): “fully implement all the
+changes just suggested”. This authorizes the coordinated High-impact Social/Together/Food
 API/schema/client/config changes described in
 [the implementation contract](docs/features/SHARED-SOCIAL-TOGETHER-V2.md), following
 the two prior plans. This is a direct task, with no invented Issue. Preserve
@@ -85,8 +103,8 @@ coordinates or invent menus/prices. Preserve V1 history/credit/albums; pending
 V1 meals require cancel/reinvite; historical albums become read-only under the
 camera-only requirement. No automatic conversion to invented GPS/photo proof.
 
-Latest explicit steering: “cứ thêm sẵn vào nhưng tạm thời tắt chức năng xác nhận
-bằng GPS để tôi test tại dorm”. Configure the local app for dorm testing:
+Latest explicit steering (English translation): “add them now, but temporarily
+disable GPS confirmation so I can test in the dorm”. Configure the local app for dorm testing:
 server-owned per-meal test provenance, no location permission, both participants'
 confirmation plus two camera photos, clear test labels, unchanged local streak
 policy. Restoring GPS never relabels old test meals. The core server defaults to

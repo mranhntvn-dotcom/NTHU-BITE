@@ -1,112 +1,81 @@
-# Phân quyền file và ranh giới tính năng
+# File ownership and feature boundaries
 
-Ngày audit: 2026-10-14. Đây là cách tổ chức teamwork trên code hiện có; cấu trúc
-đích bên dưới là đề xuất refactor riêng. A/B/C chưa được gán tên thật.
+Audit date: 2026-10-14. This organizes teamwork around existing code. The target layout below is a separately proposed refactor. Real names for A/B/C remain unassigned.
 
-## File map hiện tại
+## Current file map
 
-[ownership.json](ownership.json) là bản đồ dùng cho scope checker. File không
-khớp rule được xem là **shared**, không tự nhận là của người đang sửa. Rule đầu
-tiên khớp có hiệu lực; AGENTS.md luôn shared dù ở trong thư mục feature.
+[ownership.json](ownership.json) drives the scope checker. Unmatched files are **shared**, not implicitly owned by whoever edits them. First matching rule wins. AGENTS.md files are always shared, including those inside feature directories.
 
-| Owner | Frontend hiện tại | Backend và test |
+| Owner | Current frontend | Backend and tests |
 | --- | --- | --- |
 | A / food | app/(tabs)/index.tsx, planner.tsx; DishCard, NutritionSummary | modules/food/; test_food, test_planner, test_daily_plans, test_import_catalog |
 | B / social | app/login.tsx, (tabs)/profile.tsx, social.tsx; src/auth/; AvatarEditor, ConnectionsPanel | modules/auth/, modules/social/; test_auth, test_avatar, test_connections |
 | C / together | app/(tabs)/together.tsx; MemoryAlbum, src/location.ts | modules/together/; test_social_together |
-| Shared | app/_layout.tsx, (tabs)/_layout.tsx; src/api/client.ts/types.ts; tokens/ui/navigation/photo/avatar/composer; chung tests/e2e/config | core/, main.py, migrations/, conftest.py, schema/media/rate-limit/migration tests; scripts và contracts |
+| Shared | app/_layout.tsx, (tabs)/_layout.tsx; src/api/client.ts/types.ts; tokens/ui/navigation/photo/avatar/composer; shared tests/e2e/config | core/, main.py, migrations/, conftest.py, schema/media/rate-limit/migration tests; scripts and contracts |
 
-Owner không có quyền tự đổi hợp đồng chỉ vì file nằm trong thư mục mình. Auth
-thuộc B nhưng session policy ảnh hưởng cả ba: thay đổi vẫn qua impact approval.
-test_social_together.py có coverage nhiều module: C phối hợp B khi đổi expectation
-audience/friendship. Các bài test transport/session hiện có thể là shared dù logic
-được B dùng; không di chuyển hoặc viết lại test người khác để làm pass.
+Ownership does not authorize unilateral contract changes. Auth belongs to B, but session policy affects everyone and still requires impact approval. `test_social_together.py` covers multiple modules: C coordinates audience/friendship expectation changes with B. Existing transport/session tests may be shared even when used by B; do not move or rewrite another owner's tests merely to pass.
 
-Các handoff/spec mang prefix FOOD-, AUTH-/SOCIAL-/FRIENDS-, TOGETHER- tương ứng
-owner; đặc tả lịch sử tên khác và docs tổng hợp mặc định shared. Tạo spec mới theo
-task prefix thay vì cập nhật cùng một file trạng thái khổng lồ.
+Specifications/handoffs prefixed FOOD-, AUTH-/SOCIAL-/FRIENDS-, and TOGETHER- belong to the corresponding owner. Other historical specifications and aggregate documents default to shared. Create task-prefixed specs rather than having every AI edit a single large status file.
 
-## Shared hotspots cần phối hợp
+## Shared hotspots requiring coordination
 
-| File/nhóm | Vì sao dễ conflict | Cách làm trước khi tách |
+| File/group | Conflict risk | Approach before extraction |
 | --- | --- | --- |
-| src/api/client.ts | Cả ba thêm method vào cùng API object | Ghi Issue shared files, sửa đúng hunk, giữ signature cũ; review người bị ảnh hưởng |
-| src/api/types.ts | Mọi feature cùng dùng types | Thay đổi tương thích, cập nhật backend/client/test cùng PR |
-| src/components/ | Component riêng và dùng chung đang đặt cạnh nhau | Theo file map; dùng lại UI primitives, không tự sửa tokens hoặc tạo bản sao |
-| main.py, core/, route layouts | Gắn module, auth, CORS, global navigation | Integrator điều phối task shared riêng |
-| migrations/versions/ | Cùng một head/schema, không có DB riêng từng feature | Chốt thứ tự migration trên main; không trùng revision, không sửa migration cũ |
-| API.md, SCHEMA.md, openapi.json | Contract liên module | Hunk theo feature, một PR cùng implementation; export từ backend đúng commit |
-| PROGRESS/RESUME/checkpoints | Snapshot/generator cũ và nhiều task dùng chung | Task handoff riêng; không yêu cầu mỗi AI cập nhật mọi dashboard |
+| src/api/client.ts | All three add methods to one API object | Declare shared paths in the Issue, edit focused hunks, preserve signatures, involve affected reviewers |
+| src/api/types.ts | All features consume these types | Keep changes compatible and update backend/client/tests together |
+| src/components/ | Feature-specific and shared components coexist | Follow the file map, reuse UI primitives, do not independently modify tokens or duplicate components |
+| main.py, core/, route layouts | Module registration, auth, CORS, global navigation | Integrator coordinates a separate shared task |
+| migrations/versions/ | One head/schema across features | Agree ordering against latest main; avoid duplicate revisions or editing old migrations |
+| API.md, SCHEMA.md, openapi.json | Cross-module contracts | Feature-focused hunks with implementation; export from the matching backend commit |
+| PROGRESS/RESUME/checkpoints | Historical snapshots/generators used by multiple tasks | Use per-task handoffs; do not require every AI to update every dashboard |
 
-Backend hiện đã có interface: Social gọi food.interface để kiểm tra món; Together
-gọi auth.interface và social.interface. Giữ hướng phụ thuộc này; không thêm import
-router/repository nội bộ của feature khác. Food hiện import User từ auth.models
-cho dependency/type annotation; ghi nhận là coupling đang có, không tự đổi giữa
-task cleanup hoặc mở rộng thành quyền truy vấn bảng Auth từ Food.
+Existing module interfaces: Social uses `food.interface`; Together uses `auth.interface` and `social.interface`. Preserve these dependency directions; do not import another feature's internal routers/repositories. Food currently imports User from auth.models for dependencies/type annotations. Record the coupling rather than changing it during cleanup or treating it as permission to query Auth tables.
 
-## Cấu trúc code đích đề xuất
+## Proposed target code layout
 
-Chỉ bắt đầu sau khi kiểm kê/commit công việc đang dở, có baseline tích hợp và plan
-refactor được leader cùng owner bị ảnh hưởng duyệt theo High impact. Không trộn
-đổi tính năng, dependency, API/DB với PR di chuyển file.
+Begin only after inventorying/committing ongoing work, selecting an integrated baseline, and obtaining leader/affected-owner approval for the High-impact refactor. Do not combine behavior changes, dependencies, API/database changes with file-moving PRs.
 
 ```text
 apps/client/
-  app/                         Giữ route/path và layout gốc
-    (tabs)/index.tsx            Route mỏng → food/DiscoverScreen
-    (tabs)/planner.tsx          Route mỏng → food/PlannerScreen
-    (tabs)/social.tsx           Route mỏng → social/SocialScreen
-    (tabs)/profile.tsx          Route mỏng → accounts/ProfileScreen
-    (tabs)/together.tsx         Route mỏng → together/TogetherScreen
-    login.tsx                  Route mỏng → accounts/LoginScreen
+  app/                         Preserve existing routes and layouts
+    (tabs)/index.tsx            Thin route -> food/DiscoverScreen
+    (tabs)/planner.tsx          Thin route -> food/PlannerScreen
+    (tabs)/social.tsx           Thin route -> social/SocialScreen
+    (tabs)/profile.tsx          Thin route -> accounts/ProfileScreen
+    (tabs)/together.tsx         Thin route -> together/TogetherScreen
+    login.tsx                  Thin route -> accounts/LoginScreen
   src/
     features/
       food/                    A: screens, components, API methods/types, hooks
-      accounts/                B: login/profile/avatar và feature types
-      social/                  B: feed/connections và feature types
+      accounts/                B: login/profile/avatar and feature types
+      social/                  B: feed/connections and feature types
       together/                C: sessions, memories, streak, location
-    api/                       Transport/errors; facade tương thích khi chuyển dần
-    auth/                      Provider/session/storage dùng toàn app, giữ ổn định
-    components/                Chỉ giữ primitives thực sự dùng chung sau extraction
-    hooks/                     Chỉ hook dùng chung
+    api/                       Shared transport/errors; compatible facade during migration
+    auth/                      Stable app-wide provider/session/storage
+    components/                Truly shared primitives after extraction
+    hooks/                     Shared hooks only
 backend/app/
-  core/                        Giữ shared infrastructure
+  core/                        Shared infrastructure retained
   modules/{auth,food,social,together}/
-                               Giữ module và interface hiện có
+                               Existing modules and interfaces retained
 ```
 
-Không tạo thư mục rỗng hoặc thêm layer chỉ để đủ mẫu. Backend chỉ tách service khi
-router có nghiệp vụ đủ lớn; không yêu cầu cả ba có cấu trúc file giống hệt nhau.
-Feature riêng vẫn dùng chung auth, transport, tokens và schema migration.
+Do not create empty directories or add layers just to match a diagram. Split backend services when business logic warrants it; identical feature structures are not mandatory. Feature code continues to share auth, transport, tokens, and migration history.
 
-Thứ tự PR đề xuất, mỗi PR behavior-preserving và review riêng:
+Proposed sequence, each behavior-preserving with separate review:
 
-1. **SHARED-BASELINE**: kiểm kê worktree/branch đang dở, reconcile Food/Auth/Social,
-   ghi commit ứng viên; full regression + smoke, người review/merge chọn baseline.
-2. **SHARED-API-SPLIT**: giữ transport/error/auth callback một nơi; chuyển nhóm API
-   methods/types vào feature và re-export qua facade cũ. Giữ public signatures,
-   request paths, cancellation, expiry behavior và test; tránh circular imports.
-3. **FOOD-EXTRACT**, **SOCIAL-EXTRACT**, **TOGETHER-EXTRACT**: lần lượt chuyển screen
-   logic/component của mỗi owner; giữ app routes làm wrapper. Không sửa tab/layout.
-4. **SHARED-TEST-SPLIT** nếu cần: phân nhóm tests theo feature nhưng giữ số case và
-   cross-feature regression; review import paths, e2e selectors và test commands.
-5. Cập nhật ownership.json theo path thật trong cùng PR đã duyệt; xóa facade chỉ
-   khi tất cả consumers chuyển xong và có review tương thích.
+1. **SHARED-BASELINE**: inventory worktrees/branches; reconcile Food/Auth/Social; identify a candidate commit; full regression + smoke; human review/merge selects the baseline.
+2. **SHARED-API-SPLIT**: keep transport/errors/auth callbacks centralized; extract feature API methods/types and re-export through a compatible facade. Preserve public signatures, request paths, cancellation, expiry, tests; avoid circular imports.
+3. **FOOD-EXTRACT**, **SOCIAL-EXTRACT**, **TOGETHER-EXTRACT**: sequentially extract owner screen logic/components, keeping routes as wrappers and tab/layout unchanged.
+4. **SHARED-TEST-SPLIT** if needed: group tests without losing cases or cross-feature regression; review imports, e2e selectors, and commands.
+5. Update ownership.json for real paths in the same approved PR. Remove facades only after all consumers migrate and compatibility is reviewed.
 
-Điều kiện chấp nhận extraction: old/new exports tương thích, API/schema/privacy
-không đổi, unit/API/client tests và type/lint/build pass, smoke các route không
-đổi. Native/device acceptance vẫn là gate riêng; web build pass không thay thế.
+Acceptance: compatible old/new exports; unchanged API/schema/privacy; passing unit/API/client tests, type/lint/build; unchanged route smoke. Device/native acceptance remains separate from web builds.
 
-## Mức độc lập thực tế
+## Practical independence
 
-Độc lập nghĩa là mỗi người sửa UI/logic feature trong clone và branch riêng theo
-hợp đồng ổn định. Không có nghĩa tách ba ứng dụng hoặc ba database không liên hệ.
-Ví dụ C phát triển Memories vẫn cần Auth và Friend từ B chạy được; C có thể dùng
-fixture/mock trong test, nhưng không được ghi quyền bypass vào production code.
-Contract chưa có thì mở dependency Issue, thống nhất shape/error/authorization
-trước; không chờ cả UI feature khác hoàn thiện mới viết logic của mình.
+Independent work means editing your feature's UI/logic in your own clone/branch against stable contracts, not building three separate apps or unrelated databases. C's Memories still needs B's Auth/Friend. Fixtures/mocks are appropriate in tests; production authorization bypasses are not.
 
-Scope checker là hỗ trợ phát hiện nhầm file, không phải security sandbox. Bảo vệ
-thực tế cần người review, branch protection và CI được nhóm thiết lập. Repo-wide
-AI có thể ghi file bất kỳ nếu con người cấp quyền; không thể cam kết tuyệt đối chỉ
-bằng AGENTS.md hoặc CODEOWNERS.
+If a contract is missing, open a dependency Issue and agree shapes/errors/authorization first. You need not wait for the other feature's complete UI before implementing your own logic.
+
+The scope checker detects accidental ownership violations; it is not a security sandbox. Human review, branch protection, and CI provide enforcement. Repo-wide AI can write any file permitted by its environment; AGENTS.md/CODEOWNERS alone cannot guarantee isolation.

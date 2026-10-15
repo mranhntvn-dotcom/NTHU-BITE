@@ -18,11 +18,11 @@ import { wholeTwd } from '../../src/validation.ts';
 const tags: PreferenceTag[] = ['rice', 'noodles', 'soup', 'light', 'comfort'];
 
 const MODES: { id: PlannerMode; label: string; icon: string; desc: string }[] = [
-  { id: 'balanced', label: 'Balanced', icon: '⚖️', desc: 'Sở thích & Ngân sách' },
-  { id: 'budget', label: 'Cost Saver', icon: '💰', desc: 'Rẻ nhất có thể' },
-  { id: 'nutrition', label: 'High Protein', icon: '💪', desc: 'Tối ưu lượng đạm' },
-  { id: 'calories', label: 'Target Calo', icon: '🔥', desc: 'Bám sát calo mục tiêu' },
-  { id: 'survival', label: 'Sinh tồn cuối tháng', icon: '🆘', desc: 'Max Calo/TWD siêu tiết kiệm' },
+  { id: 'balanced', label: 'Balanced', icon: '⚖️', desc: 'Preferences & budget' },
+  { id: 'budget', label: 'Cost Saver', icon: '💰', desc: 'Lowest total cost' },
+  { id: 'nutrition', label: 'High Protein', icon: '💪', desc: 'Maximize total protein' },
+  { id: 'calories', label: 'Calorie Target', icon: '🔥', desc: 'Match your calorie target' },
+  { id: 'survival', label: 'End-of-Month Saver', icon: '🆘', desc: 'Maximize calories per TWD' },
 ];
 
 function getTaipeiDate(d: Date = new Date()): string {
@@ -402,10 +402,10 @@ export default function PlannerScreen() {
 
           <Text style={layout.heading}>Meals for the day</Text>
           {savedPlan.meal_slots.map((item, idx) => {
-            const slotName = item.slot === 'breakfast' ? '☀️ Breakfast (Bữa sáng)'
-              : item.slot === 'lunch' ? '🍲 Lunch (Bữa trưa)'
-              : item.slot === 'dinner' ? '🌙 Dinner (Bữa tối)'
-              : '🍪 Snack (Bữa phụ)';
+            const slotName = item.slot === 'breakfast' ? '☀️ Breakfast'
+              : item.slot === 'lunch' ? '🍲 Lunch'
+              : item.slot === 'dinner' ? '🌙 Dinner'
+              : '🍪 Snack';
             return (
               <View key={idx} style={layout.section}>
                 <View style={layout.between}>

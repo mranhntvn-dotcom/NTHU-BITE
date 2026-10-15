@@ -1,378 +1,182 @@
-# Phương án Avatar, Social và Together V2
+# Avatar, Social, and Together V2 proposal
 
-**Cập nhật triển khai 2026-10-15:** Người dùng đã yêu cầu thực hiện toàn bộ,
-cho đổi phiếu poll, khóa nhà ăn sau xác nhận đầu tiên và tạm tắt GPS để test dorm.
-[Contract hiện hành](SHARED-SOCIAL-TOGETHER-V2.md) và
-[handoff triển khai](../handoffs/SHARED-SOCIAL-TOGETHER-V2.md) thay thế các mục
-OPEN/trạng thái chưa code bên dưới. Phần còn lại được giữ làm lịch sử phương án.
+**Implementation update; 2026-10-15:** the leader requested full implementation, changeable poll votes, canteen lock after first confirmation, and temporary GPS-free dorm testing. [Current contract](SHARED-SOCIAL-TOGETHER-V2.md) and [implementation handoff](../handoffs/SHARED-SOCIAL-TOGETHER-V2.md) supersede historical OPEN/unimplemented statements below.
 
-Ngày: 2026-10-14; cập nhật tiếp 2026-10-15. Giao việc trực tiếp, không có GitHub Issue.
-Trạng thái: **yêu cầu sản phẩm đã ghi nhận; thiết kế chi tiết để review, chưa code**.
-Tiếp nối [phương án thông báo](SHARED-NOTIFICATIONS-PLAN.md), không thay thế nó.
+Original date2026-10-14; updated2026-10-15. Direct assignment, no GitHub Issue. Original status: **product requirements recorded; detailed design for review, no runtime implementation**. Continues rather than replaces [the notification plan](SHARED-NOTIFICATIONS-PLAN.md).
 
-## Yêu cầu người dùng đã chốt
+## User-confirmed requirements
 
-- Avatar có chức năng căn chỉnh trước khi lưu.
-- Ảnh post có tỷ lệ riêng; ảnh chụp mới của post/Together lấy từ camera tại chỗ,
-  không có chọn ảnh thư viện. Avatar không thuộc hạn chế camera này.
-- Post chọn purpose: câu hỏi, blog chia sẻ bữa ăn, hoặc bình chọn. Câu hỏi không
-  bắt buộc ảnh. Có thể gắn nhà ăn/quán ăn. Có tim và comment.
-- Together: chọn nhà ăn/quán ăn → gửi lời mời → người kia đồng ý → cả hai xác
-  nhận GPS tại địa điểm → mỗi người chụp một ảnh vuông bo góc.
-- Câu trả lời riêng: GPS không hợp lệ thì giữ chờ và thử lại, không dùng manual
-  để hoàn thành. Chỉ hoàn thành khi đủ GPS của hai người và đủ hai ảnh.
-- Câu trả lời riêng: giữ luật streak hiện tại, bổ sung icon lửa và các mốc màu.
-  Hoàn thành bữa ăn và đủ điều kiện cộng điểm là hai khái niệm riêng.
-- Câu trả lời riêng: ảnh blog dùng tỷ lệ dọc **4:5**; Together giữ **1:1**.
-- Câu trả lời riêng: Together bắt buộc chọn nhà ăn; có thể gửi yêu cầu đổi nhà
-  ăn cho đối phương đồng ý. Quán/quầy không bắt buộc, có thể thêm sau khi ăn;
-  **mỗi người chọn quán của mình tối đa một lần**, có thể khác quán của người kia.
-- Bữa hoàn thành tạo box thông tin và hai ảnh cạnh nhau; có hiệu ứng rút bài tây
-  khi mở và khi cuộn đến từng box.
+- Avatar positioning/crop before saving.
+- Post-specific aspect ratio; new post/Together images captured in-app, no gallery selection. Avatars are exempt from camera-only restrictions.
+- Purposes: Question, Meal blog, Poll; optional Question image; optional dining context; likes/comments.
+- Together: choose dining location -> invitation -> acceptance -> both confirm GPS at location -> each captures one rounded square photo.
+- Invalid GPS remains pending/retry; no manual completion. Both valid GPS and both photos required in GPS mode.
+- Preserve current streak rules; add flame milestones. Completed meal and credited point are distinct.
+- Blog ratio **4:5**; Together **1:1**.
+- Mandatory canteen; counterpart-approved change proposals. Shop optional, may be added after eating. **Each person chooses their own shop at most once**, potentially different shops.
+- Completed meal box with information/two side-by-side images and playing-card reveal on opening/scroll.
 
-Đây là hướng thay đổi mới so với luồng đã triển khai. Các giá trị được ghi
-**đề xuất/OPEN** phía dưới chưa được người dùng chốt thành luật.
+These were new directions relative to V1; proposal/OPEN values below were not user decisions at original planning time.
 
-## Đối chiếu code và phụ thuộc
+## Original code and dependencies
 
-AvatarEditor hiện chọn ảnh và hiển thị crop tròn ở giữa, chưa có chỉnh vị trí/zoom.
-PhotoComposer dùng thư viện ảnh cho cả post và Memory; Post yêu cầu ảnh, có caption
-1000 ký tự, chưa có purpose/like/comment/poll. BitePhoto lấy tỷ lệ từ kích thước
-ảnh, placeholder 4:3; chưa có tỷ lệ post cố định. Album hiện cho thêm nhiều Memory
-sau khi session đã hoàn thành, khác với hai ảnh bắt buộc để hoàn thành V2.
+AvatarEditor selected an image with centered circular preview but lacked positioning/zoom. PhotoComposer used library selection for posts/Memories. Posts required an image/caption<=1000 without purposes/likes/comments/polls. BitePhoto used image-native ratio; 4:3 placeholder. Albums allowed multiple post-completion contributions, unlike V2 mandatory completion photos.
 
-Together hiện hoàn thành ngay khi cả hai confirm GPS hoặc manual. GPS chỉ so hai
-người cách nhau tối đa 100m, accuracy <=50m, hai receipt mới trong 120 giây; chưa
-so với địa điểm. `location.ts` chỉ có adapter browser, native hiện chưa chạy GPS.
-Luật streak hiện là tối đa 3 điểm/cặp/ngày Asia/Taipei, ít nhất 3h giữa các điểm,
-72h duy trì; recovery 2 lần/tháng/cặp, cửa sổ 48h sau khi quá 72h.
+Together originally completed on mutual GPS/manual confirmation. GPS compared pair distance<=100m, accuracy<=50m, receipts<=120s, without venue geofence. location.ts was browser-only then. Streak:3/day/pair/Taiwan, >=3h; 72h continuity; 2 recoveries/month/pair with 48h post-lapse window.
 
-Food hiện có Canteen và Dish, không có tọa độ/geofence, chưa có bảng quán/quầy bên
-trong nhà ăn. Không được tự bịa tọa độ DEMO thành tọa độ nhà ăn thật. Cần owner A
-cung cấp/review danh mục và nguồn tọa độ trước khi GPS địa điểm hoạt động thật.
-Một shared ScrollView đang bao màn hình; timeline dài có animation cần container
-scroll riêng có virtualization, không lồng FlatList dọc trong ScrollView này.
+Food had Canteen/Dish without geofence coordinates or child shops. Do not fabricate DEMO coordinates as real locations. A must source/review them. Shared screen ScrollView is unsuitable for a long animated timeline; use a virtualized scrolling container rather than nesting vertical FlatList inside it.
 
-## Avatar và tỷ lệ ảnh
+## Avatar and photo ratios
 
-Avatar: chọn ảnh hiện có → mở màn căn chỉnh → kéo vị trí, pinch/slider phóng to,
-xoay 90 độ, khôi phục → preview tròn → lưu/cancel. Khung ảnh đầu ra vuông 1:1,
-hiển thị bằng mask tròn. Giới hạn pan/zoom để không có vùng trống; preview và ảnh
-đã lưu phải khớp, kể cả ảnh có EXIF orientation hoặc camera trước bị mirror.
-Cancel không thay ảnh hiện tại; save lỗi giữ ảnh cũ. Nút +/- và reset hỗ trợ
-người không dùng được gesture. Không mở rộng quyền đọc avatar của người khác.
+Library avatar -> positioning screen -> pan/pinch/slider; 90-degree rotation/reset -> circular preview -> save/cancel. Output square1:1 with circular display mask. Bound pan/zoom to avoid empty regions. Saved pixels must match preview, EXIF orientation, and front-camera mirroring. Cancel/failure preserves old avatar. +/-/reset support nongesture interaction. Reader scope stays unchanged.
 
-| Loại ảnh | Tỷ lệ | Hiển thị |
+| Image | Ratio | Presentation |
 | --- | --- | --- |
-| Avatar | 1:1 | Preview và avatar tròn |
-| Blog | 4:5, đã chốt | Cùng khung camera/crop, feed không nhảy tỷ lệ |
-| Ảnh tùy chọn của Question | Đề xuất theo 4:5 của blog | Không tạo ảnh nếu người dùng chỉ hỏi bằng chữ |
-| Hai ảnh Together | 1:1, theo yêu cầu | Bo góc 14–16dp, đặt cạnh nhau trong box |
+|Avatar |1:1 |Circular preview/display |
+|Blog |4:5, selected |Consistent camera/crop/feed frame |
+|Optional Question image |Proposed4:5 |No generated image for text-only questions |
+|Together photos |1:1 |Rounded14-16dp, side by side |
 
-Tỷ lệ blog 4:5 đã được người dùng chọn. Không ép ảnh cũ
-thành crop mới mất nội dung; giữ khả năng xem đầy đủ. Placeholder phải dùng đúng
-tỷ lệ của ảnh mới. Crop thật khi xuất ảnh, không chỉ dùng `resizeMode=cover`.
-Không lưu góc bo vào bitmap; bo góc là thuộc tính hiển thị.
+Do not destructively recrop legacy images; keep full viewing. Placeholders match new ratios. Actually crop output, not only resizeMode=cover. Rounded corners are display properties, not baked into bitmap.
 
-## Social: purpose và tương tác
+## Social purposes and interaction
 
-Purpose độc lập với audience Private/Friends/Community. Giữ mặc định private;
-chọn purpose hoặc gắn nhà ăn không tự mở rộng người được xem.
+Purpose is independent from Private/Friends/Community; default Private remains. Purpose/venue never widens audience.
 
-| Purpose | Nội dung | Ảnh | Địa điểm |
+| Purpose | Content | Photo | Location |
 | --- | --- | --- | --- |
-| Question | Câu hỏi bắt buộc | Không bắt buộc; nếu có chỉ chụp mới | Tùy chọn |
-| Meal blog | Nội dung chia sẻ bữa ăn | Đề xuất bắt buộc một ảnh camera 4:5 | Tùy chọn |
-| Poll | Câu hỏi và danh sách lựa chọn | Đề xuất chưa có ảnh ở phiên bản đầu | Tùy chọn |
+|Question |Required question |Optional fresh camera photo |Optional |
+|Meal blog |Meal-sharing text |Proposed one required4:5 camera image |Optional |
+|Poll |Question/options |Proposed no image initially |Optional |
 
-Composer cho chọn purpose trước, rồi đổi field/validation đúng loại; không làm
-mất draft khi chạm nhầm loại. Không tự thêm ảnh cho câu hỏi. Chốt độ dài blog
-trước khi đổi giới hạn caption 1000 ký tự hiện tại.
+Choose purpose first, adapt fields/validation, preserve draft if accidentally switching. No forced image for questions. Agree blog length before changing the existing1000-character limit.
 
-Tim: mỗi user tối đa một tim/post, bấm lại để bỏ; thao tác set/unset idempotent,
-count từ server. Có thể update lạc quan rồi rollback nếu lỗi; không double-count.
-Comment: giai đoạn đầu đề xuất dạng phẳng, có phân trang; tác giả xóa comment của
-mình. Quyền chủ post xóa comment của người khác, sửa comment, reply/mention,
-report/moderation vẫn cần owner chốt. Chưa mở rộng Community ra Internet.
+Likes: at most one/user/post, toggle set/unset idempotently, server count, optional optimistic rollback without double counting. Comments: initially flat/paginated, authors delete own. Post-owner deletion of others' comments, edits/replies/mentions/reporting/moderation need decisions. Community remains authenticated.
 
-Poll đề xuất 2–4 lựa chọn, một lựa chọn/user, không vote nhiều đáp án; kết quả tổng
-hợp từ server, phần trăm và số phiếu. Các lựa chọn/thời điểm đóng poll, đổi phiếu,
-thời điểm được xem kết quả, danh tính người vote và sửa poll sau khi có vote còn
-OPEN. Khuyến nghị chỉ hiển thị kết quả tổng hợp, không công khai danh tính vote.
+Poll proposal:2-4 options, one answer/user, server counts/percentages. Option editing/closing/change votes/result visibility/voter identity/post-vote editing were originally OPEN; recommend aggregates without identity. Current contract resolves selected behavior. All reads/interactions recheck current audience/block, including changed audiences and media. No self-notifications for own interactions.
 
-Mọi thao tác đọc/tim/comment/vote đều kiểm tra quyền post và block hiện hành;
-đổi audience/thu hồi quyền có hiệu lực với cả list, detail, media và tương tác.
-Không tự tạo thông báo cho tác giả tương tác bài của chính mình.
-
-## Together: luồng mới
+## Together flow
 
 ```mermaid
 flowchart TD
-    A[Chọn bạn và nhà ăn bắt buộc] --> B[Gửi lời mời]
-    B --> C{Người kia đồng ý?}
-    C -->|Chưa| B
-    C -->|Có| D[Hai người bấm xác nhận GPS]
-    D --> E{Cả hai hợp lệ tại địa điểm?}
-    E -->|Không| F[Giữ chờ, giải thích lỗi, thử lại]
-    F --> D
-    E -->|Có| G[Mỗi người chụp một ảnh 1:1]
-    G --> H{Đã lưu đủ hai ảnh hợp lệ?}
-    H -->|Chưa| G
-    H -->|Đủ| I[Server hoàn thành và tạo box hai ảnh]
-    I --> J{Đủ luật streak hiện tại?}
-    J -->|Có| K[Cộng đúng một điểm]
-    J -->|Không| L[Giữ bữa hoàn thành, giải thích không cộng điểm]
+    A[Choose Friend and required canteen] --> B[Invite]
+    B --> C{Accepted?}
+    C -->|No| B
+    C -->|Yes| D[Both confirm venue GPS]
+    D --> E{Both valid?}
+    E -->|No| D
+    E -->|Yes| F[Each captures one square photo]
+    F --> G{Both photos received?}
+    G -->|No| F
+    G -->|Yes| H[Atomic completion and two-photo box]
+    H --> I{Streak eligible?}
+    I -->|Yes| J[One point]
+    I -->|No| K[Completed without additional point]
 ```
 
-Giữ Friend, người tham gia, một invitation hoạt động/cặp và quyền hủy trước khi
-hoàn thành. Chưa thêm expiry tự động cho toàn session. Theo câu trả lời mới,
-đổi nhà ăn dùng yêu cầu thay đổi có đối phương đồng ý, không bắt buộc hủy và gửi
-lại lời mời. Không âm thầm đổi venue đã đồng ý.
+Preserve Friend/participant checks, one active invitation per pair, pre-completion cancellation. No whole-session automatic expiry. Counterpart-approved venue change avoids mandatory cancel/reinvite, never silently changes agreed location.
 
-### Yêu cầu đổi nhà ăn và quán/quầy của mỗi người
+### Canteen changes and individual shops
 
-- Nhà ăn là trường bắt buộc của lời mời, quán/quầy là tùy chọn theo từng người.
-  GPS kiểm tra nhà ăn, không phụ thuộc hai người có chọn cùng quầy hay không.
-- Một người đề xuất nhà ăn mới → người kia chấp nhận hoặc từ chối. Đang chờ thì
-  nhà ăn đã được đồng ý trước đó vẫn là nhà ăn hiệu lực. Người gửi đề xuất không
-  được tự chấp nhận thay người nhận. Đề xuất một yêu cầu mở tại một thời điểm;
-  người gửi có thể rút yêu cầu chưa được trả lời.
-- Đề xuất khi đổi được chấp nhận: tăng `venue_version`, vô hiệu receipt/ticket
-  gắn venue cũ, đưa hai người về bước GPS tại nhà ăn mới. Không tái dùng ảnh gắn
-  địa điểm cũ để hoàn thành tại địa điểm mới. Nếu đã có ảnh, cần chốt UX chụp lại
-  và retention ảnh cũ; không âm thầm xóa ảnh của người kia. Cần chốt có cho đổi
-  sau khi đã chụp và sau khi complete; khuyến nghị khóa đổi sau complete để giữ
-  lịch sử, GPS verdict và streak nhất quán.
-- Update/accept dùng expected venue/request version; hai yêu cầu đồng thời hoặc
-  response trễ không được thay venue mới bằng venue cũ. Việc accept, invalidation
-  và chặn completion dùng transaction chung để không race với ảnh thứ hai.
-- Mỗi participant có một `shop_id` nullable và mốc đã chọn. Có thể để trống khi
-  mời/GPS/chụp/complete và chọn sau bữa; thiếu shop không cản complete hoặc streak.
-  Đề xuất choice chỉ được ghi chính thức sau khi participant đã đồng ý lời mời.
-- Chọn quán của chính mình, thuộc nhà ăn đang hiệu lực. Server cho chuyển null
-  sang một shop hợp lệ đúng một lần; retry cùng lựa chọn idempotent, request đổi
-  shop sau đó bị từ chối. Chọn trong draft/camera preview chưa tiêu thụ lượt;
-  màn lưu nêu rõ “Chọn quán xong không đổi được”. Người kia không chọn hộ.
-- Box hiển thị nhà ăn chung, quán riêng dưới mỗi ảnh nếu đã chọn, không bịa tên
-  quán khi để trống. Thêm shop sau complete không đổi completed_at, GPS verdict
-  hoặc cộng lại streak. Nếu đã khóa shop rồi đổi nhà ăn, cách xử lý lựa chọn shop
-  không còn thuộc nhà ăn mới còn OPEN; không tự reset lượt hoặc gán shop mới.
+Canteen required; shop optional per participant. GPS checks canteen regardless of differing shops. Either proposes, counterpart accepts/rejects, proposer may withdraw; one open request recommended. Existing agreed canteen remains effective while pending; proposer cannot self-accept.
 
-Model nên tách lifecycle `invited/accepted/completed/cancelled` và tiến độ từng
-người `GPS hợp lệ/ảnh đã nhận`. UI suy ra “Chờ bạn đồng ý”, “Chờ GPS”, “Chờ ảnh
-của bạn”, “Chờ ảnh của đối phương”. Không thêm trạng thái mới tùy tiện vào enum
-client/API hiện có mà chưa review contract.
+Original proposal: accepted change increments venue_version, invalidates old receipts/tickets, resets GPS to new canteen. Old-location photos cannot complete a new-location meal. If photos exist, retake/retention UX needs a decision; never silently erase partner data. Originally allowing changes after photo/completion was OPEN; recommend post-completion lock. Current contract instead permanently locks after first valid confirmation.
 
-### Địa điểm và GPS
+Expected venue/request versions prevent concurrent/stale proposals overwriting newer state. Acceptance/invalidation/completion blocking share a transaction to avoid racing the second photo.
 
-- Người gửi chọn nhà ăn catalog do server quản lý, không gửi tọa độ tự khai để
-  làm tâm geofence. Quán/quầy có parent nhà ăn; shop của mỗi người là tùy chọn và
-  phải thuộc nhà ăn hiệu lực. Social có thể gắn cùng object, không tạo danh sách
-  địa điểm thứ hai. Hỗ trợ quán độc lập ngoài nhà ăn chưa nằm trong câu trả lời
-  đã chốt, cần review nếu mở rộng catalog/flow.
-- Kiểm tra từng người ở trong vùng của venue đã đồng ý, không chỉ hai người ở gần
-  nhau. Giữ kiểm tra khoảng cách cặp <=100m, accuracy <=50m và freshness <=120s
-  trừ khi có quyết định thay đổi. Công thức biên geofence, bán kính và nguồn tọa
-  độ là OPEN; đề xuất bán kính từng venue có nguồn/owner duyệt, không hard-code
-  chung và không tự nới theo accuracy để cho qua.
-- GPS ngoài trời không xác nhận chắc chắn được đúng quầy trong một tòa nhà.
-  Nếu chọn quầy con, UI ghi “GPS tại nhà ăn” và tên quầy do người dùng chọn;
-  không ghi “GPS xác minh quầy” khi chỉ có geofence của nhà ăn.
-- Quyền GPS chỉ hỏi ở bước cần xác nhận, lấy foreground một lần; không theo dõi
-  nền. Raw GPS chỉ xử lý tạm thời, không đưa vào box, log, notification hoặc media
-  metadata; chỉ lưu verdict, venue/version và thời gian server cần cho audit.
-- Thiếu quyền/GPS yếu/ngoài vùng/dữ liệu cũ: báo rõ, giữ chờ và cho thử lại hoặc
-  hủy. Không có manual bypass tính bữa thành công/streak cho session V2.
+Each participant has nullable shop_id/selection timestamp. Missing shop never blocks invitation/GPS/photo/completion/credit and may be filled after meal. Proposed official choice starts after acceptance; current contract permits choice after lock. Caller chooses only their own shop in effective canteen; null -> valid shop once, retry same choice idempotent, later replacement rejected. Draft/preview does not consume choice; saving warns **Shop choice cannot be changed**. Box shows shared canteen and each selected shop without invented labels. Late shop selection changes neither completion time nor credit. Original locked-shop/new-canteen conflict was OPEN; current early canteen lock resolves the approved path without silently resetting choices.
 
-### Camera, hai ảnh và hoàn thành
+Separate lifecycle invited/accepted/completed/cancelled from per-person GPS/photo progress. UI derives waiting-for-acceptance/GPS/your-photo/partner-photo. Do not add enums without contract review.
 
-- Camera chỉ mở sau bước GPS hợp lệ theo tiến độ. Mỗi người tự chụp ảnh của mình,
-  xem trước, crop theo khung vuông và có thể chụp lại trước khi gửi. Không dùng
-  picker thư viện, file chooser hoặc paste ảnh cho post/Together mới.
-- Bắt buộc có đúng một ảnh đóng góp được nhận cho mỗi người trong hai người;
-  một người không được gửi hai ảnh thay người kia. Unique `(session_id,user_id)`
-  trong bảng ảnh hoàn thành riêng; không dùng album append-only cũ làm bằng chứng.
-- Ảnh camera vẫn cần truyền về backend để lưu riêng tư. Client gửi user ID,
-  `source=camera` hay EXIF không phải chứng cứ camera thật. Đề xuất capture ticket
-  ngắn hạn, gắn user/session/purpose, server time, consume một lần cùng transaction
-  nhận ảnh; retry cùng operation ID trả lại kết quả cũ. TTL và giới hạn khoảng
-  thời gian từ GPS đến chụp còn OPEN; đề xuất 10 phút, hết hạn thì confirm GPS lại.
-- Ticket chỉ chống reuse sai ngữ cảnh/thời gian, không chứng minh tuyệt đối ảnh
-  được chụp trực tiếp hoặc GPS không giả. Không hứa tính năng chống gian lận mà
-  client camera và GPS thông thường không cung cấp. Backend từ chối request media
-  thiếu ticket cho post/session V2; không để endpoint cũ trở thành đường bypass.
-- Chỉ khi server đã lưu đủ hai ảnh và các verdict/ticket hợp lệ mới atomically
-  hoàn thành session, ghi credit nếu đủ điều kiện, phát notification. Retry,
-  concurrent upload, thay ảnh, cancel và lỗi lưu media không được cộng hai lần.
-- Ảnh đầu có thể đã lưu trong session chờ; UI báo đã gửi/chờ ảnh đối phương, chưa
-  hiện là bữa thành công. Nếu cancel thì không dùng ảnh đó tính streak; retention
-  và việc xóa ảnh session hủy cần chốt riêng. Chưa thêm sửa/xóa ảnh sau hoàn thành
-  vì chính sách shared-memory editing/deletion vẫn OPEN.
-- Box/ảnh Together mặc định riêng cho hai người với current Friend gate của
-  album hiện tại; không tự đăng hai ảnh sang feed Social. Chia sẻ công khai box
-  cần quyết định riêng về đồng ý của cả hai và privacy.
+### Venue and GPS
 
-## Box bữa ăn và animation rút bài
+Choose server-managed catalog canteen, not client-provided geofence coordinates. Child shops belong to that canteen; Social can reference the same objects, not a duplicate location list. Independent outside venues would require expanded scope review.
 
-Box có tên nhà ăn, quán riêng của mỗi người nếu đã chọn, thời gian hoàn thành,
-tên hai người, nhãn xác nhận GPS,
-kết quả streak và hai ảnh vuông cạnh nhau. Hai ảnh có tên chủ ảnh, thứ tự ổn định;
-không đổi bên theo thứ tự response. Trên màn hẹp vẫn dùng hai cột cho preview,
-chạm mở từng ảnh lớn; font lớn không làm tràn nhãn/che ảnh.
+Each person must be inside the agreed venue, not merely near each other. Retain pair<=100m, accuracy<=50m, freshness<=120s unless approved otherwise. Original radius/boundary formula/coordinate source were OPEN; recommend sourced owner-approved per-venue configuration, no fabricated global location or accuracy-based silent expansion. Outdoor GPS cannot reliably identify an indoor stall; label canteen GPS and user-selected shop honestly.
 
-Đề xuất chuyển động: hai ảnh bắt đầu hơi chồng như hai lá bài; ảnh trái quay
-khoảng -4 độ, ảnh phải +4 độ, scale 0.96. Khi box đi vào vùng nhìn, hai ảnh trượt
-từ giữa ra đúng hai cột, rotation về 0, scale về 1. Dùng transform/opacity, không
-animate kích thước/chiều cao của danh sách và không để ảnh che controls lân cận.
+Request foreground location only when confirming; no background tracking. Raw GPS remains transient, excluded from boxes/logs/notifications/media metadata; retain only verdict/venue/version/server audit time needed. Missing permission/weak/outside/stale readings keep pending with retry/cancel, no manual success/credit bypass in V2.
 
-**Khi cuộn:** progress bám vị trí box đi từ khoảng 85% tới 50% chiều cao viewport;
-chỉ box gần viewport tính animation. Cuộn ngược thì chuyển động đảo từ vị trí
-hiện tại, không khởi động lại cả timeline. Vị trí phải đo theo viewport thực tế,
-tôn trọng safe area/header và virtualization; trạng thái gắn session ID, không index.
+### Camera, photos, completion
 
-**Khi chạm mở box:** hai ảnh rút ra từ vị trí hiện tại rồi hiển thị chi tiết,
-spring dịu khoảng 300–400ms, không bounce quá mức. Đóng đi theo chiều ngược lại;
-không khóa thao tác khi đang chạy. Khi mở box vừa hiện trong viewport không
-chạy hai animation chồng nhau: tap điều khiển trạng thái detail, scroll chỉ điều
-khiển reveal của preview. Reduced motion dùng ảnh đứng yên hoặc fade ngắn.
+Open camera only after required valid confirmation progress. Each person captures/previews/crops/retakes their own square photo before sending, without library/file/paste selection for new posts/Together. Exactly one accepted completion photo per participant, unique(session_id,user_id); one person cannot provide both. Old append-only albums are not completion proof.
 
-Đây là thông số khởi đầu để prototype/review trên thiết bị, chưa là cam kết hiệu
-năng. Dùng Reanimated đã có trong repo; animation theo scroll native dùng shared
-values/worklet, tránh setState mỗi frame. Không cần thêm thư viện animation khác.
+Backend still receives/stores private images. Client user_id/source=camera/EXIF is not evidence. Propose short-lived user/session/purpose/server-time capture ticket, one-time transactional consume, operation-ID idempotent retries. GPS-to-photo TTL originally OPEN, suggested10 minutes then fresh confirmation. Ticket prevents context/time replay, not all forged images/GPS. Reject missing tickets for V2 and block legacy endpoint bypasses.
 
-## Streak: giữ luật, thêm lửa và mốc
+Only after both stored photos and valid verdicts/tickets atomically complete, credit if eligible, notify. Retries/concurrent upload/replacement/cancel/media failure never double-credit. One saved photo keeps session pending with honest waiting state. Cancelled photos earn no credit; cancelled-photo retention and completed-photo edit/delete remain policy decisions. Boxes remain private to current-Friend participants, never auto-published; public sharing needs separate mutual-consent policy.
 
-Giữ nguyên 3 điểm/ngày/cặp, cách >=3h, 72h duy trì, recovery 2/tháng/cặp với cửa
-sổ 48h. Mốc dựa trên count điểm streak hiện tại; không ghi số ngày liên tiếp.
-Session hoàn thành nhưng chưa đủ khoảng cách hoặc đã đủ 3 điểm vẫn có box và
-hai ảnh, kèm giải thích “Bữa ăn hoàn thành, chưa cộng thêm điểm streak”.
+## Meal box and card-reveal animation
 
-| Count đề xuất | Biểu tượng / màu |
+Show canteen, optional personal shops, completion time, participant names, verification label, actual credit result, two attributed square photos in stable order independent of response order. Narrow preview still uses two columns with larger-photo opening; large fonts cannot overflow/hide controls.
+
+Starting proposal: slightly overlapping cards, left-4deg/right+4deg, scale0.96; reveal into columns, rotation0, scale1 using transforms/opacity, not list dimensions. Avoid covering nearby controls.
+
+Scroll progress follows box moving from about 85% to50% of viewport height; calculate only nearby boxes, reverse from current position, measure actual viewport/safe area/header/virtualization, key by session ID rather than index. Tap opens detail from current card position with gentle300-400ms spring; closing reverses and input stays interruptible. Tap controls detail; scroll controls preview, avoiding simultaneous competing reveals. Reduced motion uses static photos/short fade.
+
+These are prototype starting values, not measured device-performance commitments. Reuse Reanimated shared values/worklets for native scroll, no per-frame setState/new animation library.
+
+## Streak flames without policy changes
+
+Keep3/day/pair,>=3h; 72h continuity; 2/month recovery; 48h window. Milestones use current point count, not consecutive days. Completed but uncredited meals retain photos with **Meal completed; no additional streak point**.
+
+| Proposed count | Appearance |
 | --- | --- |
-| 0 | Lửa nét xám, chưa bắt đầu |
-| 1–2 | Lửa cam |
-| 3–6 | Lửa cam đậm |
-| 7–13 | Lửa đỏ |
-| 14–29 | Lửa tím |
-| 30+ | Lửa xanh lam |
+|0 |Gray outline/unstarted |
+|1-2 |Orange |
+|3-6 |Deeper orange |
+|7-13 |Red |
+|14-29 |Purple |
+|30+ |Blue |
 
-Ngưỡng/màu là đề xuất cần chọn, không thay token toàn app. Lửa xanh lam khác xanh
-lá đang bị loại khỏi design. Luôn có số + tên mốc để không chỉ truyền thông tin
-bằng màu. State active/recoverable/expired tách khỏi tier: dùng nhãn trạng thái,
-không để màu tier làm người dùng hiểu streak hết hạn vẫn đang hoạt động.
-Chỉ khi server thực sự tăng count qua mốc mới có hiệu ứng ngắn; không đốt lửa
-liên tục, không phát lại khi chỉ mở app. Recovery và số lượt còn lại hiển thị rõ.
+Threshold/colors were proposals; current contract selects 1/3/7/14/30. Blue is distinct from prohibited green. Include numeric/text labels. active/recoverable/expired is separate from tier; expired cannot appear active merely due to color. Brief celebration only on a real server-confirmed milestone, not loops/app-open replay. Show recovery/quota clearly.
 
-## Ghép với thông báo/chấm đỏ
+## Notifications/unread integration
 
-Giữ các sự kiện Friend/Follow đã đề xuất. Together V2 bổ sung: mời/đồng ý, GPS
-của đối phương hợp lệ, chờ ảnh của bạn, đã nhận ảnh của đối phương, box hoàn
-thành, đạt mốc nếu được chọn. Hợp nhất sự kiện để không cùng lúc nhắc “chờ ảnh”
-sau khi bữa đã hoàn thành. Không tự thông báo cho người vừa thao tác.
+Retain Friend/Follow events; add invite/accept, counterpart's first valid confirmation, photo progress, completion, selected milestones. Coalesce obsolete waiting reminders after completion; no self-notifications. Social likes/comments may group by post/limit banners; comments open exact rows. Per-vote notices are not default; poll close/result notices need decided policy. Recheck permission when reading. Unread is distinct from waiting-GPS/photo.
 
-Social thêm like/comment, đề xuất nhóm tim theo post và giới hạn banner; comment
-đi thẳng đúng dòng. Thông báo vote từng phiếu không mặc định bật; poll result/đóng
-poll chỉ thêm sau khi luật poll được chốt. Nội dung notification vẫn kiểm tra
-quyền ở thời điểm đọc. Chấm chưa đọc không thay trạng thái “chờ GPS/chờ ảnh”.
-Yêu cầu đổi nhà ăn có thông báo gửi người cần trả lời và kết quả gửi người đề
-xuất; đọc notification không tự chấp nhận thay đổi. Mọi target dùng request ID
-và venue version hiện hành để không mở thao tác chấp nhận yêu cầu đã hết hiệu lực.
+Venue proposal notifies responder and outcome to proposer. Reading never accepts a proposal. Use current request/version targets, not expired acceptance controls.
 
-## Hợp đồng, phân việc và migration dự kiến
+## Contracts, ownership, migrations
 
-High impact: thay điều kiện Together completion/media/streak integration và thêm
-quyền camera/GPS native/build config; A/B/C cùng leader review chi tiết trước code.
-Yêu cầu sản phẩm phía trên đã được giao trực tiếp; không cần hỏi lại ba lựa chọn
-GPS/completion/streak đã có câu trả lời. Các OPEN còn lại cần owner quyết định.
+High impact: completion/media/privacy/streak integration and native permissions/build config; leader/A/B/C review detailed contract before implementation. Already answered GPS/completion/streak and 4:5 choices need no repeated permission questions; unresolved dependencies still need decisions.
 
-| Owner | Phạm vi dự kiến |
+| Owner | Proposed scope |
 | --- | --- |
-| A / Food | Venue/quán-quầy, tọa độ có nguồn, geofence config, public module interface |
-| B / Accounts + Social | Avatar crop; typed purposes; camera post; like/comment/poll và quyền |
-| C / Together | Venue-bound invite, GPS + hai ảnh, completion atomic, box timeline và tier lửa |
-| Shared / integrator | Capture interface/client camera; API client/types; model/router registration; migration chain; config; notification module; tokens/common components |
+|A/Food |Venues/shops, sourced coordinates, geofence config, public interface |
+|B/Accounts-Social |Avatar crop, purposes/camera posts, likes/comments/polls/access |
+|C/Together |Venue invitations/GPS/photos/atomic completion/timeline/flames |
+|Shared/integrator |Capture/camera interfaces, API/types, registration, migration/config, notifications, tokens/components |
 
-Các file dự kiến: Food models/schemas/interface/catalog importer; Auth AvatarEditor
-và avatar validation nếu đổi input; Social models/schemas/router và components
-composer/post detail; Together models/schemas/router/locations/policy integration,
-MemoryAlbum và together screen; shared API/types/ui container, camera/crop module,
-package/config nếu thêm SDK; migration/test/docs. Không sửa ownership policy để
-lách phạm vi. Danh sách này cần chuyển thành allowed paths trong task triển khai.
+Expected files: Food models/schemas/interface/importers; AvatarEditor/auth validation if inputs change; Social models/schemas/router/composer/detail; Together models/schemas/router/locations/policy/MemoryAlbum/screen; shared API/types/UI/camera/crop/package/config; migrations/tests/docs. Convert to exact allowed paths in implementation assignment; never edit ownership policy to evade scope.
 
-Đề xuất dữ liệu: venue/location version và shop parent; purpose + nullable image
-cho post question/poll; post_likes; comments; poll/options/votes; session venue
-và policy/venue version; canteen change requests; shop nullable chọn một lần theo
-participant; participant GPS verdict; hai completion photos với unique key;
-capture tickets/idempotency và notification. Caption length, nullable responses,
-post type union, media endpoints và các lỗi permission/expired/ticket cần contract
-chính thức trong API/schema/OpenAPI/client cùng PR, không chỉ đổi UI.
+Proposed data: versioned venues/shop parents, post purpose/nullable image, likes/comments/polls/options/votes, session venue/policy/version, venue proposals, nullable once-only participant shops, GPS verdicts, unique completion photos, capture/idempotency tickets, notifications. Caption limits/types/nullability/media/errors need API/schema/OpenAPI/client contracts in the same PR, not UI-only edits.
 
-Lộ trình để review riêng: (1) chốt contract/OPEN và địa điểm, (2) avatar/crop +
-camera nền, (3) purpose + like/comment/poll, (4) Together V2 server/GPS/hai ảnh,
-(5) box/animation/lửa, (6) nối notification/chấm đỏ và regression. Chưa ước lượng
-thời gian cho tới khi có nguồn venue và thử GPS/camera trên thiết bị thật.
+Review sequence: decide contracts/OPEN/locations -> avatar/crop/camera -> Social interactions -> Together server/GPS/photos -> box/flames -> notifications/regression. Do not estimate completion before venue sourcing/device camera/GPS trials.
 
-Giữ dữ liệu lịch sử: proposal dùng policy version phân biệt V1/V2; bữa V1 đã
-hoàn thành giữ nguyên lịch sử/credit, không gán GPS địa điểm hoặc hai ảnh giả.
-Post cũ giữ ảnh và nhãn nguồn legacy, không ghi là camera-captured. Session cũ
-đang chờ cần chọn grandfather hay hủy/gửi lại bằng người dùng; chưa tự chuyển.
-Giữ album cũ append-only, không xóa Memory để ép đúng hai ảnh của V2. Migration
-additive nơi có thể, kiểm tra SQLite table rebuild khi cần nullable/constraint,
-backup và upgrade thử bản sao tổng hợp; không tự migrate DB local đang dùng.
+Preserve history with policy versions: no recredit/fabricated venue/photos on completed V1; old posts retain original images/legacy provenance. Pending V1 originally needed a grandfather/cancel-reinvite decision; current contract chooses cancel/reinvite. Original proposal retained append-only albums; current contract makes historical albums read-only. Prefer additive migrations, review SQLite rebuilds for constraints/nullability, back up/rehearse synthetic copies. Original planning did not migrate the saved local database.
 
-## Công cụ và nguồn kiểm tra khả thi
+## Tools and feasibility sources
 
-Expo SDK 55 là phiên bản trong repo. Đã đối chiếu tài liệu chính thức:
+Expo SDK55 was checked against official docs:
 
-- [Expo Camera SDK 55](https://docs.expo.dev/versions/v55.0.0/sdk/camera/): CameraView
-  preview và chụp ảnh, cần quản lý permission và unmount camera khi mất focus.
-- [Expo Location SDK 55](https://docs.expo.dev/versions/v55.0.0/sdk/location/): ứng
-  viên adapter GPS foreground native, thay phần hiện chỉ có browser.
-- [Expo ImageManipulator SDK 55](https://docs.expo.dev/versions/v55.0.0/sdk/imagemanipulator/):
-  ứng viên crop/rotate/resize đầu ra; backend vẫn decode/validate/strip metadata.
-- [Reanimated scroll handler](https://docs.swmansion.com/react-native-reanimated/docs/scroll/useAnimatedScrollHandler/):
-  cơ sở nối scroll vào shared values, dùng package Reanimated sẵn có.
-- [Browser camera secure context](https://developer.mozilla.org/en-US/docs/Web/API/MediaDevices/getUserMedia):
-  camera browser cần permission và secure context; HTTPS hoặc localhost đủ điều
-  kiện, HTTP theo IP LAN thông thường không tương đương localhost.
+- [Expo Camera](https://docs.expo.dev/versions/v55.0.0/sdk/camera/): CameraView, permissions, unmount on lost focus.
+- [Expo Location](https://docs.expo.dev/versions/v55.0.0/sdk/location/): native foreground adapter candidate.
+- [ImageManipulator](https://docs.expo.dev/versions/v55.0.0/sdk/imagemanipulator/): crop/rotate/resize candidate; backend still validates/strips metadata.
+- [Reanimated scroll](https://docs.swmansion.com/react-native-reanimated/docs/scroll/useAnimatedScrollHandler/): shared-value scroll integration with existing package.
+- [Browser secure camera context](https://developer.mozilla.org/en-US/docs/Web/API/MediaDevices/getUserMedia): permission/HTTPS or localhost; phone HTTP LAN is different.
 
-Camera/location/manipulator chưa có trong dependency khai báo hiện tại. Đây là
-đề xuất dependency có mục đích, chưa cài và chưa sửa build config; cân nhắc crop
-backend Pillow sẵn có với crop preview client để giảm dependency. Camera thật
-trên điện thoại qua web LAN cần HTTPS/secure context phù hợp; localhost trên máy
-dev không có nghĩa HTTP LAN điện thoại đã dùng được camera/GPS. Native là gate
-riêng, không lấy web export làm bằng chứng đã hoạt động trên iOS/Android.
+At planning time camera/location/manipulator dependencies were not declared/installed and config unchanged. Consider existing Pillow backend crop plus client preview to reduce dependencies. Current V2 subsequently added approved SDK packages. Laptop localhost success never proves phone LAN camera/GPS or native acceptance.
 
-## Kiểm thử cần có khi triển khai
+## Implementation verification required
 
-- Avatar crop: pan/zoom/rotate/bounds, orientation/mirror, save/cancel/lỗi và
-  privacy; đúng pixel crop preview so với ảnh lưu trên web/native.
-- Post: discriminated validation theo purpose, câu hỏi không ảnh, ratio/camera,
-  không bypass gallery qua API cũ, legacy media vẫn xem được; venue ID không hợp lệ.
-- Like/comment/poll: auth/audience/block, idempotency/concurrency/count, giới hạn
-  text và lựa chọn, cursor, delete/revoke access, chống vote lặp.
-- GPS: hai người cùng ở ngoài venue phải fail dù ở gần nhau; chỉ một người đúng
-  phải fail; threshold/accuracy/freshness, thiếu quyền, restart receipt, venue
-  bị đổi/thiếu tọa độ, không manual bypass. Test dữ liệu giả tách kiểm tra thiết bị.
-- Together: không đủ hai ảnh không complete; một người không chụp thay cả hai;
-  ticket hết hạn/replay/cross-user/cross-session; retry/cancel/parallel upload,
-  rollback media và unique credit. Luật 3/ngày, >=3h, 72h/recovery giữ nguyên.
-- Venue change: chỉ counterpart accept, reject/rút đề xuất, version race với GPS/
-  capture/complete; không dùng receipt/ảnh venue cũ. Shop tùy chọn không chặn
-  complete; mỗi người chỉ chọn shop mình một lần, đúng nhà ăn, retry/concurrency
-  không ghi đè; bổ sung sau complete không thay streak hoặc thời gian bữa ăn.
-- UI: đúng tiến độ chờ, target notification ngoài trang đầu, hai ảnh cạnh nhau,
-  timeline dài, cuộn ngược, mở/đóng giữa animation, reduced motion/font lớn,
-  screen reader, desktop sidebar và điện thoại thật.
-- Migration: giữ posts/sessions/streak/Memory V1, không tạo bằng chứng giả;
-  full backend regression/Ruff; client tests/typecheck/lint/web export; scope gate
-  theo base được review và review thủ công shared paths.
+- Crop pan/zoom/rotation/bounds/orientation/mirror/save/cancel/failure/privacy; preview pixels match stored output on web/native.
+- Purpose-discriminated validation, text Question, ratio/camera/no legacy gallery bypass, legacy reads, invalid venue.
+- Likes/comments/polls auth/audience/block/idempotency/concurrency/count/text/options/cursors/delete/revocation/repeat votes.
+- Both outside venue fail despite proximity; one inside insufficient; threshold/freshness/accuracy/permission/restart/changed venue/no manual bypass. Synthetic GPS tests are separate from field trials.
+- Two photos required, no acting for partner, ticket expiry/replay/cross-user/session, retry/cancel/parallel upload/media rollback/unique credit, unchanged spacing/caps/recovery.
+- Counterpart-only venue acceptance/reject/withdraw/version races with GPS/photo/completion; old proofs unusable. Shop optional/once-only/own/current-canteen/idempotent; late choice never changes credit/time.
+- Correct waiting states/off-page notification targets/two-column layout/long virtualized timeline/reverse scroll/interruptions/reduced motion/large fonts/screen reader/sidebar/physical phones.
+- Preserve V1 posts/sessions/credits/Memories, no fake proof; migration tests/full backend/Ruff/client tests/typecheck/lint/web export, reviewed-base scope and manual shared-path review.
 
-## OPEN cần review tiếp
+## Originally OPEN details
 
-Nguồn tọa độ, geofence radius/công thức biên; TTL GPS→camera; luật poll/comment moderation;
-độ dài blog; tier màu/ngưỡng; xử lý session V1 đang chờ và retention ảnh hủy.
-Chốt đổi nhà ăn khi đã GPS/chụp/complete, và xung đột với shop đã chọn một lần;
-đã chốt nhà ăn bắt buộc, shop tùy chọn theo từng người nên không hỏi lại hai ý đó.
-Không dùng các điểm OPEN để hoãn phần lập phương án, và không tự triển khai
-những contract phụ thuộc chúng trước khi có quyết định.
+Coordinate sources/radius/boundary, GPS-camera TTL, poll/moderation/blog length, flame thresholds/colors, pending V1/cancelled-photo retention, changes after GPS/photo/completion, and once-only shop conflicts. Mandatory canteen/optional individual shop were already settled. Current V2 contract resolves selected choices; unresolved policies remain OPEN. Do not defer independent planning, but do not implement dependent unapproved contracts.

@@ -1,66 +1,41 @@
-# SHARED-SOCIAL-TOGETHER-V2-PLAN — Bàn giao phương án
+# SHARED-SOCIAL-TOGETHER-V2-PLAN - proposal handoff
 
-**Owner:** shared; A/Food, B/Accounts-Social, C/Together cần phối hợp.\
-**AI:** Codex; apple-design cho tương tác/animation.\
-**Date:** 2026-10-14; cập nhật 2026-10-15.\
-**Branch/base:** team/development-baseline, HEAD a700d9e. Yêu cầu trực tiếp, không
-có GitHub Issue; chưa tạo branch/PR, commit/push/merge hoặc migrate local DB.\
-**Status:** Ready for Review — tài liệu, chưa triển khai runtime.
+**Owner:** shared, coordinated A/Food, B/Accounts-Social, C/Together
+**AI:** Codex; apple-design for interactions/motion
+**Date:** 2026-10-14, updated2026-10-15
+**Branch/base:** team/development-baseline, a700d9e; direct assignment, no Issue
+**Original status:** Ready for Review, documentation only
+
+Historical planning task: no new branch/PR/commit/push/merge/local migration. Later [V2 contract](../features/SHARED-SOCIAL-TOGETHER-V2.md) supersedes unresolved/unimplemented statements here.
 
 ## Summary
 
-Đã ghi nhận yêu cầu mở rộng avatar crop, post ratio/camera/purpose, tim/comment/
-poll và Together V2 (venue + hai GPS + hai ảnh), box animation và tier lửa.
-Người dùng đã trả lời: GPS lỗi giữ chờ, đủ GPS và hai ảnh mới hoàn thành, giữ luật
-streak hiện tại; tiếp đó chọn ảnh blog 4:5. Nhà ăn bắt buộc, đổi bằng đề xuất cho
-đối phương đồng ý; shop tùy chọn, có thể thêm sau bữa, mỗi người chọn shop của mình
-tối đa một lần. Các câu trả lời này được ghi trong DECISIONS và phương án.
+Recorded avatar crop, post ratio/camera/purposes, likes/comments/polls, venue-bound mutual GPS/two-photo Together, card reveal/flames. User answered: invalid GPS stays pending; both GPS/photos required; keep streak rules; blog 4:5. Mandatory canteen, counterpart-approved change, optional once-only own shop even after meal. Recorded answers in DECISIONS/plan.
 
-## Changed files
+## Files
 
-- `docs/features/SHARED-SOCIAL-TOGETHER-V2-PLAN.md`: luồng, UI, nguồn khả thi,
-  API/schema dự kiến, owner/dependency, migration, OPEN và test plan.
-- `docs/features/SHARED-NOTIFICATIONS-PLAN.md`: liên kết và bổ sung phạm vi sự kiện
-  Social/Together V2; không coi kế hoạch notification trước là đã triển khai.
-- `DECISIONS.md`: dated requirements và ba lựa chọn người dùng đã xác nhận;
-  tách trạng thái yêu cầu V2 với implementation V1 hiện tại.
-- `docs/handoffs/SHARED-SOCIAL-TOGETHER-V2-PLAN.md`: bàn giao task.
+- docs/features/SHARED-SOCIAL-TOGETHER-V2-PLAN.md: flows/UI/feasibility/API-schema/owners/dependencies/migration/OPEN/tests.
+- docs/features/SHARED-NOTIFICATIONS-PLAN.md: cross-link/expanded event scope; not a claim of runtime implementation.
+- DECISIONS.md: dated requirements and confirmed answers, separating V2 requirements from V1 implementation.
+- This handoff.
 
-Giữ nguyên README, docs/README, APP_DESCRIPTION và các thay đổi task trước;
-không đổi file policy/ownership, code, API, DB hay config.
+Preserved README/docs index/APP_DESCRIPTION and previous work. No policy/ownership/code/API/database/config changes in this planning task.
 
-## Impact, security và điểm còn chờ
+## Impact, security, originally pending choices
 
-Plan có thay đổi High impact về completion/privacy/config cần owner A/B/C và
-leader review contract chi tiết trước implementation. Ba lựa chọn đã trả lời
-không hỏi lại; ảnh blog 4:5 cũng đã chốt. GPS radius/nguồn venue, capture TTL, poll/moderation,
-đổi nhà ăn sau GPS/ảnh/complete, xung đột shop đã khóa với đổi nhà ăn, legacy
-pending sessions và retention còn OPEN. Không mở rộng avatar reader hay
-tự công khai box của hai người. Camera-only UI và capture ticket không được mô
-tả là bằng chứng chống giả ảnh/GPS tuyệt đối.
+High-impact completion/privacy/config needs leader/A/B/C detailed contract approval. Do not re-ask answered GPS/completion/streak/4:5 choices. Originally OPEN: radius/sources/TTL/polls/moderation, canteen changes after GPS/photo/completion, locked-shop conflicts, pending V1, retention. Current contract resolves selected choices. No broader avatar readership or automatic public meal boxes. Camera UI/tickets are not absolute anti-forgery/GPS proof.
 
-## Actual checks
+## Actual checks at planning time
 
-- Đã đọc code AvatarEditor/PhotoComposer/BitePhoto, Social schema/model,
-  Food model, Together router/locations/policy, native location adapter hiện có,
-  app config và shared Screen; đối chiếu contract và ownership.
-- Đã tra nguồn Expo SDK 55 và Reanimated chính thức; link nằm trong phương án.
-- `git diff --check`: Passed; chỉ có cảnh báo LF/CRLF ở README thuộc task trước.
-- Script Python read-only: Passed UTF-8, liên kết local, code fences và newline
-  cho cả bốn tài liệu; kiểm tra whitespace cho ba tài liệu kế hoạch/handoff.
-- Python/API/migration/client tests, typecheck/lint/build/manual UI: Not run;
-  chỉ sửa tài liệu, không có tính năng mới chạy thật.
-- Feature scope CLI không chạy dưới owner giả: task shared documentation, không
-  có lựa chọn shared trong CLI. Đối chiếu thủ công đúng bốn file trên; workspace
-  còn chứa thay đổi riêng của task trước, không dùng base/exemption để che diff.
+- Read AvatarEditor/PhotoComposer/BitePhoto, Social schema/model, Food model, Together router/locations/policy, location adapter, app config/shared Screen; compared contracts/ownership.
+- Consulted official Expo SDK55/Reanimated sources linked in plan.
+- git diff --check: Passed, only previous-task README LF/CRLF warning.
+- Read-only Python: UTF-8/local links/fences/final newlines passed for four docs; whitespace checked for three plan/handoff docs.
+- Python/API/migration/client tests/typecheck/lint/build/manual UI: **Not run**, documentation only.
+- Did not run scope CLI under a fictitious owner: shared docs has no shared CLI option. Manually checked the four named files; preserved unrelated work; no misleading base/exemption.
 
-## Next steps và PR description dự kiến
+## Next steps and prepared PR
 
-Người phụ trách review phương án, chốt các OPEN và chia task có allowed paths.
-Không triển khai geofence bằng tọa độ bịa; không đặt ratio/camera cho legacy
-records hoặc cộng lại streak cũ. Chốt migration head lúc implementation.
+Review/resolve remaining OPEN and assign exact allowed paths. No invented venue coordinates, relabeled legacy camera images, or recredited history. Recheck migration head at implementation.
 
-PR đề xuất: “Ghi yêu cầu Social/Together V2: avatar crop, camera posts, purposes,
-like/comment/poll, venue GPS và hai ảnh để hoàn thành. Bổ sung box animation,
-streak tier và tích hợp kế hoạch notifications; ghi rõ các quyết định đã chốt,
-contract còn cần review và migration/test plan. Documentation only.”
+Prepared PR: Record Social/Together V2 requirements for crop/camera/purposes/interactions/venue GPS/two-photo completion, card/flame motion, notification integration, settled choices, remaining contract review, migration/tests. Documentation only.

@@ -1,40 +1,37 @@
-# Team workflow — 3 người, 3 AI
+# Team workflow - three people, three AI assistants
 
-Mỗi người sở hữu một mảng từ UI → API → Python nghiệp vụ → test → demo. A/B/C là vai trò đề xuất; leader điền tên thật và reviewer trong GitHub trước khi giao Issue. Leader có thể là A, B hoặc C, không phải thành viên thứ tư.
+Each teammate owns an area from UI -> API -> Python business logic -> tests -> demo. A/B/C are proposed roles; the leader assigns real names and reviewers in GitHub before assigning Issues. The leader is one of A/B/C, not a fourth member. All maintained documentation and app interface text use English.
 
-## Phân công
+## Assignments
 
-| Vai trò | Tính năng | Reviewer mặc định |
+| Role | Features | Default reviewer |
 | --- | --- | --- |
-| A — Food | Discover, Planner, catalog, thuật toán, dinh dưỡng/kế hoạch | B |
-| B — Accounts/Social | Auth, Profile/avatar, Social, Friend/Follow/Block | C |
-| C — Together | Invite/check-in, Memories, Streak/recovery, GPS | A |
+| A - Food | Discover, Planner, catalog, algorithms, nutrition/scheduling | B |
+| B - Accounts/Social | Auth, Profile/avatar, Social, Friend/Follow/Block | C |
+| C - Together | Invitations/check-in, Memories, Streak/recovery, GPS | A |
 
-Reviewer bị ảnh hưởng trực tiếp phải tham gia dù khác vòng trên. B có nhiều nền tảng chung; chia task nhỏ, dành thời gian hỗ trợ auth/relationships, điều chỉnh tải công việc ở buổi họp tuần. Không dùng số tab hay số dòng code để đánh giá đóng góp.
+Directly affected owners also review, regardless of this rotation. B owns substantial shared foundations: keep tasks small, reserve time for auth/relationship support, and rebalance workload weekly. Tab count and lines of code do not measure contribution.
 
-[FEATURE_OWNERSHIP.md](docs/FEATURE_OWNERSHIP.md) chỉ rõ file của từng owner và shared hotspots. Được đọc toàn repo; quyền sửa bị giới hạn bởi Issue và owner.
+[FEATURE_OWNERSHIP.md](docs/FEATURE_OWNERSHIP.md) maps existing owner files and shared hotspots. Reading the whole repository is allowed; editing is limited to the task and owner scope.
 
-## Thiết lập máy của mỗi thành viên
+## Setting up each teammate's machine
 
-**Tạm thời cho bản push TEAM-PUBLISH-001:** main còn ở bản khởi tạo. Dùng
-[GETTING_STARTED.md](docs/GETTING_STARTED.md) để clone team/development-baseline
-và dùng scope base origin/team/development-baseline cho tới khi nhóm review/merge
-baseline. Các ví dụ main dưới đây là quy trình chuẩn sau mốc tích hợp đó.
+**Temporary shared-baseline workflow:** `main` still contains the initial snapshot. Follow [GETTING_STARTED.md](docs/GETTING_STARTED.md) to clone `team/development-baseline` and use scope base `origin/team/development-baseline` until the team reviews/merges it. The `main` examples below describe the standard workflow after that integration.
 
-Mỗi người **clone toàn repo** vào máy riêng, chạy cả client lẫn backend. Clone theo repository URL do leader cung cấp; không tải từng tab rời và không chia sẻ .venv, node_modules, .env, DB hay media. Có thể dùng Download ZIP để đọc thử, nhưng phát triển và PR phải dùng Git clone. Các bước sau dành cho clone mới, working tree sạch.
+Each teammate **clones the whole repository** onto their own machine and runs both client and backend. Use the URL supplied by the leader. Do not download separate tabs or share `.venv`, `node_modules`, `.env`, databases, or media. Download ZIP is suitable for reading; development and PRs require Git clone. These commands assume a fresh clone and clean working tree:
 
-~~~powershell
+```powershell
 git clone <REPOSITORY_URL> NTHU-BITE
 Set-Location NTHU-BITE
 git switch main
 git pull --ff-only origin main
 python --version
 node --version
-~~~
+```
 
-Cài phiên bản theo .python-version / .nvmrc; kiểm tra yêu cầu engines trong apps/client/package.json. Không sửa lockfile để ép theo Node/Python đang có. Lệnh dưới đây dùng python đã trỏ tới phiên bản đúng; Windows có thể dùng launcher py với phiên bản tương ứng nếu cần.
+Install versions from `.python-version` / `.nvmrc` and check `apps/client/package.json` engines. Do not edit the lockfile to accommodate an incompatible local Node/Python version. The following assumes `python` resolves to the required version; Windows can use the matching `py` launcher version.
 
-~~~powershell
+```powershell
 python -m venv backend/.venv
 & ./backend/.venv/Scripts/python.exe -m pip install -r backend/requirements.txt
 Set-Location apps/client
@@ -42,89 +39,89 @@ npm.cmd ci
 Set-Location ../..
 Copy-Item backend/.env.example backend/.env
 Copy-Item apps/client/.env.example apps/client/.env
-~~~
+```
 
-Chỉ copy env khi chưa có file local; tự cấu hình URL theo máy. Đọc [RUNNING.md](docs/RUNNING.md), rồi chạy launcher:
+Only copy an example when the local environment file does not exist; configure URLs for your machine. Read [RUNNING.md](docs/RUNNING.md), then run:
 
-~~~powershell
+```powershell
 powershell.exe -NoProfile -ExecutionPolicy Bypass -File ./scripts/run-local.ps1 -CheckOnly
 powershell.exe -NoProfile -ExecutionPolicy Bypass -File ./scripts/run-local.ps1
-~~~
+```
 
-Launcher có thể migrate DB **trên máy đang chạy**; không trỏ vào DB của người khác. Import DEMO theo RUNNING.md khi cần, không gửi DB thật cho nhau. Trên điện thoại, API URL là IP LAN máy chạy backend, không phải localhost; thiết lập host/CORS và quyền thiết bị cần kiểm tra theo hướng dẫn, launcher mặc định chỉ bind loopback.
+The launcher may migrate the database **on the current machine**. Never point it at another teammate's database. Import DEMO data explicitly through RUNNING.md when needed; do not exchange real databases. On a phone, use the backend machine's LAN IP as API URL, not localhost. Check host/CORS/device permissions; the launcher defaults to loopback.
 
-Nếu checkout hiện tại có nhiều thay đổi chưa commit, **không áp dụng máy móc** switch/pull/reset/stash. Owner kiểm kê, tách và commit công việc của mình trước; không đè thay đổi của AI/người khác. Bản baseline được chọn phải qua review và test trước khi cả ba bắt đầu branch mới. Repo hiện chưa được tự merge thành baseline.
+If a checkout has mixed uncommitted work, do not blindly switch/pull/reset/stash. Owners first inventory, separate, and commit their work without overwriting anyone else's changes. The team reviews and tests the selected baseline before branching. The repository is not automatically merged into a baseline.
 
-## Một Issue → một branch → một PR
+## One Issue -> one branch -> one PR
 
-GitHub Project: Backlog → Ready → In Progress → In Review → Done. Không tạo ba branch dài hạn giữ riêng cả học kỳ. Mỗi task nên mất 1–3 ngày và có một kết quả kiểm chứng được; ví dụ FOOD-014-sort-price, không phải “làm toàn Planner”.
+GitHub Project: Backlog -> Ready -> In Progress -> In Review -> Done. Avoid three semester-long feature branches. Each task should take roughly 1-3 days with a verifiable outcome, such as FOOD-014-sort-price rather than "build the entire Planner."
 
-Issue theo [mẫu](templates/ISSUE_TEMPLATE.md), gồm owner, acceptance criteria, allowed paths, shared paths, dependencies, API/schema impact, test và reviewer. Đặt prefix FOOD-*, AUTH-*/SOCIAL-*, TOGETHER-*, SHARED-*.
+Use [the Issue template](templates/ISSUE_TEMPLATE.md): owner, acceptance criteria, allowed/shared paths, dependencies, API/schema impact, tests, reviewer. Prefix tasks FOOD-*, AUTH-*/SOCIAL-*, TOGETHER-*, or SHARED-*.
 
-Trên working tree sạch:
+With a clean working tree:
 
-~~~powershell
+```powershell
 git fetch origin
 git switch main
 git pull --ff-only origin main
 git switch -c feature/FOOD-014-sort-price
-~~~
+```
 
-1. Giao AI Issue và [AI_TASK_TEMPLATE.md](templates/AI_TASK_TEMPLATE.md).
-2. AI đọc rules/code, nêu plan; người phụ trách kiểm tra scope trước khi sửa lớn.
-3. Code trong file được giao; test và commit từng phần có nghĩa.
-4. Trước PR, cập nhật remote và tích hợp origin/main vào branch khi cần. Với branch đã push/chia sẻ, ưu tiên merge; không tự rebase rồi force push.
-5. Xem diff từng file; chỉ git add các đường dẫn thuộc task, không git add . trong workspace lẫn nhiều task.
-6. Tạo handoff riêng docs/handoffs/<TASK-ID>.md; mở PR với kết quả test thực tế, ảnh/video nếu UI đổi và các acceptance criteria còn thiếu.
-7. Thành viên khác review. Sau khi được duyệt và checks pass, **người** merge; chạy smoke trên main, rồi mới chuyển Issue sang Done.
+1. Give the AI the Issue and [AI_TASK_TEMPLATE.md](templates/AI_TASK_TEMPLATE.md).
+2. The AI reads rules/code and states a plan; the owner checks scope before substantial edits.
+3. Implement in allowed files, test, and make meaningful incremental commits.
+4. Before a PR, fetch remote changes and integrate `origin/main` when needed. Prefer merge for published/shared branches; do not independently rebase and force push.
+5. Review each file's diff. Stage only task paths, not `git add .` in a mixed workspace.
+6. Create `docs/handoffs/<TASK-ID>.md`. Open a PR with actual test results, UI screenshots/video, and unmet criteria.
+7. Another teammate reviews. After approval and passing checks, a **human** merges, runs the shared smoke flow on `main`, and then moves the Issue to Done.
 
-AI có thể chuẩn bị PR; chỉ push/mở PR khi người phụ trách giao rõ quyền đó. AI không tự merge, approve, force push, reset/clean hoặc giải quyết conflict bằng “accept ours/theirs” cho toàn file. Conflict hợp đồng do các owner cùng quyết định.
+AI may prepare a PR; push/open PR only with the owner's explicit authorization. AI must not merge, approve, force push, reset/clean, or resolve entire conflicting files with "accept ours/theirs." Affected owners decide contract conflicts.
 
-## Kiểm tra phạm vi trước PR
+## Scope checks before a PR
 
-Từ root repo, dùng Python đã cài. Ví dụ A:
+From the repository root, using the installed Python, for example A:
 
-~~~powershell
+```powershell
 python scripts/check_scope.py --owner food --base origin/main
-~~~
+```
 
-B dùng social, C dùng together. Lệnh tính cả commit trên branch, staged, unstaged và untracked không bị ignore. File đổi tên được kiểm tra cả đường dẫn cũ và mới. Nó không sửa Git hay file. File chưa phân loại được xem là shared.
+B uses `social`; C uses `together`. The command includes branch commits, staged/unstaged changes, and nonignored untracked files. Renames check both old and new paths. It does not modify Git or files. Unclassified files are shared.
 
-Shared file đã được duyệt phải được khai báo bằng đường dẫn chính xác:
+Declare approved shared files by exact path:
 
-~~~powershell
+```powershell
 python scripts/check_scope.py --owner food --base origin/main --approved-shared docs/API.md
-~~~
+```
 
-Lặp --approved-shared cho từng file, dẫn link approval trong PR. Tham số này **không chứng minh** đã có phê duyệt; reviewer kiểm tra. Không thể dùng nó để bỏ qua file của owner khác. Không chọn --base HEAD để che thay đổi đã commit. Trong workspace trộn nhiều task, gate có thể fail đúng vì phạm vi bị lẫn; không sửa policy hay xóa file người khác để làm xanh kết quả.
+Repeat `--approved-shared` for each file and link the approval in the PR. This argument **does not prove approval**; reviewers check it. It cannot exempt another owner's files. Do not use `--base HEAD` to hide committed changes. A mixed-task workspace may correctly fail the gate; do not alter policy or delete another person's files to make it pass.
 
-## Shared code và hợp đồng
+## Shared code and contracts
 
-| Mức | Ví dụ | Cách xử lý |
+| Impact | Example | Required handling |
 | --- | --- | --- |
-| Low | UI/logic trong feature, không đổi contract | Owner làm; một người khác review PR |
-| Medium | API tương thích mới, shared component hoặc schema additive | Ghi contract trước, báo owner bị ảnh hưởng; họ review trước merge |
-| High | Breaking API, auth/privacy, navigation/config, refactor nhiều feature | Leader **và** owner bị ảnh hưởng duyệt plan trước implementation |
+| Low | Feature-local UI/logic with unchanged contracts | Owner implements; another person reviews the PR |
+| Medium | Compatible new API, shared component, additive schema | Write the contract first, notify affected owners; they review before merge |
+| High | Breaking API, auth/privacy, navigation/config, cross-feature refactor | Leader **and** affected owners approve the plan before implementation |
 
-Nếu thiếu quyết định OPEN, ghi câu hỏi vào Issue; chỉ tiếp tục phần độc lập không phụ thuộc câu trả lời. Câu “làm đẹp/tối ưu feature” không cấp quyền thay auth, schema hay component chung. API mới phải cập nhật backend schemas, client types, API docs, OpenAPI và regression tests cùng PR; backend chịu trách nhiệm validation/authorization.
+If an OPEN decision blocks work, ask in the Issue and continue only independent work. "Polish/optimize my feature" does not authorize changes to auth, schema, or shared components. New APIs update backend schemas, client types, API docs, OpenAPI, and regression tests in the same PR. Backend owns validation/authorization.
 
-Migration: một lịch sử Alembic chung. Owner đề xuất bảng thuộc mình; integrator chốt revision/down_revision theo main mới nhất. Không sửa migration đã merge/áp dụng; kiểm tra empty DB và upgrade trên bản sao dữ liệu tổng hợp. Không tự migrate DB demo của người khác. Shared API client/types hiện tại sửa theo hunk nhỏ, tránh format cả file; owner feature khác không được sửa hộ nếu chưa giao task phối hợp.
+Migrations share one Alembic history. Owners propose their tables; the integrator coordinates revision/down_revision against the latest `main`. Never edit applied/merged migrations. Test empty databases and upgrades on synthetic copies. Do not migrate another teammate's demo database. Make small hunks in shared API/types files; avoid whole-file formatting and edits for other owners without a coordinated task.
 
-## Test và tích hợp
+## Testing and integration
 
-Trong feature: chạy tests liên quan, client typecheck/lint khi sửa TS, kiểm tra UI bằng tay khi đổi màn hình. PR ghi rõ Passed/Failed/Not run, không lấy số test từ handoff cũ làm bằng chứng mới.
+Within a feature, run relevant tests, TS typecheck/lint for TypeScript changes, and manual UI checks for screen changes. PRs distinguish Passed/Failed/Not run. Old handoff counts are not new evidence.
 
-Trước merge vào baseline/demo: chạy toàn bộ backend tests + Ruff, client tests + typecheck/lint + web export; migration checks khi schema đổi. Dùng lệnh trong RUNNING.md. Integration smoke: hai tài khoản đăng nhập → Discover → Planner → Social → kết bạn → Together xác nhận đôi → Memories → Streak; kiểm tra một tài khoản thứ ba không đọc được dữ liệu riêng.
+Before merging a baseline/demo, run all backend tests + Ruff, client tests + typecheck/lint + web export, and migration checks for schema changes. Use RUNNING.md. Integration smoke: two accounts sign in -> Discover -> Planner -> Social -> friendship -> mutual Together confirmation -> Memories -> Streak. Verify a third account cannot read private content.
 
-CI PR và branch protection được đề xuất bật trên GitHub khi leader có quyền; chưa được thiết lập bởi task này. Scope gate cũng chưa tự chạy trên CI. Trước đó, reviewer yêu cầu log kiểm tra và tự đối chiếu diff. CODEOWNERS chỉ thêm sau khi có GitHub username thật; nó không thay review và không chặn sửa trên máy.
+GitHub PR CI and branch protection are proposed when the leader has access; the teamwork setup task did not configure them. The scope gate is not yet automated in CI. Reviewers require logs and inspect diffs. Add CODEOWNERS after actual GitHub usernames are assigned; it complements review and does not restrict local edits.
 
-## Nhịp phối hợp
+## Coordination rhythm
 
-- Mỗi ngày: cập nhật Issue bằng kết quả, blocker, file shared dự định sửa.
-- Tối thiểu hai lần/tuần: slot tích hợp, merge PR nhỏ đã duyệt; không chờ cuối kỳ.
-- Mỗi tuần: 20–30 phút demo live, review backlog, cân tải A/B/C, chốt hợp đồng và ghi meeting note. Mỗi feature chỉ một task lớn đang làm/người.
-- Trước pitch/final: một integrator được chỉ định mỗi tuần; không tự chọn người theo loại AI. Cả ba chạy cùng commit/tag đã được người phụ trách tạo.
+- Daily: update the Issue with results, blockers, and planned shared-file edits.
+- At least twice weekly: integrate small approved PRs; do not postpone all integration to the end.
+- Weekly: a 20-30 minute live demo, backlog review, workload balancing, contracts, meeting note. Limit each person to one major active feature task.
+- Before pitches/final: explicitly assign a weekly integrator, independent of AI choice. All three run the same human-selected commit/tag.
 
-AI không tự gửi tin nhắn cho nhóm. Người phụ trách thông báo qua Issue/PR và đưa link quyết định vào prompt tiếp theo. Chat của từng AI không phải nguồn chính sách.
+AI does not independently message the team. Owners communicate through Issues/PRs and include decision links in later prompts. Individual AI chat histories are not policy sources.
 
-Deadline và tiêu chí 50% nằm trong [ROADMAP.md](docs/ROADMAP.md). Mục tiêu là các luồng đã tích hợp, kiểm thử và giải thích được, không phải số màn hình đã vẽ.
+See [ROADMAP.md](docs/ROADMAP.md) for deadlines and proposed 50% measurement. Progress means integrated, tested, explainable journeys, not a count of screens.
