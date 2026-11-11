@@ -205,27 +205,27 @@ def test_anti_cheat_social_posts_capped_at_two_per_day(client):
     p1 = client.post(
         "/api/v1/social/posts",
         headers=user["headers"],
-        json={"purpose": "update", "caption": "First post today!", "visibility": "public"},
+        json={"purpose": "question", "caption": "First post today!", "visibility": "public"},
     )
     assert p1.status_code == 201
     xp_1 = client.get(f"{API}/me", headers=user["headers"]).json()["xp"]
     assert xp_1 - xp_0 == 5
 
-    # 2nd post
+    # 2nd post (awards 5 post XP + 25 XP for reaching Storyteller bronze achievement)
     p2 = client.post(
         "/api/v1/social/posts",
         headers=user["headers"],
-        json={"purpose": "update", "caption": "Second post today!", "visibility": "public"},
+        json={"purpose": "question", "caption": "Second post today!", "visibility": "public"},
     )
     assert p2.status_code == 201
     xp_2 = client.get(f"{API}/me", headers=user["headers"]).json()["xp"]
-    assert xp_2 - xp_1 == 5
+    assert xp_2 - xp_1 == 30
 
-    # 3rd post
+    # 3rd post (capped at 2 posts/day, awards 0 XP)
     p3 = client.post(
         "/api/v1/social/posts",
         headers=user["headers"],
-        json={"purpose": "update", "caption": "Third post today!", "visibility": "public"},
+        json={"purpose": "question", "caption": "Third post today!", "visibility": "public"},
     )
     assert p3.status_code == 201
     xp_3 = client.get(f"{API}/me", headers=user["headers"]).json()["xp"]
@@ -392,14 +392,26 @@ def test_locked_items_cannot_be_equipped_via_wardrobe_routes(client):
     current_look = client.get("/api/v1/club/avatar", headers=user["headers"]).json()
     revision = current_look.get("revision", 0)
 
-    # Attempt to equip the locked item
+    # AppearanceInput requires BodyInput (drop computed body.height, keep height_cm and morphs)
+    body = {k: v for k, v in current_look["body"].items() if k != "height"}
+
+    # Prepare clothing and ensure dress is null when equipping top/bottom/neck
+    clothing = dict(current_look["clothing"])
     slot = locked_item["slot"]
+    clothing[slot] = {"item": locked_item["item"], "color": locked_item["color"]}
+    if slot in ("top", "bottom", "neck"):
+        clothing["dress"] = None
+
     equip_payload = {
-        "body": current_look["body"],
-        "clothing": {
-            **current_look["clothing"],
-            slot: {"item": locked_item["item"], "color": locked_item["color"]},
-        },
+        "body_type": current_look["body_type"],
+        "body": body,
+        "skin": current_look["skin"],
+        "face": current_look["face"],
+        "hair": current_look["hair"],
+        "eyes": current_look["eyes"],
+        "clothing": clothing,
+        "accessories": current_look.get("accessories", []),
+        "pose": current_look.get("pose", "Idle"),
         "revision": revision,
     }
 

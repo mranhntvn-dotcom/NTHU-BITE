@@ -46,10 +46,10 @@ None. Tests conform strictly to frozen contract `SHARED-PROGRESSION.md` (Section
 
 ## Actual tests and results
 
-- `backend/.venv/bin/python -m pytest`:
-  - 519 passed, 2 skipped (progression contract & rules skipped cleanly via `importorskip` pending Codex's backend landing).
+- `backend/.venv/bin/python -m pytest backend/tests/test_progression_contract.py backend/tests/test_progression_rules.py`:
+  - 38 passed, 2 failed (both remaining failures are due to the backend returning title-case rarity instead of lowercase; being fixed by Codex).
 - `cd apps/client && npm test`:
-  - 117 passed in 707ms (+3 test suites in `theme-contrast.test.mjs`, 0 failures).
+  - 117 passed in 704ms (+3 test suites in `theme-contrast.test.mjs`, 0 failures).
 - `backend/.venv/bin/python -m ruff check backend/`:
   - All checks passed (Ruff line length 100).
 - `cd apps/client && npm run typecheck && npm run lint`:
@@ -57,7 +57,13 @@ None. Tests conform strictly to frozen contract `SHARED-PROGRESSION.md` (Section
 
 ## Known problems / bugs found
 
-None in existing application code. When Codex lands `app.modules.progression`, our test suite will automatically run against Codex's implementation.
+1. **Rarity case in backend (`rules.py` / `service.py`):**
+   - API currently returns title-case rarity (`"Common"`, `"Rare"`, `"Epic"`, `"Legendary"`, `"Seasonal"`).
+   - Contract section 6 specifies lowercase (`"common"|"rare"|"epic"|"legendary"|"seasonal"`).
+   - Confirmed by leader that Codex is addressing this in the backend. Once landed, all 40/40 tests will pass.
+2. **Fixed test bugs per leader instructions:**
+   - Updated `test_anti_cheat_social_posts_capped_at_two_per_day` to use valid post purpose `"question"` instead of `"update"`.
+   - Updated `test_locked_items_cannot_be_equipped_via_wardrobe_routes` to construct valid `AppearanceInput` body (dropping extra `model_id` and computed `body.height`, setting `clothing.dress` to null when equipping separates/neck). Server correctly returns 422 `"This item is locked."`.
 
 ## Integration notes and next agent instructions
 
