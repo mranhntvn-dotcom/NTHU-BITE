@@ -9,7 +9,7 @@ type TileProps = PropsWithChildren<{ tone?: string; flex?: number; testID?: stri
 
 export function BentoTile({ tone = palette.surface, flex = 1, testID, children }: TileProps) {
   return <View testID={testID} style={{ ...brutal.slab(4, tone), borderRadius: brutal.radius.card,
-    paddingVertical: 14, paddingHorizontal: 12, flex, minWidth: 0, minHeight: 48, gap: 4 }}>{children}</View>;
+    paddingVertical: 14, paddingHorizontal: 12, flex, minWidth: 0, minHeight: brutal.touchTarget, gap: 4 }}>{children}</View>;
 }
 
 export function BentoRow({ children, gap = 12 }: PropsWithChildren<{ gap?: number }>) {
