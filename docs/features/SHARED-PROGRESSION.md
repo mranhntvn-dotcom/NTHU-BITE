@@ -181,6 +181,8 @@ and granted only on the server.
 - `GET /users/{id}/public`: returns `{level?, frame?, collection?, stamps?, badges?, streaks?}`. A field is
   present only when that flag is on; there is **404** for blocked or unknown users, like person profiles.
 - An `Unlock` is `{key, label, rarity, source_text}`.
+- `rarity` and `frame` values are **lower case** everywhere in this API: `common`, `rare`, `epic`,
+  `legendary`, `seasonal` (clarified 2026-11-12 after the contract test run).
 - Leveling up, an unlock or a completed quest creates a notification through the existing notifications module.
 - Rate limits: claim and buy, 30 a minute per user. Quest claims are idempotent under retries
   (the second claim returns 409 and grants nothing).
