@@ -91,6 +91,7 @@ export default function ProfileScreen() {
   }
   const tabs: { id: Section; label: string }[] = [{ id: 'posts', label: 'Posts' }, { id: 'tables', label: 'Tables' }, { id: 'locker', label: 'Locker' }, { id: 'private', label: 'Only you' }];
   const shown: Section = preview && section === 'private' ? 'posts' : section;
+  const socialBento = <SocialTotalsBento totals={totals.data} onOpen={key => { setConnectionsGroup(key); setConnections(true); }} />;
 
   return <View style={layout.screen}>
     <ScrollView contentContainerStyle={{ paddingBottom: Math.max(inset.bottom, 32) }} keyboardShouldPersistTaps="handled" contentInsetAdjustmentBehavior="never" scrollEventThrottle={100}
@@ -110,7 +111,7 @@ export default function ProfileScreen() {
                 <Text accessibilityRole="header" numberOfLines={2} style={{ fontFamily: typography.displayBold, color: colors.text, fontSize: compact ? 25 : 34, lineHeight: compact ? 29 : 39 }}>{state.user?.display_name}</Text>
                 <Text numberOfLines={1} style={layout.small}>@{state.user?.username}</Text>
               </View>
-              {!preview && <SocialTotalsBento totals={totals.data} onOpen={key => { setConnectionsGroup(key); setConnections(true); }} />}
+              {!preview && !compact && socialBento}
               {!!state.user?.bio && <Text testID="profile-bio" numberOfLines={compact ? 3 : 4} style={layout.subtitle}>{state.user.bio}</Text>}
             </View>
             <View testID="profile-character-panel" style={{ flex: 1, minWidth: 0, alignItems: 'stretch', alignSelf: 'flex-end' }}>
@@ -119,6 +120,7 @@ export default function ProfileScreen() {
               {appearance && <CharacterStage appearance={appearance} height={characterHeight} />}
             </View>
           </View>
+          {!preview && compact && <View style={{ paddingTop: 16, paddingBottom: 8 }}>{socialBento}</View>}
           <ClubTabs<Section> items={preview ? tabs.filter(t => t.id !== 'private') : tabs} value={shown} onChange={setSection} />
           {preview && <Text style={[layout.small, { paddingBottom: 8 }]}>Profile preview · Private sections are hidden. Visitors follow your account permissions.</Text>}
           {notice !== '' && !preview && <Text accessibilityLiveRegion="polite" style={[layout.small, { paddingBottom: 8, color: colors.primary }]}>{notice}</Text>}
