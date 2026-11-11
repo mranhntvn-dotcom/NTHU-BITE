@@ -6,20 +6,22 @@
 **Date:** 2026-11-12  
 **Status:** Ready for Review  
 
-**Owner scope / base commit:** `agent/vision-tests` at `5b83daaa`  
+**Owner scope / base commit:** `agent/vision-tests` after merge `dffbd35`  
 **Shared changes and approval links:** Test files only (`backend/tests/`, `apps/client/tests/`).  
 
 ## Summary (human-readable)
 
-Delivered full test coverage for the three-agent sprint:
+Delivered full test coverage and MVP gate journey for the sprint:
 1. Measured baseline `make test` execution and stored raw output in `.cache/baseline.txt`.
-2. Implemented `backend/tests/test_vision_contract.py` verifying all 14 requirements of BITE Vision Sprint contract v1 (`POST /api/v1/vision/recognize`). Suite uses `pytest.importorskip("app.modules.vision.service")` to keep the test suite green until Codex's backend implementation merges.
-3. Implemented `apps/client/tests/brutal-tokens.test.mjs` verifying Brutal UI phase 1 design tokens, WCAG AA contrast (>= 4.5:1), secondary text contrast (>= 7:1), touch target dimensions (>= 48px), and 16-category dish classification.
-4. Identified three design-token / touch-target bugs in the phase 1 client implementation and documented reproduction steps below (application code left untouched).
+2. Implemented `backend/tests/test_vision_contract.py` verifying all 14 rules of Sprint contract v1 (`POST /api/v1/vision/recognize`). Following leader's merge of `agent/vision-backend` (`dffbd35`), 26/27 contract tests pass (44/45 including `test_vision.py`). The single remaining failure (`test_status_unsure_when_top_confidence_below_threshold`) tests raw model probability < threshold, which is currently being updated in Codex's slice per clarified contract.
+3. Implemented `apps/client/tests/brutal-tokens.test.mjs` verifying Brutal UI tokens (WCAG AA text contrast >= 4.5:1, inkSoft >= 7:1, motion, slab/shadows, touch targets, 16-category dish classification). Client test suite: 114 passed.
+4. Identified three token/touch-target bugs in phase 1 (confirmed fixed on `agent/brutal-phase3`).
+5. Implemented `backend/tests/test_mvp_gate_journey.py` executing the complete '18-24 November' MVP gate journey across accounts, Discover, Planner, Social, mutual follows, Together table, shared meal log, Memories, and Streak, including strict rejection of a third outsider account.
 
 ## Changed files
 
 - `backend/tests/test_vision_contract.py` — Black-box contract tests for `POST /api/v1/vision/recognize`
+- `backend/tests/test_mvp_gate_journey.py` — Multi-agent end-to-end MVP gate journey test
 - `apps/client/tests/brutal-tokens.test.mjs` — Token contrast, geometry, touch targets, and dish category tests
 - `docs/handoffs/SHARED-SPRINT-TESTS.md` — Sprint test handoff documentation
 - `docs/handoffs/INDEX.md` — Index entry for this task
@@ -28,48 +30,34 @@ Delivered full test coverage for the three-agent sprint:
 
 ## API / schema / shared-contract impact
 
-None. Tests verify existing `docs/features/SHARED-BITE-VISION.md` and `docs/features/SHARED-BRUTAL-UI.md` contracts without editing application code or schema.
+None. Tests verify existing `docs/features/SHARED-BITE-VISION.md`, `SHARED-BRUTAL-UI.md`, and `ROADMAP.md` MVP gate flows without modifying application code or schemas.
 
 ## Actual tests and results
 
-- `make test` (Baseline):
-  - Backend Pytest: 472 passed, 1 warning (104.58s)
-  - Scripts Pytest: 54 passed, 3 skipped (5.78s)
-  - Backend Ruff: passed
-  - Client Node tests: 103 passed (node:test)
-  - Client Typecheck: passed (`tsc --noEmit`)
-  - Client ESLint: passed (0 errors, 25 warnings)
-- `make test` (After additions):
-  - Backend Pytest: 472 passed, 1 skipped (`test_vision_contract.py`), 1 warning (107.99s)
-  - Scripts Pytest: 54 passed, 3 skipped (5.74s)
-  - Backend Ruff: passed
-  - Client Node tests: 114 passed (+11 new tests in `brutal-tokens.test.mjs`, 0 failed)
-  - Client Typecheck: passed (`tsc --noEmit`)
-  - Client ESLint: passed (0 errors, 25 warnings)
-- `node --test apps/client/tests/brutal-tokens.test.mjs`: 11 passed (82.6ms)
+- `backend/.venv/bin/python -m pytest backend/tests/test_mvp_gate_journey.py -v`:
+  - 1 passed in 0.89s (complete Alice + Bob + Charlie gate flow).
+- `backend/.venv/bin/python -m pytest backend/tests/test_vision_contract.py backend/tests/test_vision.py -v`:
+  - 44 passed, 1 failed (expected: raw probability threshold boundary under review by Codex).
+- `cd apps/client && npm test`:
+  - 114 passed (node:test, +11 tests in `brutal-tokens.test.mjs`).
+- `backend/.venv/bin/python -m ruff check backend/`:
+  - All checks passed (Ruff line length 100 enforced).
+- `cd apps/client && npm run typecheck && npm run lint`:
+  - Typecheck passed (0 errors), ESLint passed (0 errors, 25 warnings).
 
 ## Known problems / bugs found
 
-1. **`apps/client/src/components/tokens.ts` (Missing touch target constant):**
-   - Repro: Inspect exported properties of `tokens.ts`.
-   - Expected: `SHARED-BRUTAL-UI.md` section 1 specifies "Touch targets: at least 48 px". A token constant (e.g. `brutal.touchTarget = 48` or `touchTarget = 48`) should be exported.
-   - Actual: No touch target constant exists in `tokens.ts`. Components hardcode values or fall below 48px.
-2. **`apps/client/src/components/ProfileLink.tsx:14` (Sub-48px touch target):**
-   - Repro: View line 14: `style={({ pressed }) => [{ minHeight: 44, ...`.
-   - Expected: Touch targets must be >= 48px.
-   - Actual: Uses `minHeight: 44`.
-3. **`apps/client/src/components/ui.tsx:140` (Sub-48px chip target):**
-   - Repro: View line 140 (`BiteChip`): `style={{ minHeight: 40, ...`.
-   - Expected: Interactive elements should meet >= 48px touch targets or supply adequate hit slop.
-   - Actual: Uses `minHeight: 40`.
+1. **`test_status_unsure_when_top_confidence_below_threshold`:**
+   - Contract clarification: `status` evaluates against the model's raw probability before candidate score renormalization. Codex is updating the service check; test kept as specified.
+2. **Brutal UI phase 1 touch targets (Bugs #1-#3):**
+   - Reported missing touch target constant in `tokens.ts` and sub-48px heights in `ProfileLink` (44px) and `BiteChip` (40px). Leader confirmed fixes applied on `agent/brutal-phase3`.
 
 ## Integration notes and next agent instructions
 
-- When the leader merges Codex's `codex/vision-backend` branch into `agent/vision-tests`, `pytest.importorskip("app.modules.vision.service")` in `backend/tests/test_vision_contract.py` will resolve automatically.
-- Run `cd backend && .venv/bin/python -m pytest tests/test_vision_contract.py -v` to verify Codex's implementation against the 14 contract test cases.
-- Front-end owner (Claude Code) should add `brutal.touchTarget = 48` to `tokens.ts` and adjust `ProfileLink` / `BiteChip` to satisfy the touch target specification.
+- `test_mvp_gate_journey.py` exercises the cross-module integration required for the 18-24 Nov MVP pitch.
+- Once Codex updates raw threshold evaluation in `app/modules/vision/service.py`, all 27/27 contract tests in `test_vision_contract.py` will be green.
 
 ## Security/privacy notes
 
-- `backend/tests/test_vision_contract.py` explicitly tests memory-only processing: snapshots of `settings.media_directory` and OS temporary directories verify zero photo writes to disk.
-- Synthetic 100x100 RGB image buffers and disposable SQLite databases are used; no external network requests or real student images.
+- Vision contract tests enforce zero photo disk writes (processed strictly in memory).
+- Journey tests verify that non-friends and outsiders cannot access private/friends posts, private table joins, uninvited session acceptance, meal photos, or participant memories.
