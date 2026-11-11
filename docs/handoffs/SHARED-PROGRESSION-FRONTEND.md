@@ -60,15 +60,21 @@ leader's approval in `DECISIONS.md` (2026-11-12).
 - `npx tsc --noEmit` passed. `npm test` passed: 123 tests, 0 failed. ESLint on the touched files: 0 errors; the warnings were there before.
 - Manual web check (Chromium; 390×844 and 1280×860; disposable DB): Discover and Profile in Night Market,
   Planner in Day and Night. No page errors. Screenshots are in the scratchpad preview folder.
-- **Not yet run against the real progression backend.** The Club Pass, Studio locks, privacy and public cards are
-  written to contract v1. Integration with `agent/progression-backend` is the next step.
+- **Integrated with the real progression backend** (merged into `sprint/2026-11-12`). On web against a disposable DB:
+  - Discover quest strip (LV 4, 1 ready).
+  - Club Pass: claiming "Try something new" printed the reward receipt, and XP went 10 → 40 and coins 180 → 190, matching the server.
+  - Passport stamps, 9 milestones, bronze badges and the friends leaderboard all showed.
+  - In the Studio (Night Market theme), trying on the Legendary golden hoodie showed lock badges on 5 rare swatches,
+    the LEGENDARY rule banner (0/30), and a disabled Save. The server separately returns 422 `This item is locked. …`.
+  - No page errors. Screenshots: `.cache/progression-ui/`.
+- `make test` on the merged sprint branch passed: backend 587, scripts 54 (3 skipped), client 126, ESLint 0 errors.
 - Not run: native iOS/Android, Playwright e2e.
 
 ## Known problems and follow-up
 
 - The Table lobby nameplate and the Feed author chip (spec section 4) are not done yet. They touch Together- and
   Social-owned files and need a batched public-progress read to avoid one request per member.
-- Rarity strings come capitalized from the catalog (`"Epic"`), and the client normalizes them. The contract should state lower case.
+- Rarity is lower case in the progression API (contract clarified). The wardrobe catalog's swatch `rarity` stays capitalized, and the client normalizes both.
 - An Auto theme change while the app stays open waits until the app is next foregrounded (by design).
 - The Planner screen is a Food-owner file, so the Food owner should review it.
 
