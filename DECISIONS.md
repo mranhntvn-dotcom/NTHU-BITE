@@ -1,5 +1,20 @@
 # Decision Register
 
+## Progression system, Night Market theme and Planner redesign — 2026-11-12
+
+Direct leader decision in a Claude Code conversation (no GitHub Issue). Approves
+[SHARED-PROGRESSION](docs/features/SHARED-PROGRESSION.md) as the full system:
+- XP, Bite Coins, Food Stamps, quests, achievements, rarity and seasons. This includes a new shared module
+  `progression`, one migration, and server-side locking of wardrobe items. The existing `cp` becomes an alias of XP.
+- **The 11-18 feature freeze is moved** by the leader to fit the full system. Integration
+  must stay runnable for the 11-24 pitch.
+- **Verified actions only** count toward Epic and Legendary unlocks. Self-reported logs keep the
+  3-a-day cap.
+- **Visibility is chosen by each user**, with per-field toggles. Calories, spending and meal history
+  are never public.
+- The **Night Market** theme switches automatically from 18:00 to 05:00 Taipei time, with a Day / Night / Auto setting.
+- The Planner screen (Food owner) is redesigned on the front end only, with the same APIs; the Food owner reviews it.
+
 ## BITE Vision approvals A1–A3 and three-agent sprint — 2026-11-12
 
 Direct leader decision in a Claude Code conversation (no GitHub Issue). Approves
