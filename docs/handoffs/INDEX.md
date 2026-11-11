@@ -18,6 +18,7 @@ add its line here. Older entries are evidence from their date, not current statu
 - [LOCAL-DEMO-MATCHING](LOCAL-DEMO-MATCHING.md): demo matching data and 5 MB media limit
 - [SHARED-EXPO-SDK58](SHARED-EXPO-SDK58.md): Expo SDK upgrade
 - [SHARED-BRUTAL-UI](SHARED-BRUTAL-UI.md): Brutal design system v2, dish illustrations, launch intro (branch `feature/brutal-ui`)
+  Phase 3 (shared screens): [Discover hero, Profile bento](SHARED-BRUTAL-UI-PHASE3.md)
 - [SHARED-REPO-CLEANUP-2026-11-11](SHARED-REPO-CLEANUP-2026-11-11.md): repository cleanup and agent guide
 
 ## Superseded avatar work (v1/v2, wardrobe v3)

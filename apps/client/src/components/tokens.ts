@@ -29,6 +29,8 @@ export const typography = {
 /** Outline widths, radii and hard (no-blur) shadows. `boxShadow` works on iOS, Android and web. */
 export const brutal = {
   outline: 2.5, thinOutline: 2,
+  /** Minimum touch target (px) for any pressable control. */
+  touchTarget: 48,
   radius: { card: 16, button: 14, chip: 999, dock: 20, tile: 12 },
   shadow: (offset = 4, color: string = palette.ink): ViewStyle => ({
     boxShadow: `${offset}px ${offset}px 0px 0px ${color}`,

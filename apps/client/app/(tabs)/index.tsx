@@ -4,13 +4,13 @@ import { Text, View, useWindowDimensions } from 'react-native';
 import type { Diet, DishFilters, PreferenceTag, SortOption } from '../../src/api/types.ts';
 import { useAuth } from '../../src/auth/AuthProvider';
 import { DiscoverTables } from '../../src/components/DiscoverTables';
-import { colors, typography } from '../../src/components/tokens';
+import { brutal, colors, typography } from '../../src/components/tokens';
 import { MotionView } from '../../src/motion/MotionView';
 import { DishCard } from '../../src/components/DishCard';
 import { ClubHero } from '../../src/components/ClubHero';
 import { BibiSearch } from '../../src/components/BibiSearch';
 import {
-  BiteButton, BiteEmptyState, BiteError, BiteInput, BiteLoadingState, IconButton, PageHeader, Screen, layout,
+  BiteButton, BiteChip, BiteEmptyState, BiteError, BiteInput, BiteLoadingState, IconButton, PageHeader, Screen, layout,
 } from '../../src/components/ui';
 import { useResource } from '../../src/hooks/useResource';
 import { wholeTwd } from '../../src/validation.ts';
@@ -123,14 +123,14 @@ export default function DiscoverScreen() {
               onPress={() => setShowFilters(value => !value)} />
           </View>
           <View style={layout.row}>
-            <BiteButton title="All" selected={tag === undefined}
+            <BiteChip label="All" selected={tag === undefined}
               onPress={() => applyFilters({ tag: undefined })} />
-            {categories.map(cat => <BiteButton key={cat.value} title={cat.label} selected={tag === cat.value}
+            {categories.map(cat => <BiteChip key={cat.value} label={cat.label} selected={tag === cat.value}
               onPress={() => toggleTag(cat.value)} />)}
           </View>
         </MotionView>
         {showFilters && <MotionView variant="reveal" style={{ gap: 16, padding: 18,
-          backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.border, borderRadius: 22 }}>
+          ...brutal.slab(4), borderRadius: brutal.radius.card }}>
           <BiteInput label="Search dishes or canteens" value={search} onChangeText={setSearch}
             placeholder="Rice, noodles, something comforting…" maxLength={100}
             onSubmitEditing={() => applyFilters()} returnKeyType="search" />

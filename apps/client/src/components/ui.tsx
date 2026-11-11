@@ -137,6 +137,7 @@ export function BiteChip({ label, selected = false, onPress, tone = colors.surfa
   return <Animated.View style={animated}>
     <Pressable accessibilityRole="button" accessibilityLabel={label} accessibilityState={{ selected }}
       {...(Platform.OS === 'web' ? { 'aria-pressed': selected } : {})} onPress={onPress}
+      hitSlop={{ top: 4, bottom: 4 }}
       style={{ minHeight: 40, paddingHorizontal: 16, justifyContent: 'center', borderRadius: brutal.radius.chip,
         borderWidth: brutal.thinOutline, borderColor: colors.ink,
         backgroundColor: selected ? colors.ink : tone }}>
