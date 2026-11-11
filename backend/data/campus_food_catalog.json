@@ -1,0 +1,2298 @@
+{
+  "canteens": [
+    {
+      "id": 1,
+      "name": "Xiao Chi Bu",
+      "area": "NTHU Main Campus",
+      "description": "Campus food court featuring stalls: Haofu Curry, Ichi-Ban, Han Cheng Cuisine, Su Beef Noodles, Bao So Hard, and Bistro",
+      "source": "NTHU Campus Food Survey (campus_food_import_template)",
+      "is_demo": false
+    }
+  ],
+  "dishes": [
+    {
+      "id": 1,
+      "canteen_id": 1,
+      "name": "[Haofu Curry] Original Curry",
+      "description": "Vendor: Haofu Aged Black Curry – Taiwanese-Style Rice Bowl | Cuisine: Japanese | Category: rice",
+      "price_twd": 75,
+      "diet": "omnivore",
+      "tags": [
+        "rice"
+      ],
+      "available": true,
+      "source": "NTHU Campus Food Survey (campus_food_import_template)",
+      "is_demo": false
+    },
+    {
+      "id": 2,
+      "canteen_id": 1,
+      "name": "[Haofu Curry] Beef Curry",
+      "description": "Vendor: Haofu Aged Black Curry – Taiwanese-Style Rice Bowl | Cuisine: Japanese | Category: rice",
+      "price_twd": 95,
+      "diet": "omnivore",
+      "tags": [
+        "rice"
+      ],
+      "available": true,
+      "source": "NTHU Campus Food Survey (campus_food_import_template)",
+      "is_demo": false
+    },
+    {
+      "id": 3,
+      "canteen_id": 1,
+      "name": "[Haofu Curry] Pork Curry",
+      "description": "Vendor: Haofu Aged Black Curry – Taiwanese-Style Rice Bowl | Cuisine: Japanese | Category: rice",
+      "price_twd": 85,
+      "diet": "omnivore",
+      "tags": [
+        "rice"
+      ],
+      "available": true,
+      "source": "NTHU Campus Food Survey (campus_food_import_template)",
+      "is_demo": false
+    },
+    {
+      "id": 4,
+      "canteen_id": 1,
+      "name": "[Haofu Curry] Fish Fillet Curry",
+      "description": "Vendor: Haofu Aged Black Curry – Taiwanese-Style Rice Bowl | Cuisine: Japanese | Category: rice",
+      "price_twd": 85,
+      "diet": "omnivore",
+      "tags": [
+        "rice"
+      ],
+      "available": true,
+      "source": "NTHU Campus Food Survey (campus_food_import_template)",
+      "is_demo": false
+    },
+    {
+      "id": 5,
+      "canteen_id": 1,
+      "name": "[Haofu Curry] Taiwanese Fried Chicken Curry",
+      "description": "Vendor: Haofu Aged Black Curry – Taiwanese-Style Rice Bowl | Cuisine: Japanese | Category: rice",
+      "price_twd": 90,
+      "diet": "omnivore",
+      "tags": [
+        "rice"
+      ],
+      "available": true,
+      "source": "NTHU Campus Food Survey (campus_food_import_template)",
+      "is_demo": false
+    },
+    {
+      "id": 6,
+      "canteen_id": 1,
+      "name": "[Haofu Curry] Boneless Chicken Thigh Curry",
+      "description": "Vendor: Haofu Aged Black Curry – Taiwanese-Style Rice Bowl | Cuisine: Japanese | Category: rice",
+      "price_twd": 90,
+      "diet": "omnivore",
+      "tags": [
+        "rice"
+      ],
+      "available": true,
+      "source": "NTHU Campus Food Survey (campus_food_import_template)",
+      "is_demo": false
+    },
+    {
+      "id": 7,
+      "canteen_id": 1,
+      "name": "[Haofu Curry] Boneless Chicken Cutlet Curry",
+      "description": "Vendor: Haofu Aged Black Curry – Taiwanese-Style Rice Bowl | Cuisine: Japanese | Category: rice",
+      "price_twd": 90,
+      "diet": "omnivore",
+      "tags": [
+        "rice"
+      ],
+      "available": true,
+      "source": "NTHU Campus Food Survey (campus_food_import_template)",
+      "is_demo": false
+    },
+    {
+      "id": 8,
+      "canteen_id": 1,
+      "name": "[Haofu Curry] Japanese Golden Pork Cutlet Curry",
+      "description": "Vendor: Haofu Aged Black Curry – Taiwanese-Style Rice Bowl | Cuisine: Japanese | Category: rice",
+      "price_twd": 90,
+      "diet": "omnivore",
+      "tags": [
+        "rice"
+      ],
+      "available": true,
+      "source": "NTHU Campus Food Survey (campus_food_import_template)",
+      "is_demo": false
+    },
+    {
+      "id": 9,
+      "canteen_id": 1,
+      "name": "[Haofu Curry] Surf & Turf Curry (Fish + Chicken)",
+      "description": "Vendor: Haofu Aged Black Curry – Taiwanese-Style Rice Bowl | Cuisine: Japanese | Category: rice",
+      "price_twd": 120,
+      "diet": "omnivore",
+      "tags": [
+        "rice"
+      ],
+      "available": true,
+      "source": "NTHU Campus Food Survey (campus_food_import_template)",
+      "is_demo": false
+    },
+    {
+      "id": 10,
+      "canteen_id": 1,
+      "name": "[Haofu Curry] Satay Beef Rice Bowl",
+      "description": "Vendor: Haofu Aged Black Curry – Taiwanese-Style Rice Bowl | Cuisine: Taiwanese | Category: rice",
+      "price_twd": 90,
+      "diet": "omnivore",
+      "tags": [
+        "rice"
+      ],
+      "available": true,
+      "source": "NTHU Campus Food Survey (campus_food_import_template)",
+      "is_demo": false
+    },
+    {
+      "id": 11,
+      "canteen_id": 1,
+      "name": "[Haofu Curry] Braised Pork Rice Bowl",
+      "description": "Vendor: Haofu Aged Black Curry – Taiwanese-Style Rice Bowl | Cuisine: Taiwanese | Category: rice",
+      "price_twd": 90,
+      "diet": "omnivore",
+      "tags": [
+        "rice"
+      ],
+      "available": true,
+      "source": "NTHU Campus Food Survey (campus_food_import_template)",
+      "is_demo": false
+    },
+    {
+      "id": 12,
+      "canteen_id": 1,
+      "name": "[Haofu Curry] Kung Pao Chicken Rice Bowl",
+      "description": "Vendor: Haofu Aged Black Curry – Taiwanese-Style Rice Bowl | Cuisine: Taiwanese | Category: rice",
+      "price_twd": 90,
+      "diet": "omnivore",
+      "tags": [
+        "rice"
+      ],
+      "available": true,
+      "source": "NTHU Campus Food Survey (campus_food_import_template)",
+      "is_demo": false
+    },
+    {
+      "id": 13,
+      "canteen_id": 1,
+      "name": "[Haofu Curry] Three-Cup Chicken Rice Bowl",
+      "description": "Vendor: Haofu Aged Black Curry – Taiwanese-Style Rice Bowl | Cuisine: Taiwanese | Category: rice",
+      "price_twd": 90,
+      "diet": "omnivore",
+      "tags": [
+        "rice"
+      ],
+      "available": true,
+      "source": "NTHU Campus Food Survey (campus_food_import_template)",
+      "is_demo": false
+    },
+    {
+      "id": 14,
+      "canteen_id": 1,
+      "name": "[Haofu Curry] Seared Beef Belly Rice Bowl",
+      "description": "Vendor: Haofu Aged Black Curry – Taiwanese-Style Rice Bowl | Cuisine: Taiwanese | Category: rice",
+      "price_twd": 95,
+      "diet": "omnivore",
+      "tags": [
+        "rice"
+      ],
+      "available": true,
+      "source": "NTHU Campus Food Survey (campus_food_import_template)",
+      "is_demo": false
+    },
+    {
+      "id": 15,
+      "canteen_id": 1,
+      "name": "[Ichi-Ban] Honey Glazed BBQ Pork Rice",
+      "description": "Vendor: Ichi-Ban Fast Food | Cuisine: Cantonese | Category: rice",
+      "price_twd": 85,
+      "diet": "omnivore",
+      "tags": [
+        "rice"
+      ],
+      "available": true,
+      "source": "NTHU Campus Food Survey (campus_food_import_template)",
+      "is_demo": false
+    },
+    {
+      "id": 16,
+      "canteen_id": 1,
+      "name": "[Ichi-Ban] Rosemary Oil Chicken Leg Rice",
+      "description": "Vendor: Ichi-Ban Fast Food | Cuisine: Cantonese | Category: rice",
+      "price_twd": 95,
+      "diet": "omnivore",
+      "tags": [
+        "rice"
+      ],
+      "available": true,
+      "source": "NTHU Campus Food Survey (campus_food_import_template)",
+      "is_demo": false
+    },
+    {
+      "id": 17,
+      "canteen_id": 1,
+      "name": "[Ichi-Ban] Honey Glazed Sausage Rice",
+      "description": "Vendor: Ichi-Ban Fast Food | Cuisine: Taiwanese | Category: rice",
+      "price_twd": 75,
+      "diet": "omnivore",
+      "tags": [
+        "rice"
+      ],
+      "available": true,
+      "source": "NTHU Campus Food Survey (campus_food_import_template)",
+      "is_demo": false
+    },
+    {
+      "id": 18,
+      "canteen_id": 1,
+      "name": "[Ichi-Ban] BBQ Pork Sausage Rice",
+      "description": "Vendor: Ichi-Ban Fast Food | Cuisine: Cantonese | Category: rice",
+      "price_twd": 85,
+      "diet": "omnivore",
+      "tags": [
+        "rice"
+      ],
+      "available": true,
+      "source": "NTHU Campus Food Survey (campus_food_import_template)",
+      "is_demo": false
+    },
+    {
+      "id": 19,
+      "canteen_id": 1,
+      "name": "[Ichi-Ban] Oil Chicken BBQ Pork Rice",
+      "description": "Vendor: Ichi-Ban Fast Food | Cuisine: Cantonese | Category: rice",
+      "price_twd": 90,
+      "diet": "omnivore",
+      "tags": [
+        "rice"
+      ],
+      "available": true,
+      "source": "NTHU Campus Food Survey (campus_food_import_template)",
+      "is_demo": false
+    },
+    {
+      "id": 20,
+      "canteen_id": 1,
+      "name": "[Ichi-Ban] Oil Chicken Sausage Rice",
+      "description": "Vendor: Ichi-Ban Fast Food | Cuisine: Cantonese | Category: rice",
+      "price_twd": 85,
+      "diet": "omnivore",
+      "tags": [
+        "rice"
+      ],
+      "available": true,
+      "source": "NTHU Campus Food Survey (campus_food_import_template)",
+      "is_demo": false
+    },
+    {
+      "id": 21,
+      "canteen_id": 1,
+      "name": "[Ichi-Ban] Crispy Chicken Rice Bowl",
+      "description": "Vendor: Ichi-Ban Fast Food | Cuisine: Taiwanese | Category: rice",
+      "price_twd": 85,
+      "diet": "omnivore",
+      "tags": [
+        "rice"
+      ],
+      "available": true,
+      "source": "NTHU Campus Food Survey (campus_food_import_template)",
+      "is_demo": false
+    },
+    {
+      "id": 22,
+      "canteen_id": 1,
+      "name": "[Ichi-Ban] Fried Pork Rib Rice",
+      "description": "Vendor: Ichi-Ban Fast Food | Cuisine: Taiwanese | Category: rice",
+      "price_twd": 80,
+      "diet": "omnivore",
+      "tags": [
+        "rice"
+      ],
+      "available": true,
+      "source": "NTHU Campus Food Survey (campus_food_import_template)",
+      "is_demo": false
+    },
+    {
+      "id": 23,
+      "canteen_id": 1,
+      "name": "[Ichi-Ban] Grilled Pork Chop Rice",
+      "description": "Vendor: Ichi-Ban Fast Food | Cuisine: Taiwanese | Category: rice",
+      "price_twd": 85,
+      "diet": "omnivore",
+      "tags": [
+        "rice"
+      ],
+      "available": true,
+      "source": "NTHU Campus Food Survey (campus_food_import_template)",
+      "is_demo": false
+    },
+    {
+      "id": 24,
+      "canteen_id": 1,
+      "name": "[Ichi-Ban] Japanese Pork Katsu Rice",
+      "description": "Vendor: Ichi-Ban Fast Food | Cuisine: Japanese | Category: rice",
+      "price_twd": 80,
+      "diet": "omnivore",
+      "tags": [
+        "rice"
+      ],
+      "available": true,
+      "source": "NTHU Campus Food Survey (campus_food_import_template)",
+      "is_demo": false
+    },
+    {
+      "id": 25,
+      "canteen_id": 1,
+      "name": "[Ichi-Ban] Tender Chicken Cutlet Rice",
+      "description": "Vendor: Ichi-Ban Fast Food | Cuisine: Taiwanese | Category: rice",
+      "price_twd": 85,
+      "diet": "omnivore",
+      "tags": [
+        "rice"
+      ],
+      "available": true,
+      "source": "NTHU Campus Food Survey (campus_food_import_template)",
+      "is_demo": false
+    },
+    {
+      "id": 26,
+      "canteen_id": 1,
+      "name": "[Ichi-Ban] Kara leg steak Rice",
+      "description": "Vendor: Ichi-Ban Fast Food | Cuisine: Western | Category: rice",
+      "price_twd": 80,
+      "diet": "omnivore",
+      "tags": [
+        "rice"
+      ],
+      "available": true,
+      "source": "NTHU Campus Food Survey (campus_food_import_template)",
+      "is_demo": false
+    },
+    {
+      "id": 27,
+      "canteen_id": 1,
+      "name": "[Ichi-Ban] Pan-fried Thigh Rice",
+      "description": "Vendor: Ichi-Ban Fast Food | Cuisine: Taiwanese | Category: rice",
+      "price_twd": 85,
+      "diet": "omnivore",
+      "tags": [
+        "rice"
+      ],
+      "available": true,
+      "source": "NTHU Campus Food Survey (campus_food_import_template)",
+      "is_demo": false
+    },
+    {
+      "id": 28,
+      "canteen_id": 1,
+      "name": "[Ichi-Ban] Fried Chicken Leg Rice",
+      "description": "Vendor: Ichi-Ban Fast Food | Cuisine: Taiwanese | Category: rice",
+      "price_twd": 95,
+      "diet": "omnivore",
+      "tags": [
+        "rice"
+      ],
+      "available": true,
+      "source": "NTHU Campus Food Survey (campus_food_import_template)",
+      "is_demo": false
+    },
+    {
+      "id": 29,
+      "canteen_id": 1,
+      "name": "[Ichi-Ban] Ice Pad Thai with Chicken Thigh",
+      "description": "Vendor: Ichi-Ban Fast Food | Cuisine: Thai | Category: rice",
+      "price_twd": 95,
+      "diet": "omnivore",
+      "tags": [
+        "rice"
+      ],
+      "available": true,
+      "source": "NTHU Campus Food Survey (campus_food_import_template)",
+      "is_demo": false
+    },
+    {
+      "id": 30,
+      "canteen_id": 1,
+      "name": "[Ichi-Ban] Kabayaki Tilapia Bowl",
+      "description": "Vendor: Ichi-Ban Fast Food | Cuisine: Japanese | Category: rice",
+      "price_twd": 90,
+      "diet": "omnivore",
+      "tags": [
+        "rice"
+      ],
+      "available": true,
+      "source": "NTHU Campus Food Survey (campus_food_import_template)",
+      "is_demo": false
+    },
+    {
+      "id": 31,
+      "canteen_id": 1,
+      "name": "[Ichi-Ban] Vegetable Rice",
+      "description": "Vendor: Ichi-Ban Fast Food | Cuisine: Taiwanese | Category: rice",
+      "price_twd": 55,
+      "diet": "vegetarian",
+      "tags": [
+        "rice"
+      ],
+      "available": true,
+      "source": "NTHU Campus Food Survey (campus_food_import_template)",
+      "is_demo": false
+    },
+    {
+      "id": 32,
+      "canteen_id": 1,
+      "name": "[Han Cheng Cuisine] Ginseng Stewed Chicken Leg Rice",
+      "description": "Vendor: Korea Singapore Indonesia International Cuisine | Cuisine: Korean | Category: rice",
+      "price_twd": 90,
+      "diet": "omnivore",
+      "tags": [
+        "rice"
+      ],
+      "available": true,
+      "source": "NTHU Campus Food Survey (campus_food_import_template)",
+      "is_demo": false
+    },
+    {
+      "id": 33,
+      "canteen_id": 1,
+      "name": "[Han Cheng Cuisine] Turmeric Oil Chicken Leg Rice",
+      "description": "Vendor: Korea Singapore Indonesia International Cuisine | Cuisine: Southeast Asian | Category: rice",
+      "price_twd": 90,
+      "diet": "omnivore",
+      "tags": [
+        "rice"
+      ],
+      "available": true,
+      "source": "NTHU Campus Food Survey (campus_food_import_template)",
+      "is_demo": false
+    },
+    {
+      "id": 34,
+      "canteen_id": 1,
+      "name": "[Han Cheng Cuisine] Braised Small Chicken Drumsticks Rice",
+      "description": "Vendor: Korea Singapore Indonesia International Cuisine | Cuisine: Asian | Category: rice",
+      "price_twd": 75,
+      "diet": "omnivore",
+      "tags": [
+        "rice"
+      ],
+      "available": true,
+      "source": "NTHU Campus Food Survey (campus_food_import_template)",
+      "is_demo": false
+    },
+    {
+      "id": 35,
+      "canteen_id": 1,
+      "name": "[Han Cheng Cuisine] Boneless Pepper Chicken Thigh Rice",
+      "description": "Vendor: Korea Singapore Indonesia International Cuisine | Cuisine: Thai | Category: rice",
+      "price_twd": 90,
+      "diet": "omnivore",
+      "tags": [
+        "rice"
+      ],
+      "available": true,
+      "source": "NTHU Campus Food Survey (campus_food_import_template)",
+      "is_demo": false
+    },
+    {
+      "id": 36,
+      "canteen_id": 1,
+      "name": "[Han Cheng Cuisine] Thai Style Boneless Chicken Thigh Rice",
+      "description": "Vendor: Korea Singapore Indonesia International Cuisine | Cuisine: Thai | Category: rice",
+      "price_twd": 90,
+      "diet": "omnivore",
+      "tags": [
+        "rice"
+      ],
+      "available": true,
+      "source": "NTHU Campus Food Survey (campus_food_import_template)",
+      "is_demo": false
+    },
+    {
+      "id": 37,
+      "canteen_id": 1,
+      "name": "[Han Cheng Cuisine] Hainan Turmeric Chicken Leg Rice",
+      "description": "Vendor: Korea Singapore Indonesia International Cuisine | Cuisine: Singaporean | Category: rice",
+      "price_twd": 90,
+      "diet": "omnivore",
+      "tags": [
+        "rice"
+      ],
+      "available": true,
+      "source": "NTHU Campus Food Survey (campus_food_import_template)",
+      "is_demo": false
+    },
+    {
+      "id": 38,
+      "canteen_id": 1,
+      "name": "[Han Cheng Cuisine] Double Sauce Crispy Egg Boneless Chicken Thigh Rice",
+      "description": "Vendor: Korea Singapore Indonesia International Cuisine | Cuisine: Asian | Category: rice",
+      "price_twd": 100,
+      "diet": "omnivore",
+      "tags": [
+        "rice"
+      ],
+      "available": true,
+      "source": "NTHU Campus Food Survey (campus_food_import_template)",
+      "is_demo": false
+    },
+    {
+      "id": 39,
+      "canteen_id": 1,
+      "name": "[Han Cheng Cuisine] Thai Style Boneless Grilled Chicken Thigh Rice",
+      "description": "Vendor: Korea Singapore Indonesia International Cuisine | Cuisine: Thai | Category: rice",
+      "price_twd": 100,
+      "diet": "omnivore",
+      "tags": [
+        "rice"
+      ],
+      "available": true,
+      "source": "NTHU Campus Food Survey (campus_food_import_template)",
+      "is_demo": false
+    },
+    {
+      "id": 40,
+      "canteen_id": 1,
+      "name": "[Han Cheng Cuisine] Honey Glazed Grilled Chicken Leg Rice",
+      "description": "Vendor: Korea Singapore Indonesia International Cuisine | Cuisine: Asian | Category: rice",
+      "price_twd": 100,
+      "diet": "omnivore",
+      "tags": [
+        "rice"
+      ],
+      "available": true,
+      "source": "NTHU Campus Food Survey (campus_food_import_template)",
+      "is_demo": false
+    },
+    {
+      "id": 41,
+      "canteen_id": 1,
+      "name": "[Han Cheng Cuisine] Red Curry Chicken Rice",
+      "description": "Vendor: Korea Singapore Indonesia International Cuisine | Cuisine: Thai | Category: rice",
+      "price_twd": 90,
+      "diet": "omnivore",
+      "tags": [
+        "rice"
+      ],
+      "available": true,
+      "source": "NTHU Campus Food Survey (campus_food_import_template)",
+      "is_demo": false
+    },
+    {
+      "id": 42,
+      "canteen_id": 1,
+      "name": "[Han Cheng Cuisine] Rendang Chicken Rice",
+      "description": "Vendor: Korea Singapore Indonesia International Cuisine | Cuisine: Indonesian | Category: rice",
+      "price_twd": 90,
+      "diet": "omnivore",
+      "tags": [
+        "rice"
+      ],
+      "available": true,
+      "source": "NTHU Campus Food Survey (campus_food_import_template)",
+      "is_demo": false
+    },
+    {
+      "id": 43,
+      "canteen_id": 1,
+      "name": "[Han Cheng Cuisine] Braised Chicken with Potatoes Rice",
+      "description": "Vendor: Korea Singapore Indonesia International Cuisine | Cuisine: Asian | Category: rice",
+      "price_twd": 80,
+      "diet": "omnivore",
+      "tags": [
+        "rice"
+      ],
+      "available": true,
+      "source": "NTHU Campus Food Survey (campus_food_import_template)",
+      "is_demo": false
+    },
+    {
+      "id": 44,
+      "canteen_id": 1,
+      "name": "[Han Cheng Cuisine] Korean Sauce Grilled Pork Rice",
+      "description": "Vendor: Korea Singapore Indonesia International Cuisine | Cuisine: Korean | Category: rice",
+      "price_twd": 85,
+      "diet": "omnivore",
+      "tags": [
+        "rice"
+      ],
+      "available": true,
+      "source": "NTHU Campus Food Survey (campus_food_import_template)",
+      "is_demo": false
+    },
+    {
+      "id": 45,
+      "canteen_id": 1,
+      "name": "[Han Cheng Cuisine] Sauce Grilled Pork Bibimbap",
+      "description": "Vendor: Korea Singapore Indonesia International Cuisine | Cuisine: Korean | Category: rice",
+      "price_twd": 100,
+      "diet": "omnivore",
+      "tags": [
+        "rice"
+      ],
+      "available": true,
+      "source": "NTHU Campus Food Survey (campus_food_import_template)",
+      "is_demo": false
+    },
+    {
+      "id": 46,
+      "canteen_id": 1,
+      "name": "[Han Cheng Cuisine] Braised Pepper Stewed Pork Rice",
+      "description": "Vendor: Korea Singapore Indonesia International Cuisine | Cuisine: Asian | Category: rice",
+      "price_twd": 90,
+      "diet": "omnivore",
+      "tags": [
+        "rice"
+      ],
+      "available": true,
+      "source": "NTHU Campus Food Survey (campus_food_import_template)",
+      "is_demo": false
+    },
+    {
+      "id": 47,
+      "canteen_id": 1,
+      "name": "[Han Cheng Cuisine] Indonesian Rendang Pork Rice",
+      "description": "Vendor: Korea Singapore Indonesia International Cuisine | Cuisine: Indonesian | Category: rice",
+      "price_twd": 90,
+      "diet": "omnivore",
+      "tags": [
+        "rice"
+      ],
+      "available": true,
+      "source": "NTHU Campus Food Survey (campus_food_import_template)",
+      "is_demo": false
+    },
+    {
+      "id": 48,
+      "canteen_id": 1,
+      "name": "[Han Cheng Cuisine] Hawaiian Pork Chop Rice",
+      "description": "Vendor: Korea Singapore Indonesia International Cuisine | Cuisine: Western | Category: rice",
+      "price_twd": 85,
+      "diet": "omnivore",
+      "tags": [
+        "rice"
+      ],
+      "available": true,
+      "source": "NTHU Campus Food Survey (campus_food_import_template)",
+      "is_demo": false
+    },
+    {
+      "id": 49,
+      "canteen_id": 1,
+      "name": "[Han Cheng Cuisine] Honey Glazed BBQ Pork Rice",
+      "description": "Vendor: Korea Singapore Indonesia International Cuisine | Cuisine: Cantonese | Category: rice",
+      "price_twd": 85,
+      "diet": "omnivore",
+      "tags": [
+        "rice"
+      ],
+      "available": true,
+      "source": "NTHU Campus Food Survey (campus_food_import_template)",
+      "is_demo": false
+    },
+    {
+      "id": 50,
+      "canteen_id": 1,
+      "name": "[Han Cheng Cuisine] Korean Style BBQ Pork Rice",
+      "description": "Vendor: Korea Singapore Indonesia International Cuisine | Cuisine: Korean | Category: rice",
+      "price_twd": 90,
+      "diet": "omnivore",
+      "tags": [
+        "rice"
+      ],
+      "available": true,
+      "source": "NTHU Campus Food Survey (campus_food_import_template)",
+      "is_demo": false
+    },
+    {
+      "id": 51,
+      "canteen_id": 1,
+      "name": "[Han Cheng Cuisine] Brown Sugar Stewed Pork Rice",
+      "description": "Vendor: Korea Singapore Indonesia International Cuisine | Cuisine: Asian | Category: rice",
+      "price_twd": 80,
+      "diet": "omnivore",
+      "tags": [
+        "rice"
+      ],
+      "available": true,
+      "source": "NTHU Campus Food Survey (campus_food_import_template)",
+      "is_demo": false
+    },
+    {
+      "id": 52,
+      "canteen_id": 1,
+      "name": "[Han Cheng Cuisine] Thai Basil Pork Rice",
+      "description": "Vendor: Korea Singapore Indonesia International Cuisine | Cuisine: Thai | Category: rice",
+      "price_twd": 80,
+      "diet": "omnivore",
+      "tags": [
+        "rice"
+      ],
+      "available": true,
+      "source": "NTHU Campus Food Survey (campus_food_import_template)",
+      "is_demo": false
+    },
+    {
+      "id": 53,
+      "canteen_id": 1,
+      "name": "[Han Cheng Cuisine] Thai Style Boneless Chicken Cutlet Rice",
+      "description": "Vendor: Korea Singapore Indonesia International Cuisine | Cuisine: Thai | Category: rice",
+      "price_twd": 80,
+      "diet": "omnivore",
+      "tags": [
+        "rice"
+      ],
+      "available": true,
+      "source": "NTHU Campus Food Survey (campus_food_import_template)",
+      "is_demo": false
+    },
+    {
+      "id": 54,
+      "canteen_id": 1,
+      "name": "[Han Cheng Cuisine] Hawaiian Boneless Chicken Cutlet Rice",
+      "description": "Vendor: Korea Singapore Indonesia International Cuisine | Cuisine: Western | Category: rice",
+      "price_twd": 85,
+      "diet": "omnivore",
+      "tags": [
+        "rice"
+      ],
+      "available": true,
+      "source": "NTHU Campus Food Survey (campus_food_import_template)",
+      "is_demo": false
+    },
+    {
+      "id": 55,
+      "canteen_id": 1,
+      "name": "[Han Cheng Cuisine] Pepper Boneless Chicken Cutlet Rice",
+      "description": "Vendor: Korea Singapore Indonesia International Cuisine | Cuisine: Thai | Category: rice",
+      "price_twd": 80,
+      "diet": "omnivore",
+      "tags": [
+        "rice"
+      ],
+      "available": true,
+      "source": "NTHU Campus Food Survey (campus_food_import_template)",
+      "is_demo": false
+    },
+    {
+      "id": 56,
+      "canteen_id": 1,
+      "name": "[Han Cheng Cuisine] Hawaiian Boneless Chicken Thigh Rice",
+      "description": "Vendor: Korea Singapore Indonesia International Cuisine | Cuisine: Western | Category: rice",
+      "price_twd": 90,
+      "diet": "omnivore",
+      "tags": [
+        "rice"
+      ],
+      "available": true,
+      "source": "NTHU Campus Food Survey (campus_food_import_template)",
+      "is_demo": false
+    },
+    {
+      "id": 57,
+      "canteen_id": 1,
+      "name": "[Han Cheng Cuisine] Hawaiian Chicken Dices Rice",
+      "description": "Vendor: Korea Singapore Indonesia International Cuisine | Cuisine: Western | Category: rice",
+      "price_twd": 90,
+      "diet": "omnivore",
+      "tags": [
+        "rice"
+      ],
+      "available": true,
+      "source": "NTHU Campus Food Survey (campus_food_import_template)",
+      "is_demo": false
+    },
+    {
+      "id": 58,
+      "canteen_id": 1,
+      "name": "[Han Cheng Cuisine] Basil Green Chicken Tender Rice",
+      "description": "Vendor: Korea Singapore Indonesia International Cuisine | Cuisine: Western | Category: rice",
+      "price_twd": 90,
+      "diet": "omnivore",
+      "tags": [
+        "rice"
+      ],
+      "available": true,
+      "source": "NTHU Campus Food Survey (campus_food_import_template)",
+      "is_demo": false
+    },
+    {
+      "id": 59,
+      "canteen_id": 1,
+      "name": "[Han Cheng Cuisine] Thai Style Pork Chop Rice",
+      "description": "Vendor: Korea Singapore Indonesia International Cuisine | Cuisine: Thai | Category: rice",
+      "price_twd": 80,
+      "diet": "omnivore",
+      "tags": [
+        "rice"
+      ],
+      "available": true,
+      "source": "NTHU Campus Food Survey (campus_food_import_template)",
+      "is_demo": false
+    },
+    {
+      "id": 60,
+      "canteen_id": 1,
+      "name": "[Han Cheng Cuisine] Indonesian Fried Rice with Egg + Shrimp + BBQ Pork",
+      "description": "Vendor: Korea Singapore Indonesia International Cuisine | Cuisine: Indonesian | Category: rice",
+      "price_twd": 100,
+      "diet": "omnivore",
+      "tags": [
+        "rice"
+      ],
+      "available": true,
+      "source": "NTHU Campus Food Survey (campus_food_import_template)",
+      "is_demo": false
+    },
+    {
+      "id": 61,
+      "canteen_id": 1,
+      "name": "[Han Cheng Cuisine] Indonesian Rendang Beef Rice",
+      "description": "Vendor: Korea Singapore Indonesia International Cuisine | Cuisine: Indonesian | Category: rice",
+      "price_twd": 120,
+      "diet": "omnivore",
+      "tags": [
+        "rice"
+      ],
+      "available": true,
+      "source": "NTHU Campus Food Survey (campus_food_import_template)",
+      "is_demo": false
+    },
+    {
+      "id": 62,
+      "canteen_id": 1,
+      "name": "[Han Cheng Cuisine] Indonesian Braised Beef with Potatoes Rice",
+      "description": "Vendor: Korea Singapore Indonesia International Cuisine | Cuisine: Indonesian | Category: rice",
+      "price_twd": 120,
+      "diet": "omnivore",
+      "tags": [
+        "rice"
+      ],
+      "available": true,
+      "source": "NTHU Campus Food Survey (campus_food_import_template)",
+      "is_demo": false
+    },
+    {
+      "id": 63,
+      "canteen_id": 1,
+      "name": "[Han Cheng Cuisine] Indonesian Egg Fried Rice",
+      "description": "Vendor: Korea Singapore Indonesia International Cuisine | Cuisine: Indonesian | Category: rice",
+      "price_twd": 65,
+      "diet": "omnivore",
+      "tags": [
+        "rice"
+      ],
+      "available": true,
+      "source": "NTHU Campus Food Survey (campus_food_import_template)",
+      "is_demo": false
+    },
+    {
+      "id": 64,
+      "canteen_id": 1,
+      "name": "[Han Cheng Cuisine] Cheese Fried Rice",
+      "description": "Vendor: Korea Singapore Indonesia International Cuisine | Cuisine: Asian | Category: rice",
+      "price_twd": 90,
+      "diet": "omnivore",
+      "tags": [
+        "rice"
+      ],
+      "available": true,
+      "source": "NTHU Campus Food Survey (campus_food_import_template)",
+      "is_demo": false
+    },
+    {
+      "id": 65,
+      "canteen_id": 1,
+      "name": "[Han Cheng Cuisine] Indonesian Egg Fried Rice + Fish Fillet",
+      "description": "Vendor: Korea Singapore Indonesia International Cuisine | Cuisine: Indonesian | Category: rice",
+      "price_twd": 90,
+      "diet": "omnivore",
+      "tags": [
+        "rice"
+      ],
+      "available": true,
+      "source": "NTHU Campus Food Survey (campus_food_import_template)",
+      "is_demo": false
+    },
+    {
+      "id": 66,
+      "canteen_id": 1,
+      "name": "[Han Cheng Cuisine] Vegetable Rice (4 Side Dishes)",
+      "description": "Vendor: Korea Singapore Indonesia International Cuisine | Cuisine: Taiwanese | Category: rice",
+      "price_twd": 55,
+      "diet": "vegetarian",
+      "tags": [
+        "rice"
+      ],
+      "available": true,
+      "source": "NTHU Campus Food Survey (campus_food_import_template)",
+      "is_demo": false
+    },
+    {
+      "id": 67,
+      "canteen_id": 1,
+      "name": "[Su Beef Noodles] Braised Beef Noodle Soup",
+      "description": "Vendor: Beef Noodle Soup | Cuisine: Taiwanese | Category: noodle",
+      "price_twd": 90,
+      "diet": "omnivore",
+      "tags": [
+        "noodles",
+        "soup"
+      ],
+      "available": true,
+      "source": "NTHU Campus Food Survey (campus_food_import_template)",
+      "is_demo": false
+    },
+    {
+      "id": 68,
+      "canteen_id": 1,
+      "name": "[Su Beef Noodles] Braised Beef Noodle Soup with Tendon&Meat",
+      "description": "Vendor: Beef Noodle Soup | Cuisine: Taiwanese | Category: noodle",
+      "price_twd": 130,
+      "diet": "omnivore",
+      "tags": [
+        "noodles",
+        "soup"
+      ],
+      "available": true,
+      "source": "NTHU Campus Food Survey (campus_food_import_template)",
+      "is_demo": false
+    },
+    {
+      "id": 69,
+      "canteen_id": 1,
+      "name": "[Su Beef Noodles] Braised Beef Noodle Soup with Meat,Tripe&Tendon",
+      "description": "Vendor: Beef Noodle Soup | Cuisine: Taiwanese | Category: noodle",
+      "price_twd": 150,
+      "diet": "omnivore",
+      "tags": [
+        "noodles",
+        "soup"
+      ],
+      "available": true,
+      "source": "NTHU Campus Food Survey (campus_food_import_template)",
+      "is_demo": false
+    },
+    {
+      "id": 70,
+      "canteen_id": 1,
+      "name": "[Su Beef Noodles] Braised Beef Flavor Noodle Soup",
+      "description": "Vendor: Beef Noodle Soup | Cuisine: Taiwanese | Category: noodle",
+      "price_twd": 70,
+      "diet": "omnivore",
+      "tags": [
+        "noodles",
+        "soup"
+      ],
+      "available": true,
+      "source": "NTHU Campus Food Survey (campus_food_import_template)",
+      "is_demo": false
+    },
+    {
+      "id": 71,
+      "canteen_id": 1,
+      "name": "[Su Beef Noodles] Braised Beef Flavor Soup with 10 dumplings",
+      "description": "Vendor: Beef Noodle Soup | Cuisine: Taiwanese | Category: dumpling",
+      "price_twd": 95,
+      "diet": "omnivore",
+      "tags": [
+        "comfort",
+        "soup"
+      ],
+      "available": true,
+      "source": "NTHU Campus Food Survey (campus_food_import_template)",
+      "is_demo": false
+    },
+    {
+      "id": 72,
+      "canteen_id": 1,
+      "name": "[Su Beef Noodles] Sichuan Spicy Beef Noodle Soup",
+      "description": "Vendor: Beef Noodle Soup | Cuisine: Taiwanese | Category: noodle",
+      "price_twd": 100,
+      "diet": "omnivore",
+      "tags": [
+        "noodles",
+        "soup"
+      ],
+      "available": true,
+      "source": "NTHU Campus Food Survey (campus_food_import_template)",
+      "is_demo": false
+    },
+    {
+      "id": 73,
+      "canteen_id": 1,
+      "name": "[Su Beef Noodles] Sichuan Spicy Beef Noodle Soup with Tendon&Meat",
+      "description": "Vendor: Beef Noodle Soup | Cuisine: Taiwanese | Category: noodle",
+      "price_twd": 130,
+      "diet": "omnivore",
+      "tags": [
+        "noodles",
+        "soup"
+      ],
+      "available": true,
+      "source": "NTHU Campus Food Survey (campus_food_import_template)",
+      "is_demo": false
+    },
+    {
+      "id": 74,
+      "canteen_id": 1,
+      "name": "[Su Beef Noodles] Sichuan Spicy Beef Noodle Soup with Meat,Tripe&Tendon",
+      "description": "Vendor: Beef Noodle Soup | Cuisine: Taiwanese | Category: noodle",
+      "price_twd": 150,
+      "diet": "omnivore",
+      "tags": [
+        "noodles",
+        "soup"
+      ],
+      "available": true,
+      "source": "NTHU Campus Food Survey (campus_food_import_template)",
+      "is_demo": false
+    },
+    {
+      "id": 75,
+      "canteen_id": 1,
+      "name": "[Su Beef Noodles] Sichuan Spicy Beef Flavor Soup with 10 dumplings",
+      "description": "Vendor: Beef Noodle Soup | Cuisine: Taiwanese | Category: dumpling",
+      "price_twd": 105,
+      "diet": "omnivore",
+      "tags": [
+        "comfort",
+        "soup"
+      ],
+      "available": true,
+      "source": "NTHU Campus Food Survey (campus_food_import_template)",
+      "is_demo": false
+    },
+    {
+      "id": 76,
+      "canteen_id": 1,
+      "name": "[Su Beef Noodles] Mala Beef Noodle Soup",
+      "description": "Vendor: Beef Noodle Soup | Cuisine: Taiwanese | Category: noodle",
+      "price_twd": 100,
+      "diet": "omnivore",
+      "tags": [
+        "noodles",
+        "soup"
+      ],
+      "available": true,
+      "source": "NTHU Campus Food Survey (campus_food_import_template)",
+      "is_demo": false
+    },
+    {
+      "id": 77,
+      "canteen_id": 1,
+      "name": "[Su Beef Noodles] Mala Beef Noodle Soup with Tendon&Meat",
+      "description": "Vendor: Beef Noodle Soup | Cuisine: Taiwanese | Category: noodle",
+      "price_twd": 130,
+      "diet": "omnivore",
+      "tags": [
+        "noodles",
+        "soup"
+      ],
+      "available": true,
+      "source": "NTHU Campus Food Survey (campus_food_import_template)",
+      "is_demo": false
+    },
+    {
+      "id": 78,
+      "canteen_id": 1,
+      "name": "[Su Beef Noodles] Mala Beef Noodle Soup with Meat,Tripe&Tendon",
+      "description": "Vendor: Beef Noodle Soup | Cuisine: Taiwanese | Category: noodle",
+      "price_twd": 150,
+      "diet": "omnivore",
+      "tags": [
+        "noodles",
+        "soup"
+      ],
+      "available": true,
+      "source": "NTHU Campus Food Survey (campus_food_import_template)",
+      "is_demo": false
+    },
+    {
+      "id": 79,
+      "canteen_id": 1,
+      "name": "[Su Beef Noodles] Mala Beef Flavor Soup with 10 dumplings",
+      "description": "Vendor: Beef Noodle Soup | Cuisine: Taiwanese | Category: dumpling",
+      "price_twd": 105,
+      "diet": "omnivore",
+      "tags": [
+        "comfort",
+        "soup"
+      ],
+      "available": true,
+      "source": "NTHU Campus Food Survey (campus_food_import_template)",
+      "is_demo": false
+    },
+    {
+      "id": 80,
+      "canteen_id": 1,
+      "name": "[Su Beef Noodles] Braised Beef Soup (with meat)",
+      "description": "Vendor: Beef Noodle Soup | Cuisine: Taiwanese | Category: soup",
+      "price_twd": 80,
+      "diet": "omnivore",
+      "tags": [
+        "soup"
+      ],
+      "available": true,
+      "source": "NTHU Campus Food Survey (campus_food_import_template)",
+      "is_demo": false
+    },
+    {
+      "id": 81,
+      "canteen_id": 1,
+      "name": "[Su Beef Noodles] Braised Beef Soup (without meat)",
+      "description": "Vendor: Beef Noodle Soup | Cuisine: Taiwanese | Category: soup",
+      "price_twd": 50,
+      "diet": "omnivore",
+      "tags": [
+        "soup"
+      ],
+      "available": true,
+      "source": "NTHU Campus Food Survey (campus_food_import_template)",
+      "is_demo": false
+    },
+    {
+      "id": 82,
+      "canteen_id": 1,
+      "name": "[Bao So Hard] Fresh Meat",
+      "description": "Vendor: Bao so hard | Cuisine: Taiwanese | Category: bao",
+      "price_twd": 35,
+      "diet": "omnivore",
+      "tags": [
+        "comfort"
+      ],
+      "available": true,
+      "source": "NTHU Campus Food Survey (campus_food_import_template)",
+      "is_demo": false
+    },
+    {
+      "id": 83,
+      "canteen_id": 1,
+      "name": "[Bao So Hard] Spicy Fresh Meat",
+      "description": "Vendor: Bao so hard | Cuisine: Taiwanese | Category: bao",
+      "price_twd": 35,
+      "diet": "omnivore",
+      "tags": [
+        "comfort"
+      ],
+      "available": true,
+      "source": "NTHU Campus Food Survey (campus_food_import_template)",
+      "is_demo": false
+    },
+    {
+      "id": 84,
+      "canteen_id": 1,
+      "name": "[Bao So Hard] Chicken Cheese",
+      "description": "Vendor: Bao so hard | Cuisine: Taiwanese | Category: bao",
+      "price_twd": 35,
+      "diet": "omnivore",
+      "tags": [
+        "comfort"
+      ],
+      "available": true,
+      "source": "NTHU Campus Food Survey (campus_food_import_template)",
+      "is_demo": false
+    },
+    {
+      "id": 85,
+      "canteen_id": 1,
+      "name": "[Bao So Hard] Mushroom Vegetables",
+      "description": "Vendor: Bao so hard | Cuisine: Taiwanese | Category: bao",
+      "price_twd": 35,
+      "diet": "vegetarian",
+      "tags": [
+        "comfort"
+      ],
+      "available": true,
+      "source": "NTHU Campus Food Survey (campus_food_import_template)",
+      "is_demo": false
+    },
+    {
+      "id": 86,
+      "canteen_id": 1,
+      "name": "[Bao So Hard] Bamboo Shoots",
+      "description": "Vendor: Bao so hard | Cuisine: Taiwanese | Category: bao",
+      "price_twd": 35,
+      "diet": "vegetarian",
+      "tags": [
+        "comfort"
+      ],
+      "available": true,
+      "source": "NTHU Campus Food Survey (campus_food_import_template)",
+      "is_demo": false
+    },
+    {
+      "id": 87,
+      "canteen_id": 1,
+      "name": "[Bao So Hard] Sesame",
+      "description": "Vendor: Bao so hard | Cuisine: Taiwanese | Category: bao",
+      "price_twd": 35,
+      "diet": "vegetarian",
+      "tags": [
+        "comfort"
+      ],
+      "available": true,
+      "source": "NTHU Campus Food Survey (campus_food_import_template)",
+      "is_demo": false
+    },
+    {
+      "id": 88,
+      "canteen_id": 1,
+      "name": "[Bao So Hard] Raw Chocolate",
+      "description": "Vendor: Bao so hard | Cuisine: Taiwanese | Category: bao",
+      "price_twd": 35,
+      "diet": "vegetarian",
+      "tags": [
+        "comfort"
+      ],
+      "available": true,
+      "source": "NTHU Campus Food Survey (campus_food_import_template)",
+      "is_demo": false
+    },
+    {
+      "id": 89,
+      "canteen_id": 1,
+      "name": "[Bao So Hard] Dajia Mashed Taro",
+      "description": "Vendor: Bao so hard | Cuisine: Taiwanese | Category: bao",
+      "price_twd": 30,
+      "diet": "vegetarian",
+      "tags": [
+        "comfort"
+      ],
+      "available": true,
+      "source": "NTHU Campus Food Survey (campus_food_import_template)",
+      "is_demo": false
+    },
+    {
+      "id": 90,
+      "canteen_id": 1,
+      "name": "[Bao So Hard] Custard Buns",
+      "description": "Vendor: Bao so hard | Cuisine: Taiwanese | Category: bao",
+      "price_twd": 35,
+      "diet": "vegetarian",
+      "tags": [
+        "comfort"
+      ],
+      "available": true,
+      "source": "NTHU Campus Food Survey (campus_food_import_template)",
+      "is_demo": false
+    },
+    {
+      "id": 91,
+      "canteen_id": 1,
+      "name": "[Bao So Hard] Brown Sugar",
+      "description": "Vendor: Bao so hard | Cuisine: Taiwanese | Category: mantou",
+      "price_twd": 25,
+      "diet": "vegetarian",
+      "tags": [
+        "light"
+      ],
+      "available": true,
+      "source": "NTHU Campus Food Survey (campus_food_import_template)",
+      "is_demo": false
+    },
+    {
+      "id": 92,
+      "canteen_id": 1,
+      "name": "[Bao So Hard] Cheese Flavor",
+      "description": "Vendor: Bao so hard | Cuisine: Taiwanese | Category: mantou",
+      "price_twd": 35,
+      "diet": "vegetarian",
+      "tags": [
+        "light"
+      ],
+      "available": true,
+      "source": "NTHU Campus Food Survey (campus_food_import_template)",
+      "is_demo": false
+    },
+    {
+      "id": 93,
+      "canteen_id": 1,
+      "name": "[Bao So Hard] Soy Milk",
+      "description": "Vendor: Bao so hard | Cuisine: Taiwanese | Category: drinks",
+      "price_twd": 30,
+      "diet": "vegetarian",
+      "tags": [
+        "light"
+      ],
+      "available": true,
+      "source": "NTHU Campus Food Survey (campus_food_import_template)",
+      "is_demo": false
+    },
+    {
+      "id": 94,
+      "canteen_id": 1,
+      "name": "[Bao So Hard] Soy Milk with Black Tea",
+      "description": "Vendor: Bao so hard | Cuisine: Taiwanese | Category: drinks",
+      "price_twd": 30,
+      "diet": "vegetarian",
+      "tags": [
+        "light"
+      ],
+      "available": true,
+      "source": "NTHU Campus Food Survey (campus_food_import_template)",
+      "is_demo": false
+    },
+    {
+      "id": 95,
+      "canteen_id": 1,
+      "name": "[Bao So Hard] Black Soy Milk",
+      "description": "Vendor: Bao so hard | Cuisine: Taiwanese | Category: drinks",
+      "price_twd": 30,
+      "diet": "vegetarian",
+      "tags": [
+        "light"
+      ],
+      "available": true,
+      "source": "NTHU Campus Food Survey (campus_food_import_template)",
+      "is_demo": false
+    },
+    {
+      "id": 96,
+      "canteen_id": 1,
+      "name": "[Bao So Hard] Sugar-free Soymilk",
+      "description": "Vendor: Bao so hard | Cuisine: Taiwanese | Category: drinks",
+      "price_twd": 30,
+      "diet": "vegetarian",
+      "tags": [
+        "light"
+      ],
+      "available": true,
+      "source": "NTHU Campus Food Survey (campus_food_import_template)",
+      "is_demo": false
+    },
+    {
+      "id": 97,
+      "canteen_id": 1,
+      "name": "[Bao So Hard] Rice Milk",
+      "description": "Vendor: Bao so hard | Cuisine: Taiwanese | Category: drinks",
+      "price_twd": 30,
+      "diet": "vegetarian",
+      "tags": [
+        "light",
+        "rice"
+      ],
+      "available": true,
+      "source": "NTHU Campus Food Survey (campus_food_import_template)",
+      "is_demo": false
+    },
+    {
+      "id": 98,
+      "canteen_id": 1,
+      "name": "[Bao So Hard] Black Tea",
+      "description": "Vendor: Bao so hard | Cuisine: Taiwanese | Category: drinks",
+      "price_twd": 25,
+      "diet": "vegetarian",
+      "tags": [
+        "light"
+      ],
+      "available": true,
+      "source": "NTHU Campus Food Survey (campus_food_import_template)",
+      "is_demo": false
+    },
+    {
+      "id": 99,
+      "canteen_id": 1,
+      "name": "[Bistro] Chicken Leg Burger with Fried Egg + Hash Brown + Milk Tea",
+      "description": "Vendor: Bistro | Cuisine: Taiwanese | Category: combo",
+      "price_twd": 90,
+      "diet": "omnivore",
+      "tags": [
+        "comfort"
+      ],
+      "available": true,
+      "source": "NTHU Campus Food Survey (campus_food_import_template)",
+      "is_demo": false
+    },
+    {
+      "id": 100,
+      "canteen_id": 1,
+      "name": "[Bistro] Pork Chop Burger with Fried Egg + Hash Brown + Milk Tea",
+      "description": "Vendor: Bistro | Cuisine: Taiwanese | Category: combo",
+      "price_twd": 80,
+      "diet": "omnivore",
+      "tags": [
+        "comfort"
+      ],
+      "available": true,
+      "source": "NTHU Campus Food Survey (campus_food_import_template)",
+      "is_demo": false
+    },
+    {
+      "id": 101,
+      "canteen_id": 1,
+      "name": "[Bistro] Pork Burger with Fried Egg + Hash Brown + Milk Tea",
+      "description": "Vendor: Bistro | Cuisine: Taiwanese | Category: combo",
+      "price_twd": 80,
+      "diet": "omnivore",
+      "tags": [
+        "comfort"
+      ],
+      "available": true,
+      "source": "NTHU Campus Food Survey (campus_food_import_template)",
+      "is_demo": false
+    },
+    {
+      "id": 102,
+      "canteen_id": 1,
+      "name": "[Bistro] Chicken Burger with Fried Egg + Hash Brown + Milk Tea",
+      "description": "Vendor: Bistro | Cuisine: Taiwanese | Category: combo",
+      "price_twd": 75,
+      "diet": "omnivore",
+      "tags": [
+        "comfort"
+      ],
+      "available": true,
+      "source": "NTHU Campus Food Survey (campus_food_import_template)",
+      "is_demo": false
+    },
+    {
+      "id": 103,
+      "canteen_id": 1,
+      "name": "[Bistro] Tuna and Fried Egg Sandwich + Milk Tea",
+      "description": "Vendor: Bistro | Cuisine: Taiwanese | Category: combo",
+      "price_twd": 65,
+      "diet": "omnivore",
+      "tags": [
+        "comfort"
+      ],
+      "available": true,
+      "source": "NTHU Campus Food Survey (campus_food_import_template)",
+      "is_demo": false
+    },
+    {
+      "id": 104,
+      "canteen_id": 1,
+      "name": "[Bistro] Bacon Ham Cheese Sandwich + Milk Tea",
+      "description": "Vendor: Bistro | Cuisine: Taiwanese | Category: combo",
+      "price_twd": 60,
+      "diet": "omnivore",
+      "tags": [
+        "comfort"
+      ],
+      "available": true,
+      "source": "NTHU Campus Food Survey (campus_food_import_template)",
+      "is_demo": false
+    },
+    {
+      "id": 105,
+      "canteen_id": 1,
+      "name": "[Bistro] Deluxe Sandwich + Milk Tea",
+      "description": "Vendor: Bistro | Cuisine: Taiwanese | Category: combo",
+      "price_twd": 75,
+      "diet": "omnivore",
+      "tags": [
+        "comfort"
+      ],
+      "available": true,
+      "source": "NTHU Campus Food Survey (campus_food_import_template)",
+      "is_demo": false
+    },
+    {
+      "id": 106,
+      "canteen_id": 1,
+      "name": "[Bistro] Fruit and Vegetable Sandwich + Milk Tea",
+      "description": "Vendor: Bistro | Cuisine: Taiwanese | Category: combo",
+      "price_twd": 70,
+      "diet": "vegetarian",
+      "tags": [
+        "comfort"
+      ],
+      "available": true,
+      "source": "NTHU Campus Food Survey (campus_food_import_template)",
+      "is_demo": false
+    },
+    {
+      "id": 107,
+      "canteen_id": 1,
+      "name": "[Bistro] Corn Omelet + Chicken Nuggets + Milk Tea",
+      "description": "Vendor: Bistro | Cuisine: Taiwanese | Category: combo",
+      "price_twd": 80,
+      "diet": "omnivore",
+      "tags": [
+        "comfort"
+      ],
+      "available": true,
+      "source": "NTHU Campus Food Survey (campus_food_import_template)",
+      "is_demo": false
+    },
+    {
+      "id": 108,
+      "canteen_id": 1,
+      "name": "[Bistro] Turnip Cake with Fried Egg + Milk Tea",
+      "description": "Vendor: Bistro | Cuisine: Taiwanese | Category: combo",
+      "price_twd": 65,
+      "diet": "omnivore",
+      "tags": [
+        "comfort"
+      ],
+      "available": true,
+      "source": "NTHU Campus Food Survey (campus_food_import_template)",
+      "is_demo": false
+    },
+    {
+      "id": 109,
+      "canteen_id": 1,
+      "name": "[Bistro] Teppanyaki Noodle with Fried Egg + Milk Tea",
+      "description": "Vendor: Bistro | Cuisine: Taiwanese | Category: combo",
+      "price_twd": 65,
+      "diet": "omnivore",
+      "tags": [
+        "comfort",
+        "noodles"
+      ],
+      "available": true,
+      "source": "NTHU Campus Food Survey (campus_food_import_template)",
+      "is_demo": false
+    },
+    {
+      "id": 110,
+      "canteen_id": 1,
+      "name": "[Bistro] Pork Chop Teppanyaki Noodle with Fried Egg + Milk Tea",
+      "description": "Vendor: Bistro | Cuisine: Taiwanese | Category: combo",
+      "price_twd": 85,
+      "diet": "omnivore",
+      "tags": [
+        "comfort",
+        "noodles"
+      ],
+      "available": true,
+      "source": "NTHU Campus Food Survey (campus_food_import_template)",
+      "is_demo": false
+    },
+    {
+      "id": 111,
+      "canteen_id": 1,
+      "name": "[Bistro] German Sausage Submarine + Egg + Milk Tea",
+      "description": "Vendor: Bistro | Cuisine: Western | Category: combo",
+      "price_twd": 69,
+      "diet": "omnivore",
+      "tags": [
+        "comfort"
+      ],
+      "available": true,
+      "source": "NTHU Campus Food Survey (campus_food_import_template)",
+      "is_demo": false
+    },
+    {
+      "id": 112,
+      "canteen_id": 1,
+      "name": "[Bistro] Bacon Peanut Chicken Leg Burger + Egg + Milk Tea",
+      "description": "Vendor: Bistro | Cuisine: Taiwanese | Category: combo",
+      "price_twd": 69,
+      "diet": "omnivore",
+      "tags": [
+        "comfort"
+      ],
+      "available": true,
+      "source": "NTHU Campus Food Survey (campus_food_import_template)",
+      "is_demo": false
+    },
+    {
+      "id": 113,
+      "canteen_id": 1,
+      "name": "[Bistro] Tuna Burger",
+      "description": "Vendor: Bistro | Cuisine: Taiwanese | Category: burger",
+      "price_twd": 30,
+      "diet": "omnivore",
+      "tags": [
+        "comfort"
+      ],
+      "available": true,
+      "source": "NTHU Campus Food Survey (campus_food_import_template)",
+      "is_demo": false
+    },
+    {
+      "id": 114,
+      "canteen_id": 1,
+      "name": "[Bistro] Bacon Burger",
+      "description": "Vendor: Bistro | Cuisine: Taiwanese | Category: burger",
+      "price_twd": 30,
+      "diet": "omnivore",
+      "tags": [
+        "comfort"
+      ],
+      "available": true,
+      "source": "NTHU Campus Food Survey (campus_food_import_template)",
+      "is_demo": false
+    },
+    {
+      "id": 115,
+      "canteen_id": 1,
+      "name": "[Bistro] Pork Burger",
+      "description": "Vendor: Bistro | Cuisine: Taiwanese | Category: burger",
+      "price_twd": 35,
+      "diet": "omnivore",
+      "tags": [
+        "comfort"
+      ],
+      "available": true,
+      "source": "NTHU Campus Food Survey (campus_food_import_template)",
+      "is_demo": false
+    },
+    {
+      "id": 116,
+      "canteen_id": 1,
+      "name": "[Bistro] Fried Chicken Burger",
+      "description": "Vendor: Bistro | Cuisine: Taiwanese | Category: burger",
+      "price_twd": 35,
+      "diet": "omnivore",
+      "tags": [
+        "comfort"
+      ],
+      "available": true,
+      "source": "NTHU Campus Food Survey (campus_food_import_template)",
+      "is_demo": false
+    },
+    {
+      "id": 117,
+      "canteen_id": 1,
+      "name": "[Bistro] Pork Chop Burger",
+      "description": "Vendor: Bistro | Cuisine: Taiwanese | Category: burger",
+      "price_twd": 40,
+      "diet": "omnivore",
+      "tags": [
+        "comfort"
+      ],
+      "available": true,
+      "source": "NTHU Campus Food Survey (campus_food_import_template)",
+      "is_demo": false
+    },
+    {
+      "id": 118,
+      "canteen_id": 1,
+      "name": "[Bistro] Lemon Chicken Burger",
+      "description": "Vendor: Bistro | Cuisine: Taiwanese | Category: burger",
+      "price_twd": 40,
+      "diet": "omnivore",
+      "tags": [
+        "comfort"
+      ],
+      "available": true,
+      "source": "NTHU Campus Food Survey (campus_food_import_template)",
+      "is_demo": false
+    },
+    {
+      "id": 119,
+      "canteen_id": 1,
+      "name": "[Bistro] Thick-cut Spicy Chicken Thigh Burger",
+      "description": "Vendor: Bistro | Cuisine: Taiwanese | Category: burger",
+      "price_twd": 45,
+      "diet": "omnivore",
+      "tags": [
+        "comfort"
+      ],
+      "available": true,
+      "source": "NTHU Campus Food Survey (campus_food_import_template)",
+      "is_demo": false
+    },
+    {
+      "id": 120,
+      "canteen_id": 1,
+      "name": "[Bistro] Crispy Chicken Thigh Burger",
+      "description": "Vendor: Bistro | Cuisine: Taiwanese | Category: burger",
+      "price_twd": 50,
+      "diet": "omnivore",
+      "tags": [
+        "comfort"
+      ],
+      "available": true,
+      "source": "NTHU Campus Food Survey (campus_food_import_template)",
+      "is_demo": false
+    },
+    {
+      "id": 121,
+      "canteen_id": 1,
+      "name": "[Bistro] Ham Toast",
+      "description": "Vendor: Bistro | Cuisine: Taiwanese | Category: toast",
+      "price_twd": 20,
+      "diet": "omnivore",
+      "tags": [
+        "light"
+      ],
+      "available": true,
+      "source": "NTHU Campus Food Survey (campus_food_import_template)",
+      "is_demo": false
+    },
+    {
+      "id": 122,
+      "canteen_id": 1,
+      "name": "[Bistro] Pork Floss Toast",
+      "description": "Vendor: Bistro | Cuisine: Taiwanese | Category: toast",
+      "price_twd": 20,
+      "diet": "omnivore",
+      "tags": [
+        "light"
+      ],
+      "available": true,
+      "source": "NTHU Campus Food Survey (campus_food_import_template)",
+      "is_demo": false
+    },
+    {
+      "id": 123,
+      "canteen_id": 1,
+      "name": "[Bistro] Tuna Toast",
+      "description": "Vendor: Bistro | Cuisine: Taiwanese | Category: toast",
+      "price_twd": 25,
+      "diet": "omnivore",
+      "tags": [
+        "light"
+      ],
+      "available": true,
+      "source": "NTHU Campus Food Survey (campus_food_import_template)",
+      "is_demo": false
+    },
+    {
+      "id": 124,
+      "canteen_id": 1,
+      "name": "[Bistro] Bacon Toast",
+      "description": "Vendor: Bistro | Cuisine: Taiwanese | Category: toast",
+      "price_twd": 30,
+      "diet": "omnivore",
+      "tags": [
+        "light"
+      ],
+      "available": true,
+      "source": "NTHU Campus Food Survey (campus_food_import_template)",
+      "is_demo": false
+    },
+    {
+      "id": 125,
+      "canteen_id": 1,
+      "name": "[Bistro] Fried Chicken Toast",
+      "description": "Vendor: Bistro | Cuisine: Taiwanese | Category: toast",
+      "price_twd": 30,
+      "diet": "omnivore",
+      "tags": [
+        "light"
+      ],
+      "available": true,
+      "source": "NTHU Campus Food Survey (campus_food_import_template)",
+      "is_demo": false
+    },
+    {
+      "id": 126,
+      "canteen_id": 1,
+      "name": "[Bistro] Pork Chop Toast",
+      "description": "Vendor: Bistro | Cuisine: Taiwanese | Category: toast",
+      "price_twd": 40,
+      "diet": "omnivore",
+      "tags": [
+        "light"
+      ],
+      "available": true,
+      "source": "NTHU Campus Food Survey (campus_food_import_template)",
+      "is_demo": false
+    },
+    {
+      "id": 127,
+      "canteen_id": 1,
+      "name": "[Bistro] Lemon Chicken Toast",
+      "description": "Vendor: Bistro | Cuisine: Taiwanese | Category: toast",
+      "price_twd": 40,
+      "diet": "omnivore",
+      "tags": [
+        "light"
+      ],
+      "available": true,
+      "source": "NTHU Campus Food Survey (campus_food_import_template)",
+      "is_demo": false
+    },
+    {
+      "id": 128,
+      "canteen_id": 1,
+      "name": "[Bistro] Thick-cut Spicy Chicken Thigh Toast",
+      "description": "Vendor: Bistro | Cuisine: Taiwanese | Category: toast",
+      "price_twd": 45,
+      "diet": "omnivore",
+      "tags": [
+        "light"
+      ],
+      "available": true,
+      "source": "NTHU Campus Food Survey (campus_food_import_template)",
+      "is_demo": false
+    },
+    {
+      "id": 129,
+      "canteen_id": 1,
+      "name": "[Bistro] Crispy Chicken Thigh Toast",
+      "description": "Vendor: Bistro | Cuisine: Taiwanese | Category: toast",
+      "price_twd": 50,
+      "diet": "omnivore",
+      "tags": [
+        "light"
+      ],
+      "available": true,
+      "source": "NTHU Campus Food Survey (campus_food_import_template)",
+      "is_demo": false
+    },
+    {
+      "id": 130,
+      "canteen_id": 1,
+      "name": "[Bistro] Deluxe Sandwich",
+      "description": "Vendor: Bistro | Cuisine: Taiwanese | Category: toast",
+      "price_twd": 60,
+      "diet": "omnivore",
+      "tags": [
+        "light"
+      ],
+      "available": true,
+      "source": "NTHU Campus Food Survey (campus_food_import_template)",
+      "is_demo": false
+    },
+    {
+      "id": 131,
+      "canteen_id": 1,
+      "name": "[Bistro] Fruit and Vegetable Sandwich",
+      "description": "Vendor: Bistro | Cuisine: Taiwanese | Category: toast",
+      "price_twd": 55,
+      "diet": "vegetarian",
+      "tags": [
+        "light"
+      ],
+      "available": true,
+      "source": "NTHU Campus Food Survey (campus_food_import_template)",
+      "is_demo": false
+    },
+    {
+      "id": 132,
+      "canteen_id": 1,
+      "name": "[Bistro] Thin Slice Toast (Chocolate/Peanut/Strawberry/Butter Custard/Garlic/Vanilla)",
+      "description": "Vendor: Bistro | Cuisine: Taiwanese | Category: toast",
+      "price_twd": 15,
+      "diet": "vegetarian",
+      "tags": [
+        "light"
+      ],
+      "available": true,
+      "source": "NTHU Campus Food Survey (campus_food_import_template)",
+      "is_demo": false
+    },
+    {
+      "id": 133,
+      "canteen_id": 1,
+      "name": "[Bistro] Thick Slice Toast (Chocolate/Peanut/Strawberry/Butter Custard/Garlic/Vanilla)",
+      "description": "Vendor: Bistro | Cuisine: Taiwanese | Category: toast",
+      "price_twd": 25,
+      "diet": "vegetarian",
+      "tags": [
+        "light"
+      ],
+      "available": true,
+      "source": "NTHU Campus Food Survey (campus_food_import_template)",
+      "is_demo": false
+    },
+    {
+      "id": 134,
+      "canteen_id": 1,
+      "name": "[Bistro] German Sausage Submarine",
+      "description": "Vendor: Bistro | Cuisine: Western | Category: submarine",
+      "price_twd": 55,
+      "diet": "omnivore",
+      "tags": [
+        "light"
+      ],
+      "available": true,
+      "source": "NTHU Campus Food Survey (campus_food_import_template)",
+      "is_demo": false
+    },
+    {
+      "id": 135,
+      "canteen_id": 1,
+      "name": "[Bistro] Tuna Cheese Submarine",
+      "description": "Vendor: Bistro | Cuisine: Western | Category: submarine",
+      "price_twd": 55,
+      "diet": "omnivore",
+      "tags": [
+        "light"
+      ],
+      "available": true,
+      "source": "NTHU Campus Food Survey (campus_food_import_template)",
+      "is_demo": false
+    },
+    {
+      "id": 136,
+      "canteen_id": 1,
+      "name": "[Bistro] Lemon Chicken Submarine",
+      "description": "Vendor: Bistro | Cuisine: Western | Category: submarine",
+      "price_twd": 55,
+      "diet": "omnivore",
+      "tags": [
+        "light"
+      ],
+      "available": true,
+      "source": "NTHU Campus Food Survey (campus_food_import_template)",
+      "is_demo": false
+    },
+    {
+      "id": 137,
+      "canteen_id": 1,
+      "name": "[Bistro] Bacon Ham Cheese Submarine",
+      "description": "Vendor: Bistro | Cuisine: Western | Category: submarine",
+      "price_twd": 55,
+      "diet": "omnivore",
+      "tags": [
+        "light"
+      ],
+      "available": true,
+      "source": "NTHU Campus Food Survey (campus_food_import_template)",
+      "is_demo": false
+    },
+    {
+      "id": 138,
+      "canteen_id": 1,
+      "name": "[Bistro] Chinese Omelet",
+      "description": "Vendor: Bistro | Cuisine: Taiwanese | Category: omelet",
+      "price_twd": 25,
+      "diet": "vegetarian",
+      "tags": [
+        "comfort"
+      ],
+      "available": true,
+      "source": "NTHU Campus Food Survey (campus_food_import_template)",
+      "is_demo": false
+    },
+    {
+      "id": 139,
+      "canteen_id": 1,
+      "name": "[Bistro] Chinese Omelet (Ham/Pork Floss/Sweet Corn)",
+      "description": "Vendor: Bistro | Cuisine: Taiwanese | Category: omelet",
+      "price_twd": 35,
+      "diet": "omnivore",
+      "tags": [
+        "comfort"
+      ],
+      "available": true,
+      "source": "NTHU Campus Food Survey (campus_food_import_template)",
+      "is_demo": false
+    },
+    {
+      "id": 140,
+      "canteen_id": 1,
+      "name": "[Bistro] Chinese Omelet (Bacon/Cheese/Hotdog)",
+      "description": "Vendor: Bistro | Cuisine: Taiwanese | Category: omelet",
+      "price_twd": 40,
+      "diet": "omnivore",
+      "tags": [
+        "comfort"
+      ],
+      "available": true,
+      "source": "NTHU Campus Food Survey (campus_food_import_template)",
+      "is_demo": false
+    },
+    {
+      "id": 141,
+      "canteen_id": 1,
+      "name": "[Bistro] Chinese Omelet (Tuna)",
+      "description": "Vendor: Bistro | Cuisine: Taiwanese | Category: omelet",
+      "price_twd": 40,
+      "diet": "omnivore",
+      "tags": [
+        "comfort"
+      ],
+      "available": true,
+      "source": "NTHU Campus Food Survey (campus_food_import_template)",
+      "is_demo": false
+    },
+    {
+      "id": 142,
+      "canteen_id": 1,
+      "name": "[Bistro] Chinese Omelet (Hash Brown)",
+      "description": "Vendor: Bistro | Cuisine: Taiwanese | Category: omelet",
+      "price_twd": 45,
+      "diet": "vegetarian",
+      "tags": [
+        "comfort"
+      ],
+      "available": true,
+      "source": "NTHU Campus Food Survey (campus_food_import_template)",
+      "is_demo": false
+    },
+    {
+      "id": 143,
+      "canteen_id": 1,
+      "name": "[Bistro] Chinese Omelet (Pork Chop)",
+      "description": "Vendor: Bistro | Cuisine: Taiwanese | Category: omelet",
+      "price_twd": 45,
+      "diet": "omnivore",
+      "tags": [
+        "comfort"
+      ],
+      "available": true,
+      "source": "NTHU Campus Food Survey (campus_food_import_template)",
+      "is_demo": false
+    },
+    {
+      "id": 144,
+      "canteen_id": 1,
+      "name": "[Bistro] Turnip Cake",
+      "description": "Vendor: Bistro | Cuisine: Taiwanese | Category: snack",
+      "price_twd": 30,
+      "diet": "vegetarian",
+      "tags": [
+        "comfort"
+      ],
+      "available": true,
+      "source": "NTHU Campus Food Survey (campus_food_import_template)",
+      "is_demo": false
+    },
+    {
+      "id": 145,
+      "canteen_id": 1,
+      "name": "[Bistro] Chicken Nuggets (6 pcs)",
+      "description": "Vendor: Bistro | Cuisine: Western | Category: snack",
+      "price_twd": 35,
+      "diet": "omnivore",
+      "tags": [
+        "comfort"
+      ],
+      "available": true,
+      "source": "NTHU Campus Food Survey (campus_food_import_template)",
+      "is_demo": false
+    },
+    {
+      "id": 146,
+      "canteen_id": 1,
+      "name": "[Bistro] Hash Brown",
+      "description": "Vendor: Bistro | Cuisine: Western | Category: snack",
+      "price_twd": 20,
+      "diet": "vegetarian",
+      "tags": [
+        "comfort"
+      ],
+      "available": true,
+      "source": "NTHU Campus Food Survey (campus_food_import_template)",
+      "is_demo": false
+    },
+    {
+      "id": 147,
+      "canteen_id": 1,
+      "name": "[Bistro] Hot Dogs (3 pcs)",
+      "description": "Vendor: Bistro | Cuisine: Western | Category: snack",
+      "price_twd": 20,
+      "diet": "omnivore",
+      "tags": [
+        "comfort"
+      ],
+      "available": true,
+      "source": "NTHU Campus Food Survey (campus_food_import_template)",
+      "is_demo": false
+    },
+    {
+      "id": 148,
+      "canteen_id": 1,
+      "name": "[Bistro] Fried Egg",
+      "description": "Vendor: Bistro | Cuisine: Taiwanese | Category: snack",
+      "price_twd": 15,
+      "diet": "vegetarian",
+      "tags": [
+        "comfort"
+      ],
+      "available": true,
+      "source": "NTHU Campus Food Survey (campus_food_import_template)",
+      "is_demo": false
+    },
+    {
+      "id": 149,
+      "canteen_id": 1,
+      "name": "[Bistro] German Sausage",
+      "description": "Vendor: Bistro | Cuisine: Western | Category: snack",
+      "price_twd": 30,
+      "diet": "omnivore",
+      "tags": [
+        "comfort"
+      ],
+      "available": true,
+      "source": "NTHU Campus Food Survey (campus_food_import_template)",
+      "is_demo": false
+    },
+    {
+      "id": 150,
+      "canteen_id": 1,
+      "name": "[Bistro] Lemon Chicken Strips (4 pcs)",
+      "description": "Vendor: Bistro | Cuisine: Western | Category: snack",
+      "price_twd": 40,
+      "diet": "omnivore",
+      "tags": [
+        "comfort"
+      ],
+      "available": true,
+      "source": "NTHU Campus Food Survey (campus_food_import_template)",
+      "is_demo": false
+    },
+    {
+      "id": 151,
+      "canteen_id": 1,
+      "name": "[Bistro] Teppanyaki Noodle (Italian/Black Pepper)",
+      "description": "Vendor: Bistro | Cuisine: Taiwanese | Category: noodle",
+      "price_twd": 40,
+      "diet": "omnivore",
+      "tags": [
+        "noodles"
+      ],
+      "available": true,
+      "source": "NTHU Campus Food Survey (campus_food_import_template)",
+      "is_demo": false
+    },
+    {
+      "id": 152,
+      "canteen_id": 1,
+      "name": "[Bistro] Lemon Chicken Salad Roll",
+      "description": "Vendor: Bistro | Cuisine: Western | Category: wrap",
+      "price_twd": 55,
+      "diet": "omnivore",
+      "tags": [
+        "light"
+      ],
+      "available": true,
+      "source": "NTHU Campus Food Survey (campus_food_import_template)",
+      "is_demo": false
+    },
+    {
+      "id": 153,
+      "canteen_id": 1,
+      "name": "[Bistro] German Sausage Salad Roll",
+      "description": "Vendor: Bistro | Cuisine: Western | Category: wrap",
+      "price_twd": 55,
+      "diet": "omnivore",
+      "tags": [
+        "light"
+      ],
+      "available": true,
+      "source": "NTHU Campus Food Survey (campus_food_import_template)",
+      "is_demo": false
+    },
+    {
+      "id": 154,
+      "canteen_id": 1,
+      "name": "[Bistro] Bacon Ham Cheese Salad Roll",
+      "description": "Vendor: Bistro | Cuisine: Western | Category: wrap",
+      "price_twd": 55,
+      "diet": "omnivore",
+      "tags": [
+        "light"
+      ],
+      "available": true,
+      "source": "NTHU Campus Food Survey (campus_food_import_template)",
+      "is_demo": false
+    },
+    {
+      "id": 155,
+      "canteen_id": 1,
+      "name": "[Bistro] Black Tea / Green Tea",
+      "description": "Vendor: Bistro | Cuisine: Taiwanese | Category: drinks",
+      "price_twd": 20,
+      "diet": "vegetarian",
+      "tags": [
+        "light"
+      ],
+      "available": true,
+      "source": "NTHU Campus Food Survey (campus_food_import_template)",
+      "is_demo": false
+    },
+    {
+      "id": 156,
+      "canteen_id": 1,
+      "name": "[Bistro] Milk Tea / Sweet Milk Tea",
+      "description": "Vendor: Bistro | Cuisine: Taiwanese | Category: drinks",
+      "price_twd": 25,
+      "diet": "vegetarian",
+      "tags": [
+        "light"
+      ],
+      "available": true,
+      "source": "NTHU Campus Food Survey (campus_food_import_template)",
+      "is_demo": false
+    },
+    {
+      "id": 157,
+      "canteen_id": 1,
+      "name": "[Bistro] Lemon Flavored Drink",
+      "description": "Vendor: Bistro | Cuisine: Taiwanese | Category: drinks",
+      "price_twd": 25,
+      "diet": "vegetarian",
+      "tags": [
+        "light"
+      ],
+      "available": true,
+      "source": "NTHU Campus Food Survey (campus_food_import_template)",
+      "is_demo": false
+    },
+    {
+      "id": 158,
+      "canteen_id": 1,
+      "name": "[Bistro] Tear-N-Eat Scallion Pancake",
+      "description": "Vendor: Bistro | Cuisine: Taiwanese | Category: pancake",
+      "price_twd": 30,
+      "diet": "vegetarian",
+      "tags": [
+        "comfort"
+      ],
+      "available": true,
+      "source": "NTHU Campus Food Survey (campus_food_import_template)",
+      "is_demo": false
+    },
+    {
+      "id": 159,
+      "canteen_id": 1,
+      "name": "[Bistro] Tear-N-Eat Scallion Pancake with Egg",
+      "description": "Vendor: Bistro | Cuisine: Taiwanese | Category: pancake",
+      "price_twd": 45,
+      "diet": "vegetarian",
+      "tags": [
+        "comfort"
+      ],
+      "available": true,
+      "source": "NTHU Campus Food Survey (campus_food_import_template)",
+      "is_demo": false
+    },
+    {
+      "id": 160,
+      "canteen_id": 1,
+      "name": "[Bistro] Scallion Pancake Set A (Pancake with Egg + Ham + Black Tea)",
+      "description": "Vendor: Bistro | Cuisine: Taiwanese | Category: combo",
+      "price_twd": 65,
+      "diet": "omnivore",
+      "tags": [
+        "comfort"
+      ],
+      "available": true,
+      "source": "NTHU Campus Food Survey (campus_food_import_template)",
+      "is_demo": false
+    },
+    {
+      "id": 161,
+      "canteen_id": 1,
+      "name": "[Bistro] Scallion Pancake Set B (Pancake with Egg + Tuna + Black Tea)",
+      "description": "Vendor: Bistro | Cuisine: Taiwanese | Category: combo",
+      "price_twd": 70,
+      "diet": "omnivore",
+      "tags": [
+        "comfort"
+      ],
+      "available": true,
+      "source": "NTHU Campus Food Survey (campus_food_import_template)",
+      "is_demo": false
+    },
+    {
+      "id": 162,
+      "canteen_id": 1,
+      "name": "[Bistro] Scallion Pancake Set C (Pancake with Egg + Pork Chop + Black Tea)",
+      "description": "Vendor: Bistro | Cuisine: Taiwanese | Category: combo",
+      "price_twd": 75,
+      "diet": "omnivore",
+      "tags": [
+        "comfort"
+      ],
+      "available": true,
+      "source": "NTHU Campus Food Survey (campus_food_import_template)",
+      "is_demo": false
+    }
+  ]
+}

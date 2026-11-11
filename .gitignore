@@ -28,3 +28,8 @@ backend/uploads/
 build/
 .DS_Store
 Thumbs.db
+
+# Local logs and runtime state
+.cache/run/
+*.log
+.local/
