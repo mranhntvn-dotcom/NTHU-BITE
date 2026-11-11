@@ -13,6 +13,7 @@ import { MealTickets } from '../src/components/MealTickets';
 import { colors } from '../src/components/tokens';
 import { BiteButton, BiteCard, BiteError, BiteLoadingState, BiteSheet, PageHeader, Screen, layout } from '../src/components/ui';
 import { useResource } from '../src/hooks/useResource';
+import { PublicProgressCard } from '../src/progress/ProgressParts';
 
 export default function PersonScreen() {
   const { id } = useLocalSearchParams<{ id?: string | string[] }>();
@@ -34,6 +35,7 @@ export default function PersonScreen() {
     }
   }, [api, identifier, ownProfile]), { revision });
   const character = useResource(useCallback((signal: AbortSignal) => person.data?.can_view_content ? api.personCharacter(identifier, signal) : Promise.resolve(null), [api, identifier, person.data?.can_view_content]), { revision });
+  const progress = useResource(useCallback((signal: AbortSignal) => identifier && !ownProfile ? api.publicProgress(identifier, signal).catch(() => null) : Promise.resolve(null), [api, identifier, ownProfile]), { revision });
   const banner = useResource(useCallback((signal: AbortSignal) => person.data?.can_view_content ? api.personBanner(identifier, signal) : Promise.resolve(emptyBanner), [api, identifier, person.data?.can_view_content]), { revision });
   useFocusEffect(useCallback(() => {
     setRevision(value => value + 1);
@@ -65,6 +67,7 @@ export default function PersonScreen() {
           {!profile.can_reconnect && <Text style={layout.small}>{profile.follow_state}</Text>}
         </View>
       </View>
+      {progress.data && <PublicProgressCard data={progress.data} />}
       <BiteCard>
         <Text style={layout.heading}>Bio</Text>
         {profile.can_view_content ? <Text selectable style={{ color: colors.text, fontSize: 16, lineHeight: 25 }}>

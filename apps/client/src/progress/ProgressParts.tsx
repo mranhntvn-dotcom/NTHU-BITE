@@ -211,3 +211,23 @@ export function LevelChip({ level, frame, onPress }: { level: number; frame?: Ra
   return onPress ? <Pressable accessibilityRole="button" accessibilityLabel={`Level ${level}. Open your club pass`} onPress={onPress}
     style={{ minHeight: brutal.touchTarget, justifyContent: 'center', alignSelf: 'flex-start' }}>{body}</Pressable> : body;
 }
+
+/** Visitor view of someone's progress; each block appears only if that person allows it. */
+export function PublicProgressCard({ data }: { data: import('../api/progress').PublicProgress }) {
+  const blocks = [data.level !== undefined, !!data.collection, !!data.stamps, !!data.badges?.length, !!data.streaks?.length];
+  if (!blocks.some(Boolean)) return null;
+  return <View testID="public-progress" style={{ ...brutal.slab(4), borderRadius: brutal.radius.card + 4, padding: 14, gap: 10,
+    borderColor: data.frame ? frameColor(data.frame) : colors.ink }}>
+    <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10, flexWrap: 'wrap' }}>
+      {data.level !== undefined && <LevelChip level={data.level} frame={data.frame} />}
+      {data.frame && data.frame !== 'common' && <RarityTag rarity={data.frame} />}
+      {data.collection && <Text style={{ fontFamily: typography.mono, color: colors.text, fontSize: 12 }}>
+        CLOSET {data.collection.unlocked}/{data.collection.total}</Text>}
+    </View>
+    {data.stamps && <Text style={{ fontFamily: typography.mono, color: colors.text, fontSize: 12 }}>
+      {data.stamps.dishes} DISH · {data.stamps.venues} VENUE · {data.stamps.gold} GOLD STAMPS</Text>}
+    {data.streaks?.map((s, i) => <Text key={i} style={{ fontFamily: typography.mono, color: colors.text, fontSize: 12 }}>
+      STREAK {s.count}{s.partner_name ? ` WITH ${s.partner_name.toUpperCase()}` : ''}</Text>)}
+    {!!data.badges?.length && <AchievementShelf items={data.badges.filter(b => b.tier)} />}
+  </View>;
+}
