@@ -52,10 +52,10 @@ export function BiteTabBar({ state, descriptors, emitter, navigateToTab }: Botto
             borderColor: focusedRoute === route.key ? colors.primary : focused ? colors.ink : 'transparent',
             transitionProperty: ['background-color', 'border-color'], transitionDuration: motion.tab })}>
           {route.name === 'profile' ? <BiteAvatar name={auth.user?.display_name ?? 'You'} path={auth.user?.avatar_path} size={desktop ? 28 : 24} /> : <View>
-            <BiteIcon name={icon[focused ? 1 : 0]} color={focused ? colors.ink : colors.secondary} size={desktop ? 24 : 23} /><UnreadBadge count={unread} />
+            <BiteIcon name={icon[focused ? 1 : 0]} color={focused ? colors.onAccent : colors.secondary} size={desktop ? 24 : 23} /><UnreadBadge count={unread} />
           </View>}
           <Text style={{ fontFamily: typography.bodyBold,
-            fontSize: desktop ? 15 : 10, lineHeight: desktop ? 22 : 16, color: focused ? colors.text : colors.secondary }}>{title}</Text>
+            fontSize: desktop ? 15 : 10, lineHeight: desktop ? 22 : 16, color: focused ? colors.onAccent : colors.secondary }}>{title}</Text>
         </Pressable>;
       })}
     </View>

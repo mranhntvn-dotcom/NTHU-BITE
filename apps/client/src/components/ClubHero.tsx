@@ -4,7 +4,7 @@ import type { ImageSourcePropType } from 'react-native';
 import { MotionView } from '../motion/MotionView';
 import { Bibi } from './Bibi';
 import { BiteButton } from './ui';
-import { brutal, colors, palette, typography } from './tokens';
+import { brutal, colors, inkOn, palette, typography } from './tokens';
 
 /** Decorative stickers: category illustrations only, never menu evidence. */
 const STICKERS: { art: ImageSourcePropType; tile: string; tilt: string; label: string }[] = [
@@ -34,10 +34,10 @@ export function ClubHero() {
         <Text style={{ fontFamily: typography.bodyBold, color: colors.paper, fontSize: 12,
           letterSpacing: 1.5 }}>YOUR CAMPUS FOOD CLUB</Text>
       </View>
-      <Text accessibilityRole="header" style={{ fontFamily: typography.displayBold, color: colors.ink,
+      <Text accessibilityRole="header" style={{ fontFamily: typography.displayBold, color: colors.onAccent,
         fontSize: desktop ? 56 : small ? 36 : 44, lineHeight: desktop ? 58 : small ? 40 : 48,
         letterSpacing: -1.6 }}>Good food.{'\n'}Better together<Text style={{ color: colors.tomato }}>!</Text></Text>
-      <Text style={{ fontFamily: typography.bodyMedium, color: colors.ink, fontSize: 15, lineHeight: 23,
+      <Text style={{ fontFamily: typography.bodyMedium, color: colors.onAccent, fontSize: 15, lineHeight: 23,
         maxWidth: desktop ? 420 : small ? 190 : 220 }}>
         A small budget. A big appetite. Let’s find your next favorite.
       </Text>
@@ -61,7 +61,7 @@ export function ClubHero() {
         flexDirection: 'row', alignItems: 'center', gap: 10, padding: 8, paddingRight: 14,
         alignSelf: i % 2 ? 'flex-end' : 'flex-start', transform: [{ rotate: s.tilt }] }}>
         <Image source={s.art} resizeMode="contain" style={{ width: 62, height: 62 }} />
-        <Text style={{ fontFamily: typography.displayBold, color: colors.ink, fontSize: 14 }}>{s.label}</Text>
+        <Text style={{ fontFamily: typography.displayBold, color: inkOn(s.tile), fontSize: 14 }}>{s.label}</Text>
       </View>)}
       <View style={{ position: 'absolute', top: -18, right: -14, width: 74, height: 74, borderRadius: 37,
         borderWidth: brutal.outline, borderColor: colors.error, backgroundColor: colors.paper,

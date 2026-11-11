@@ -39,12 +39,12 @@ export function DiscoverTables() {
       <View style={layout.between}>
         <Text style={[layout.small, { color: colors.primary, flex: 1 }]}>{party.canteen_name}</Text>
         <View style={{ backgroundColor: colors.accent, borderRadius: 20, paddingHorizontal: 10, paddingVertical: 5 }}>
-          <Text style={{ color: colors.text, fontFamily: typography.bodyBold, fontSize: 11 }}>
+          <Text style={{ color: colors.onAccent, fontFamily: typography.bodyBold, fontSize: 11 }}>
             {party.joined ? 'YOUR TABLE' : `${party.capacity - party.member_count} SEATS LEFT`}
           </Text>
         </View>
       </View>
-      <Text style={{ fontFamily: typography.displayBold, color: colors.text, fontSize: 23, lineHeight: 28 }}>{party.title}</Text>
+      <Text style={{ fontFamily: typography.displayBold, color: colors.onAccent, fontSize: 23, lineHeight: 28 }}>{party.title}</Text>
       <Text style={layout.small}>{new Date(party.scheduled_at * 1000).toLocaleString('en-US', {
         timeZone: 'Asia/Taipei', month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit',
       })} · Taiwan time</Text>

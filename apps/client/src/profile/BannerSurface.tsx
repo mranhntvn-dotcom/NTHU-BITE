@@ -66,6 +66,6 @@ export function BannerSurface({ value, height, paused = false, local, focusY, on
       }} resizeMode="cover" />}
     {videoUri && (motion || local?.video) && !failed && <BannerVideo uri={videoUri} active={motion && !paused} onError={fail}
       focusY={position} crop={crop ?? undefined} onNaturalSize={videoSize} />}
-    <LinearGradient pointerEvents="none" colors={['#FAF9F400', '#FAF9F43D', '#FAF9F4D9', colors.background]} locations={[0, 0.35, 0.75, 1]} style={{ position: 'absolute', left: 0, right: 0, bottom: 0, height: '75%' }} />
+    <LinearGradient pointerEvents="none" colors={[colors.background + '00', colors.background + '3D', colors.background + 'D9', colors.background]} locations={[0, 0.35, 0.75, 1]} style={{ position: 'absolute', left: 0, right: 0, bottom: 0, height: '75%' }} />
   </View>;
 }

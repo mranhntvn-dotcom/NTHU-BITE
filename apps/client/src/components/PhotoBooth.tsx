@@ -45,8 +45,8 @@ export function PhotoBooth({ onPublished }: { onPublished: () => void }) {
 
   return <View style={{ gap: 16 }}>
     <View style={{ backgroundColor: colors.accent, borderRadius: 20, padding: 20, gap: 8 }}>
-      <Text style={{ fontFamily: typography.displayBold, fontSize: 28, lineHeight: 33, color: colors.text }}>One frame. Your story.</Text>
-      <Text style={[layout.subtitle, { color: colors.text }]}>Take up to four fresh photos, then choose one for your meal story. Nothing is posted until you publish.</Text>
+      <Text style={{ fontFamily: typography.displayBold, fontSize: 28, lineHeight: 33, color: colors.onAccent }}>One frame. Your story.</Text>
+      <Text style={[layout.subtitle, { color: colors.onAccent }]}>Take up to four fresh photos, then choose one for your meal story. Nothing is posted until you publish.</Text>
     </View>
     <Text style={layout.small}>{frames.length === 0 ? 'Start with your camera' : `${frames.length}/4 frames captured · Frame ${selected + 1} selected`}</Text>
     {frames.length > 0 && <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 12 }}>

@@ -1,10 +1,15 @@
+import { createContext, useContext } from 'react';
 import type { PropsWithChildren, ReactNode } from 'react';
 import { Pressable, Text, View } from 'react-native';
 import type { ClubStats, MealLog } from '../api/club';
 import type { PairStreak } from '../api/types';
 import { BiteIcon } from '../components/BiteIcon';
 import { DishArt } from '../components/DishArt';
-import { brutal, colors, palette, typography } from '../components/tokens';
+import { brutal, colors, inkOn, palette, typography } from '../components/tokens';
+
+/** Text color for the tile the text sits on (dark on bright fills in both themes). */
+const TileInk = createContext<string | undefined>(undefined);
+const useInk = () => useContext(TileInk) ?? colors.text;
 
 /**
  * Profile bento grid (Brutal UI phase 3, "4 · Profile (bento grid)" board in the BITE Style Lab).
@@ -16,7 +21,7 @@ type TileProps = PropsWithChildren<{ tone?: string; flex?: number; testID?: stri
 export function BentoTile({ tone = palette.surface, flex = 1, testID, minHeight, children }: TileProps) {
   return <View testID={testID} style={{ ...brutal.slab(4, tone), borderRadius: brutal.radius.card + 4,
     paddingVertical: 12, paddingHorizontal: 12, flex, minWidth: 0,
-    minHeight: minHeight ?? brutal.touchTarget, gap: 3 }}>{children}</View>;
+    minHeight: minHeight ?? brutal.touchTarget, gap: 3 }}><TileInk.Provider value={inkOn(tone)}>{children}</TileInk.Provider></View>;
 }
 
 export function BentoRow({ children, gap = 12 }: PropsWithChildren<{ gap?: number }>) {
@@ -24,17 +29,17 @@ export function BentoRow({ children, gap = 12 }: PropsWithChildren<{ gap?: numbe
 }
 
 function Value({ value, size = 22 }: { value: string; size?: number }) {
-  return <Text numberOfLines={1} style={{ fontFamily: typography.displayBold, color: colors.ink,
+  return <Text numberOfLines={1} style={{ fontFamily: typography.displayBold, color: useInk(),
     fontSize: size, lineHeight: Math.round(size * 1.15), fontVariant: ['tabular-nums'] }}>{value}</Text>;
 }
 
 function Label({ text }: { text: string }) {
-  return <Text numberOfLines={1} style={{ fontFamily: typography.bodyBold, color: colors.ink, fontSize: 12,
+  return <Text numberOfLines={1} style={{ fontFamily: typography.bodyBold, color: useInk(), fontSize: 12,
     letterSpacing: 0.2 }}>{text}</Text>;
 }
 
 function Caption({ text }: { text: string }) {
-  return <Text numberOfLines={2} style={{ fontFamily: typography.bodyMedium, color: colors.ink, fontSize: 12,
+  return <Text numberOfLines={2} style={{ fontFamily: typography.bodyMedium, color: useInk(), fontSize: 12,
     lineHeight: 16 }}>{text}</Text>;
 }
 
@@ -163,7 +168,7 @@ export function WeekCaloriesTile({ week }: { week?: ClubStats | null }) {
             color: colors.ink, fontSize: 11 }}>{d.letter}</Text>)}
         </View>
       </View>
-      {!!week && week.nutrition_coverage < 1 && days.some(d => d.meals > 0) &&
+      {!!week && week.nutrition_coverage < week.meal_count && days.some(d => d.meals > 0) &&
         <Text style={{ fontFamily: typography.body, color: colors.inkSoft, fontSize: 11 }}>
           {unknownOnly ? '? = meals logged, but the menu has no calorie data for them.' : 'Known catalog values only; ? = no calorie data.'}</Text>}
     </BentoTile>
@@ -174,7 +179,7 @@ export function SpendTile({ week }: { week?: ClubStats | null }) {
   const actual = week?.actual_spend_twd;
   const value = !week ? '—' : actual != null ? `${n(actual)} NT` : `${n(week.catalog_estimate_twd)} NT`;
   const caption = !week ? 'unavailable' : actual != null
-    ? (week.spend_coverage < 1 ? 'logged spend, some meals missing' : 'from your meal log') : 'est. from menu prices';
+    ? (week.spend_coverage < week.meal_count ? `logged for ${week.spend_coverage} of ${week.meal_count} meals` : 'from your meal log') : 'est. from menu prices';
   return <View style={{ flex: 1 }} accessible accessibilityLabel={`${value} ${caption}`}>
     <BentoTile tone={palette.pink} testID="profile-spend">
       <Label text="Spent this week" /><Value value={value} size={22} /><Caption text={caption} />
@@ -210,7 +215,7 @@ export function MostEatenTile({ logs }: { logs?: MealLog[] | null }) {
     {top ? <DishArt dish={{ id: top.log.dish_id, name: top.log.snapshot.dish_name }} size={48} />
       : <View style={{ width: 48, height: 48, borderRadius: brutal.radius.tile, borderWidth: brutal.thinOutline,
         borderColor: colors.ink, backgroundColor: palette.amber, alignItems: 'center', justifyContent: 'center' }}>
-        <BiteIcon name="restaurant-outline" size={22} color={colors.ink} /></View>}
+        <BiteIcon name="restaurant-outline" size={22} color={colors.onAccent} /></View>}
     <View style={{ flex: 1, minWidth: 0 }}>
       <Text style={{ fontFamily: typography.bodyBold, color: colors.inkSoft, fontSize: 12 }}>Most eaten</Text>
       <Text numberOfLines={1} style={{ fontFamily: typography.bodyBold, color: colors.ink, fontSize: 15 }}>

@@ -68,9 +68,9 @@ export default function SocialScreen() {
       <MotionView variant="hero" style={{ flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center',
         gap: 24, padding: columns ? 36 : 24, backgroundColor: colors.accent, borderRadius: 28 }}>
         <View style={{ flex: 1, minWidth: 180, gap: 12 }}>
-          <Text accessibilityRole="header" style={{ color: colors.text, fontFamily: typography.displayBold,
+          <Text accessibilityRole="header" style={{ color: colors.onAccent, fontFamily: typography.displayBold,
             fontSize: columns ? 46 : 36, lineHeight: columns ? 49 : 40, letterSpacing: -1.3 }}>A seat on{ '\n' }the bulletin.</Text>
-          <Text style={{ color: colors.text, fontFamily: typography.body, fontSize: 16, lineHeight: 24,
+          <Text style={{ color: colors.onAccent, fontFamily: typography.body, fontSize: 16, lineHeight: 24,
             maxWidth: 480 }}>A good lunch deserves a story. Share a fresh frame, ask the campus or settle a food debate.</Text>
         </View>
         <View style={{ gap: 10 }}>

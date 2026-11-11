@@ -81,7 +81,7 @@ export function LaunchIntro({ onDone }: { onDone?: () => void }) {
         </View>
         <Animated.View style={[{ position: 'absolute', right: -58, top: -40, paddingHorizontal: 10, paddingVertical: 4,
           ...brutal.slab(3, colors.tomato), borderRadius: 10 }, stampStyle]}>
-          <Text style={{ fontFamily: typography.displayBold, fontSize: 14, letterSpacing: 1, color: colors.ink }}>NTHU</Text>
+          <Text style={{ fontFamily: typography.displayBold, fontSize: 14, letterSpacing: 1, color: colors.onAccent }}>NTHU</Text>
         </Animated.View>
       </View>
       <Animated.Text style={[{ fontFamily: typography.bodyBold, fontSize: 15, color: colors.secondary }, taglineStyle]}>

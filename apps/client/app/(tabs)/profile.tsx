@@ -1,5 +1,5 @@
 import { useCallback, useMemo, useRef, useState } from 'react';
-import { useFocusEffect, useRouter } from 'expo-router';
+import { useFocusEffect, useLocalSearchParams, useRouter } from 'expo-router';
 import { Platform, Pressable, ScrollView, Text, View, useWindowDimensions } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { emptyBanner } from '../../src/api/presentation';
@@ -15,6 +15,7 @@ import {
 } from '../../src/profile/ProfileBento';
 import { CLUB_RAIL_BREAKPOINT, CLUB_RAIL_WIDTH } from '../../src/components/BiteTabBar';
 import { useAuth } from '../../src/auth/AuthProvider';
+import { LevelChip } from '../../src/progress/ProgressParts';
 import { MotionView } from '../../src/motion/MotionView';
 import { CharacterStage } from '../../src/avatar/CharacterStage';
 import { AvatarStudio } from '../../src/avatar/AvatarStudio';
@@ -73,6 +74,9 @@ export default function ProfileScreen() {
   const monthStats = useResource(useCallback((signal: AbortSignal) => api.clubStats('month', signal), [api]), { revision });
   const streaks = useResource(useCallback((signal: AbortSignal) => api.streaks(signal), [api]), { revision });
   const mealLogs = useResource(useCallback((signal: AbortSignal) => api.mealLogs(undefined, signal), [api]), { revision });
+  const progress = useResource(useCallback((signal: AbortSignal) => api.progressMe(signal), [api]), { revision });
+  const params = useLocalSearchParams<{ studio?: string }>();
+  const studioOpen = studio || params.studio === '1';
   const totals = useResource(useCallback((signal: AbortSignal) => api.profileTotals(signal), [api]), { revision });
   const [banner, setBanner] = useState<ProfileBanner>(emptyBanner);
   const bannerResource = useResource(useCallback(async (signal: AbortSignal) => { const result = await api.profileBanner(signal); if (!signal.aborted) setBanner(result); return result; }, [api]), { revision });
@@ -116,6 +120,7 @@ export default function ProfileScreen() {
               <View style={{ flex: 1, minWidth: 0, gap: 2, paddingBottom: 4 }}>
                 <Text accessibilityRole="header" numberOfLines={2} style={{ fontFamily: typography.displayBold, color: colors.text, fontSize: compact ? 24 : 34, lineHeight: compact ? 28 : 39 }}>{state.user?.display_name}</Text>
                 <Text numberOfLines={1} style={layout.small}>@{state.user?.username}</Text>
+                {progress.data && <LevelChip level={progress.data.level} onPress={() => router.push('/progress')} />}
               </View>
             </View>
             {!!state.user?.bio && <Text testID="profile-bio" numberOfLines={compact ? 3 : 4} style={layout.subtitle}>{state.user.bio}</Text>}
@@ -191,7 +196,7 @@ export default function ProfileScreen() {
         </View>
       </View>
     </ScrollView>
-    {appearance && <AvatarStudio value={appearance} visible={studio} onClose={() => setStudio(false)} onSaved={a => { setAppearance(a); setNotice('Avatar saved.'); }} />}
+    {appearance && <AvatarStudio value={appearance} visible={studioOpen} onClose={() => { setStudio(false); if (params.studio) router.setParams({ studio: undefined }); }} onSaved={a => { setAppearance(a); setNotice('Avatar saved.'); }} />}
     <BannerEditor value={banner} visible={bannerEditing} onClose={() => setBannerEditing(false)} onSaved={b => { setBanner(b); setNotice('Banner saved.'); }} />
     <BiteSheet title="Profile options" visible={options} onClose={() => setOptions(false)}>
       <ClubMenuRow title="Edit profile" description="Name, bio and photo" icon="create-outline" onPress={() => { setOptions(false); setName(state.user?.display_name ?? ''); setBio(state.user?.bio ?? ''); setError(''); setEditing(true); }} />

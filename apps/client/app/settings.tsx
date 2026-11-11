@@ -5,11 +5,14 @@ import { defaultPreferences } from '../src/api/experiences';
 import type { AccountPreferences } from '../src/api/experiences';
 import { useAuth } from '../src/auth/AuthProvider';
 import { colors } from '../src/components/tokens';
-import { BiteButton, BiteError, BiteSheet, PageHeader, Screen, layout } from '../src/components/ui';
+import { BiteButton, BiteChip, BiteError, BiteSheet, PageHeader, Screen, layout } from '../src/components/ui';
+import { useTheme } from '../src/theme/ThemeProvider';
+import { VisibilitySettings } from '../src/progress/VisibilitySettings';
 
 export default function SettingsScreen() {
   const { state, manager } = useAuth();
   const router = useRouter();
+  const theme = useTheme();
   const current = state.user?.preferences ?? defaultPreferences;
   const [draft, setDraft] = useState<AccountPreferences>(current);
   const [busy, setBusy] = useState(false);
@@ -42,6 +45,12 @@ export default function SettingsScreen() {
       <Text style={layout.heading}>Default post audience</Text>
       <Text style={layout.small}>Start each new post with this audience. You can change it before publishing.</Text>
       <View style={layout.row}>{(['private', 'friends', 'public'] as const).map(value => <BiteButton key={value} title={value === 'private' ? 'Only me' : value === 'friends' ? 'Friends' : 'Community'} selected={draft.default_post_visibility === value} disabled={busy} onPress={() => { setDraft(d => ({ ...d, default_post_visibility: value })); setSaved(false); }} />)}</View>
+    </View>
+    <View style={layout.card}><Text style={layout.heading}>Club Pass privacy</Text><VisibilitySettings /></View>
+    <View style={layout.card} testID="settings-appearance"><Text style={layout.heading}>Appearance</Text>
+      <Text style={layout.small}>Day is the receipt look. Night Market is the evening look. Auto switches at 18:00 and back at 05:00 (Taipei time). Saved on this device.</Text>
+      <View style={layout.row}>{([['auto', 'Auto'], ['day', 'Day'], ['night', 'Night Market']] as const).map(([value, label]) =>
+        <BiteChip key={value} label={label} selected={theme.preference === value} onPress={() => theme.setPreference(value)} />)}</View>
     </View>
     <View style={layout.card}><Text style={layout.heading}>Your experience</Text>
       {row('bibi_suggestions', 'Bibi suggestions', 'Offer a gentle starting point in an empty chat. You can always call Bibi yourself.')}

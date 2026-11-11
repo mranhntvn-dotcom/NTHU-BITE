@@ -6,6 +6,7 @@ add its line here. Older entries are evidence from their date, not current statu
 ## Active (Nov 2026)
 
 - [SHARED-PROGRESSION-TESTS](SHARED-PROGRESSION-TESTS.md): progression route contracts, anti-cheat rules, privacy leak tests, Day and Night Market contrast tests.
+- [SHARED-PROGRESSION-FRONTEND](SHARED-PROGRESSION-FRONTEND.md): Day Receipt / Night Market themes, Planner redesign, Club Pass and progression UI
 - [SHARED-PROGRESSION-BACKEND](SHARED-PROGRESSION-BACKEND.md): frozen progression API, server ledger/economy, verified rewards, collection locks, privacy and actual backend checks.
 
 - [SHARED-BITE-VISION-BACKEND](SHARED-BITE-VISION-BACKEND.md): local recognition API, raw-score rejection, offline training/evaluation/export pipeline and actual checks.

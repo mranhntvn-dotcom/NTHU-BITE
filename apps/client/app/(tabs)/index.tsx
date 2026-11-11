@@ -9,6 +9,7 @@ import { MotionView } from '../../src/motion/MotionView';
 import { DishCard } from '../../src/components/DishCard';
 import { ClubHero } from '../../src/components/ClubHero';
 import { BibiSearch } from '../../src/components/BibiSearch';
+import { TodayQuests } from '../../src/progress/TodayQuests';
 import {
   BiteButton, BiteChip, BiteEmptyState, BiteError, BiteInput, BiteLoadingState, IconButton, PageHeader, Screen, layout,
 } from '../../src/components/ui';
@@ -111,6 +112,7 @@ export default function DiscoverScreen() {
   return <Screen wide>
     <PageHeader title="Discover" brand />
     <ClubHero />
+    <TodayQuests />
     <BibiSearch />
     <View style={{ flexDirection: desktop ? 'row' : 'column', gap: desktop ? 30 : 28, alignItems: 'stretch' }}>
       <View style={{ flex: desktop ? 1.8 : undefined, minWidth: 0, gap: 18 }}>
