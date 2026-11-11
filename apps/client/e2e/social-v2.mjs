@@ -147,20 +147,22 @@ try {
   await expect(button(b, 'Noodles · 100% (1)')).toBeVisible();
   checks.push('Poll results hidden until vote and one vote movable between options');
 
+  await call(second, 'PUT', '/social/privacy', { is_private: true });
   const code = (await call(second, 'GET', '/social/friend-code')).code;
   await call(first, 'POST', '/social/friends', { code });
   await button(b, 'Refresh feed').click();
   await b.getByRole('button', { name: /^Notifications, [1-9]/ }).click({ timeout: 20000 });
-  await b.getByRole('button', { name: /v2alex sent you a friend request/ }).click();
-  await button(b, 'Accept v2alex').click();
-  await expect(b.getByText('You are now friends.', { exact: true })).toBeVisible();
+  await b.getByRole('button', { name: /v2alex requested to follow you/ }).click();
+  await button(b, 'Accept follow request').click();
+  await button(b, 'Follow back').click();
+  assert.equal((await call(second, 'GET', '/social/counts')).friends, 1);
   await close(b);
   checks.push('Unread friend request → notification → exact recipient acceptance');
 
   await tab(a, 'Together');
   await button(a, 'Invite partner').click();
   await button(a, '[DEMO] Garden kitchen').click();
-  await button(a, 'Invite v2blair').click();
+  await button(a, 'Invite to a meal').last().click();
   await expect(a.getByText('Waiting for your partner to accept.', { exact: true })).toBeVisible();
   await tab(b, 'Together');
   await button(b, 'Accept meal invitation').click();

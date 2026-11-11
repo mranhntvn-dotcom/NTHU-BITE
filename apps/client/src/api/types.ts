@@ -1,10 +1,12 @@
-/** MVP contract; compare with the exported docs/openapi.json. */
+import type { AccountPreferences } from './experiences.ts';
+/** Contract; compare with the exported docs/openapi.json. */
 export type Diet = 'any' | 'vegetarian' | 'vegan';
 export type PreferenceTag = 'rice' | 'noodles' | 'soup' | 'light' | 'comfort';
 export type SortOption = 'id' | 'price_asc' | 'price_desc' | 'name';
 export type Profile = {
   id: string; username: string; display_name: string; bio: string; created_at: number;
-  avatar_path?: string | null;
+  avatar_path?: string | null; is_private?: boolean;
+  preferences?: AccountPreferences;
 };
 export type SessionResponse = {
   access_token: string; token_type: 'bearer'; expires_at: number; user: Profile;
@@ -74,7 +76,10 @@ export type FeedScope = 'own' | 'following' | 'friends' | 'community';
 export type ConnectionGroup = 'friends' | 'incoming' | 'outgoing' | 'following' | 'followers' | 'blocked';
 export type Person = {
   user_id: string; display_name: string; friend_status: 'none' | 'incoming' | 'outgoing' | 'friends';
+  avatar_path?: string | null;
   following: boolean; followed_by: boolean; blocked: boolean;
+  username: string | null; is_private: boolean; requested: boolean; follow_state: string;
+  can_view_content: boolean; can_reconnect: boolean; reconnect_pending: boolean; bio: string | null;
 };
 export type FriendCode = { code: string; qr_path: string };
 export type PostPurpose = 'blog' | 'question' | 'poll';
@@ -86,11 +91,12 @@ export type Poll = {
   options: { id: string; label: string; votes: number | null }[];
   selected_id: string | null; total_votes: number | null;
 };
-export type Comment = { id: string; owner_id: string; author_name: string; text: string; created_at: number };
+export type Comment = { id: string; owner_id: string; author_name: string; author_avatar_path?: string | null; text: string; created_at: number };
 export type Post = {
   id: string; caption: string; created_at: number; dish_id: number | null;
   canteen_id: number | null; visibility: Audience; image_path: string | null;
   owner_id: string; author_name: string; following_author: boolean;
+  author_avatar_path?: string | null;
   purpose: PostPurpose | 'legacy'; shop_id: number | null; canteen_name: string | null;
   shop_name: string | null; liked: boolean; likes_count: number; comments_count: number; poll: Poll | null;
 };
@@ -122,7 +128,7 @@ export type Memory = {
 };
 
 export type Activity = {
-  id: number; kind: string; actor_name: string; target_type: 'post' | 'session' | 'connection';
+  id: number; kind: string; actor_name: string; target_type: 'post' | 'session' | 'connection' | 'conversation' | 'group' | 'reconnection';
   target_id: string; detail_id: string | null; group_key: 'social' | 'together';
   created_at: number; read_at: number | null;
 };

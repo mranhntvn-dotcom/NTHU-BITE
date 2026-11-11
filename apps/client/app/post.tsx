@@ -3,6 +3,8 @@ import { useCallback, useEffect, useState } from 'react';
 import { Text, View } from 'react-native';
 import { useAuth } from '../src/auth/AuthProvider';
 import { PostCard } from '../src/components/PostCard';
+import { BiteAvatar } from '../src/components/BiteAvatar';
+import { ProfileLink } from '../src/components/ProfileLink';
 import { BiteButton, BiteError, BiteInput, BiteLoadingState, PageHeader, Screen, layout } from '../src/components/ui';
 import { useResource } from '../src/hooks/useResource';
 import { useNotifications } from '../src/notifications/NotificationProvider';
@@ -56,12 +58,15 @@ export default function PostScreen() {
     <View style={{ paddingHorizontal: 16, gap: 14 }}>
       <Text style={layout.heading}>Comments</Text>
       {target.error && <BiteError message="The referenced comment is no longer available." />}
-      {target.data && <View style={layout.card}><Text style={layout.small}>Referenced comment · {target.data.author_name}</Text>
+      {target.data && <View style={layout.card}><ProfileLink userId={target.data.owner_id} name={target.data.author_name} style={layout.row}>
+        <BiteAvatar name={target.data.author_name} path={target.data.author_avatar_path} size={32} />
+        <Text style={[layout.small, { flex: 1 }]}>Referenced comment · {target.data.author_name}</Text></ProfileLink>
         <Text style={layout.subtitle}>{target.data.text}</Text></View>}
       {comments.loading && <BiteLoadingState />}
       {comments.error && <BiteError message={comments.error} retry={comments.reload} />}
       {comments.data?.filter(c => c.id !== target.data?.id).map(comment => <View key={comment.id} style={layout.section}>
-        <Text style={layout.heading}>{comment.author_name}</Text><Text style={layout.subtitle}>{comment.text}</Text>
+        <ProfileLink userId={comment.owner_id} name={comment.author_name} style={layout.row}><BiteAvatar name={comment.author_name} path={comment.author_avatar_path} size={32} />
+          <Text style={[layout.heading, { flex: 1 }]}>{comment.author_name}</Text></ProfileLink><Text style={layout.subtitle}>{comment.text}</Text>
         {comment.owner_id === state.user?.id && <BiteButton title="Delete my comment" disabled={busy}
           onPress={() => { void act(() => api.removeComment(id, comment.id)); }} />}
       </View>)}

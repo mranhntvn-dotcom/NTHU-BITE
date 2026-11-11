@@ -3,7 +3,12 @@ import { useCallback, useEffect, useState } from 'react';
 import { Text, View, useWindowDimensions } from 'react-native';
 import type { Diet, DishFilters, PreferenceTag, SortOption } from '../../src/api/types.ts';
 import { useAuth } from '../../src/auth/AuthProvider';
+import { DiscoverTables } from '../../src/components/DiscoverTables';
+import { colors, typography } from '../../src/components/tokens';
+import { MotionView } from '../../src/motion/MotionView';
 import { DishCard } from '../../src/components/DishCard';
+import { ClubHero } from '../../src/components/ClubHero';
+import { BibiSearch } from '../../src/components/BibiSearch';
 import {
   BiteButton, BiteEmptyState, BiteError, BiteInput, BiteLoadingState, IconButton, PageHeader, Screen, layout,
 } from '../../src/components/ui';
@@ -102,98 +107,89 @@ export default function DiscoverScreen() {
     setFilters({}); setOffset(0); setFilterError(null);
   }
 
+  const desktop = width >= 1040;
   return <Screen wide>
-    <PageHeader title="Discover" />
-    <View style={layout.section}>
-      <BiteInput label="Search dishes or canteens" value={search} onChangeText={setSearch}
-        placeholder="Rice, noodles, something comforting…" maxLength={100}
-        onSubmitEditing={() => applyFilters()} returnKeyType="search" />
-
-      <View style={layout.section}>
-        <Text style={layout.small}>Categories</Text>
-        <View style={layout.row}>
-          <BiteButton title="All" selected={tag === undefined}
-            onPress={() => applyFilters({ tag: undefined })} />
-          {categories.map(cat => (
-            <BiteButton key={cat.value} title={cat.label} selected={tag === cat.value}
-              onPress={() => toggleTag(cat.value)} />
-          ))}
-        </View>
-      </View>
-
-      <View style={layout.row}>
-        <BiteButton title="Search meals" variant="primary" onPress={() => applyFilters()} disabled={dishes.loading} />
-        <BiteButton title={showFilters ? 'Hide filters' : 'Show filters'}
-          onPress={() => setShowFilters(value => !value)} />
-        <IconButton title="Clear filters" name="close-outline" onPress={reset} disabled={dishes.loading} />
-      </View>
-
-      {showFilters && <View style={layout.section}>
-        <View style={{ flexDirection: 'row', gap: 12 }}>
-          <View style={{ flex: 1 }}>
-            <BiteInput label="Min price (TWD)" value={minPrice}
-              onChangeText={setMinPrice} keyboardType="number-pad" maxLength={4} />
+    <PageHeader title="Discover" brand />
+    <ClubHero />
+    <BibiSearch />
+    <View style={{ flexDirection: desktop ? 'row' : 'column', gap: desktop ? 30 : 28, alignItems: 'stretch' }}>
+      <View style={{ flex: desktop ? 1.8 : undefined, minWidth: 0, gap: 18 }}>
+        <MotionView variant="reveal" style={{ gap: 8 }}>
+          <Text style={[layout.small, { letterSpacing: 1.5, textTransform: 'uppercase' }]}>Picked for your appetite</Text>
+          <View style={layout.between}>
+            <Text accessibilityRole="header" style={{ fontFamily: typography.displayBold,
+              fontSize: width < 400 ? 30 : 38, lineHeight: width < 400 ? 35 : 43, color: colors.text }}>{"What's for lunch?"}</Text>
+            <IconButton title={showFilters ? 'Hide filters' : 'Show filters'} name="options-outline"
+              onPress={() => setShowFilters(value => !value)} />
           </View>
-          <View style={{ flex: 1 }}>
-            <BiteInput label="Max price (TWD)" value={maxPrice}
-              onChangeText={setMaxPrice} keyboardType="number-pad" maxLength={4} />
+          <View style={layout.row}>
+            <BiteButton title="All" selected={tag === undefined}
+              onPress={() => applyFilters({ tag: undefined })} />
+            {categories.map(cat => <BiteButton key={cat.value} title={cat.label} selected={tag === cat.value}
+              onPress={() => toggleTag(cat.value)} />)}
           </View>
-        </View>
-        <Text style={layout.heading}>Diet</Text>
-        <View style={layout.row}>{(['any', 'vegetarian', 'vegan'] as const).map(value =>
-          <BiteButton key={value} title={value === 'any' ? 'Any diet' :
-            value.charAt(0).toUpperCase() + value.slice(1)}
-            selected={diet === value} onPress={() => setDiet(value)} />)}</View>
-        <Text style={layout.heading}>Canteen</Text>
-        {canteens.loading && <BiteLoadingState />}
-        {canteens.error && <BiteError message={canteens.error} retry={canteens.reload} />}
-        <View style={layout.row}>
-          <BiteButton title="All canteens" selected={canteenId === undefined}
-            onPress={() => setCanteenId(undefined)} />
-          {canteens.data?.map(canteen => <BiteButton key={canteen.id} title={canteen.name}
-            selected={canteenId === canteen.id} onPress={() => setCanteenId(canteen.id)} />)}
-        </View>
-        <BiteButton title="Apply filters" variant="primary" onPress={() => applyFilters()} disabled={dishes.loading} />
-      </View>}
-
-      <View style={layout.section}>
-        <Text style={layout.small}>Sort by</Text>
-        <View style={layout.row}>
-          {sortOptions.map(option => (
-            <BiteButton key={option.value} title={option.label}
-              selected={sortBy === option.value} onPress={() => selectSort(option.value)} />
-          ))}
-        </View>
+        </MotionView>
+        {showFilters && <MotionView variant="reveal" style={{ gap: 16, padding: 18,
+          backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.border, borderRadius: 22 }}>
+          <BiteInput label="Search dishes or canteens" value={search} onChangeText={setSearch}
+            placeholder="Rice, noodles, something comforting…" maxLength={100}
+            onSubmitEditing={() => applyFilters()} returnKeyType="search" />
+          <View style={{ flexDirection: 'row', gap: 12 }}>
+            <View style={{ flex: 1, minWidth: 0 }}><BiteInput label="Min price (TWD)" value={minPrice}
+              onChangeText={setMinPrice} keyboardType="number-pad" maxLength={4} /></View>
+            <View style={{ flex: 1, minWidth: 0 }}><BiteInput label="Max price (TWD)" value={maxPrice}
+              onChangeText={setMaxPrice} keyboardType="number-pad" maxLength={4} /></View>
+          </View>
+          <Text style={layout.heading}>Diet</Text>
+          <View style={layout.row}>{(['any', 'vegetarian', 'vegan'] as const).map(value =>
+            <BiteButton key={value} title={value === 'any' ? 'Any diet' :
+              value.charAt(0).toUpperCase() + value.slice(1)}
+              selected={diet === value} onPress={() => setDiet(value)} />)}</View>
+          <Text style={layout.heading}>Canteen</Text>
+          {canteens.loading && <BiteLoadingState />}
+          {canteens.error && <BiteError message={canteens.error} retry={canteens.reload} />}
+          <View style={layout.row}>
+            <BiteButton title="All canteens" selected={canteenId === undefined} onPress={() => setCanteenId(undefined)} />
+            {canteens.data?.map(canteen => <BiteButton key={canteen.id} title={canteen.name}
+              selected={canteenId === canteen.id} onPress={() => setCanteenId(canteen.id)} />)}
+          </View>
+          <Text style={layout.heading}>Sort by</Text>
+          <View style={layout.row}>{sortOptions.map(option => <BiteButton key={option.value} title={option.label}
+            selected={sortBy === option.value} onPress={() => selectSort(option.value)} />)}</View>
+          <View style={layout.row}>
+            <BiteButton title="Search meals" variant="primary" onPress={() => applyFilters()} disabled={dishes.loading} />
+            <BiteButton title="Clear filters" onPress={reset} disabled={dishes.loading} />
+          </View>
+          {pending && <Text style={layout.small} accessibilityLiveRegion="polite">Apply your changes to update the menu.</Text>}
+        </MotionView>}
+        {filterError && <BiteError message={filterError} />}
+        {dishes.loading && <BiteLoadingState />}
+        {dishes.error && <BiteError message={dishes.error} retry={dishes.reload} />}
+        {dishes.data && <>
+          <View style={layout.between}>
+            <Text style={layout.small}>{dishes.data.total} matching dishes</Text>
+            {!!Object.values(filters).filter(value => value !== undefined && value !== '' && value !== 'any' && value !== 'id').length &&
+              <BiteButton title="Reset menu" onPress={reset} />}
+          </View>
+          {dishes.data.items.some(dish => dish.is_demo) && <Text style={layout.small}>DEMO menu · invented dishes and prices.</Text>}
+          <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 16 }}>
+            {dishes.data.items.map(dish => <View key={dish.id} style={{
+              width: width >= 650 ? '48%' : '100%', minWidth: 0,
+            }}><DishCard dish={dish} /></View>)}
+          </View>
+          {dishes.data.items.length === 0 && <BiteEmptyState title="No dishes to show"
+            message={canteens.data?.length === 0 ? 'Your local catalog is empty. Import a supplied or labeled demo catalog to get started.' :
+              'Try a different search, canteen, diet, category, or price range.'} />}
+          {dishes.data.total > 20 && <View style={layout.row}>
+            <BiteButton title="Previous page" disabled={offset === 0 || dishes.loading}
+              onPress={() => setOffset(value => Math.max(0, value - 20))} />
+            <Text style={layout.small}>Page {Math.floor(offset / 20) + 1} of {Math.ceil(dishes.data.total / 20)}</Text>
+            <BiteButton title="Next page" disabled={offset + 20 >= dishes.data.total || dishes.loading}
+              onPress={() => setOffset(value => value + 20)} />
+          </View>}
+        </>}
       </View>
-
-      {pending && <Text style={layout.small} accessibilityLiveRegion="polite">
-        Filter changes are ready. Search meals or apply filters to update results.
-      </Text>}
-      {filterError && <BiteError message={filterError} />}
+      <View style={{ flex: desktop ? 1 : undefined, minWidth: 0 }}><DiscoverTables /></View>
     </View>
-
-    {dishes.loading && <BiteLoadingState />}
-    {dishes.error && <BiteError message={dishes.error} retry={dishes.reload} />}
-    {dishes.data && <>
-      <Text style={layout.heading}>{dishes.data.total} matching dishes</Text>
-      {dishes.data.items.some(dish => dish.is_demo) && <Text style={layout.small}>
-        DEMO menu · invented dishes and prices.
-      </Text>}
-      <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 4 }}>
-        {dishes.data.items.map(dish => <View key={dish.id} style={{
-          width: width >= 700 ? '32.5%' : '49%',
-          paddingBottom: 16,
-        }}><DishCard dish={dish} /></View>)}
-      </View>
-      {dishes.data.items.length === 0 && <BiteEmptyState title="No dishes to show"
-        message={canteens.data?.length === 0 ? 'Your local catalog is empty. Import a supplied or labeled demo catalog to get started.' :
-          'Try a different search, canteen, diet, category, or price range.'} />}
-      {dishes.data.total > 20 && <View style={layout.row}>
-        <BiteButton title="Previous page" disabled={offset === 0 || dishes.loading}
-          onPress={() => setOffset(value => Math.max(0, value - 20))} />
-        <BiteButton title="Next page" disabled={offset + 20 >= dishes.data.total || dishes.loading}
-          onPress={() => setOffset(value => value + 20)} />
-      </View>}
-    </>}
   </Screen>;
 }

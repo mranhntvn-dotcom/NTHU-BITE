@@ -5,6 +5,7 @@ import { Gesture, GestureDetector } from 'react-native-gesture-handler';
 import Animated, { useAnimatedStyle, useSharedValue } from 'react-native-reanimated';
 import { BiteButton, BiteError, layout } from './ui';
 import { colors } from './tokens';
+import { imageFitsUpload } from '../imagePolicy';
 
 export type CropSource = { uri: string; width: number; height: number };
 export type CroppedPhoto = { uri: string; base64: string };
@@ -67,12 +68,16 @@ export function PhotoCropEditor({ source, aspect, circular = false, onSave, onCa
         Math.round((sourceWidth - cropWidth) / 2 - x.get() / scale)));
       const originY = Math.max(0, Math.min(sourceHeight - cropHeight,
         Math.round((sourceHeight - cropHeight) / 2 - y.get() / scale)));
-      const result = await manipulateAsync(source.uri, [
-        { rotate: rotation }, { crop: { originX, originY, width: cropWidth, height: cropHeight } },
-        { resize: { width: Math.min(1024, cropWidth) } },
-      ], { compress: 0.75, format: SaveFormat.JPEG, base64: true });
-      if (!result.base64 || result.base64.length > 2_666_668) throw new Error('Photo is too large. Try a smaller crop.');
-      await onSave({ uri: result.uri, base64: result.base64 });
+      for (const compress of [0.95, 0.92, 0.88, 0.84]) {
+        const result = await manipulateAsync(source.uri, [
+          { rotate: rotation }, { crop: { originX, originY, width: cropWidth, height: cropHeight } },
+        ], { compress, format: SaveFormat.JPEG, base64: true });
+        if (imageFitsUpload(result.base64)) {
+          await onSave({ uri: result.uri, base64: result.base64 });
+          return;
+        }
+      }
+      throw new Error('Photo exceeds 5 MB. Try a smaller crop.');
     } catch (reason) { setError(reason instanceof Error ? reason.message : 'Could not save this crop.'); }
     finally { setBusy(false); }
   }

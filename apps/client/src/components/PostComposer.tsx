@@ -12,11 +12,11 @@ export function PostComposer({ reference, onCreated }: {
   reference?: { dish_id: number; canteen_id: number; name: string } | null;
   onCreated: () => void;
 }) {
-  const { api } = useAuth();
+  const { api, state } = useAuth();
   const notifications = useNotifications();
   const [purpose, setPurpose] = useState<PostPurpose>('blog');
   const [caption, setCaption] = useState('');
-  const [audience, setAudience] = useState<Audience>('private');
+  const [audience, setAudience] = useState<Audience>(state.user?.preferences?.default_post_visibility ?? 'private');
   const [canteen, setCanteen] = useState<number | undefined>(reference?.canteen_id);
   const [shop, setShop] = useState<number | undefined>();
   const [options, setOptions] = useState(['', '']);

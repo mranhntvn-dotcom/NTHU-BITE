@@ -1,3 +1,13 @@
+import { createPresentationApi } from './presentation.ts';
+import { createCharacterApi } from './character.ts';
+import { createBibiApi } from './bibi.ts';
+import { createClubApi } from './club.ts';
+import { createPartiesApi } from './parties.ts';
+import type { AccountPreferences, FoodProfile, GroupTable, MealTicket } from './experiences.ts';
+import type { BibiActivity, ConnectionCounts, Conversation, GroupInvitation, MatchingCatalog,
+  CandidatePage, DiscoverySettings, MatchPage, SwipeResult,
+  MatchingInput, MatchingProfile, MealEvent, MealProposal, MessageInput, MessagePage,
+  QueueState, Reconnection } from './together.ts';
 import type {
   ConfirmationInput, Memory, PairStreak, PhotoInput, Post, PostInput, TogetherSession,
   Canteen, Credentials, DishFilters, DishPage, ErrorEnvelope, ErrorField,
@@ -42,7 +52,7 @@ export function createApiClient(options: ApiOptions) {
   const transport = options.transport ?? fetch;
 
   async function request<T>(
-    path: string, init: RequestInit = {}, protectedRequest = true, format: 'json' | 'blob' = 'json',
+    path: string, init: RequestInit = {}, protectedRequest = true, format: 'json' | 'blob' = 'json', timeoutMs = options.timeoutMs ?? 10000,
   ): Promise<T> {
     const token = protectedRequest ? await options.getToken?.() : null;
     if (protectedRequest && !token) throw new ApiError('Please sign in again', 401, '401');
@@ -51,14 +61,14 @@ export function createApiClient(options: ApiOptions) {
     const timer = setTimeout(() => {
       timedOut = true;
       controller.abort();
-    }, options.timeoutMs ?? 10000);
+    }, timeoutMs);
     const cancel = () => controller.abort();
     if (init.signal?.aborted) controller.abort();
     else init.signal?.addEventListener('abort', cancel, { once: true });
     try {
       if (controller.signal.aborted) throw new ApiError('Request cancelled', 0, 'cancelled');
       const headers = new Headers(init.headers);
-      headers.set('Accept', format === 'blob' ? 'image/jpeg' : 'application/json');
+      headers.set('Accept', format === 'blob' ? '*/*' : 'application/json');
       if (init.body !== undefined) headers.set('Content-Type', 'application/json');
       if (token) headers.set('Authorization', 'Bearer ' + token);
       const response = await transport(baseUrl + path, {
@@ -90,6 +100,70 @@ export function createApiClient(options: ApiOptions) {
   }
 
   return {
+    ...createBibiApi(request),
+    ...createClubApi(request),
+    ...createCharacterApi(request),
+    ...createPresentationApi(request, (path, init) => request(path, init, true, 'json', 45000), (path, signal) => request<Blob>(path, { signal }, true, 'blob')),
+    ...createPartiesApi(request),
+    savePreferences: (data: AccountPreferences) => request<AccountPreferences>('/auth/preferences', { method: 'PUT', body: JSON.stringify(data) }),
+    foodProfile: (target?: string) => request<FoodProfile | null>(target ? '/social/people/' + encodeURIComponent(target) + '/food-profile' : '/auth/food-profile'),
+    saveFoodProfile: (data: FoodProfile) => request<FoodProfile>('/auth/food-profile', { method: 'PUT', body: JSON.stringify(data) }),
+    shareFoodStory: (id: string, prompt_id: string, client_key: string) => request<{ id: number }>('/together/conversations/' + encodeURIComponent(id) + '/food-story', { method: 'POST', body: JSON.stringify({ prompt_id, client_key }) }),
+    mealTickets: (target?: string, offset = 0) => request<{ items: MealTicket[]; next_offset: number | null }>('/together/meal-tickets?offset=' + offset + (target ? '&target=' + encodeURIComponent(target) : '')),
+    ticketConsent: (id: string, isPublic: boolean) => request<MealTicket>('/together/meal-tickets/' + encodeURIComponent(id) + '/consent', { method: 'PUT', body: JSON.stringify({ public: isPublic }) }),
+    matchMoment: (id: string) => request<{ show: boolean }>('/together/conversations/' + encodeURIComponent(id) + '/match-moment'),
+    seenMatchMoment: (id: string) => request<{ show: boolean }>('/together/conversations/' + encodeURIComponent(id) + '/match-moment', { method: 'POST' }),
+    groupTable: (id: string) => request<GroupTable>('/together/groups/' + encodeURIComponent(id) + '/table'),
+    saveGroupTable: (id: string, description: string, signature_dish_id: number | null) => request<GroupTable>('/together/groups/' + encodeURIComponent(id) + '/table', { method: 'PUT', body: JSON.stringify({ description, signature_dish_id }) }),
+    suggestTable: (id: string, data: { kind: 'dish' | 'shop'; reference_id: number; note: string; client_key: string }) => request<GroupTable>('/together/groups/' + encodeURIComponent(id) + '/table/suggestions', { method: 'POST', body: JSON.stringify(data) }),
+    voteTable: (id: string, suggestion: string, voted: boolean) => request<GroupTable>('/together/groups/' + encodeURIComponent(id) + '/table/suggestions/' + encodeURIComponent(suggestion) + '/vote', { method: 'PUT', body: JSON.stringify({ voted }) }),
+    removeTableSuggestion: (id: string, suggestion: string) => request<GroupTable>('/together/groups/' + encodeURIComponent(id) + '/table/suggestions/' + encodeURIComponent(suggestion), { method: 'DELETE' }),
+    searchPeople: (q: string, offset = 0) => request<Person[]>('/social/search?q=' + encodeURIComponent(q) + '&offset=' + offset),
+    connectionCounts: () => request<ConnectionCounts>('/social/counts'),
+    setPrivacy: (is_private: boolean, approve_pending = false) => request<{ is_private: boolean }>('/social/privacy',
+      { method: 'PUT', body: JSON.stringify({ is_private, approve_pending }) }),
+    removeFollower: (id: string) => request<void>('/social/followers/' + encodeURIComponent(id), { method: 'DELETE' }),
+    declineFollow: (id: string) => request<void>('/social/follow-requests/' + encodeURIComponent(id), { method: 'DELETE' }),
+    endConnection: (id: string) => request<void>('/social/restrictions/' + encodeURIComponent(id), { method: 'POST' }),
+    reconnections: () => request<Reconnection[]>('/social/reconnections'),
+    requestReconnection: (id: string) => request<{ status: string }>('/social/reconnections/' + encodeURIComponent(id), { method: 'POST' }),
+    resolveReconnection: (id: string, action: 'accept' | 'decline' | 'cancel') => request<{ status: string }>(
+      '/social/reconnections/' + encodeURIComponent(id) + '/' + action, { method: 'POST' }),
+    matchingCatalog: () => request<MatchingCatalog>('/together/matching/catalog'),
+    discovery: () => request<DiscoverySettings>('/together/matching/discovery'),
+    saveDiscovery: (data: Omit<DiscoverySettings, 'consented_at'>) => request<DiscoverySettings>('/together/matching/discovery', { method: 'PUT', body: JSON.stringify(data) }),
+    candidates: (cursor?: string, signal?: AbortSignal) => request<CandidatePage>('/together/matching/candidates' + (cursor ? '?cursor=' + encodeURIComponent(cursor) : ''), { signal }),
+    swipe: (target_id: string, decision: 'like' | 'pass', client_key: string) => request<SwipeResult>('/together/matching/swipes', { method: 'POST', body: JSON.stringify({ target_id, decision, client_key }) }),
+    matches: (cursor?: string) => request<MatchPage>('/together/matching/matches' + (cursor ? '?cursor=' + encodeURIComponent(cursor) : '')),
+    unmatch: (id: string) => request<SwipeResult>('/together/matching/matches/' + encodeURIComponent(id) + '/unmatch', { method: 'POST' }),
+    matchingProfile: () => request<MatchingProfile | null>('/together/matching/profile'),
+    saveMatchingProfile: (data: MatchingInput) => request<MatchingProfile>('/together/matching/profile', { method: 'PUT', body: JSON.stringify(data) }),
+    queueState: () => request<QueueState>('/together/matching/queue'),
+    joinQueue: () => request<QueueState>('/together/matching/queue', { method: 'POST', body: JSON.stringify({ share_matching_card: true }) }),
+    cancelQueue: () => request<QueueState>('/together/matching/queue', { method: 'DELETE' }),
+    conversations: (offset = 0) => request<Conversation[]>('/together/conversations?offset=' + offset),
+    conversation: (id: string) => request<Conversation>('/together/conversations/' + encodeURIComponent(id)),
+    directConversation: (user_id: string) => request<Conversation>('/together/conversations/direct', { method: 'POST', body: JSON.stringify({ user_id }) }),
+    messages: (id: string, before?: number) => request<MessagePage>('/together/conversations/' + encodeURIComponent(id) + '/messages' + (before ? '?before=' + before : '')),
+    sendMessage: (id: string, data: MessageInput) => request<import('./together.ts').ChatMessage>('/together/conversations/' + encodeURIComponent(id) + '/messages', { method: 'POST', body: JSON.stringify(data) }),
+    readMessages: (id: string, message_id: number) => request<Conversation>('/together/conversations/' + encodeURIComponent(id) + '/read', { method: 'POST', body: JSON.stringify({ message_id }) }),
+    createGroup: (name: string, friends: string[], client_key: string, photo_base64?: string) => request<Conversation>('/together/groups', { method: 'POST', body: JSON.stringify({ name, friends, client_key, photo_base64 }) }),
+    groupInvitations: () => request<GroupInvitation[]>('/together/group-invitations'),
+    inviteGroup: (id: string, user_id: string) => request<{ status: string }>('/together/groups/' + encodeURIComponent(id) + '/invitations', { method: 'POST', body: JSON.stringify({ user_id }) }),
+    managedGroupInvitations: (id: string) => request<{ user_id: string; display_name: string; status: string; expires_at: number }[]>('/together/groups/' + encodeURIComponent(id) + '/invitations'),
+    cancelGroupInvitation: (id: string, target: string) => request<{ status: string }>('/together/groups/' + encodeURIComponent(id) + '/invitations/cancel?target=' + encodeURIComponent(target), { method: 'POST' }),
+    resolveGroup: (id: string, action: 'accept' | 'decline') => request<{ status: string }>('/together/groups/' + encodeURIComponent(id) + '/invitations/' + action, { method: 'POST' }),
+    leaveGroup: (id: string) => request<{ status: string }>('/together/groups/' + encodeURIComponent(id) + '/leave', { method: 'POST' }),
+    removeGroupMember: (id: string, userId: string) => request<{ status: string }>('/together/groups/' + encodeURIComponent(id) + '/members/' + encodeURIComponent(userId), { method: 'DELETE' }),
+    groupRole: (id: string, user_id: string, role: 'owner' | 'admin' | 'member') => request<Conversation>('/together/groups/' + encodeURIComponent(id) + '/role', { method: 'POST', body: JSON.stringify({ user_id, role }) }),
+    bibiActivities: (id: string) => request<BibiActivity[]>('/together/conversations/' + encodeURIComponent(id) + '/activities'),
+    startBibi: (id: string, category: 'ice' | 'play' | 'meal', client_key: string, template_id?: 'secret_menu') => request<BibiActivity>('/together/conversations/' + encodeURIComponent(id) + '/activities', { method: 'POST', body: JSON.stringify({ category, client_key, template_id }) }),
+    answerBibi: (id: string, activity: string, answer: string, dish_id?: number) => request<BibiActivity>('/together/conversations/' + encodeURIComponent(id) + '/activities/' + encodeURIComponent(activity) + '/answer', { method: 'POST', body: JSON.stringify({ answer, dish_id }) }),
+    cancelBibi: (id: string, activity: string) => request<BibiActivity>('/together/conversations/' + encodeURIComponent(id) + '/activities/' + encodeURIComponent(activity) + '/cancel', { method: 'POST' }),
+    mealEvents: (id: string) => request<MealEvent[]>('/together/conversations/' + encodeURIComponent(id) + '/meals'),
+    proposeMeal: (id: string, data: MealProposal) => request<MealEvent>('/together/conversations/' + encodeURIComponent(id) + '/meals', { method: 'POST', body: JSON.stringify(data) }),
+    mealRsvp: (id: string, meal: string, action: 'accept' | 'decline' | 'cancel') => request<MealEvent>('/together/conversations/' + encodeURIComponent(id) + '/meals/' + encodeURIComponent(meal) + '/rsvp/' + action, { method: 'POST' }),
+    mealAttendance: (id: string, meal: string, recover = false) => request<MealEvent>('/together/conversations/' + encodeURIComponent(id) + '/meals/' + encodeURIComponent(meal) + '/attendance', { method: 'POST', body: JSON.stringify({ recover }) }),
     posts: (offset = 0, signal?: AbortSignal, scope: FeedScope = 'own') =>
       request<Post[]>('/social/posts?limit=20&offset=' + offset + '&scope=' + scope, { signal }),
     createPost: (data: PostInput) => request<Post>('/social/posts',
@@ -173,7 +247,7 @@ export function createApiClient(options: ApiOptions) {
       { method: 'POST', body: JSON.stringify(data) }),
     image: (path: string, signal?: AbortSignal) => {
       if (path !== '/social/friend-code/image' &&
-        !/^\/(social\/posts|together\/memories|together\/photos|auth\/avatars)\/[a-f0-9-]{36}\/image$/.test(path)) {
+        !/^\/(social\/posts|together\/memories|together\/photos|together\/groups|together\/matching\/photos|auth\/avatars)\/[a-f0-9-]{36}\/image$/.test(path)) {
         throw new ApiError('Photo unavailable', 404, '404');
       }
       return request<Blob>(path, { signal }, true, 'blob');

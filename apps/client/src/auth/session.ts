@@ -1,5 +1,6 @@
 import { ApiError, createApiClient } from '../api/client.ts';
 import type { ApiClient, ApiOptions } from '../api/client.ts';
+import type { AccountPreferences } from '../api/experiences.ts';
 import type { Credentials, Profile, ProfileUpdate, Registration, SessionResponse } from '../api/types.ts';
 
 export type TokenStore = {
@@ -149,6 +150,22 @@ export class SessionManager {
   async updateProfile(data: ProfileUpdate) {
     const generation = this.generation;
     const user = await this.api.updateProfile(data);
+    if (generation === this.generation) this.emit({ ...this.state, user });
+    return user;
+  }
+
+  async updatePreferences(data: AccountPreferences) {
+    const generation = this.generation;
+    await this.api.savePreferences(data);
+    const user = await this.api.me();
+    if (generation === this.generation) this.emit({ ...this.state, user });
+    return user;
+  }
+
+  async updatePrivacy(isPrivate: boolean, approvePending: boolean) {
+    const generation = this.generation;
+    await this.api.setPrivacy(isPrivate, approvePending);
+    const user = await this.api.me();
     if (generation === this.generation) this.emit({ ...this.state, user });
     return user;
   }

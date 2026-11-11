@@ -1,8 +1,12 @@
-/** Instagram-inspired monochrome surfaces; color is reserved for actions and branding. */
+/** Original Club: forest ink, rich amber and warm paper, with clear semantic roles. */
 export const colors = {
-  background: '#FFFFFF', surface: '#FFFFFF', text: '#000000', secondary: '#666666',
-  primary: '#000000', border: '#DBDBDB', neutral: '#F5F5F5', muted: '#666666',
-  link: '#0064E0', brandPink: '#C13584', brandPurple: '#833AB4',
-  error: '#B42335', errorSurface: '#FFF0F3',
-  notification: '#E53946',
+  background: '#FAF9F4', surface: '#FFFFFF', text: '#183D31', secondary: '#59675F',
+  primary: '#194E3C', border: '#DBDED4', neutral: '#F0F1EA', muted: '#59675F',
+  link: '#194E3C', accent: '#F2B632', ink: '#183D31', terracotta: '#C65332',
+  brandPink: '#C65332', brandPurple: '#194E3C',
+  error: '#AE2837', errorSurface: '#FFF5F4', notification: '#C83F39',
+};
+export const typography = {
+  display: 'ClubDisplay', displayBold: 'ClubDisplayBold',
+  body: 'ClubSans', bodyMedium: 'ClubSansMedium', bodyBold: 'ClubSansBold',
 };

@@ -20,101 +20,52 @@ export type NutritionSummaryProps = {
   budgetTwd?: number;
 };
 
+/** Describes the chosen plan; a saved plan is never treated as recorded intake. */
 export function NutritionSummary(props: NutritionSummaryProps) {
-  const goal = props.goalKcal ?? 2000;
+  const nutrients = [
+    { label: 'Energy', unit: 'kcal', value: props.kcal, metric: props.nutrition?.energy_kcal },
+    { label: 'Protein', unit: 'g', value: props.protein, metric: props.nutrition?.protein_g },
+    { label: 'Carbohydrate', unit: 'g', value: props.carb, metric: props.nutrition?.carbohydrate_g },
+    { label: 'Fat', unit: 'g', value: props.fat, metric: props.nutrition?.fat_g },
+  ];
 
-
-  const energyTotal = props.kcal !== undefined ? props.kcal : (props.nutrition?.energy_kcal.total ?? null);
-  const proteinTotal = props.protein !== undefined ? props.protein : (props.nutrition?.protein_g.total ?? null);
-  const carbTotal = props.carb !== undefined ? props.carb : (props.nutrition?.carbohydrate_g.total ?? null);
-  const fatTotal = props.fat !== undefined ? props.fat : (props.nutrition?.fat_g.total ?? null);
-
-  const remaining = energyTotal !== null ? goal - energyTotal : null;
-
-  // Calculate macro calorie percentages
-  const carbKcal = (carbTotal ?? 0) * 4;
-  const protKcal = (proteinTotal ?? 0) * 4;
-  const fatKcal = (fatTotal ?? 0) * 9;
-  const totalMacroKcal = carbKcal + protKcal + fatKcal;
-
-  const carbPct = totalMacroKcal > 0 ? Math.round((carbKcal / totalMacroKcal) * 100) : 0;
-  const protPct = totalMacroKcal > 0 ? Math.round((protKcal / totalMacroKcal) * 100) : 0;
-  const fatPct = totalMacroKcal > 0 ? Math.round((fatKcal / totalMacroKcal) * 100) : 0;
-
-  const valueStr = (val: number | null | undefined, unit: string) =>
-    val === null || val === undefined ? '—' : `${val} ${unit}`;
-
-  return (
-    <View style={{ gap: 16 }}>
-      {/* MyFitnessPal Calories Dashboard: Goal - Food = Remaining */}
-      <View style={{
-        backgroundColor: colors.neutral, borderRadius: 14, padding: 16, gap: 14,
-        borderWidth: 1, borderColor: colors.border,
-      }}>
-        <View style={layout.between}>
-          <Text style={{ fontSize: 13, fontWeight: '700', letterSpacing: 0.5, textTransform: 'uppercase', color: colors.muted }}>
-            Calories Dashboard (MyFitnessPal)
-          </Text>
-          {props.totalTwd !== undefined && (
-            <Text style={{ fontSize: 13, fontWeight: '600', color: colors.text }}>
-              NT$ {props.totalTwd}{props.budgetTwd ? ` / ${props.budgetTwd}` : ''}
-            </Text>
-          )}
-        </View>
-
-        <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-around' }}>
-          <View style={{ alignItems: 'center', flex: 1 }}>
-            <Text style={layout.small}>Goal</Text>
-            <Text style={{ fontSize: 18, fontWeight: '700', color: colors.muted }}>{goal}</Text>
-          </View>
-          <Text style={{ fontSize: 18, fontWeight: '300', color: colors.muted }}>−</Text>
-          <View style={{ alignItems: 'center', flex: 1 }}>
-            <Text style={layout.small}>Planned Food</Text>
-            <Text style={{ fontSize: 24, fontWeight: '800', color: colors.text, fontVariant: ['tabular-nums'] }}>
-              {energyTotal !== null ? energyTotal : '—'}
-            </Text>
-          </View>
-          <Text style={{ fontSize: 18, fontWeight: '300', color: colors.muted }}>=</Text>
-          <View style={{ alignItems: 'center', flex: 1 }}>
-            <Text style={layout.small}>Remaining</Text>
-            <Text style={{
-              fontSize: 24, fontWeight: '800', fontVariant: ['tabular-nums'],
-              color: remaining !== null && remaining < 0 ? colors.error : colors.text,
-            }}>
-              {remaining !== null ? remaining : '—'}
-            </Text>
-          </View>
-        </View>
-
-        {/* Macro Horizontal Bar Breakdown */}
-        {totalMacroKcal > 0 && (
-          <View style={{ gap: 6 }}>
-            <View style={{ height: 8, borderRadius: 4, flexDirection: 'row', overflow: 'hidden', backgroundColor: colors.border }}>
-              {carbPct > 0 && <View style={{ flex: carbPct, backgroundColor: '#3897F0' }} />}
-              {protPct > 0 && <View style={{ flex: protPct, backgroundColor: '#ED4956' }} />}
-              {fatPct > 0 && <View style={{ flex: fatPct, backgroundColor: '#FCAF45' }} />}
-            </View>
-            <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
-              <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}>
-                <View style={{ width: 8, height: 8, borderRadius: 4, backgroundColor: '#3897F0' }} />
-                <Text style={{ fontSize: 12, color: colors.muted }}>Carbs: {valueStr(carbTotal, 'g')} ({carbPct}%)</Text>
-              </View>
-              <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}>
-                <View style={{ width: 8, height: 8, borderRadius: 4, backgroundColor: '#ED4956' }} />
-                <Text style={{ fontSize: 12, color: colors.muted }}>Protein: {valueStr(proteinTotal, 'g')} ({protPct}%)</Text>
-              </View>
-              <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}>
-                <View style={{ width: 8, height: 8, borderRadius: 4, backgroundColor: '#FCAF45' }} />
-                <Text style={{ fontSize: 12, color: colors.muted }}>Fat: {valueStr(fatTotal, 'g')} ({fatPct}%)</Text>
-              </View>
-            </View>
-          </View>
-        )}
-
-        {totalMacroKcal === 0 && energyTotal !== null && (
-          <Text style={layout.small}>[DEMO] Nutritional values are synthetic estimates for campus meal preview.</Text>
-        )}
-      </View>
+  return <View style={{ gap: 16, borderTopWidth: 1, borderBottomWidth: 1,
+    borderColor: colors.border, paddingVertical: 20 }}>
+    <View style={layout.between}>
+      <Text accessibilityRole="header" style={layout.heading}>Planned nutrition</Text>
+      {props.meals !== undefined && <Text style={layout.small}>
+        {props.meals} planned {props.meals === 1 ? 'meal' : 'meals'}
+      </Text>}
     </View>
-  );
+    <Text style={layout.small}>Catalog estimates; planned meals, not recorded intake.</Text>
+    {nutrients.map(({ label, unit, value, metric }) => {
+      const amount = value !== undefined ? value : metric?.total;
+      const partial = metric !== undefined && metric.known_meals < metric.total_meals;
+      return <View key={label} style={{ gap: 4 }}>
+        <View style={layout.between}>
+          <Text style={{ color: colors.text, fontSize: 16, lineHeight: 24 }}>{partial ? `Known ${label.toLowerCase()}` : label}</Text>
+          <Text style={{ color: colors.text, fontSize: 18, fontWeight: '700', lineHeight: 26,
+            fontVariant: ['tabular-nums'], flexShrink: 1 }}>
+            {amount === null || amount === undefined ? 'Unavailable' : `${amount} ${unit}`}
+          </Text>
+        </View>
+        {metric !== undefined && <Text style={layout.small}>
+          {metric.known_meals}/{metric.total_meals} meals with data{partial ? ' · complete total unavailable' : ''}
+        </Text>}
+      </View>;
+    })}
+    {props.goalKcal !== undefined && <Text style={layout.small}>
+      Requested plan target: {props.goalKcal} kcal. This is a planning input, not a recommended daily intake.
+    </Text>}
+    {(props.totalTwd !== undefined || props.budgetTwd !== undefined) && <View style={{
+      gap: 8, borderTopWidth: 1, borderTopColor: colors.border, paddingTop: 16,
+    }}>
+      {props.totalTwd !== undefined && <View style={layout.between}>
+        <Text style={layout.subtitle}>Planned catalog cost</Text>
+        <Text style={{ color: colors.text, fontSize: 18, lineHeight: 26, fontWeight: '700',
+          fontVariant: ['tabular-nums'] }}>NT$ {props.totalTwd}</Text>
+      </View>}
+      {props.budgetTwd !== undefined && <Text style={layout.small}>Chosen budget: NT$ {props.budgetTwd}</Text>}
+    </View>}
+  </View>;
 }

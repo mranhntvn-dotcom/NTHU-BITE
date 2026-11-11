@@ -41,7 +41,9 @@ try {
       await expect(page.getByText('8 matching dishes', { exact: true })).toBeVisible();
       await page.getByRole('tab', { name: 'Profile', exact: true }).click();
       await expect(page.getByText(username, { exact: true }).first()).toBeVisible();
+      await button(page, 'Settings').click();
       await button(page, 'Sign out').click();
+      await button(page, 'Sign out of this account').click();
       await expect(button(page, 'Sign in')).toBeVisible();
       // Exercise error paths once; eight API auth calls total respect the 10/minute limit.
       if (width === 320) {
@@ -62,7 +64,9 @@ try {
       await button(page, 'Sign in').click();
       await expect(page.getByText('8 matching dishes', { exact: true })).toBeVisible();
       await page.getByRole('tab', { name: 'Profile', exact: true }).click();
+      await button(page, 'Settings').click();
       await button(page, 'Sign out').click();
+      await button(page, 'Sign out of this account').click();
       await expect(button(page, 'Sign in')).toBeVisible();
       assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true);
       await page.screenshot({ path: path.join(output, `login-${width}.png`), fullPage: true });

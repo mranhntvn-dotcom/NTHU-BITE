@@ -6,11 +6,34 @@
     "version": "0.1.0",
     "orientation": "portrait",
     "userInterfaceStyle": "light",
-    "plugins": ["expo-router", "expo-secure-store",
-      ["expo-camera", { "cameraPermission": "Use the camera to capture your meal in BITE.", "recordAudioAndroid": false, "barcodeScannerEnabled": false }],
-      ["expo-location", { "locationWhenInUsePermission": "Confirm you are at the selected canteen for a Together meal." }]],
-    "web": { "bundler": "metro", "output": "single" },
-    "ios": { "supportsTablet": true },
-    "android": { "package": "edu.nthu.bite.local" }
+    "plugins": [
+      "expo-router",
+      "expo-secure-store",
+      [
+        "expo-camera",
+        {
+          "cameraPermission": "Use the camera to capture your meal in BITE.",
+          "recordAudioAndroid": false,
+          "barcodeScannerEnabled": false
+        }
+      ],
+      [
+        "expo-location",
+        {
+          "locationWhenInUsePermission": "Confirm you are at the selected canteen for a Together meal."
+        }
+      ],
+      "expo-video"
+    ],
+    "web": {
+      "bundler": "metro",
+      "output": "single"
+    },
+    "ios": {
+      "supportsTablet": true
+    },
+    "android": {
+      "package": "edu.nthu.bite.local"
+    }
   }
 }

@@ -2,6 +2,7 @@ import * as ImagePicker from 'expo-image-picker';
 import { useState } from 'react';
 import { Text } from 'react-native';
 import { useAuth } from '../auth/AuthProvider';
+import { imageFitsUpload, MAX_IMAGE_BYTES } from '../imagePolicy';
 import { BiteButton, BiteError, layout } from './ui';
 import { PhotoCropEditor } from './PhotoCropEditor';
 import type { CropSource } from './PhotoCropEditor';
@@ -16,13 +17,13 @@ export function AvatarEditor({ onSaved }: { onSaved: () => void }) {
     setError(null);
     try {
       const result = await ImagePicker.launchImageLibraryAsync({
-        mediaTypes: ['images'], base64: true, quality: 0.7, exif: false,
+        mediaTypes: ['images'], base64: true, quality: 1, exif: false,
       });
       if (result.canceled) return;
       const asset = result.assets[0];
-      if (!asset.base64 || asset.base64.length > 2_666_668 || asset.width * asset.height > 16_000_000 ||
-        (asset.fileSize !== undefined && asset.fileSize > 2_000_000)) {
-        throw new Error('Choose a JPEG or PNG photo up to 2 MB and 16 megapixels.');
+      if (!imageFitsUpload(asset.base64) ||
+        (asset.fileSize !== undefined && asset.fileSize > MAX_IMAGE_BYTES)) {
+        throw new Error('Choose a JPEG or PNG photo up to 5 MB.');
       }
       setRemoving(false); setPhoto({ uri: asset.uri, width: asset.width, height: asset.height });
     } catch (reason) { setError(reason instanceof Error ? reason.message : 'Could not choose your avatar.'); }

@@ -8,11 +8,12 @@ import { resolve, extname, sep } from 'node:path';
 export async function attachInProcess(context) {
   const root = resolve('../..');
   const bundle = resolve('artifacts/web');
-  const child = spawn(resolve(root, 'backend/.venv/Scripts/python.exe'),
+  const child = spawn(process.env.BITE_TEST_PYTHON ?? resolve(root, 'backend/.venv/Scripts/python.exe'),
     ['-B', resolve(root, 'scripts/v2_browser_bridge.py')], { cwd: root,
       env: { ...process.env, PYTHONIOENCODING: 'utf-8' }, stdio: ['pipe', 'pipe', 'pipe'] });
   child.stderr.on('data', data => process.stderr.write(data));
   const pending = new Map();
+  let closing = false;
   let sequence = 0, readyResolve, readyReject;
   const ready = new Promise((resolve, reject) => { readyResolve = resolve; readyReject = reject; });
   const lines = createInterface({ input: child.stdout });
@@ -41,18 +42,32 @@ export async function attachInProcess(context) {
       body: await readFile(path) });
   });
   await context.route('http://127.0.0.1:8765/**', async route => {
+    if (closing) return route.abort().catch(() => {});
     const request = route.request();
+    const requestHeaders = await request.allHeaders().catch(error => {
+      if (!closing) throw error;
+      return {};
+    });
+    if (closing) return route.abort().catch(() => {});
     const id = ++sequence;
     const result = new Promise((resolve, reject) => pending.set(id, { resolve, reject }));
     child.stdin.write(JSON.stringify({ id, method: request.method(),
       path: new URL(request.url()).pathname + new URL(request.url()).search,
-      headers: await request.allHeaders(), body: request.postDataBuffer()?.toString('base64') ?? '' }) + '\n');
-    const response = await result;
-    const headers = response.headers;
-    delete headers['content-length']; delete headers['content-encoding'];
-    await route.fulfill({ status: response.status, headers, body: Buffer.from(response.body, 'base64') });
+      headers: requestHeaders, body: request.postDataBuffer()?.toString('base64') ?? '' }) + '\n');
+    try {
+      const response = await result;
+      if (closing) return route.abort().catch(() => {});
+      const headers = response.headers;
+      delete headers['content-length']; delete headers['content-encoding'];
+      await route.fulfill({ status: response.status, headers, body: Buffer.from(response.body, 'base64') });
+    } catch (error) {
+      // Focused polling may still have a request when the fixture is deliberately
+      // stopped. Unexpected bridge exits during a test must continue to fail.
+      if (!closing) throw error;
+    }
   });
   return async () => {
+    closing = true;
     child.stdin.end();
     if (child.exitCode === null) await new Promise(resolve => child.once('exit', resolve));
     lines.close();

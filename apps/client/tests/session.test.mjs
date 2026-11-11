@@ -175,3 +175,35 @@ test('stale logout response cannot clear a newly issued session', async () => {
   assert.equal(auth.getState().phase, 'authenticated');
   assert.equal(JSON.parse(await storage.get()).access_token, 'b'.repeat(43));
 });
+
+
+test('privacy refresh stays authenticated and does not restart navigation', async () => {
+  const storage = store();
+  const auth = manager(storage, async url => json(url.endsWith('/auth/login') ? response :
+    url.endsWith('/social/privacy') ? { is_private: true } : { ...user, is_private: true }));
+  await auth.login({ username: user.username, password: 'synthetic-test-password' });
+  const phases = [];
+  auth.subscribe(() => phases.push(auth.getState().phase));
+  await auth.updatePrivacy(true, false);
+  assert.deepEqual(phases, ['authenticated']);
+  assert.equal(auth.getState().user.is_private, true);
+  assert.deepEqual(JSON.parse(await storage.get()), { access_token: token, expires_at: 2000 });
+});
+
+test('privacy response arriving after clear cannot restore profile data', async () => {
+  let finish;
+  let requested;
+  const waiting = new Promise(resolve => { requested = resolve; });
+  const pending = new Promise(resolve => { finish = resolve; });
+  const auth = manager(store(), async url => {
+    if (url.endsWith('/auth/login')) return json(response);
+    if (url.endsWith('/social/privacy')) return json({ is_private: true });
+    requested(); return pending;
+  });
+  await auth.login({ username: user.username, password: 'synthetic-test-password' });
+  const saving = auth.updatePrivacy(true, false);
+  await waiting; await auth.clear(); finish(json({ ...user, is_private: true }));
+  await saving;
+  assert.equal(auth.getState().phase, 'anonymous');
+  assert.equal(auth.getState().user, null);
+});

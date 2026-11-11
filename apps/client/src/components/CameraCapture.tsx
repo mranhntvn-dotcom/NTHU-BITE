@@ -27,7 +27,7 @@ export function CameraCapture({ purpose, sessionId, onCaptured, onCancel }: {
     setBusy(true); setError(null);
     try {
       const token = await api.captureTicket(purpose, sessionId);
-      const result = await camera.current.takePictureAsync({ quality: 0.8, exif: false });
+      const result = await camera.current.takePictureAsync({ quality: 1, exif: false });
       if (!result) throw new Error('The camera did not return a photo. Try again.');
       // Web track settings can disagree with the first captured frame. Crop the
       // actual decoded image dimensions, and let a camera still warming up retry.

@@ -1,138 +1,139 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useState } from 'react';
 import { Text, View } from 'react-native';
-import type { ConnectionGroup, Person } from '../api/types.ts';
+import { useFocusEffect, useRouter } from 'expo-router';
+import type { ConnectionGroup, Person } from '../api/types';
 import { useAuth } from '../auth/AuthProvider';
 import { useResource } from '../hooks/useResource';
-import { BiteAvatar } from './BiteAvatar';
-import { BitePhoto } from './BitePhoto';
-import { BiteButton, BiteError, BiteInput, BiteLoadingState, layout } from './ui';
 import { useNotifications } from '../notifications/NotificationProvider';
-import { UnreadBadge } from './UnreadBadge';
+import { BitePhoto } from './BitePhoto';
+import { BiteAvatar } from './BiteAvatar';
+import { ProfileLink } from './ProfileLink';
+import { BiteButton, BiteError, BiteInput, BiteLoadingState, layout } from './ui';
 
-const groups: [ConnectionGroup, string][] = [
-  ['friends', 'Friends'], ['incoming', 'Received'], ['outgoing', 'Sent'],
-  ['following', 'Following'], ['followers', 'Followers'], ['blocked', 'Blocked'],
-];
+const groups: [ConnectionGroup, string][] = [['friends', 'Friends'], ['incoming', 'Requests'],
+  ['outgoing', 'Requested'], ['following', 'Following'], ['followers', 'Followers'], ['blocked', 'Blocked']];
 
-export function ConnectionsPanel({ onInvite, initialGroup, focusUserId, notificationId }: {
-  onInvite?: (person: Person) => Promise<void>; initialGroup?: ConnectionGroup;
-  focusUserId?: string; notificationId?: string;
+export function ConnectionsPanel({ onInvite, focusPersonId, focusUserId, initialGroup, notificationId, inviteLabel, onOpenProfile }: {
+  onOpenProfile?: () => void;
+  onInvite?: (person: Person) => Promise<unknown>; focusPersonId?: string; focusUserId?: string; initialGroup?: ConnectionGroup; notificationId?: string; inviteLabel?: string;
 }) {
   const { api } = useAuth();
+  const router = useRouter();
   const notifications = useNotifications();
-  const markNotification = notifications.mark;
-  const [group, setGroup] = useState<ConnectionGroup>(groups.some(g => g[0] === initialGroup) ? initialGroup! : 'friends');
+  const [group, setGroup] = useState<ConnectionGroup>(initialGroup ?? 'friends');
   const [offset, setOffset] = useState(0);
-  const [code, setCode] = useState('');
-  const [managing, setManaging] = useState(!onInvite);
-  const [busy, setBusy] = useState(false);
-  const [error, setError] = useState<string | null>(null);
-  const [message, setMessage] = useState<string | null>(null);
   const [revision, setRevision] = useState(0);
-  const [confirmation, setConfirmation] = useState<{ name: string; action: () => Promise<unknown> } | null>(null);
-  const load = useCallback((signal: AbortSignal) => api.connections(group, offset, signal), [api, group, offset]);
+  const [query, setQuery] = useState('');
+  const [results, setResults] = useState<Person[] | null>(null);
+  const [code, setCode] = useState('');
+  const [showCode, setShowCode] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState('');
+  const [notice, setNotice] = useState('');
+  const [confirmation, setConfirmation] = useState<{ text: string; action: () => Promise<unknown> } | null>(null);
+  const load = useCallback(() => api.connections(group, offset), [api, group, offset]);
   const people = useResource(load, { revision });
-  const loadCode = useCallback((signal: AbortSignal) => api.friendCode(signal), [api]);
-  const ownCode = useResource(loadCode);
-  const loadFocus = useCallback((signal: AbortSignal) => focusUserId ? api.connectionPerson(focusUserId, signal) : Promise.resolve(null), [api, focusUserId]);
-  const focus = useResource(loadFocus);
-  const displayed = focus.data ? [focus.data, ...(people.data ?? []).filter(p => p.user_id !== focus.data?.user_id)] : people.data;
-  useEffect(() => {
-    if (focus.data && notificationId && /^\d+$/.test(notificationId)) {
-      void markNotification([Number(notificationId)]).catch(() => setError('Could not save read status.'));
-    }
-  }, [focus.data, notificationId, markNotification]);
-
-  async function perform(action: () => Promise<unknown>, text: string) {
-    if (busy) return;
-    setBusy(true); setError(null); setMessage(null);
+  const counts = useResource(useCallback(() => api.connectionCounts(), [api]), { revision });
+  const incoming = useResource(useCallback(() => api.reconnections(), [api]), { revision });
+  const ownCode = useResource(useCallback(() => api.friendCode(), [api]), { revision });
+  const focus = useResource(useCallback(() => (focusPersonId ?? focusUserId) ? api.connectionPerson((focusPersonId ?? focusUserId)!) : Promise.resolve(null), [api, focusPersonId, focusUserId]), { revision });
+  useFocusEffect(useCallback(() => { setRevision(r => r + 1); }, []));
+  async function perform(action: () => Promise<unknown>, message = 'Connection updated.') {
+    setBusy(true); setError(''); setNotice('');
     try {
-      await action(); setConfirmation(null); setMessage(text); setRevision(value => value + 1);
-      focus.reload(); await notifications.refresh();
-    } catch (reason) {
-      setError(reason instanceof Error ? reason.message : 'Could not update this connection.');
-    } finally { setBusy(false); }
+      await action(); setNotice(message); setConfirmation(null); setRevision(r => r + 1);
+      if (results) {
+        const refreshed = await Promise.all(results.map(p => api.connectionPerson(p.user_id).catch(() => null)));
+        setResults(refreshed.filter((p): p is Person => p !== null));
+      }
+      if (notificationId && /^\d+$/.test(notificationId)) void notifications.mark([Number(notificationId)]);
+      void notifications.refresh();
+    } catch (e) { setError(e instanceof Error ? e.message : 'Could not update connection.'); }
+    finally { setBusy(false); }
   }
-
+  const displayed = results ?? (focus.data ? [focus.data, ...(people.data ?? []).filter(p => p.user_id !== focus.data?.user_id)] : people.data);
   return <View style={layout.section}>
-    <Text style={layout.subtitle}>Follow for Community posts. Friends unlock meals together and your shared albums.</Text>
-    {onInvite && <BiteButton title={managing ? 'Choose a friend' : 'Manage connections'} onPress={() => {
-      setManaging(value => !value); setGroup('friends'); setOffset(0);
-    }} />}
-    {managing && <>
-      {!initialGroup && <><Text style={layout.heading}>Your friend code</Text>
-      {ownCode.loading && <BiteLoadingState />}
-      {ownCode.error && <BiteError message={ownCode.error} retry={ownCode.reload} />}
-      {ownCode.data && <>
-        <Text selectable style={{ fontSize: 20, fontWeight: '600', letterSpacing: 1 }}>
-          {ownCode.data.code.match(/.{1,4}/g)?.join('-')}</Text>
-        <View style={{ width: 220, maxWidth: '100%', alignSelf: 'center' }}>
-          <BitePhoto key={ownCode.data.code} path={ownCode.data.qr_path} label="Your friend QR code" square />
-        </View>
-        <Text style={layout.small}>Scan with your phone’s QR reader, then paste the code below in BITE. Share it with people you know.</Text>
-        <BiteButton title="Generate new code" disabled={busy} onPress={() => {
-          setConfirmation({ name: 'Replace your code? Previously shared codes will stop working.',
-            action: async () => { await api.rotateFriendCode(); ownCode.reload(); } });
-        }} />
-      </>}
-      <BiteInput label="Friend code" value={code} onChangeText={setCode} maxLength={24}
-        autoCapitalize="characters" autoCorrect={false} editable={!busy} />
-      <BiteButton title="Send friend request" variant="primary" disabled={busy || code.replace(/-/g, '').trim().length !== 20}
-        onPress={() => { void perform(async () => { await api.requestFriend(code.trim()); setCode(''); },
-          'Request sent. Friendship requires the recipient to accept.'); }} />
-      </>}
-      <View style={layout.row}>{groups.map(([value, label]) => <View key={value}><BiteButton title={label}
-        selected={group === value} disabled={busy} onPress={() => { setGroup(value); setOffset(0); }} />
-        {value === 'incoming' && <UnreadBadge count={notifications.summary.incoming} />}</View>)}</View>
-    </>}
-    {message && <Text accessibilityLiveRegion="polite" style={layout.small}>{message}</Text>}
-    {error && <BiteError message={error} />}
-    {confirmation && <View style={layout.card}>
-      <Text style={layout.subtitle}>{confirmation.name}</Text>
-      <BiteButton title="Confirm change" variant="destructive" disabled={busy}
-        onPress={() => { void perform(confirmation.action, 'Connection updated.'); }} />
-      <BiteButton title="Keep connection" disabled={busy} onPress={() => setConfirmation(null)} />
+    <Text style={layout.heading}>Add your friend</Text>
+    <Text style={layout.small}>Follow someone you know. Two approved follows make you friends. Private accounts approve requests first.</Text>
+    {counts.data && <Text style={layout.small}>{counts.data.friends} friends · {counts.data.followers} followers · {counts.data.following} following</Text>}
+    <BiteInput label="Find a username" autoCapitalize="none" autoCorrect={false} value={query} onChangeText={setQuery} maxLength={254} />
+    <View style={layout.row}>
+      <BiteButton title="Search people" disabled={busy || !query.trim()} onPress={() => { void perform(async () => {
+        setResults(await api.searchPeople(query.trim()));
+      }, 'Search updated.'); }} />
+      {results && <BiteButton title="Back to connections" onPress={() => setResults(null)} />}
+      <BiteButton title={showCode ? 'Hide my code' : 'My friend code / QR'} onPress={() => setShowCode(v => !v)} />
+    </View>
+    {showCode && ownCode.data && <View style={layout.card}>
+      <Text selectable>{ownCode.data.code}</Text>
+      <BitePhoto path={ownCode.data.qr_path} label="Your personal friend code QR" square />
+      <Text style={layout.small}>Share this code with someone you know. Entering it sends one follow or private follow request.</Text>
+      <BiteButton title="Rotate my code" disabled={busy} onPress={() => setConfirmation({ text: 'Replace your friend code? The old code and QR will stop working.', action: () => api.rotateFriendCode() })} />
     </View>}
-    <View style={layout.between}><Text style={layout.heading}>{groups.find(([value]) => value === group)?.[1]}</Text>
-      <BiteButton title="Refresh connections" disabled={busy} onPress={() => setRevision(value => value + 1)} /></View>
-    {people.loading && <BiteLoadingState />}
-    {people.error && <BiteError message={people.error} retry={people.reload} />}
-    {people.data?.length === 0 && <Text style={layout.small}>{group === 'friends' ?
-      'No friends yet. Exchange a code and accept a request to eat together.' : 'No connections in this list yet.'}</Text>}
-    {focus.error && <BiteError message={focus.error} retry={focus.reload} />}
-    {displayed?.map(person => <View key={person.user_id} style={layout.section}>
-      <View style={[layout.row, { flexWrap: 'nowrap' }]}>
-        <View><BiteAvatar name={person.display_name} /><UnreadBadge count={notifications.summary.targets
-          .filter(t => t.target_type === 'connection' && t.target_id === person.user_id).reduce((n, t) => n + t.count, 0)} /></View>
-        <Text style={[layout.heading, { flex: 1 }]}>{person.display_name}</Text>
-      </View>
+    <BiteInput label="Enter a friend code" value={code} onChangeText={setCode} autoCapitalize="characters" autoCorrect={false} maxLength={24} />
+    <BiteButton title="Find by code" disabled={busy || code.replace(/-/g, '').trim().length !== 20} onPress={() => {
+      void perform(async () => { const p = await api.requestFriend(code.trim()); setResults([p]); setCode(''); }, 'Follow updated. Private accounts must accept first.');
+    }} />
+    {incoming.data?.map(r => <View key={r.user_id} style={layout.card}>
+      <Text style={layout.heading}>{r.display_name} wants to reconnect</Text>
+      <Text style={layout.small}>{r.consent}</Text>
+      <Text style={layout.small}>Accepting makes you friends through two approved follows. Past hidden chats and ended streaks stay closed.</Text>
       <View style={layout.row}>
-        {notifications.summary.targets.some(t => t.target_type === 'connection' && t.target_id === person.user_id) &&
-          <BiteButton title="Mark as read" onPress={() => { void notifications.acknowledge('connection', person.user_id)
-            .catch(() => setError('Could not save read status.')); }} />}
-        {person.blocked ? <BiteButton title={'Unblock ' + person.display_name} disabled={busy}
-          onPress={() => { void perform(() => api.unblock(person.user_id), 'Unblocked. Friendship and follows are not restored.'); }} /> : <>
-          {person.friend_status === 'incoming' && <BiteButton title={'Accept ' + person.display_name} variant="primary" disabled={busy}
-            onPress={() => { void perform(() => api.acceptFriend(person.user_id), 'You are now friends.'); }} />}
-          {person.friend_status === 'friends' && onInvite && <BiteButton title={'Invite ' + person.display_name} variant="primary" disabled={busy}
-            onPress={() => { void perform(() => onInvite(person), 'Meal invitation sent.'); }} />}
-          <BiteButton title={(person.following ? 'Unfollow ' : 'Follow ') + person.display_name} disabled={busy}
-            onPress={() => { void perform(() => person.following ? api.unfollow(person.user_id) : api.follow(person.user_id),
-              person.following ? 'Unfollowed.' : 'Following Community posts.'); }} />
-          {person.friend_status !== 'none' && <BiteButton title={person.friend_status === 'friends' ? 'Unfriend' :
-            person.friend_status === 'incoming' ? 'Decline request' : 'Cancel request'} disabled={busy}
-            onPress={() => setConfirmation({ name: person.friend_status === 'friends' ?
-              'Remove friendship? Friends posts and shared albums will become unavailable until you reconnect.' : 'Remove this request?',
-              action: () => api.removeFriend(person.user_id) })} />}
-          <BiteButton title={'Block ' + person.display_name} disabled={busy} onPress={() => setConfirmation({
-            name: 'Block this person? Friendship and both follows will be removed. Shared albums will become unavailable.',
-            action: () => api.block(person.user_id) })} />
-        </>}
-      </View><View style={layout.divider} />
+        <BiteButton title="Accept reconnection and mutual follows" disabled={busy} onPress={() => { void perform(() => api.resolveReconnection(r.user_id, 'accept')); }} />
+        <BiteButton title="Decline reconnection" disabled={busy} onPress={() => { void perform(() => api.resolveReconnection(r.user_id, 'decline')); }} />
+      </View>
     </View>)}
-    {(offset > 0 || people.data?.length === 20) && <View style={layout.row}>
-      <BiteButton title="Previous connections" disabled={people.loading || offset === 0} onPress={() => setOffset(value => Math.max(0, value - 20))} />
-      <BiteButton title="More connections" disabled={people.loading || people.data?.length !== 20} onPress={() => setOffset(value => value + 20)} />
+    <View style={layout.row}>{groups.map(([value, label]) => <BiteButton key={value} title={label} selected={group === value && !results} disabled={busy}
+      onPress={() => { setGroup(value); setResults(null); setOffset(0); }} />)}</View>
+    <BiteButton title="Refresh connections" disabled={busy} onPress={() => setRevision(r => r + 1)} />
+    {notice !== '' && <Text accessibilityLiveRegion="polite" style={layout.small}>{notice}</Text>}
+    {error !== '' && <BiteError message={error} />}
+    {people.error && <BiteError message={people.error} retry={people.reload} />}
+    {incoming.error && <BiteError message={incoming.error} retry={incoming.reload} />}
+    {focus.error && <BiteError message={focus.error} retry={focus.reload} />}
+    {confirmation && <View style={layout.card}>
+      <Text style={layout.subtitle}>{confirmation.text}</Text>
+      <BiteButton title="Confirm" variant="destructive" disabled={busy} onPress={() => { void perform(confirmation.action); }} />
+      <BiteButton title="Cancel" disabled={busy} onPress={() => setConfirmation(null)} />
+    </View>}
+    {people.loading && <BiteLoadingState />}
+    {displayed?.length === 0 && <Text style={layout.small}>No people in this list. Search a username or exchange a friend code.</Text>}
+    {displayed?.map(p => <View key={p.user_id} style={layout.card}>
+      <ProfileLink userId={p.user_id} name={p.display_name} onNavigate={onOpenProfile} style={layout.row}>
+        <BiteAvatar name={p.display_name} path={p.avatar_path} /><View style={{ flex: 1 }}>
+        <Text style={layout.heading}>{p.display_name}</Text><Text style={layout.small}>{p.username ? '@' + p.username : 'Member'} · {p.is_private ? 'Private' : 'Public'}</Text>
+        <Text style={layout.small}>{p.follow_state}</Text>
+      </View></ProfileLink>
+      {p.bio && <Text style={layout.subtitle}>{p.bio}</Text>}
+      <View style={layout.row}>
+        {p.blocked ? <BiteButton title="Unblock" disabled={busy} onPress={() => { void perform(() => api.unblock(p.user_id)); }} /> : p.can_reconnect ? <>
+          <BiteButton title={p.reconnect_pending ? 'Cancel reconnection request' : 'Request reconnection'} disabled={busy} onPress={() => {
+            if (p.reconnect_pending) { void perform(() => api.resolveReconnection(p.user_id, 'cancel')); }
+            else setConfirmation({ text: 'Request reconnection? You agree to follow each other if they accept, including private accounts. Searching alone changes no access.', action: () => api.requestReconnection(p.user_id) });
+          }} />
+        </> : <>
+          <BiteButton title={p.requested ? 'Cancel follow request' : p.following ? 'Unfollow' : p.follow_state} disabled={busy} onPress={() => {
+            void perform(() => p.following || p.requested ? api.unfollow(p.user_id) : api.follow(p.user_id));
+          }} />
+          {p.friend_status === 'incoming' && <>
+            <BiteButton title="Accept follow request" disabled={busy} onPress={() => { void perform(() => api.acceptFriend(p.user_id)); }} />
+            <BiteButton title="Decline follow request" disabled={busy} onPress={() => { void perform(() => api.declineFollow(p.user_id)); }} />
+          </>}
+          {p.followed_by && <BiteButton title="Remove follower" disabled={busy} onPress={() => { void perform(() => api.removeFollower(p.user_id)); }} />}
+          {p.friend_status === 'friends' && <BiteButton title={onInvite ? inviteLabel ?? 'Invite to a meal' : 'Open chat'} disabled={busy} onPress={() => {
+            void perform(async () => { if (onInvite) return onInvite(p); const chat = await api.directConversation(p.user_id); router.push({ pathname: '/chat', params: { id: chat.id } }); });
+          }} />}
+          <BiteButton title="End connection & hide" disabled={busy} onPress={() => setConfirmation({
+            text: 'End this connection and hide? Both follows and pending requests will be removed. Your direct chat closes, future shared meals are cancelled and your pair streak ends. You will leave every shared group; ownership passes to another member or the group is archived. You can search for them later to request reconnection. This cannot remove information already seen or saved.',
+            action: () => api.endConnection(p.user_id),
+          })} />
+          <BiteButton title="Block" disabled={busy} onPress={() => setConfirmation({ text: 'Block this person? Connections close and both follows are removed. Neither person can find or contact the other until all blocks are removed.', action: () => api.block(p.user_id) })} />
+        </>}
+      </View>
+    </View>)}
+    {!results && <View style={layout.row}>
+      {offset > 0 && <BiteButton title="Previous connections" onPress={() => setOffset(o => Math.max(0, o - 20))} />}
+      {people.data?.length === 20 && <BiteButton title="More connections" onPress={() => setOffset(o => o + 20)} />}
     </View>}
   </View>;
 }
