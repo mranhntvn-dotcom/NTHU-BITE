@@ -2,9 +2,13 @@
 
 from typing import Annotated, Literal
 
-from pydantic import BaseModel, ConfigDict, Field, StrictBool
+from pydantic import BaseModel, BeforeValidator, ConfigDict, Field, StrictBool
 
-Rarity = Literal["Common", "Rare", "Epic", "Legendary", "Seasonal"]
+# Catalog/rules keep their internal display names; API enums are always lowercase.
+Rarity = Annotated[
+    Literal["common", "rare", "epic", "legendary", "seasonal"],
+    BeforeValidator(lambda value: value.lower() if isinstance(value, str) else value),
+]
 Tier = Literal["none", "paper", "gold"]
 
 
@@ -190,3 +194,23 @@ class VisibilityInput(StrictInput):
     show_badges: StrictBool | None = None
     show_streaks: StrictBool | None = None
     leaderboard_opt_in: StrictBool | None = None
+
+
+class PublicCollectionItem(BaseModel):
+    key: str
+    label: str
+    rarity: Rarity
+
+
+class PublicCollection(Count):
+    items: list[PublicCollectionItem]
+
+
+class PublicProgress(BaseModel):
+    # Exclude unset fields on the route so visibility flags still omit whole fields.
+    level: int | None = None
+    frame: Rarity | None = None
+    collection: PublicCollection | None = None
+    stamps: dict | None = None
+    badges: list[dict] | None = None
+    streaks: list[dict] | None = None

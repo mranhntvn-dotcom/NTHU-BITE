@@ -186,7 +186,7 @@ def test_shop_retries_and_non_sale(client, headers, account, session_factory):
     assert (
         client.post(f"/api/v1/progress/shop/{shop['key']}/buy", headers=headers).status_code == 409
     )
-    epic = next(i for i in items if i["rarity"] == "Epic")
+    epic = next(i for i in items if i["rarity"] == "epic")
     assert (
         client.post(f"/api/v1/progress/shop/{epic['key']}/buy", headers=headers).status_code == 422
     )
@@ -615,3 +615,83 @@ def test_streak_partner_name_requires_both_visibility_flags(
     assert client.get(path, headers=headers).json()["streaks"] == [
         {"count": 1, "partner_name": peer["user"]["display_name"]}
     ]
+
+
+@pytest.mark.parametrize(
+    "surface",
+    [
+        "collection",
+        "unseen_unlocks",
+        "claim_unlocks",
+        "leaderboard",
+        "public_frame",
+        "public_collection",
+    ],
+)
+def test_progression_rarity_payloads_are_lowercase(
+    client, headers, account, session_factory, surface
+):
+    """Every public rarity/frame boundary normalizes existing internal catalog values."""
+    from app.modules.club.avatar_catalog import default_value
+    from app.modules.club.wardrobe import CharacterProfile
+    from app.modules.progression import quests, service
+    from app.modules.progression.models import QuestClaim
+
+    uid = account["user"]["id"]
+    with session_factory() as db:
+        now = service.now_seconds()
+        service.grant(db, uid, "test", "before-level-five", 970)
+        for key in (
+            "stripe_knit:tomato",
+            "hoodie:night_market_neon",
+            "blazer:golden",
+            "hoodie:seasonal_2026_11",
+        ):
+            service.award_unlock(db, uid, key, "Previously earned reward.", now)
+        appearance = default_value()
+        appearance["clothing"]["top"] = {"item": "hoodie", "color": "night_market_neon"}
+        db.add(CharacterProfile(user_id=uid, appearance=appearance, revision=1, updated_at=now))
+        quest_id = quests.quests(db, uid, now=now)["daily"][0]["id"]
+        db.add(QuestClaim(user_id=uid, quest_id=quest_id, completed_at=now))
+        db.commit()
+
+    if surface == "claim_unlocks":
+        response = client.post(f"/api/v1/progress/quests/{quest_id}/claim", headers=headers)
+        assert response.status_code == 200, response.text
+        assert [u["rarity"] for u in response.json()["unlocks"]] == ["rare"]
+    elif surface == "collection":
+        response = client.get("/api/v1/progress/collection", headers=headers)
+        assert response.status_code == 200, response.text
+        assert {i["rarity"] for i in response.json()["items"]} == {
+            "common",
+            "rare",
+            "epic",
+            "legendary",
+            "seasonal",
+        }
+    elif surface == "unseen_unlocks":
+        response = client.get("/api/v1/progress/me", headers=headers)
+        assert response.status_code == 200, response.text
+        assert {u["rarity"] for u in response.json()["unseen_unlocks"]} == {
+            "rare",
+            "epic",
+            "legendary",
+            "seasonal",
+        }
+    elif surface == "leaderboard":
+        response = client.get("/api/v1/progress/leaderboard", headers=headers)
+        assert response.status_code == 200, response.text
+        assert [i["frame"] for i in response.json()["items"]] == ["epic"]
+    else:
+        response = client.get(f"/api/v1/progress/users/{uid}/public", headers=headers)
+        assert response.status_code == 200, response.text
+        if surface == "public_frame":
+            assert response.json()["frame"] == "epic"
+        else:
+            assert {i["rarity"] for i in response.json()["collection"]["items"]} == {
+                "common",
+                "rare",
+                "epic",
+                "legendary",
+                "seasonal",
+            }

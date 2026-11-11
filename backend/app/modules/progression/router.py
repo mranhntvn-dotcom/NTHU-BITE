@@ -117,6 +117,8 @@ def save_visibility(
     return service.save_visibility(db, user.id, values)
 
 
-@router.get("/users/{id}/public", response_model=dict)
+@router.get(
+    "/users/{id}/public", response_model=schemas.PublicProgress, response_model_exclude_unset=True
+)
 def public_progress(id: UUID, db=Depends(locked_db), user=Depends(current_user)):
     return public.public_progress(db, user.id, str(id))

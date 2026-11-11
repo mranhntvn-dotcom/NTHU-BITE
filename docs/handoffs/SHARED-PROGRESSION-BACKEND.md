@@ -63,16 +63,16 @@ the sole opt-in flag, preserving existing consent. All old rows remain intact.
 Upgrade explicitly on a private backed-up DB; startup refuses an old head. The
 migration intentionally refuses downgrade. No new dependencies or external services.
 
-Keys are `item:color`; schemas use title-case rarity names. Common ownership is
+Keys are `item:color`; API schemas normalize rarity/frame values to lowercase. Common ownership is
 derived, not copied into rows. Hidden public fields are omitted, hidden board frames
 are null. Public stamps omit dates/dish history; partner names require both consents.
 Private account gates, restrictions and either-direction blocks still apply.
 
 ## Actual tests and results
 
-- Final full backend pytest with temporary sandbox polling plugin: **541 passed**,
+- Original implementation full backend pytest with temporary sandbox polling plugin: **541 passed**,
   **1 warning**, exit 0, in **155.86 seconds**. Log: `.cache/progression/full-final.log`.
-- Focused progression tests: **22 passed**, one upstream Starlette deprecation warning.
+- Original focused progression tests: **22 passed**, one upstream Starlette deprecation warning.
 - Earlier affected-file regression run: **79 passed**, one warning.
 - Backend Ruff and changed-script Ruff: **passed** (`.cache/progression/ruff-final.log`,
   `ruff-scripts.log`). Diff whitespace passes with `core.whitespace=cr-at-eol` for
@@ -116,6 +116,19 @@ dates cannot grant verified status. Modern meals need two accepted confirmations
 legacy dorm/manual status alone is not GPS proof. Captured same-day photos qualify
 separately. Reward evidence stores IDs/names/provenance, not coordinates, captions,
 media keys, spending or nutrition. No credentials/media/database files were published.
+
+## Rarity contract correction — leader follow-up, 2026-11-12
+
+Base `41e2c94`; direct leader clarification requires lowercase progression API enums.
+`schemas.Rarity` now normalizes internal names before validating lowercase literals.
+The public route uses a typed response for frame and nested collection items, with
+unset fields excluded to preserve visibility. Internal catalog/economy are unchanged.
+Six parameterized API cases failed first on title-case output, then passed; the
+focused suite is **28 passed**, one warning. Full follow-up run: **547 passed**,
+**1 warning**, exit 0, in **163.45 seconds**, using the same sandbox polling plugin.
+Backend Ruff and live OpenAPI enum inspection passed. Logs: `.cache/progression-rarity/`.
+Scope still requires shared-owner coordination against `origin/main`; no policy changes.
+No commit, client edits, schema migration or independent contract-test edits.
 
 ## Proposed PR description
 

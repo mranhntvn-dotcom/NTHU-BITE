@@ -25,7 +25,11 @@ progress, verification status or a reward recipient from a client.
 `Unlock = {key, label, rarity, source_text}`. `Quest = {id, period, title,
 description, progress, target, status, reward: {xp, coins}}`; status is
 active/completed/claimed. `Milestone = {id, label, progress, target, reached,
-reward: {xp, unlock_key}}`. Rarity is Common/Rare/Epic/Legendary/Seasonal.
+reward: {xp, unlock_key}}`. Progression API rarity values are always
+`common` / `rare` / `epic` / `legendary` / `seasonal`, including collection items,
+all unlock receipts, leaderboard frames, public frames and public collection items.
+The schema boundary normalizes internal catalog/rule names to these lowercase enums;
+visibility-hidden frames remain null on boards and absent on public profiles.
 Claim and buy each permit 30 attempts/minute/account with the existing local limiter.
 Unclaimed completed quests settle lazily at reset, credited to the closing period.
 
