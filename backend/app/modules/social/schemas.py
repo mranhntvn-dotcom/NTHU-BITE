@@ -2,6 +2,8 @@ from typing import Literal
 
 from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
 
+from app.core.image_policy import MAX_IMAGE_BASE64_CHARS
+
 Audience = Literal["private", "friends", "public"]
 
 
@@ -13,12 +15,12 @@ class AudienceInput(BaseModel):
 class PhotoInput(BaseModel):
     model_config = ConfigDict(extra="forbid")
     caption: str = Field(default="", max_length=1000)
-    image_base64: str = Field(min_length=4, max_length=2_700_000)
+    image_base64: str = Field(min_length=4, max_length=MAX_IMAGE_BASE64_CHARS)
 
 
 class PostInput(PhotoInput):
     purpose: Literal["blog", "question", "poll"]
-    image_base64: str | None = Field(default=None, min_length=4, max_length=2_700_000)
+    image_base64: str | None = Field(default=None, min_length=4, max_length=MAX_IMAGE_BASE64_CHARS)
     capture_ticket: str | None = Field(default=None, min_length=36, max_length=36)
     poll_options: list[str] = Field(default_factory=list, max_length=4)
     visibility: Audience = "private"
@@ -82,6 +84,7 @@ class CommentResponse(BaseModel):
     id: str
     owner_id: str
     author_name: str
+    author_avatar_path: str | None = None
     text: str
     created_at: int
 
@@ -95,6 +98,7 @@ class PostResponse(BaseModel):
     visibility: Audience
     owner_id: str
     author_name: str
+    author_avatar_path: str | None = None
     following_author: bool
     image_path: str | None
     purpose: Literal["legacy", "blog", "question", "poll"]

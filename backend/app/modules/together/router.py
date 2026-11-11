@@ -15,8 +15,8 @@ from app.modules.auth.interface import account_by_email, account_by_id, account_
 from app.modules.capture.interface import ticket_for
 from app.modules.food.interface import shop_reference, venue
 from app.modules.notifications.interface import emit, invalidate_target
-from app.modules.social.interface import are_friends, require_friend
-from app.modules.together.interface import camera_session
+from app.modules.social.interface import are_friends, blocked, require_friend, unblocked_expression
+from app.modules.together.interface import camera_session, streak_history
 from app.modules.together.locations import receipts, verify_venue
 from app.modules.together.models import (
     MealPhoto,
@@ -43,7 +43,9 @@ from app.modules.together.schemas import (
     VenueChangeResponse,
 )
 
-router = APIRouter(prefix="/together", tags=["together"],
+router = APIRouter(
+    prefix="/together",
+    tags=["together"],
     responses={code: {"model": ErrorResponse} for code in (401, 403, 404, 409, 413, 422)},
 )
 
@@ -57,6 +59,8 @@ def write_lock(db):
 def participant(db, identifier, user):
     session = db.get(TogetherSession, identifier)
     if session is None or user.id not in (session.inviter_id, session.invitee_id):
+        raise HTTPException(404, "Session unavailable")
+    if blocked(db, session.inviter_id, session.invitee_id):
         raise HTTPException(404, "Session unavailable")
     return session
 
@@ -100,11 +104,25 @@ def present(db, session, user):
 
 
 @router.get("/sessions", response_model=list[SessionResponse])
-def sessions(db: Session = Depends(get_db), user=Depends(current_user),
-             offset: int = Query(0, ge=0, le=100000), limit: int = Query(20, ge=1, le=50)):
-    rows = db.scalars(select(TogetherSession).where(or_(
-        TogetherSession.inviter_id == user.id, TogetherSession.invitee_id == user.id,
-    )).order_by(TogetherSession.created_at.desc(), TogetherSession.id).offset(offset).limit(limit))
+def sessions(
+    db: Session = Depends(get_db),
+    user=Depends(current_user),
+    offset: int = Query(0, ge=0, le=100000),
+    limit: int = Query(20, ge=1, le=50),
+):
+    rows = db.scalars(
+        select(TogetherSession)
+        .where(
+            or_(
+                TogetherSession.inviter_id == user.id,
+                TogetherSession.invitee_id == user.id,
+            ),
+            unblocked_expression(TogetherSession.inviter_id, TogetherSession.invitee_id),
+        )
+        .order_by(TogetherSession.created_at.desc(), TogetherSession.id)
+        .offset(offset)
+        .limit(limit)
+    )
     return [present(db, row, user) for row in rows]
 
 
@@ -113,8 +131,8 @@ def invite(data: InvitationInput, db: Session = Depends(get_db), user=Depends(cu
     write_lock(db)
     partner = (account_by_id(db, str(data.friend_id)) if data.friend_id else
                account_by_email(db, data.email))
-    if partner is None:
-        raise HTTPException(404, "Invitation unavailable. Ask your partner to create an account")
+    if partner is None or blocked(db, user.id, partner.id):
+        raise HTTPException(404, "Invitation unavailable")
     if partner.id == user.id:
         raise HTTPException(422, "Choose another person")
     require_friend(db, user.id, partner.id)
@@ -227,17 +245,21 @@ def streaks(db: Session = Depends(get_db), user=Depends(current_user)):
     result = []
     for row in db.scalars(select(Streak).order_by(Streak.pair_key)):
         people = row.pair_key.split(":")
-        if user.id not in people:
+        if user.id not in people or blocked(db, *people):
             continue
-        events = list(db.scalars(select(StreakEvent).where(StreakEvent.pair_key == row.pair_key)))
+        events = streak_history(db, row.pair_key)
         used = sum(e.recovery and taiwan_month(e.credited_at) == taiwan_month(now) for e in events)
         state = continuity(row.last_credit_at, now)
-        result.append(StreakResponse(
-            partner_id=next(p for p in people if p != user.id),
-            partner_name=account_name(db, next(p for p in people if p != user.id)),
-            count=row.count if state == "active" else 0, last_credit_at=row.last_credit_at,
-            state=state, recovery_uses_remaining=max(0, 2 - used),
-        ))
+        result.append(
+            StreakResponse(
+                partner_id=next(p for p in people if p != user.id),
+                partner_name=account_name(db, next(p for p in people if p != user.id)),
+                count=row.count if state == "active" else 0,
+                last_credit_at=row.last_credit_at,
+                state=state,
+                recovery_uses_remaining=max(0, 2 - used),
+            )
+        )
     return result
 
 
@@ -265,6 +287,7 @@ def add_memory(identifier: str, data: MemoryInput, db: Session = Depends(get_db)
     session = participant(db, identifier, user)
     require_friend(db, session.inviter_id, session.invitee_id)
     raise HTTPException(409, "Historical albums are read-only. Create a new camera meal")
+
 
 @router.get("/memories/{identifier}/image")
 def memory_image(identifier: str, db: Session = Depends(get_db), user=Depends(current_user)):
@@ -386,13 +409,20 @@ def credit_completed(db, row, now):
     if streak is None:
         streak = Streak(pair_key=row.pair_key, count=0)
         db.add(streak)
-    events = list(db.scalars(select(StreakEvent).where(StreakEvent.pair_key == row.pair_key)))
-    decision = decide_credit(streak.count, streak.last_credit_at, events, now,
-                             row.recovery_requested)
+    events = streak_history(db, row.pair_key)
+    decision = decide_credit(
+        streak.count, streak.last_credit_at, events, now, row.recovery_requested
+    )
     if decision.credited:
         streak.count, streak.last_credit_at = decision.count, now
-        db.add(StreakEvent(session_id=row.id, pair_key=row.pair_key,
-                          credited_at=now, recovery=decision.recovered))
+        db.add(
+            StreakEvent(
+                session_id=row.id,
+                pair_key=row.pair_key,
+                credited_at=now,
+                recovery=decision.recovered,
+            )
+        )
 
 
 @router.post("/sessions/{identifier}/photos", response_model=SessionResponse)

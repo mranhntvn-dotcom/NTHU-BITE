@@ -3,6 +3,8 @@ from uuid import UUID
 
 from pydantic import BaseModel, ConfigDict, EmailStr, Field, model_validator
 
+from app.core.image_policy import MAX_IMAGE_BASE64_CHARS
+
 
 class InvitationInput(BaseModel):
     model_config = ConfigDict(extra="forbid")
@@ -101,7 +103,7 @@ class ShopChoice(BaseModel):
 class MealPhotoInput(BaseModel):
     model_config = ConfigDict(extra="forbid")
     capture_ticket: UUID
-    image_base64: str = Field(min_length=4, max_length=2_700_000)
+    image_base64: str = Field(min_length=4, max_length=MAX_IMAGE_BASE64_CHARS)
 
 
 class StreakResponse(BaseModel):
@@ -116,7 +118,7 @@ class StreakResponse(BaseModel):
 class MemoryInput(BaseModel):
     model_config = ConfigDict(extra="forbid")
     caption: str = Field(default="", max_length=1000)
-    image_base64: str = Field(min_length=4, max_length=2_700_000)
+    image_base64: str = Field(min_length=4, max_length=MAX_IMAGE_BASE64_CHARS)
 
 
 class MemoryResponse(BaseModel):

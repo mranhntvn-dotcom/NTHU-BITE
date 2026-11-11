@@ -1,0 +1,514 @@
+"""Local v3 wardrobe, strict validation and read-time legacy conversion."""
+from copy import deepcopy
+from typing import Literal
+
+from pydantic import BaseModel, ConfigDict, Field, model_validator
+
+
+def swatch(identifier, color, label=None, accent=None):
+    value = {'id': identifier, 'label': label or identifier.title(), 'color': color}
+    if accent:
+        value['accent'] = accent
+    return value
+
+
+V1_WHITE = swatch('white', '#F5F3ED')
+V1_BLACK = swatch('black', '#25242A')
+V1_PURPLE = swatch('purple', '#6B2C91', 'Tsinghua purple', '#F5F3ED')
+V1_BASIC = [V1_WHITE, V1_BLACK, swatch('forest', '#24664E'), swatch('amber', '#EFB32F')]
+
+
+def item(identifier, slot, label, mesh, colors, *, nthu=False, printed=False,
+         hides_bottom=False, requires=None, description=None):
+    return {'id': identifier, 'slot': slot, 'label': label,
+            'collection': 'nthu' if nthu else 'basic', 'mesh': mesh, 'print': printed,
+            'hides_bottom': hides_bottom, 'requires': requires, 'colors': colors,
+            'description': description or f'{label} for your campus avatar.'}
+
+
+V1_ITEMS = [
+    item('basic_tee', 'top', 'T-shirt', 'Top_tee', V1_BASIC),
+    item('basic_shirt', 'top', 'Shirt', 'Top_shirt', V1_BASIC),
+    item('basic_hoodie', 'top', 'Hoodie', 'Top_hoodie', V1_BASIC),
+    item('basic_jacket', 'top', 'Jacket', 'Top_jacket', V1_BASIC),
+    item('jeans', 'bottom', 'Jeans', 'Bottom_pants', [swatch('denim', '#345675'), V1_BLACK]),
+    item('chinos', 'bottom', 'Chinos', 'Bottom_pants', [swatch('sand', '#BFA680'), V1_BLACK]),
+    item('shorts', 'bottom', 'Shorts', 'Bottom_shorts', [V1_BLACK, swatch('sand', '#BFA680')]),
+    item('skirt', 'bottom', 'Skirt', 'Bottom_skirt', [V1_BLACK, V1_PURPLE]),
+    item('sneakers', 'shoes', 'Sneakers', 'Shoes_sneakers', [V1_WHITE, V1_BLACK]),
+    item('loafers', 'shoes', 'Loafers', 'Shoes_loafers', [V1_BLACK, swatch('brown', '#624635')]),
+    item('glasses', 'accessory', 'Glasses', 'Acc_glasses', [V1_BLACK]),
+    item('cap', 'accessory', 'Cap', 'Acc_cap', [V1_BLACK, V1_WHITE, V1_PURPLE]),
+    item('nthu_hoodie', 'top', 'NTHU hoodie', 'Top_hoodie', [V1_PURPLE, V1_WHITE],
+         nthu=True, printed=True),
+    item('nthu_dept_jacket', 'top', 'NTHU department jacket', 'Top_jacket', [V1_PURPLE, V1_BLACK],
+         nthu=True, printed=True),
+    item('nthu_jersey', 'top', 'NTHU jersey', 'Top_tee', [V1_PURPLE, V1_WHITE],
+         nthu=True, printed=True),
+    item('nthu_tee', 'top', 'NTHU T-shirt', 'Top_tee', [V1_PURPLE, V1_WHITE],
+         nthu=True, printed=True),
+    item('nthu_grad_gown', 'top', 'NTHU graduation gown', 'Top_gown', [V1_BLACK, V1_PURPLE],
+         nthu=True, hides_bottom=True),
+    item('nthu_grad_cap', 'accessory', 'NTHU graduation cap', 'Acc_gradcap', [V1_BLACK, V1_PURPLE],
+         nthu=True, requires='nthu_grad_gown'),
+]
+V1_ITEM_BY_ID = {entry['id']: entry for entry in V1_ITEMS}
+V1_SKINS = [swatch(f'tone_{i}', color, f'Skin tone {i}') for i, color in enumerate(
+    ('#F5DCC8', '#E8BE9B', '#CA946E', '#A76F4E', '#794D37', '#513429'), 1)]
+V1_HAIR_COLORS = [V1_BLACK | {'color': '#242126'}, swatch('brown', '#69432E'),
+               swatch('blonde', '#CEAD68'), swatch('silver', '#B9BAC2')]
+V1_HAIR_STYLES = [{'id': style, 'label': style.title(), 'mesh': 'Hair_' + style}
+               for style in ('short', 'long', 'bun', 'buzz')]
+
+
+class StrictModel(BaseModel):
+    model_config = ConfigDict(extra='forbid')
+
+
+class Swatch(StrictModel):
+    id: str
+    label: str
+    color: str
+    accent: str | None = None
+
+
+
+class Hair(StrictModel):
+    style: str = Field(max_length=40)
+    color: str = Field(max_length=40)
+
+
+class Equipped(StrictModel):
+    item: str = Field(max_length=40)
+    color: str = Field(max_length=40)
+
+
+class Eyes(StrictModel):
+    color: str = Field(max_length=40)
+
+
+
+class V1Sliders(StrictModel):
+    shoulders: int = Field(ge=0, le=100, strict=True)
+    chest: int = Field(ge=0, le=100, strict=True)
+    waist: int = Field(ge=0, le=100, strict=True)
+    hips: int = Field(ge=0, le=100, strict=True)
+    legs: int = Field(ge=0, le=100, strict=True)
+    build: int = Field(ge=0, le=100, strict=True)
+
+
+class V1BodyInput(V1Sliders):
+    height_cm: int = Field(ge=145, le=200, strict=True)
+    height: int = Field(default=0, ge=0, le=100, strict=True)
+
+
+class V1Clothing(StrictModel):
+    top: Equipped
+    bottom: Equipped | None
+    shoes: Equipped
+    accessory: Equipped | None = None
+
+
+class V1AppearanceInput(StrictModel):
+    body: V1BodyInput
+    skin: str = Field(max_length=40)
+    hair: Hair
+    outfit: V1Clothing
+    pose: Literal['Standing', 'Wave', 'Idle'] = 'Standing'
+    revision: int = Field(ge=0, strict=True)
+
+    @model_validator(mode='after')
+    def validate_catalog(self):
+        if self.skin not in {s['id'] for s in V1_SKINS}:
+            raise ValueError('Choose a skin tone from the catalog')
+        if self.hair.style not in {s['id'] for s in V1_HAIR_STYLES}:
+            raise ValueError('Choose a hair style from the catalog')
+        if self.hair.color not in {s['id'] for s in V1_HAIR_COLORS}:
+            raise ValueError('Choose a hair color from the catalog')
+        selected = self.outfit.model_dump()
+        for slot, equipped in selected.items():
+            if equipped is None:
+                continue
+            entry = V1_ITEM_BY_ID.get(equipped['item'])
+            if entry is None or entry['slot'] != slot:
+                raise ValueError(f'Choose a catalog item for the {slot} slot')
+            if equipped['color'] not in {c['id'] for c in entry['colors']}:
+                raise ValueError(f'Choose a catalog color for {entry["label"]}')
+            if entry['requires'] and not any(
+                other and other['item'] == entry['requires'] for other in selected.values()
+            ):
+                raise ValueError(f'{entry["label"]} requires {entry["requires"]}')
+        hides = V1_ITEM_BY_ID[self.outfit.top.item]['hides_bottom']
+        if hides != (self.outfit.bottom is None):
+            raise ValueError('Bottom must be null exactly when the top hides the bottom')
+        return self
+
+    def appearance_value(self):
+        value = self.model_dump(exclude={'revision'})
+        value['body']['height'] = round((self.body.height_cm - 145) / 55 * 100)
+        return value
+
+
+class LegacyAppearanceInput(StrictModel):
+    palette: Literal['original', 'forest', 'amber']
+    pose: Literal['Standing', 'Wave', 'Idle'] = 'Standing'
+    revision: int = Field(ge=0, strict=True)
+
+
+MODEL_ID = 'bite_avatar_v3'
+MORPHS = ('width', 'head', 'proportions')
+Pose = Literal['Idle', 'Wave', 'Cheer']
+BodyType = Literal['male', 'female']
+Slot = Literal['top', 'neck', 'outer', 'bottom', 'dress', 'legwear', 'shoes']
+SLOTS = ('top', 'neck', 'outer', 'bottom', 'dress', 'legwear', 'shoes')
+Point = Literal['head', 'face', 'neck', 'back', 'waist', 'hand', 'tail']
+POINTS = ['head', 'face', 'neck', 'back', 'waist', 'hand', 'tail']
+WHITE = swatch('white', '#FFFFFF')
+BLACK = swatch('black', '#25242A')
+PURPLE = swatch('purple', '#6B2C91', 'Tsinghua purple', '#FFFFFF')
+BROWN = swatch('brown', '#7A5238')
+BASIC = [WHITE, BLACK, swatch('grey', '#9CA3AF'), swatch('navy', '#24364B'),
+         swatch('forest', '#24664E'), swatch('amber', '#EFB32F'),
+         swatch('terracotta', '#BD6951'), swatch('pink', '#E8A6B9')]
+GREY, NAVY, FOREST, PINK = BASIC[2], BASIC[3], BASIC[4], BASIC[7]
+CREAM = swatch('cream', '#F6EFD8')
+SKY = swatch('sky', '#CFE0F2')
+LILAC = swatch('lilac', '#8C83D6')
+SAND = swatch('sand', '#BFA680')
+DENIM = swatch('denim', '#7D93BE')
+SKINS = V1_SKINS
+FACES = [{'id': name, 'label': name.title(), 'icon': 'face_' + name,
+          'mesh': 'Face_' + name, 'set': group}
+         for group, names in [('boy', ('bright', 'grin', 'cool', 'wink', 'sleepy')),
+                              ('girl', ('sweet', 'joy', 'sparkle', 'cheeky', 'shy'))]
+         for name in names]
+HAIR_STYLES = [{'id': name, 'label': label, 'mesh': 'Hair_' + name,
+                'icon': 'hair_' + name, 'set': group}
+               for group, entries in [
+                   ('boy', [('short', 'Short'), ('messy', 'Wolf cut'), ('part', 'Curtain part')]),
+                   ('girl', [('bob', 'Bob'), ('long', 'Long'), ('twintails', 'Twin tails'),
+                             ('bun', 'High bun')])]
+               for name, label in entries]
+HAIR_COLORS = [BLACK | {'color': '#242126'}, swatch('brown', '#69432E'),
+               swatch('blonde', '#CEAD68'), swatch('silver', '#B9BAC2'),
+               swatch('auburn', '#94442B'), swatch('white', '#EDEBF2')]
+EYE_COLORS = [swatch('brown', '#5A3A2E'), swatch('black', '#2A2228'),
+              swatch('hazel', '#8A6A3C'), swatch('blue', '#4F7FB8'),
+              swatch('green', '#5E8F55'), swatch('violet', '#7D63B8')]
+
+
+def clothing_item(identifier, slot, label, meshes, tint, colors, *, nthu=False, requires=None):
+    return {'id': identifier, 'slot': slot, 'label': label,
+            'collection': 'nthu' if nthu else 'basic', 'meshes': meshes, 'tint': tint,
+            'colors': colors, 'icon': 'item_' + identifier,
+            'description': f'{label} for your campus avatar.', 'requires': requires}
+
+
+# Frozen v3 catalog order, also used by code version 7: append only.
+ITEMS = [
+    clothing_item('tee', 'top', 'T-shirt', ['Top_tee'],
+                  {'Top': 'color', 'TopAccent': 'accent'}, BASIC),
+    clothing_item('shirt', 'top', 'Shirt', ['Top_shirt'],
+                  {'Top': 'color', 'TopAccent': 'accent', 'Button': '#F2EFE8'},
+                  [WHITE, SKY, swatch('pink', '#F4D6DF'), BLACK]),
+    clothing_item('hoodie', 'top', 'NTHU hoodie', ['Top_hoodie'],
+                  {'Top': 'color', 'TopAccent': 'accent', 'Print': 'print'},
+                  BASIC + [CREAM, PURPLE], nthu=True),
+    clothing_item('stripe_knit', 'top', 'Striped knit', ['Top_stripe'],
+                  {'TopStripe': 'color'}, [WHITE, CREAM, SKY, swatch('pink', '#F4D6DF')]),
+    clothing_item('cardigan', 'top', 'Cardigan', ['Top_cardigan'],
+                  {'TopKnit': 'color', 'Button': '#F2EFE8'},
+                  [LILAC, CREAM, swatch('pink', '#F4D6DF'), swatch('sage', '#9DB89A'), NAVY]),
+    clothing_item('tie', 'neck', 'Tie', ['Neck_tie'], {'Tie': 'color'},
+                  [swatch('wine', '#8E2B3E'), NAVY, BLACK, PURPLE],
+                  requires={'slot': 'top', 'items': ['shirt']}),
+    clothing_item('blazer', 'outer', 'Blazer', ['Outer_blazer'],
+                  {'Outer': 'color', 'OuterTrim': 'accent', 'DetailDark': '#2B2630'},
+                  [BLACK | {'accent': '#5468B0'}, NAVY, GREY, CREAM]),
+    clothing_item('varsity', 'outer', 'Varsity jacket', ['Outer_varsity'],
+                  {'Outer': 'color', 'OuterRib': 'accent', 'OuterAccent': '#F4F1EA',
+                   'DetailWhite': '#FFFFFF'},
+                  [PURPLE | {'accent': '#3E2466'}, NAVY, BLACK, FOREST], nthu=True),
+    clothing_item('pleated_skirt', 'bottom', 'Pleated skirt', ['Bottom_pleated'],
+                  {'Bottom': 'color'}, [swatch('grey', '#6E6B78'), BLACK, NAVY, PURPLE, PINK]),
+    clothing_item('ruffle_skirt', 'bottom', 'Ruffle skirt', ['Bottom_ruffle'],
+                  {'Bottom': 'color'}, [BLACK, WHITE, PINK, LILAC]),
+    clothing_item('wide_pants', 'bottom', 'Wide pants', ['Bottom_wide'],
+                  {'Bottom': 'color'}, [BLACK, DENIM, GREY, CREAM, NAVY]),
+    clothing_item('straight_pants', 'bottom', 'Straight pants', ['Bottom_straight'],
+                  {'Bottom': 'color', 'BottomAccent': 'accent'}, [BLACK, NAVY, GREY, SAND]),
+    clothing_item('cargo_pants', 'bottom', 'Cargo pants', ['Bottom_cargo'],
+                  {'Bottom': 'color', 'BottomAccent': 'accent'},
+                  [swatch('khaki', '#6E6A4E'), BLACK, GREY, SAND]),
+    clothing_item('shorts', 'bottom', 'Shorts', ['Bottom_shorts'],
+                  {'Bottom': 'color'}, [NAVY, BLACK, DENIM, SAND]),
+    clothing_item('starry_dress', 'dress', 'Starry dress', ['Dress_starry'],
+                  {'Dress': 'color', 'DressBow': 'accent', 'DressAccent': '#E9ECF8'},
+                  [swatch('night', '#27306B', accent='#1E2558'), PURPLE, BLACK, PINK]),
+    clothing_item('tights', 'legwear', 'Tights', ['Legs_tights'],
+                  {'Legwear': 'color'}, [swatch('black', '#2C2830'), GREY, WHITE]),
+    clothing_item('leg_warmers', 'legwear', 'Leg warmers', ['Legs_warmers'],
+                  {'Legwear2': 'color'}, [swatch('cream', '#F7F4EE'), GREY, PINK, BLACK]),
+    clothing_item('tights_warmers', 'legwear', 'Tights and warmers',
+                  ['Legs_tights', 'Legs_warmers'],
+                  {'Legwear': 'color', 'Legwear2': 'accent'},
+                  [BLACK | {'accent': '#F7F4EE'}, GREY | {'accent': '#FFFFFF'}]),
+    clothing_item('sneakers', 'shoes', 'Sneakers', ['Shoes_sneakers'],
+                  {'Shoes': 'color', 'ShoesAccent': 'accent', 'DetailWhite': '#FFFFFF'},
+                  [WHITE, BLACK, GREY, PURPLE]),
+    clothing_item('high_tops', 'shoes', 'High tops', ['Shoes_hightops'],
+                  {'Shoes': 'color', 'ShoesAccent': 'accent', 'DetailWhite': '#FFFFFF'},
+                  [WHITE, BLACK, NAVY, PURPLE]),
+    clothing_item('boots', 'shoes', 'Boots', ['Shoes_boots'],
+                  {'Shoes': 'color', 'ShoesAccent': 'accent'}, [WHITE, BLACK, BROWN]),
+    clothing_item('loafers', 'shoes', 'Loafers', ['Shoes_loafers'],
+                  {'Shoes': 'color', 'ShoesAccent': 'accent'}, [BLACK, BROWN]),
+]
+ITEM_BY_ID = {entry['id']: entry for entry in ITEMS}
+ACCESSORIES = []
+
+
+class Sliders(StrictModel):
+    width: int = Field(ge=0, le=100, strict=True)
+    head: int = Field(ge=0, le=100, strict=True)
+    proportions: int = Field(ge=0, le=100, strict=True)
+
+
+class BodyInput(Sliders):
+    height_cm: int = Field(ge=145, le=200, strict=True)
+
+
+class Body(Sliders):
+    height_cm: int | None = Field(ge=145, le=200, strict=True)
+    height: int = Field(ge=0, le=100, strict=True)
+
+
+class Clothing(StrictModel):
+    top: Equipped | None
+    neck: Equipped | None
+    outer: Equipped | None
+    bottom: Equipped | None
+    dress: Equipped | None
+    legwear: Equipped | None
+    shoes: Equipped
+
+
+class AvatarLook(StrictModel):
+    body_type: BodyType
+    skin: str = Field(max_length=40)
+    face: str = Field(max_length=40)
+    hair: Hair
+    eyes: Eyes
+    clothing: Clothing
+    accessories: list[Equipped] = Field(max_length=0)
+
+    @model_validator(mode='after')
+    def validate_catalog(self):
+        for selected, choices, label in [
+            (self.skin, SKINS, 'skin tone'), (self.face, FACES, 'face'),
+            (self.hair.style, HAIR_STYLES, 'hair style'),
+            (self.hair.color, HAIR_COLORS, 'hair color'),
+            (self.eyes.color, EYE_COLORS, 'eye color'),
+        ]:
+            if selected not in {s['id'] for s in choices}:
+                raise ValueError(f'Choose a {label} from the catalog')
+        clothes = self.clothing
+        if clothes.dress is not None:
+            if any(getattr(clothes, slot) is not None for slot in ('top', 'bottom', 'neck')):
+                raise ValueError('A dress requires top, bottom and neck to be null')
+        elif clothes.top is None or clothes.bottom is None:
+            raise ValueError('Choose both a top and a bottom, or choose a dress')
+        for slot in SLOTS:
+            selected = getattr(clothes, slot)
+            if selected is None:
+                continue
+            entry = ITEM_BY_ID.get(selected.item)
+            if entry is None or entry['slot'] != slot:
+                raise ValueError(f'Choose a catalog item for the {slot} slot')
+            if selected.color not in {c['id'] for c in entry['colors']}:
+                raise ValueError(f'Choose a catalog color for {entry["label"]}')
+            requires = entry['requires']
+            if requires:
+                other = getattr(clothes, requires['slot'])
+                if other is None or other.item not in requires['items']:
+                    raise ValueError(f'{entry["label"]} requires {requires["slot"]} '
+                                     f'to be one of: {", ".join(requires["items"])}')
+        return self
+
+
+class AppearanceInput(AvatarLook):
+    body: BodyInput
+    pose: Pose = 'Idle'
+    revision: int = Field(ge=0, strict=True)
+
+    def appearance_value(self):
+        value = self.model_dump(exclude={'revision'})
+        value['model_id'] = MODEL_ID
+        value['body']['height'] = round((self.body.height_cm - 145) / 55 * 100)
+        return value
+
+
+class Appearance(AvatarLook):
+    model_id: Literal['bite_avatar_v3'] = MODEL_ID
+    body: Body
+    pose: Pose = 'Idle'
+    revision: int = Field(ge=0, strict=True)
+
+
+class Outfit(AvatarLook):
+    """Portable visual choices; height, pose and revision are deliberately absent."""
+    model_id: Literal['bite_avatar_v3'] = MODEL_ID
+    body: Sliders
+
+
+def default_outfit(body_type='male'):
+    female = body_type == 'female'
+    return {
+        'model_id': MODEL_ID, 'body_type': body_type,
+        'body': {name: 50 for name in MORPHS},
+        'skin': 'tone_2' if female else 'tone_3', 'face': 'sweet' if female else 'bright',
+        'hair': {'style': 'bob' if female else 'short', 'color': 'brown' if female else 'black'},
+        'eyes': {'color': 'brown'},
+        'clothing': {
+            'top': {'item': 'shirt' if female else 'tee', 'color': 'white'},
+            'neck': {'item': 'tie', 'color': 'wine'} if female else None, 'outer': None,
+            'bottom': {'item': 'pleated_skirt' if female else 'wide_pants',
+                       'color': 'grey' if female else 'black'},
+            'dress': None, 'legwear': None,
+            'shoes': {'item': 'high_tops' if female else 'sneakers', 'color': 'white'}},
+        'accessories': [],
+    }
+
+
+def default_value(body_type='male'):
+    result = default_outfit(body_type)
+    result['body'].update(height_cm=170, height=45)
+    result['pose'] = 'Idle'
+    return result
+
+
+def convert_legacy(value, *, portable=False):
+    """Keep body/skin/hair colour; reset removed looks to the body's v3 default."""
+    body_type = value.get('body_type', 'male')
+    result = default_outfit(body_type) if portable else default_value(body_type)
+    old_body = value.get('body', {})
+    for name in MORPHS:
+        old_name = {'width': 'build', 'proportions': 'legs'}.get(name, name)
+        result['body'][name] = old_body.get(name, old_body.get(old_name, 50))
+    if not portable:
+        cm = old_body.get('height_cm', 170)
+        result['body'].update(height_cm=cm, height=round((cm - 145) / 55 * 100))
+    result['skin'] = value.get('skin', result['skin'])
+    result['hair']['color'] = value.get('hair', {}).get('color', result['hair']['color'])
+    return result
+
+
+def normalized_value(value, model_id=None, *, portable=False):
+    # Private saved slots never belong to an Appearance response.
+    clean = {k: deepcopy(v) for k, v in value.items() if k != 'saved_outfits'}
+    # v2 JSON often omitted model_id; all v3 saves include it. Portable slots may
+    # also be untagged, so the new required clothing slots disambiguate them.
+    current = clean.get('model_id', model_id)
+    if current == MODEL_ID or (current is None and 'neck' in clean.get('clothing', {})
+                               and 'legwear' in clean.get('clothing', {})):
+        return clean
+    return convert_legacy(clean, portable=portable)
+
+
+class CatalogOption(StrictModel):
+    id: str
+    label: str
+
+
+class FaceOption(CatalogOption):
+    icon: str
+    mesh: str
+    set: Literal['boy', 'girl']
+
+
+class BodyTypeOption(CatalogOption):
+    id: BodyType
+    asset: Literal['boy', 'girl']
+    default: Outfit
+
+
+class HairCatalog(StrictModel):
+    styles: list[FaceOption]
+    colors: list[Swatch]
+
+
+class EyeCatalog(StrictModel):
+    colors: list[Swatch]
+
+
+class Requirement(StrictModel):
+    slot: Slot
+    items: list[str]
+
+
+class CatalogItem(CatalogOption):
+    slot: Slot
+    collection: Literal['basic', 'nthu']
+    meshes: list[str]
+    tint: dict[str, str]
+    icon: str
+    colors: list[Swatch]
+    description: str
+    requires: Requirement | None
+
+
+class HeightRange(StrictModel):
+    min: int
+    max: int
+    default: int
+
+
+class SliderOption(CatalogOption):
+    id: Literal['width', 'head', 'proportions']
+    default: int
+
+
+class SlotOption(CatalogOption):
+    id: Slot
+    required: bool
+
+
+class BodyCatalog(StrictModel):
+    height_cm: HeightRange
+    sliders: list[SliderOption]
+
+
+class AccessoryCatalog(StrictModel):
+    points: list[Point]
+    items: list[CatalogItem] = Field(max_length=0)
+
+
+class WardrobeCatalog(StrictModel):
+    model_id: Literal['bite_avatar_v3'] = MODEL_ID
+    version: Literal[3] = 3
+    body_types: list[BodyTypeOption]
+    body: BodyCatalog
+    skins: list[Swatch]
+    faces: list[FaceOption]
+    hair: HairCatalog
+    eyes: EyeCatalog
+    slots: list[SlotOption]
+    items: list[CatalogItem]
+    accessories: AccessoryCatalog
+    poses: list[Pose]
+
+
+CATALOG = {
+    'model_id': MODEL_ID, 'version': 3,
+    'body_types': [{'id': body_type, 'label': label, 'asset': asset,
+                    'default': default_outfit(body_type)}
+                   for body_type, label, asset in [('male', 'Boy', 'boy'),
+                                                  ('female', 'Girl', 'girl')]],
+    'body': {'height_cm': {'min': 145, 'max': 200, 'default': 170},
+             'sliders': [{'id': name, 'label': name.title(), 'default': 50} for name in MORPHS]},
+    'skins': SKINS, 'faces': FACES, 'hair': {'styles': HAIR_STYLES, 'colors': HAIR_COLORS},
+    'eyes': {'colors': EYE_COLORS},
+    'slots': [{'id': name, 'label': name.title(), 'required': name == 'shoes'} for name in SLOTS],
+    'items': ITEMS, 'accessories': {'points': POINTS, 'items': ACCESSORIES},
+    'poses': ['Idle', 'Wave', 'Cheer'],
+}

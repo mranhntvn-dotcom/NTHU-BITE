@@ -43,12 +43,20 @@ def befriend(client, first, second):
     code = client.get(SOCIAL + "/friend-code", headers=second[0]).json()["code"]
     request = client.post(SOCIAL + "/friends", headers=first[0], json={"code": code})
     assert request.status_code == 201
+    assert client.post(SOCIAL + f"/follows/{first[1]}", headers=second[0]).status_code == 200
     response = client.post(SOCIAL + f"/friends/{first[1]}/accept", headers=second[0])
     assert response.status_code == 200
 
 
 def test_code_qr_acceptance_rotation_and_no_directory(client, people):
     first, second, outsider, _ = people
+    for person in (first, second):
+        assert (
+            client.put(
+                SOCIAL + "/privacy", headers=person[0], json={"is_private": True}
+            ).status_code
+            == 200
+        )
     assert client.get(SOCIAL + "/friend-code").status_code == 401
     codes = [client.get(SOCIAL + "/friend-code", headers=p[0]).json()["code"] for p in people]
     assert len(set(codes)) == 4 and all(len(c) == 20 for c in codes)
@@ -65,11 +73,15 @@ def test_code_qr_acceptance_rotation_and_no_directory(client, people):
     request = client.post(SOCIAL + "/friends", headers=first[0], json={"code": formatted})
     assert request.status_code == 201 and request.json()["friend_status"] == "outgoing"
     assert "email" not in request.json() and "code" not in request.json()
-    # A crossed request stays pending; neither sending nor following grants friend privileges.
+    # Crossed private follows stay pending until each recipient approves.
     crossed = client.post(SOCIAL + "/friends", headers=second[0], json={"code": codes[0]})
     assert crossed.json()["friend_status"] == "incoming"
     url = SOCIAL + f"/friends/{second[1]}/accept"
-    assert client.post(url, headers=first[0]).status_code == 403
+    assert client.post(url, headers=first[0]).status_code == 200
+    assert (
+        client.get(SOCIAL + f"/people/{second[1]}", headers=first[0]).json()["friend_status"]
+        != "friends"
+    )
     assert client.post(url, headers=outsider[0]).status_code == 404
     assert client.get(SOCIAL + "/connections?group=friends", headers=first[0]).json() == []
     accepted = client.post(SOCIAL + f"/friends/{first[1]}/accept", headers=second[0])
@@ -159,7 +171,9 @@ def test_follow_audience_and_direct_image_authorization_matrix(client, people, p
     assert len(client.get(SOCIAL + "/posts?scope=following", headers=follower[0]).json()) == 1
     assert client.get(SOCIAL + "/posts?scope=friends", headers=follower[0]).json() == []
     assert len(client.get(SOCIAL + "/posts?scope=friends", headers=friend[0]).json()) == 2
-    assert client.get(SOCIAL + "/posts?scope=following", headers=friend[0]).json() == []
+    assert [
+        p["id"] for p in client.get(SOCIAL + "/posts?scope=following", headers=friend[0]).json()
+    ] == [posts["public"]["id"]]
     url = SOCIAL + f"/posts/{posts['public']['id']}/audience"
     assert client.patch(url, headers=follower[0], json={"visibility": "friends"}).status_code == 404
     assert (
@@ -253,14 +267,14 @@ def test_together_and_album_require_current_friendship_and_participation(client,
     pending = client.post(TOGETHER + "/sessions", headers=first[0], json=invitation).json()
     pending_url = TOGETHER + "/sessions/" + pending["id"]
     client.post(SOCIAL + f"/blocks/{first[1]}", headers=second[0])
-    assert client.post(pending_url + "/accept", headers=second[0]).status_code == 403
+    assert client.post(pending_url + "/accept", headers=second[0]).status_code == 404
     assert (
         client.post(
             pending_url + "/confirm", headers=first[0], json={"method": "manual"}
         ).status_code
-        == 403
+        == 404
     )
-    assert client.post(pending_url + "/cancel", headers=first[0]).status_code == 200
+    assert client.post(pending_url + "/cancel", headers=first[0]).status_code == 404
 
 
 def test_concurrent_requests_and_follows_create_one_relationship(client, people):
@@ -280,5 +294,6 @@ def test_concurrent_requests_and_follows_create_one_relationship(client, people)
         )
     assert all(r.status_code == 201 for r in requests)
     assert all(r.status_code == 200 for r in follows)
-    assert len(client.get(SOCIAL + "/connections?group=outgoing", headers=first[0]).json()) == 1
+    assert client.get(SOCIAL + "/connections?group=outgoing", headers=first[0]).json() == []
+    assert client.get(SOCIAL + "/connections?group=friends", headers=first[0]).json() == []
     assert len(client.get(SOCIAL + "/connections?group=following", headers=first[0]).json()) == 1

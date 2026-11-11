@@ -30,8 +30,15 @@ def test_alembic_upgrade_downgrade_disposable_db(tmp_path):
         verify_schema(engine)
         with engine.begin() as connection:
             config.attributes["connection"] = connection
-            command.downgrade(config, "base")
-            assert set(inspect(connection).get_table_names()) == {"alembic_version"}
+            with pytest.raises(RuntimeError, match="Forward-only"):
+                command.downgrade(config, "base")
+            assert "meal_attendance" in inspect(connection).get_table_names()
+            assert (
+                connection.scalar(
+                    __import__("sqlalchemy").text("SELECT version_num FROM alembic_version")
+                )
+                == "0017"
+            )
     finally:
         engine.dispose()
 

@@ -10,6 +10,7 @@ from sqlalchemy import func, select
 from v2_support import CANTEEN_ID, GPS, blog_body, finish_photos, seed_canteen
 
 from app.core.config import settings
+from app.core.image_policy import MAX_IMAGE_REQUEST_BYTES
 from app.modules.together.locations import receipts
 from app.modules.together.models import Streak, StreakEvent
 from app.modules.together.policy import HOUR, continuity, decide_credit, taiwan_month
@@ -53,6 +54,7 @@ def partner(client, headers):
     result = client.post("/api/v1/social/friends", headers=headers, json={"code": code})
     assert result.status_code == 201
     own_id = client.get("/api/v1/auth/me", headers=headers).json()["id"]
+    assert client.post("/api/v1/social/follows/" + own_id, headers=auth).status_code == 200
     accepted = client.post("/api/v1/social/friends/" + own_id + "/accept", headers=auth)
     assert accepted.status_code == 200
     return auth
@@ -170,7 +172,8 @@ def test_invalid_reference_cleans_media(client, headers, photo):
 
 def test_body_limit_and_cors_delete(client):
     result = client.post(
-        SOCIAL, content=b"x" * 3_000_001, headers={"Origin": "http://localhost:8081"}
+        SOCIAL, content=b"x" * (MAX_IMAGE_REQUEST_BYTES + 1),
+        headers={"Origin": "http://localhost:8081"}
     )
     assert result.status_code == 413 and result.headers["cache-control"] == "no-store"
     assert result.headers["access-control-allow-origin"] == "http://localhost:8081"

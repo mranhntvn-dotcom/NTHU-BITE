@@ -14,13 +14,30 @@ from sqlalchemy.orm import Session
 from app.core.database import get_db
 from app.core.schemas import ErrorResponse
 from app.core.security import current_user
-from app.modules.auth.interface import account_by_id, account_name
-from app.modules.notifications.interface import emit, invalidate_connection, invalidate_pair
-from app.modules.social.interface import blocked, pair_key
-from app.modules.social.models import Block, Follow, FriendCode, Friendship
+from app.modules.auth.interface import account_by_id, account_name, visible_avatar_path
+from app.modules.auth.models import User
+from app.modules.notifications.interface import (
+    emit,
+    invalidate_connection,
+    invalidate_pair,
+    invalidate_reconnection,
+)
+from app.modules.social.interface import (
+    active_follow,
+    are_friends,
+    blocked,
+    can_discover,
+    can_request_reconnection,
+    can_view_profile,
+    discoverable_expression,
+)
+from app.modules.social.models import Block, Follow, FriendCode, Reconnection, Restriction
 
-router = APIRouter(prefix="/social", tags=["connections"],
-                   responses={code: {"model": ErrorResponse} for code in (401, 403, 404, 422)})
+router = APIRouter(
+    prefix="/social",
+    tags=["connections"],
+    responses={code: {"model": ErrorResponse} for code in (401, 403, 404, 422)},
+)
 
 
 def lock(db):
@@ -48,34 +65,71 @@ class CodeResponse(BaseModel):
 class PersonResponse(BaseModel):
     user_id: str
     display_name: str
+    avatar_path: str | None = None
     friend_status: Literal["none", "incoming", "outgoing", "friends"]
     following: bool
     followed_by: bool
     blocked: bool
+    username: str | None = None
+    is_private: bool = False
+    requested: bool = False
+    follow_state: str = "Follow"
+    can_view_content: bool = False
+    can_reconnect: bool = False
+    reconnect_pending: bool = False
+    bio: str | None = None
 
 
 def person(db, viewer, target):
-    friend = db.get(Friendship, pair_key(viewer, target))
+    account = account_by_id(db, target)
+    outgoing = db.get(Follow, (viewer, target))
+    incoming = db.get(Follow, (target, viewer))
+    following = active_follow(db, viewer, target)
+    followed_by = active_follow(db, target, viewer)
     status = "none"
-    if friend:
-        status = (
-            "friends"
-            if friend.status == "accepted"
-            else ("outgoing" if friend.requester_id == viewer else "incoming")
-        )
+    if are_friends(db, viewer, target):
+        status = "friends"
+    elif incoming and incoming.status == "pending":
+        status = "incoming"
+    elif outgoing and outgoing.status == "pending":
+        status = "outgoing"
+    reconnect = db.get(Reconnection, (viewer, target))
     return PersonResponse(
         user_id=target,
         display_name=account_name(db, target),
+        avatar_path=visible_avatar_path(db, viewer, target),
         friend_status=status,
-        following=db.get(Follow, (viewer, target)) is not None,
-        followed_by=db.get(Follow, (target, viewer)) is not None,
+        following=following,
+        followed_by=followed_by,
         blocked=db.get(Block, (viewer, target)) is not None,
+        username=account.username if "@" not in account.username else None,
+        is_private=account.is_private,
+        requested=bool(outgoing and outgoing.status == "pending"),
+        follow_state=(
+            "Friends"
+            if status == "friends"
+            else "Following"
+            if following
+            else "Requested"
+            if outgoing
+            else "Follow back"
+            if followed_by
+            else "Follow"
+        ),
+        can_view_content=can_view_profile(db, viewer, target),
+        can_reconnect=can_request_reconnection(db, viewer, target),
+        reconnect_pending=bool(reconnect and reconnect.status == "pending"),
+        bio=account.bio if can_view_profile(db, viewer, target) else None,
     )
 
 
-def target_account(db, viewer, identifier):
+def target_account(db, viewer, identifier, *, discovery=False):
     target = account_by_id(db, str(identifier))
-    if target is None or blocked(db, viewer, str(identifier)):
+    if target is None or not (
+        can_discover(db, viewer, str(identifier))
+        if discovery
+        else not blocked(db, viewer, str(identifier))
+    ):
         raise HTTPException(404, "Person unavailable")
     if viewer == target.id:
         raise HTTPException(422, "Choose another person")
@@ -130,98 +184,149 @@ def connections(
     db: Session = Depends(get_db),
     user=Depends(current_user),
 ):
-    if group in ("friends", "incoming", "outgoing"):
-        query = select(Friendship).where(
-            or_(Friendship.first_id == user.id, Friendship.second_id == user.id)
-        )
-        query = query.where(Friendship.status == ("accepted" if group == "friends" else "pending"))
-        if group != "friends":
-            query = query.where(
-                (Friendship.requester_id == user.id)
-                if group == "outgoing"
-                else (Friendship.requester_id != user.id)
-            )
-        rows = db.scalars(
-            query.order_by(Friendship.created_at.desc(), Friendship.pair_key)
-            .offset(offset)
-            .limit(limit)
-        )
-        ids = [r.second_id if r.first_id == user.id else r.first_id for r in rows]
-    else:
-        model = Block if group == "blocked" else Follow
-        own, other = (
-            (model.target_id, model.owner_id)
-            if group == "followers"
-            else (model.owner_id, model.target_id)
-        )
+    from app.modules.social.interface import friends_expression, unblocked_expression
+
+    if group == "blocked":
         ids = list(
             db.scalars(
-                select(other).where(own == user.id).order_by(other).offset(offset).limit(limit)
+                select(Block.target_id)
+                .where(Block.owner_id == user.id)
+                .order_by(Block.target_id)
+                .offset(offset)
+                .limit(limit)
             )
         )
+    else:
+        incoming = group in ("incoming", "followers")
+        own, other = (
+            (Follow.target_id, Follow.owner_id) if incoming else (Follow.owner_id, Follow.target_id)
+        )
+        query = select(other).where(
+            own == user.id,
+            Follow.status == ("pending" if group in ("incoming", "outgoing") else "active"),
+            unblocked_expression(user.id, other),
+        )
+        if group == "friends":
+            query = query.where(friends_expression(user.id, other))
+        ids = list(db.scalars(query.order_by(other).offset(offset).limit(limit)))
     return [person(db, user.id, identifier) for identifier in ids]
+
+
+def add_follow(db, owner, target):
+    account = target_account(db, owner, target)
+    row = db.get(Follow, (owner, target))
+    if row is None:
+        row = Follow(
+            owner_id=owner,
+            target_id=target,
+            status="pending" if account.is_private else "active",
+            created_at=int(time.time()),
+        )
+        db.add(row)
+        emit(
+            db,
+            target,
+            owner,
+            "friend_request" if account.is_private else "follow",
+            "connection",
+            owner,
+        )
+        db.flush()
+    promote(db, owner, target)
+
+
+def promote(db, first, second):
+    if are_friends(db, first, second):
+        from app.modules.together.interface import promote_friend_connection
+
+        promote_friend_connection(db, first, second)
+
+
+@router.get("/search", response_model=list[PersonResponse])
+def search(
+    q: str = Query(min_length=1, max_length=254),
+    offset: int = Query(0, ge=0, le=100000),
+    db=Depends(get_db),
+    user=Depends(current_user),
+):
+    # Escape LIKE wildcards: literal usernames, never a public directory dump.
+    escaped = q.strip().lower().replace("!", "!!").replace("%", "!%").replace("_", "!_")
+    rows = db.scalars(
+        select(User)
+        .where(
+            User.id != user.id,
+            ~User.username.contains("@"),
+            User.username.startswith(escaped, escape="!"),
+            discoverable_expression(user.id, User.id),
+        )
+        .order_by(User.username)
+        .offset(offset)
+        .limit(20)
+    )
+    return [person(db, user.id, row.id) for row in rows]
 
 
 @router.post("/friends", response_model=PersonResponse, status_code=201)
 def request_friend(data: CodeInput, db: Session = Depends(get_db), user=Depends(current_user)):
+    """Compatibility entry: a friend code creates only the caller's directed follow."""
     lock(db)
     code = db.scalar(select(FriendCode).where(FriendCode.code == data.code))
     if code is None:
         raise HTTPException(404, "Friend code unavailable")
-    target = target_account(db, user.id, code.user_id)
-    key = pair_key(user.id, target.id)
-    row = db.get(Friendship, key)
-    if row is None:
-        first, second = sorted((user.id, target.id))
-        invalidate_connection(db, user.id, target.id, kind="friend_request")
-        emit(db, target.id, user.id, "friend_request", "connection", user.id)
-        db.add(
-            Friendship(
-                pair_key=key,
-                first_id=first,
-                second_id=second,
-                requester_id=user.id,
-                status="pending",
-                created_at=int(time.time()),
-            )
-        )
-    # A reciprocal request never substitutes for explicit acceptance.
+    target_account(db, user.id, code.user_id, discovery=True)
+    if not can_request_reconnection(db, user.id, code.user_id):
+        add_follow(db, user.id, code.user_id)
     db.commit()
-    return person(db, user.id, target.id)
+    return person(db, user.id, code.user_id)
 
 
 @router.post("/friends/{identifier}/accept", response_model=PersonResponse)
+@router.post("/follow-requests/{identifier}/accept", response_model=PersonResponse)
 def accept_friend(identifier: UUID, db: Session = Depends(get_db), user=Depends(current_user)):
     lock(db)
-    target_account(db, user.id, identifier)
-    row = db.get(Friendship, pair_key(user.id, str(identifier)))
+    target = str(identifier)
+    target_account(db, user.id, target)
+    row = db.get(Follow, (target, user.id))
     if row is None:
         raise HTTPException(404, "Request unavailable")
-    if row.requester_id == user.id:
-        raise HTTPException(403, "Only the recipient can accept")
-    if row.status != "accepted":
-        invalidate_connection(db, user.id, str(identifier), kind="friend_request")
-        emit(db, str(identifier), user.id, "friend_accepted", "connection", user.id)
-        row.status = "accepted"
+    if row.status == "pending":
+        row.status = "active"
+        invalidate_connection(db, user.id, target, kind="friend_request")
+        emit(db, target, user.id, "follow_approved", "connection", user.id)
+        db.flush()
+    promote(db, user.id, target)
     db.commit()
-    return person(db, user.id, str(identifier))
+    return person(db, user.id, target)
 
 
 @router.get("/people/{identifier}", response_model=PersonResponse)
 def connection_person(identifier: UUID, db: Session = Depends(get_db), user=Depends(current_user)):
-    target = target_account(db, user.id, identifier)
+    target = target_account(db, user.id, identifier, discovery=True)
     return person(db, user.id, target.id)
 
 
-@router.delete("/friends/{identifier}", status_code=204)
-def remove_friend(identifier: UUID, db: Session = Depends(get_db), user=Depends(current_user)):
+@router.delete("/follow-requests/{identifier}", status_code=204)
+@router.delete("/followers/{identifier}", status_code=204)
+def remove_follower(identifier: UUID, db=Depends(get_db), user=Depends(current_user)):
     lock(db)
-    row = db.get(Friendship, pair_key(user.id, str(identifier)))
-    if row:
-        db.delete(row)
-        invalidate_pair(db, user.id, str(identifier), albums_only=True)
-        invalidate_connection(db, user.id, str(identifier), kind="friend_request")
-        invalidate_connection(db, user.id, str(identifier), kind="friend_accepted")
+    db.execute(
+        delete(Follow).where(Follow.owner_id == str(identifier), Follow.target_id == user.id)
+    )
+    invalidate_pair(db, user.id, str(identifier), albums_only=True)
+    invalidate_connection(db, user.id, str(identifier))
+    db.commit()
+    return Response(status_code=204)
+
+
+@router.delete("/friends/{identifier}", status_code=204)
+@router.delete("/follows/{identifier}", status_code=204)
+def unfollow(identifier: UUID, db: Session = Depends(get_db), user=Depends(current_user)):
+    lock(db)
+    db.execute(
+        delete(Follow).where(Follow.owner_id == user.id, Follow.target_id == str(identifier))
+    )
+    invalidate_pair(db, user.id, str(identifier), albums_only=True)
+    invalidate_connection(db, user.id, str(identifier))
     db.commit()
     return Response(status_code=204)
 
@@ -229,24 +334,183 @@ def remove_friend(identifier: UUID, db: Session = Depends(get_db), user=Depends(
 @router.post("/follows/{identifier}", response_model=PersonResponse)
 def follow(identifier: UUID, db: Session = Depends(get_db), user=Depends(current_user)):
     lock(db)
-    target_account(db, user.id, identifier)
-    key = (user.id, str(identifier))
-    if db.get(Follow, key) is None:
-        db.add(Follow(owner_id=user.id, target_id=str(identifier)))
-        emit(db, str(identifier), user.id, "follow", "connection", user.id)
+    add_follow(db, user.id, str(identifier))
     db.commit()
     return person(db, user.id, str(identifier))
 
 
-@router.delete("/follows/{identifier}", status_code=204)
-def unfollow(identifier: UUID, db: Session = Depends(get_db), user=Depends(current_user)):
+class PrivacyInput(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    is_private: bool
+    approve_pending: bool = False
+
+
+@router.put("/privacy")
+def privacy(data: PrivacyInput, db=Depends(get_db), user=Depends(current_user)):
     lock(db)
-    invalidate_connection(db, user.id, str(identifier), kind="follow")
-    db.execute(
-        delete(Follow).where(Follow.owner_id == user.id, Follow.target_id == str(identifier))
+    db.refresh(user)
+    if user.is_private and not data.is_private and not data.approve_pending:
+        raise HTTPException(422, "Confirm that valid pending requests will become approved follows")
+    user.is_private = data.is_private
+    if not data.is_private:
+        for row in db.scalars(
+            select(Follow).where(Follow.target_id == user.id, Follow.status == "pending")
+        ):
+            if not blocked(db, row.owner_id, user.id):
+                row.status = "active"
+                db.flush()
+                promote(db, row.owner_id, user.id)
+            else:
+                db.delete(row)
+    db.commit()
+    return {"is_private": user.is_private}
+
+
+@router.get("/counts")
+def counts(db=Depends(get_db), user=Depends(current_user)):
+    from sqlalchemy import func
+
+    from app.modules.social.interface import friends_expression, unblocked_expression
+
+    following = db.scalar(
+        select(func.count())
+        .select_from(Follow)
+        .where(
+            Follow.owner_id == user.id,
+            Follow.status == "active",
+            unblocked_expression(user.id, Follow.target_id),
+        )
     )
+    followers = db.scalar(
+        select(func.count())
+        .select_from(Follow)
+        .where(
+            Follow.target_id == user.id,
+            Follow.status == "active",
+            unblocked_expression(user.id, Follow.owner_id),
+        )
+    )
+    friends = db.scalar(
+        select(func.count())
+        .select_from(User)
+        .where(
+            User.id != user.id,
+            friends_expression(user.id, User.id),
+            unblocked_expression(user.id, User.id),
+        )
+    )
+    return {"following": following, "followers": followers, "friends": friends}
+
+
+@router.post("/restrictions/{identifier}", status_code=204)
+def end_connection(identifier: UUID, db=Depends(get_db), user=Depends(current_user)):
+    lock(db)
+    target = str(identifier)
+    if target == user.id or account_by_id(db, target) is None:
+        raise HTTPException(404, "Person unavailable")
+    if db.get(Restriction, (user.id, target)) is None:
+        db.add(Restriction(owner_id=user.id, target_id=target, created_at=int(time.time())))
+    sever(db, user.id, target)
     db.commit()
     return Response(status_code=204)
+
+
+def sever(db, first, second):
+    from app.modules.together.interface import end_pair
+
+    db.execute(
+        delete(Follow).where(
+            or_(
+                and_(Follow.owner_id == first, Follow.target_id == second),
+                and_(Follow.owner_id == second, Follow.target_id == first),
+            )
+        )
+    )
+    for row in db.scalars(
+        select(Reconnection).where(
+            or_(
+                and_(Reconnection.owner_id == first, Reconnection.target_id == second),
+                and_(Reconnection.owner_id == second, Reconnection.target_id == first),
+            ),
+            Reconnection.status == "pending",
+        )
+    ):
+        row.status, row.updated_at = "cancelled", int(time.time())
+    invalidate_pair(db, first, second)
+    end_pair(db, first, second)
+
+
+@router.get("/reconnections")
+def reconnections(db=Depends(get_db), user=Depends(current_user)):
+    rows = db.scalars(
+        select(Reconnection).where(
+            Reconnection.target_id == user.id, Reconnection.status == "pending"
+        )
+    )
+    return [
+        {
+            "user_id": r.owner_id,
+            "display_name": account_name(db, r.owner_id),
+            "consent": (
+                "Accepting reconnects you and approves both follows, including private accounts."
+            ),
+        }
+        for r in rows
+        if can_request_reconnection(db, r.owner_id, user.id)
+    ]
+
+
+@router.post("/reconnections/{identifier}")
+def request_reconnection(identifier: UUID, db=Depends(get_db), user=Depends(current_user)):
+    lock(db)
+    target, now = str(identifier), int(time.time())
+    if not can_request_reconnection(db, user.id, target):
+        raise HTTPException(404, "Connection unavailable")
+    row = db.get(Reconnection, (user.id, target))
+    if row is None:
+        row = Reconnection(
+            owner_id=user.id, target_id=target, status="pending", created_at=now, updated_at=now
+        )
+        db.add(row)
+        emit(db, target, user.id, "reconnection", "reconnection", user.id)
+    elif row.status != "pending":
+        if now - row.updated_at < 86400:
+            raise HTTPException(429, "Wait before requesting reconnection again")
+        row.status, row.created_at, row.updated_at = "pending", now, now
+        invalidate_reconnection(db, user.id, target)
+        emit(db, target, user.id, "reconnection", "reconnection", user.id)
+    db.commit()
+    return {"status": "pending"}
+
+
+@router.post("/reconnections/{identifier}/{action}")
+def resolve_reconnection(
+    identifier: UUID,
+    action: Literal["accept", "decline", "cancel"],
+    db=Depends(get_db),
+    user=Depends(current_user),
+):
+    from app.modules.social.interface import accept_mutual_follows
+
+    lock(db)
+    first, second = (user.id, str(identifier)) if action == "cancel" else (str(identifier), user.id)
+    row = db.get(Reconnection, (first, second))
+    if row and row.status == "accepted" and action == "accept" and are_friends(db, first, second):
+        return {"status": "accepted"}
+    if row is None or not can_request_reconnection(db, first, second):
+        raise HTTPException(404, "Connection unavailable")
+    result = {"accept": "accepted", "decline": "declined", "cancel": "cancelled"}[action]
+    if row.status == "pending":
+        row.status, row.updated_at = result, int(time.time())
+        invalidate_reconnection(db, first, second)
+        if action == "accept":
+            db.delete(db.get(Restriction, (first, second)))
+            db.flush()
+            accept_mutual_follows(db, first, second)
+    elif row.status != result:
+        raise HTTPException(409, "Request is no longer pending")
+    db.commit()
+    return {"status": row.status}
 
 
 @router.post("/blocks/{identifier}", status_code=204)
@@ -259,16 +523,7 @@ def block(identifier: UUID, db: Session = Depends(get_db), user=Depends(current_
         raise HTTPException(404, "Person unavailable")
     if db.get(Block, (user.id, target)) is None:
         db.add(Block(owner_id=user.id, target_id=target))
-    db.execute(delete(Friendship).where(Friendship.pair_key == pair_key(user.id, target)))
-    invalidate_pair(db, user.id, target)
-    db.execute(
-        delete(Follow).where(
-            or_(
-                and_(Follow.owner_id == user.id, Follow.target_id == target),
-                and_(Follow.owner_id == target, Follow.target_id == user.id),
-            )
-        )
-    )
+    sever(db, user.id, target)
     db.commit()
     return Response(status_code=204)
 

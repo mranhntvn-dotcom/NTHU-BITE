@@ -2,6 +2,9 @@ import re
 
 from pydantic import BaseModel, ConfigDict, EmailStr, Field, TypeAdapter, field_validator
 
+from app.core.image_policy import MAX_IMAGE_BASE64_CHARS
+from app.modules.auth.customization import Preferences
+
 USERNAME_PATTERN = r"[a-z0-9][a-z0-9_.]{2,29}"
 
 
@@ -68,11 +71,13 @@ class Profile(BaseModel):
     bio: str
     created_at: int
     avatar_path: str | None = None
+    is_private: bool = False
+    preferences: Preferences = Field(default_factory=Preferences)
 
 
 class AvatarInput(BaseModel):
     model_config = ConfigDict(extra="forbid")
-    image_base64: str = Field(min_length=1, max_length=2_666_668)
+    image_base64: str = Field(min_length=1, max_length=MAX_IMAGE_BASE64_CHARS)
 
 
 class SessionResponse(BaseModel):

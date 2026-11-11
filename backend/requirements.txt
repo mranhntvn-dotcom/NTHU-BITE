@@ -10,3 +10,4 @@ pytest==8.3.5
 ruff==0.11.7
 Pillow==12.3.0
 qrcode==8.2
+imageio-ffmpeg==0.6.0

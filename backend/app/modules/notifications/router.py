@@ -12,19 +12,22 @@ from app.modules.notifications.models import Notification
 from app.modules.social.interface import (
     connection_activity_expression,
     post_activity_expression,
+    reconnection_activity_expression,
     unblocked_expression,
 )
-from app.modules.together.interface import activity_expression
+from app.modules.together.interface import activity_expression, community_activity_expression
 
 router = APIRouter(prefix="/notifications", tags=["notifications"])
 
 
 def visible(user_id):
-    return and_(
-        Notification.recipient_id == user_id,
-        Notification.invalidated_at.is_(None),
-        unblocked_expression(user_id, Notification.actor_id),
-        or_(
+    ordinary = or_(
+            and_(
+                Notification.target_type.in_(["conversation", "group"]),
+                community_activity_expression(
+                    user_id, Notification.target_id, Notification.target_type
+                ),
+            ),
             and_(
                 Notification.target_type == "post",
                 post_activity_expression(user_id, Notification.target_id),
@@ -37,8 +40,12 @@ def visible(user_id):
                 Notification.target_type == "connection",
                 connection_activity_expression(user_id, Notification.actor_id, Notification.kind),
             ),
-        ),
-    )
+        )
+    return and_(Notification.recipient_id == user_id,
+        Notification.invalidated_at.is_(None), or_(
+            and_(unblocked_expression(user_id, Notification.actor_id), ordinary),
+            and_(Notification.target_type == "reconnection",
+                 reconnection_activity_expression(user_id, Notification.actor_id))))
 
 
 class Activity(BaseModel):

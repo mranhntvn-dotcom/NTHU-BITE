@@ -22,7 +22,8 @@ class Post(Base):
 class PostLike(Base):
     __tablename__ = "post_likes"
     post_id: Mapped[str] = mapped_column(
-        ForeignKey("posts.id", ondelete="CASCADE"), primary_key=True)
+        ForeignKey("posts.id", ondelete="CASCADE"), primary_key=True
+    )
     user_id: Mapped[str] = mapped_column(ForeignKey("users.id"), primary_key=True)
 
 
@@ -46,7 +47,8 @@ class PollOption(Base):
 class PollVote(Base):
     __tablename__ = "poll_votes"
     post_id: Mapped[str] = mapped_column(
-        ForeignKey("posts.id", ondelete="CASCADE"), primary_key=True)
+        ForeignKey("posts.id", ondelete="CASCADE"), primary_key=True
+    )
     user_id: Mapped[str] = mapped_column(ForeignKey("users.id"), primary_key=True)
     option_id: Mapped[str] = mapped_column(ForeignKey("poll_options.id", ondelete="CASCADE"))
 
@@ -59,9 +61,11 @@ class FriendCode(Base):
 
 class Friendship(Base):
     __tablename__ = "friendships"
-    __table_args__ = (CheckConstraint("first_id < second_id"),
-                      CheckConstraint("requester_id IN (first_id, second_id)"),
-                      CheckConstraint("status IN ('pending','accepted')"))
+    __table_args__ = (
+        CheckConstraint("first_id < second_id"),
+        CheckConstraint("requester_id IN (first_id, second_id)"),
+        CheckConstraint("status IN ('pending','accepted')"),
+    )
     pair_key: Mapped[str] = mapped_column(String(73), primary_key=True)
     first_id: Mapped[str] = mapped_column(ForeignKey("users.id"), index=True)
     second_id: Mapped[str] = mapped_column(ForeignKey("users.id"), index=True)
@@ -72,9 +76,35 @@ class Friendship(Base):
 
 class Follow(Base):
     __tablename__ = "follows"
+    __table_args__ = (
+        CheckConstraint("owner_id != target_id"),
+        CheckConstraint("status IN ('active','pending')", name="ck_follow_status"),
+    )
+    owner_id: Mapped[str] = mapped_column(ForeignKey("users.id"), primary_key=True)
+    target_id: Mapped[str] = mapped_column(ForeignKey("users.id"), primary_key=True, index=True)
+    status: Mapped[str] = mapped_column(String(10), default="active", server_default="active")
+    created_at: Mapped[int] = mapped_column(Integer, default=0, server_default="0")
+
+
+class Restriction(Base):
+    __tablename__ = "connection_restrictions"
     __table_args__ = (CheckConstraint("owner_id != target_id"),)
     owner_id: Mapped[str] = mapped_column(ForeignKey("users.id"), primary_key=True)
     target_id: Mapped[str] = mapped_column(ForeignKey("users.id"), primary_key=True, index=True)
+    created_at: Mapped[int] = mapped_column(Integer)
+
+
+class Reconnection(Base):
+    __tablename__ = "reconnection_requests"
+    __table_args__ = (
+        CheckConstraint("owner_id != target_id"),
+        CheckConstraint("status IN ('pending','accepted','declined','cancelled')"),
+    )
+    owner_id: Mapped[str] = mapped_column(ForeignKey("users.id"), primary_key=True)
+    target_id: Mapped[str] = mapped_column(ForeignKey("users.id"), primary_key=True, index=True)
+    status: Mapped[str] = mapped_column(String(12))
+    created_at: Mapped[int] = mapped_column(Integer)
+    updated_at: Mapped[int] = mapped_column(Integer)
 
 
 class Block(Base):

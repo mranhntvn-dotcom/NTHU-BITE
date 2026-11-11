@@ -10,11 +10,16 @@ from app.core.database import get_db
 from app.core.media import delete_image, media_path, save_image
 from app.core.schemas import ErrorResponse
 from app.core.security import current_user
-from app.modules.auth.interface import account_name
+from app.modules.auth.interface import account_name, visible_avatar_path
 from app.modules.capture.interface import ticket_for
 from app.modules.food.interface import shop_reference, validate_reference, venue
 from app.modules.notifications.interface import emit, invalidate_target
-from app.modules.social.interface import friends_expression, readable_post, unblocked_expression
+from app.modules.social.interface import (
+    active_follow,
+    friends_expression,
+    readable_post,
+    unblocked_expression,
+)
 from app.modules.social.models import Comment, Follow, PollOption, PollVote, Post, PostLike
 from app.modules.social.schemas import (
     AudienceInput,
@@ -27,8 +32,11 @@ from app.modules.social.schemas import (
     VoteInput,
 )
 
-router = APIRouter(prefix="/social", tags=["social"],
-    responses={code: {"model": ErrorResponse} for code in (401, 403, 404, 409, 413, 422)})
+router = APIRouter(
+    prefix="/social",
+    tags=["social"],
+    responses={code: {"model": ErrorResponse} for code in (401, 403, 404, 409, 413, 422)},
+)
 
 
 def lock(db):
@@ -61,31 +69,67 @@ def present(db, post, viewer):
     poll = None
     if post.purpose == "poll":
         selected = db.get(PollVote, (post.id, viewer.id))
-        totals = dict(db.execute(select(PollVote.option_id, func.count()).where(
-            PollVote.post_id == post.id).group_by(PollVote.option_id)).all()) if selected else {}
-        options = list(db.scalars(select(PollOption).where(PollOption.post_id == post.id)
-                                  .order_by(PollOption.position)))
-        poll = PollResponse(selected_id=selected.option_id if selected else None,
+        totals = (
+            dict(
+                db.execute(
+                    select(PollVote.option_id, func.count())
+                    .where(PollVote.post_id == post.id)
+                    .group_by(PollVote.option_id)
+                ).all()
+            )
+            if selected
+            else {}
+        )
+        options = list(
+            db.scalars(
+                select(PollOption)
+                .where(PollOption.post_id == post.id)
+                .order_by(PollOption.position)
+            )
+        )
+        poll = PollResponse(
+            selected_id=selected.option_id if selected else None,
             total_votes=sum(totals.values()) if selected else None,
-            options=[PollOptionResponse(id=o.id, label=o.label,
-                votes=totals.get(o.id, 0) if selected else None) for o in options])
+            options=[
+                PollOptionResponse(
+                    id=o.id, label=o.label, votes=totals.get(o.id, 0) if selected else None
+                )
+                for o in options
+            ],
+        )
     canteen = venue(db, post.canteen_id) if post.canteen_id else None
     shop = shop_reference(db, post.shop_id, post.canteen_id)
-    return PostResponse(id=post.id, caption=post.caption, created_at=post.created_at,
-        dish_id=post.dish_id, canteen_id=post.canteen_id, visibility=post.visibility,
-        owner_id=post.owner_id, author_name=account_name(db, post.owner_id),
-        following_author=db.get(Follow, (viewer.id, post.owner_id)) is not None,
+    return PostResponse(
+        id=post.id,
+        caption=post.caption,
+        created_at=post.created_at,
+        dish_id=post.dish_id,
+        canteen_id=post.canteen_id,
+        visibility=post.visibility,
+        owner_id=post.owner_id,
+        author_name=account_name(db, post.owner_id),
+        author_avatar_path=visible_avatar_path(db, viewer.id, post.owner_id),
+        following_author=active_follow(db, viewer.id, post.owner_id),
         image_path=f"/social/posts/{post.id}/image" if post.media_key else None,
-        purpose=post.purpose, shop_id=post.shop_id,
-        canteen_name=canteen.name if canteen else None, shop_name=shop.name if shop else None,
+        purpose=post.purpose,
+        shop_id=post.shop_id,
+        canteen_name=canteen.name if canteen else None,
+        shop_name=shop.name if shop else None,
         liked=db.get(PostLike, (post.id, viewer.id)) is not None,
-        likes_count=count(PostLike), comments_count=count(Comment), poll=poll)
+        likes_count=count(PostLike),
+        comments_count=count(Comment),
+        poll=poll,
+    )
 
 
 @router.get("/posts", response_model=list[PostResponse])
-def feed(db=Depends(get_db), user=Depends(current_user),
-         scope: Literal["own", "following", "friends", "community"] = "own",
-         offset: int = Query(0, ge=0, le=100000), limit: int = Query(20, ge=1, le=50)):
+def feed(
+    db=Depends(get_db),
+    user=Depends(current_user),
+    scope: Literal["own", "following", "friends", "community"] = "own",
+    offset: int = Query(0, ge=0, le=100000),
+    limit: int = Query(20, ge=1, le=50),
+):
     filters = [readable(user.id)]
     if scope == "own":
         filters.append(Post.owner_id == user.id)
@@ -94,10 +138,28 @@ def feed(db=Depends(get_db), user=Depends(current_user),
     elif scope == "friends":
         filters.extend([friends_expression(user.id, Post.owner_id), Post.visibility != "private"])
     else:
-        filters.extend([Post.visibility == "public", exists(select(Follow.owner_id).where(
-            Follow.owner_id == user.id, Follow.target_id == Post.owner_id))])
-    return [present(db, p, user) for p in db.scalars(select(Post).where(*filters)
-            .order_by(Post.created_at.desc(), Post.id).offset(offset).limit(limit))]
+        filters.extend(
+            [
+                Post.visibility == "public",
+                exists(
+                    select(Follow.owner_id).where(
+                        Follow.owner_id == user.id,
+                        Follow.target_id == Post.owner_id,
+                        Follow.status == "active",
+                    )
+                ),
+            ]
+        )
+    return [
+        present(db, p, user)
+        for p in db.scalars(
+            select(Post)
+            .where(*filters)
+            .order_by(Post.created_at.desc(), Post.id)
+            .offset(offset)
+            .limit(limit)
+        )
+    ]
 
 
 @router.get("/posts/{identifier}", response_model=PostResponse)
@@ -184,16 +246,17 @@ def vote(identifier: str, data: VoteInput, db=Depends(get_db), user=Depends(curr
     return present(db, post, user)
 
 
-def present_comment(db, row):
+def present_comment(db, row, viewer):
     return CommentResponse(id=row.id, owner_id=row.owner_id,
-        author_name=account_name(db, row.owner_id), text=row.text, created_at=row.created_at)
+        author_name=account_name(db, row.owner_id), text=row.text, created_at=row.created_at,
+        author_avatar_path=visible_avatar_path(db, viewer.id, row.owner_id))
 
 
 @router.get("/posts/{identifier}/comments", response_model=list[CommentResponse])
 def comments(identifier: str, db=Depends(get_db), user=Depends(current_user),
              offset: int = Query(0, ge=0, le=100000), limit: int = Query(20, ge=1, le=50)):
     find_post(db, identifier, user)
-    return [present_comment(db, r) for r in db.scalars(select(Comment).where(
+    return [present_comment(db, r, user) for r in db.scalars(select(Comment).where(
         Comment.post_id == identifier, unblocked_expression(user.id, Comment.owner_id))
         .order_by(Comment.created_at, Comment.id).offset(offset).limit(limit))]
 
@@ -208,7 +271,7 @@ def add_comment(identifier: str, data: CommentInput,
     db.add(row)
     emit(db, post.owner_id, user.id, "comment", "post", identifier, detail_id=row.id)
     db.commit()
-    return present_comment(db, row)
+    return present_comment(db, row, user)
 
 
 @router.get("/posts/{identifier}/comments/{comment_id}", response_model=CommentResponse)
@@ -219,7 +282,7 @@ def comment_detail(identifier: str, comment_id: str,
                                         unblocked_expression(user.id, Comment.owner_id)))
     if row is None:
         raise HTTPException(404, "Comment unavailable")
-    return present_comment(db, row)
+    return present_comment(db, row, user)
 
 
 @router.delete("/posts/{identifier}/comments/{comment_id}", status_code=204)

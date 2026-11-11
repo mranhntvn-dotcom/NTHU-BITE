@@ -20,7 +20,7 @@ from app.core.security import (
     password_hasher,
     verify_password,
 )
-from app.modules.auth.interface import own_avatar_path
+from app.modules.auth.interface import own_avatar_path, visible_avatar_path
 from app.modules.auth.models import AuthSession, Avatar, User
 from app.modules.auth.schemas import (
     AvatarInput,
@@ -33,8 +33,11 @@ from app.modules.auth.schemas import (
 
 
 def present_profile(db, user):
+    from app.modules.auth.customization import Preferences, preferences_for
+
     profile = Profile.model_validate(user)
     profile.avatar_path = own_avatar_path(db, user.id)
+    profile.preferences = Preferences.model_validate(preferences_for(db, user.id))
     return profile
 
 router = APIRouter(
@@ -157,8 +160,8 @@ def remove_avatar(user=Depends(current_user), db: Session = Depends(get_db)):
 
 @router.get("/avatars/{version}/image")
 def avatar_image(version: str, user=Depends(current_user), db: Session = Depends(get_db)):
-    avatar = db.scalar(select(Avatar).where(Avatar.version == version, Avatar.user_id == user.id))
-    if avatar is None:
+    avatar = db.scalar(select(Avatar).where(Avatar.version == version))
+    if avatar is None or visible_avatar_path(db, user.id, avatar.user_id) is None:
         raise HTTPException(404, "Avatar unavailable")
     path = media_path(avatar.media_key)
     try:

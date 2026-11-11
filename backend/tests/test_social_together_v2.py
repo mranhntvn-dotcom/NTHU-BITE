@@ -31,6 +31,9 @@ def world(client, headers, session_factory, monkeypatch, tmp_path):
     request = client.post(API + "/social/friends", headers=headers, json={"code": code})
     assert request.status_code == 201
     assert (
+        client.post(API + "/social/follows/" + identifiers[0], headers=people[1]).status_code == 200
+    )
+    assert (
         client.post(
             API + "/social/friends/" + identifiers[0] + "/accept", headers=people[1]
         ).status_code

@@ -1,4 +1,4 @@
-from sqlalchemy import CheckConstraint, ForeignKey, Integer, String
+from sqlalchemy import JSON, Boolean, CheckConstraint, ForeignKey, Integer, String
 from sqlalchemy.orm import Mapped, mapped_column, synonym
 
 from app.core.database import Base
@@ -18,6 +18,7 @@ class User(Base):
     password_hash: Mapped[str] = mapped_column(String(255))
     bio: Mapped[str] = mapped_column(String(240), default="", server_default="")
     created_at: Mapped[int] = mapped_column(Integer)
+    is_private: Mapped[bool] = mapped_column(Boolean, default=False, server_default="0")
 
 
 class AuthSession(Base):
@@ -34,3 +35,10 @@ class Avatar(Base):
     )
     version: Mapped[str] = mapped_column(String(36), unique=True)
     media_key: Mapped[str] = mapped_column(String(64))
+
+
+class AccountCustomization(Base):
+    __tablename__ = "account_customizations"
+    user_id: Mapped[str] = mapped_column(ForeignKey("users.id"), primary_key=True)
+    preferences: Mapped[dict] = mapped_column(JSON, default=dict)
+    food_profile: Mapped[dict] = mapped_column(JSON, default=dict)
