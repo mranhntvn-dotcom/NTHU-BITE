@@ -189,6 +189,8 @@ def create(data: PostInput, db=Depends(get_db), user=Depends(current_user)):
         db.flush()
         for index, label in enumerate(data.poll_options):
             db.add(PollOption(id=str(uuid.uuid4()), post_id=post.id, label=label, position=index))
+        from app.modules.progression.interface import reconcile
+        reconcile(db, user.id)
         db.commit()
     except Exception:
         db.rollback()

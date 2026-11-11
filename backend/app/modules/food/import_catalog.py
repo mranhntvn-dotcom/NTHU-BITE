@@ -102,9 +102,9 @@ def import_catalog(path: Path, data):
             [("0001",)], [("0002",)], [("0003",)], [("0004",)],
             [("0005",)], [("0006",)], [("0007",)], [("0008",)], [("0009",)], [("0010",)],
             [("0011",)], [("0012",)], [("0013",)], [("0014",)], [("0015",)], [("0016",)],
-            [("0017",)],
+            [("0017",)], [("0018",)],
         ):
-            raise ValueError("This importer requires a known schema revision 0001..0017")
+            raise ValueError("This importer requires a known schema revision 0001..0018")
         for row in canteens:
             db.execute(
                 "INSERT INTO canteens (id, name, area, description, source, is_demo) "
