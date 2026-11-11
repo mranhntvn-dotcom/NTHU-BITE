@@ -64,6 +64,8 @@ def log_meal(data: MealLogInput, db: Session = Depends(get_db), user=Depends(cur
         created_at=now,
     )
     db.add(row)
+    from app.modules.progression.interface import reconcile
+    reconcile(db, user_id)
     db.commit()
     return row
 
@@ -131,7 +133,11 @@ def club_stats(
     db: Session = Depends(get_db),
     user=Depends(current_user),
 ):
-    return service.stats(db, user.id, period)
+    user_id = user.id
+    write_lock(db)
+    value = service.stats(db, user_id, period)
+    db.commit()
+    return value
 
 
 @router.get("/leaderboard", response_model=Leaderboard)
@@ -141,15 +147,21 @@ def leaderboard(
     db: Session = Depends(get_db),
     user=Depends(current_user),
 ):
-    own = db.get(ClubPreference, user.id)
+    user_id = user.id
+    write_lock(db)
+    own = db.get(ClubPreference, user_id)
     faculty = own.faculty if own else None
     if scope == "faculty" and not faculty:
         return {"scope": scope, "faculty": None, "items": []}
+    from app.modules.progression.rules import level_for_xp
+    from app.modules.progression.service import visibility
     items = []
     for preference in db.scalars(
         select(ClubPreference).where(ClubPreference.leaderboard_opt_in.is_(True))
     ):
         if scope == "faculty" and (preference.faculty or "").casefold() != faculty.casefold():
+            continue
+        if not visibility(db, preference.user_id)["show_level"]:
             continue
         if not can_view_profile(db, user.id, preference.user_id):
             continue
@@ -160,10 +172,11 @@ def leaderboard(
                 "display_name": account_name(db, preference.user_id),
                 "faculty": preference.faculty,
                 "cp": cp,
-                "level": cp // 100000 + 1,
+                "level": level_for_xp(cp),
                 "is_self": preference.user_id == user.id,
             }
         )
+    db.commit()
     items.sort(key=lambda row: (-row["cp"], row["user_id"]))
     return {
         "scope": scope,

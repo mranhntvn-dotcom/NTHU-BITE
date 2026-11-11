@@ -360,5 +360,9 @@ def confirm_attendance(
                 all(a.recover for a in people),
                 group=True,
             )
+    from app.modules.progression.interface import reconcile
+    if meal.status == "completed":
+        for person in people:
+            reconcile(db, person.user_id)
     db.commit()
     return present_meal(db, meal, user.id)

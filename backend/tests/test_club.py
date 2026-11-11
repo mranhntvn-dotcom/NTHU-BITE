@@ -104,13 +104,16 @@ def test_log_validation_and_server_day_credit_bound(client, headers, catalog, cl
     assert log(client, headers, actual_spend_twd=-1).status_code == 422
     for n in range(6):
         assert log(client, headers, f"meal-{n}", meal_date="2026-11-07").status_code == 201
-    assert client.get("/api/v1/club/stats", headers=headers).json()["cp"] == 40000
+    first_cp = client.get("/api/v1/club/stats", headers=headers).json()["cp"]
+    assert first_cp == client.get("/api/v1/progress/me", headers=headers).json()["xp"]
     clock[0] += 120
     assert log(client, headers, "next-day", meal_date="2026-11-09").status_code == 201
     stats = client.get("/api/v1/club/stats?period=month", headers=headers).json()
-    assert stats["cp"] == 50000
+    assert stats["cp"] == first_cp + 10
+    assert stats["cp"] == client.get("/api/v1/progress/me", headers=headers).json()["xp"]
     assert len(stats["trend"]) == 30
-    assert stats["level"] == 1
+    from app.modules.progression.rules import level_for_xp
+    assert stats["level"] == level_for_xp(stats["cp"])
 
 
 def test_leaderboard_opt_in_faculty_and_privacy(

@@ -465,6 +465,9 @@ def meal_photo(identifier: str, data: MealPhotoInput,
             emit(db, other, user.id, "meal_completed", "session", row.id)
         else:
             emit(db, other, user.id, "meal_photo", "session", row.id, detail_id=photo.id)
+        from app.modules.progression.interface import reconcile
+        for participant_id in (row.inviter_id, row.invitee_id):
+            reconcile(db, participant_id)
         db.commit()
     except Exception:
         db.rollback()

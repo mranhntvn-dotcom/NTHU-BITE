@@ -120,7 +120,7 @@ def test_party_invitation_cannot_bypass_capacity_or_host_rules(
     assert client.get("/api/v1/together/conversations/" + chat, headers=guest).status_code == 200
 
 
-def test_photo_activity_credit_is_capped_and_uses_taiwan_server_days(
+def test_post_credit_uses_progression_and_survives_source_deletion(
     client, headers, account, session_factory, monkeypatch
 ):
     from app.modules.club import service
@@ -153,17 +153,26 @@ def test_photo_activity_credit_is_capped_and_uses_taiwan_server_days(
         )
         db.commit()
     result = client.get("/api/v1/club/stats", headers=headers).json()
-    assert result["cp"] == 100000
-    assert result["level"] == 2
-    assert result["next_level_cp"] == 200000
+    from app.modules.progression.models import Ledger
+    from app.modules.progression.rules import level_for_xp, xp_to_level
+    progress = client.get("/api/v1/progress/me", headers=headers).json()
+    assert result["cp"] == progress["xp"]
+    assert result["level"] == level_for_xp(progress["xp"])
+    assert result["next_level_cp"] == xp_to_level(result["level"] + 1)
+    with session_factory() as db:
+        # Photos without a matching same-day meal have no bonus; posts cap at 2/day.
+        rows = list(db.scalars(select(Ledger).where(Ledger.kind == "post")))
+        assert len(rows) == 4 and sum(r.xp for r in rows) == 20
+        assert not list(db.scalars(select(Ledger).where(Ledger.kind == "photo")))
     client.put("/api/v1/club/preferences", headers=headers, json={"leaderboard_opt_in": True})
     assert (
-        client.get("/api/v1/club/leaderboard", headers=headers).json()["items"][0]["cp"] == 100000
+        client.get("/api/v1/club/leaderboard", headers=headers).json()["items"][0]["cp"]
+        == progress["xp"]
     )
     with session_factory() as db:
         db.delete(db.scalar(select(Post).where(Post.id == "synthetic-photo-2")))
         db.commit()
-    assert client.get("/api/v1/club/stats", headers=headers).json()["cp"] == 50000
+    assert client.get("/api/v1/club/stats", headers=headers).json()["cp"] == progress["xp"]
 
 
 def test_host_block_cancels_party_before_automatic_departure(

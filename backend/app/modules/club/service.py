@@ -8,7 +8,6 @@ from zoneinfo import ZoneInfo
 from sqlalchemy import select
 
 from app.modules.club.models import MealLog
-from app.modules.social.interface import photo_activity_times
 
 TAIPEI = ZoneInfo("Asia/Taipei")
 
@@ -31,16 +30,9 @@ def own_logs(db, user_id):
     )
 
 
-def activity_points(rows):
-    # Receipt dates are authoritative for credit, never the user-declared consumption date.
-    per_day = Counter(local_date(row.created_at) for row in rows)
-    return sum(min(count, 4) * 10000 for count in per_day.values())
-
-
 def total_activity_points(db, user_id, rows=None):
-    meals = own_logs(db, user_id) if rows is None else rows
-    photo_days = {local_date(stamp) for stamp in photo_activity_times(db, user_id)}
-    return activity_points(meals) + len(photo_days) * 50000
+    from app.modules.progression.interface import xp_total
+    return xp_total(db, user_id)
 
 
 def summarize(rows):
@@ -105,6 +97,12 @@ def stats(db, user_id, period):
                 "description": "Kept a journal on seven distinct days, at your own pace.",
             }
         )
+    from app.modules.progression.rules import MAX_LEVEL, level_for_xp, xp_to_level
+    from app.modules.progression.service import achievements
+    badges.extend({"id": f'{a["id"]}-{a["tier"]}', "name": f'{a["label"]} ({a["tier"]})',
+                   "description": "Earned through BITE activity."}
+                  for a in achievements(db, user_id) if a["tier"])
+    level = level_for_xp(cp)
     trend = []
     for n in range(days):
         day = (start + timedelta(days=n)).isoformat()
@@ -115,8 +113,8 @@ def stats(db, user_id, period):
         "start_date": start.isoformat(),
         "end_date": today.isoformat(),
         "cp": cp,
-        "level": cp // 100000 + 1,
-        "next_level_cp": (cp // 100000 + 1) * 100000,
+        "level": level,
+        "next_level_cp": xp_to_level(min(level + 1, MAX_LEVEL)),
         "badges": badges,
         "trend": trend,
         "heatmap": sorted(heatmap, key=lambda r: (-r["meal_count"], r["canteen_id"])),

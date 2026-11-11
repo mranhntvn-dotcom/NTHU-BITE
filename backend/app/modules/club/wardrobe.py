@@ -63,6 +63,7 @@ def own(db=Depends(get_db), user=Depends(current_user)):
     return appearance_for(db, user.id)
 
 
+@router.put('/character', response_model=Appearance)
 @router.put('/avatar', response_model=Appearance)
 def equip(data: AppearanceInput | V1AppearanceInput | LegacyAppearanceInput,
           db=Depends(get_db), user=Depends(current_user)):
@@ -77,6 +78,8 @@ def equip(data: AppearanceInput | V1AppearanceInput | LegacyAppearanceInput,
         value = convert_legacy(data.model_dump())
     else:
         value = data.appearance_value()
+    from app.modules.progression.interface import require_unlocked
+    require_unlocked(db, user_id, value)
     if row is None:
         row = CharacterProfile(
             user_id=user_id, model_id=MODEL_ID, appearance=value,

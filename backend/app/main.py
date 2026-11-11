@@ -24,6 +24,7 @@ from app.modules.food.bibi import router as bibi_router
 from app.modules.food.router import router as food_router
 from app.modules.food.venues import router as venues_router
 from app.modules.notifications.router import router as notifications_router
+from app.modules.progression.router import router as progression_router
 from app.modules.social.connections import router as connections_router
 from app.modules.social.router import router as social_router
 from app.modules.together.community import router as community_router
@@ -36,7 +37,7 @@ from app.modules.together.router import router as together_router
 from app.modules.together.swiping import router as swiping_router
 from app.modules.vision.router import router as vision_router
 
-SCHEMA_VERSION = "0017"
+SCHEMA_VERSION = "0018"
 
 
 def verify_schema(db_engine: Engine):
@@ -126,6 +127,7 @@ def create_app(db_engine: Engine = engine):
     app.include_router(capture_router, prefix="/api/v1")
     app.include_router(notifications_router, prefix="/api/v1")
     app.include_router(vision_router, prefix="/api/v1")
+    app.include_router(progression_router, prefix="/api/v1")
     return app
 
 
