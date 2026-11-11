@@ -3,6 +3,9 @@ import type { ReactNode } from 'react';
 import { Image, Pressable, Text, View } from 'react-native';
 import type { Swatch } from '../../api/character';
 import { colors, typography } from '../../components/tokens';
+import { BiteIcon } from '../../components/BiteIcon';
+import { frameColor } from '../../progress/ProgressParts';
+import type { LockInfo } from '../../progress/locks';
 import { isFocusVisible, layout } from '../../components/ui';
 import { ITEM_ICONS } from '../icons.generated';
 
@@ -34,17 +37,22 @@ export function OptionCard({ label, icon, selected, disabled = false, onPress }:
   </Pressable>;
 }
 
-export function Swatches({ items, value, onChange, label, disabled = false }: { items: Swatch[]; value: string; onChange: (id: string) => void; label: string; disabled?: boolean }) {
+/** `locks` (color id -> lock) adds rarity rings and a lock badge; locked colors can still be tried on. */
+export function Swatches({ items, value, onChange, label, disabled = false, locks }: { items: Swatch[]; value: string; onChange: (id: string) => void; label: string; disabled?: boolean; locks?: Record<string, LockInfo> }) {
   const [focused, setFocused] = useState<string | null>(null);
   return <View accessibilityLabel={label} style={[layout.row, { gap: 8 }]}>
-    {items.map(s => <Pressable key={s.id} accessibilityRole="button" accessibilityLabel={label + ': ' + s.label}
+    {items.map(s => { const lock = locks?.[s.id]; const ring = lock && lock.rarity !== 'common' ? frameColor(lock.rarity) : null;
+      return <Pressable key={s.id} accessibilityRole="button" accessibilityLabel={label + ': ' + s.label + (lock && lock.rarity !== 'common' ? `, ${lock.rarity}` : '') + (lock && !lock.unlocked ? ', locked, try on only' : '')}
       accessibilityState={{ selected: s.id === value, disabled }} disabled={disabled} onPress={() => onChange(s.id)}
       onFocus={() => setFocused(isFocusVisible() ? s.id : null)} onBlur={() => setFocused(null)}
       style={{ width: 48, height: 48, borderRadius: 24, padding: 4, borderWidth: 2,
-        borderColor: focused === s.id ? colors.link : s.id === value ? colors.primary : 'transparent' }}>
+        borderColor: focused === s.id ? colors.link : s.id === value ? colors.primary : ring ?? 'transparent' }}>
       <View style={{ flex: 1, borderRadius: 20, backgroundColor: s.color, borderWidth: 1, borderColor: colors.border, overflow: 'hidden' }}>
         {s.accent && <View style={{ position: 'absolute', right: 0, bottom: 0, width: 14, height: 14, backgroundColor: s.accent }} />}
       </View>
-    </Pressable>)}
+      {lock && !lock.unlocked && <View style={{ position: 'absolute', right: -2, top: -2, width: 20, height: 20, borderRadius: 10,
+        backgroundColor: colors.ink, alignItems: 'center', justifyContent: 'center' }}>
+        <BiteIcon name="lock-closed" size={11} color={colors.background} /></View>}
+    </Pressable>; })}
   </View>;
 }

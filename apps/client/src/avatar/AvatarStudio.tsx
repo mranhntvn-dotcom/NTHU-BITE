@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
 import type { ElementRef } from 'react';
 import { ScrollView, Text, View, useWindowDimensions } from 'react-native';
 import type { Appearance, Outfit, OutfitSlot, Pose, Slot } from '../api/character';
@@ -14,6 +14,8 @@ import { framingFor, MAX_ACCESSORIES, randomLook, removeWear, selectBodyType, st
 import type { Category } from './studio/catalog';
 import { OptionCard as Card, OptionGrid, Swatches } from './studio/StudioOptions';
 import { StudioSheet } from './studio/StudioSheet';
+import { colorLocks, lockMap, wornLocked } from '../progress/locks';
+import { RarityTag } from '../progress/ProgressParts';
 
 function Stepper({ label, value, display, min, max, step, disabled, onChange }: {
   label: string; value: number; display?: string; min: number; max: number; step: number; disabled: boolean; onChange: (v: number) => void;
@@ -90,6 +92,10 @@ function OpenStudio({ value, onClose, onSaved }: StudioProps) {
   const [availableHeight, setAvailableHeight] = useState(height);
   const options = useRef<ElementRef<typeof ScrollView>>(null);
   const c = catalog.data;
+  const [collectionRevision, setCollectionRevision] = useState(0);
+  const collection = useResource(useCallback((signal: AbortSignal) => api.collection(signal), [api]), { revision: collectionRevision });
+  const locks = useMemo(() => lockMap(collection.data?.items), [collection.data]);
+  const [buying, setBuying] = useState<string | null>(null); const [buyError, setBuyError] = useState<string | null>(null);
   const heightCm = draft.body.height_cm ?? c?.body.height_cm.default;
   const [footerHeight, setFooterHeight] = useState(112);
   const previewHeight = Math.max(48, Math.min(260, availableHeight * 0.36, availableHeight - footerHeight - 108));
@@ -100,6 +106,16 @@ function OpenStudio({ value, onClose, onSaved }: StudioProps) {
   const apply = (outfit: Outfit) => session.applyOutfit(outfit);
   const close = () => { if (session.requestClose()) onClose(); };
   const empty = <BiteEmptyState title="No options available" message="This category has no items in the current wardrobe." />;
+  const worn = [...Object.values(draft.clothing).filter((w): w is { item: string; color: string } => !!w && typeof w === 'object' && 'item' in w),
+    ...draft.accessories];
+  const locked = wornLocked(locks, worn);
+  async function buy(key: string) {
+    if (buying) return;
+    setBuying(key); setBuyError(null);
+    try { await api.buyItem(key); setCollectionRevision(v => v + 1); }
+    catch (e) { setBuyError(e instanceof Error ? e.message : 'Could not buy this item.'); }
+    finally { setBuying(null); }
+  }
   async function save() {
     if (heightCm === undefined) return;
     const saved = await session.save(input => api.equipCharacter(input), heightCm, () => api.character());
@@ -121,7 +137,7 @@ function OpenStudio({ value, onClose, onSaved }: StudioProps) {
       </OptionGrid>
       {selected && current && selected.colors.length > 0 && <View style={{ gap: 6 }}>
         <Text style={layout.heading}>{selected.label} color</Text>
-        <Swatches label={selected.label + ' color'} items={selected.colors} value={current.color} disabled={busy}
+        <Swatches label={selected.label + ' color'} items={selected.colors} value={current.color} disabled={busy} locks={colorLocks(locks, selected.id)}
           onChange={color => change(d => ({ ...d, clothing: wear(c, d.clothing, selected, color) }))} />
       </View>}
       {selected && !!selected.description && <Text style={layout.small}>{selected.description}</Text>}
@@ -197,7 +213,7 @@ function OpenStudio({ value, onClose, onSaved }: StudioProps) {
                   onPress={() => change(d => ({ ...d, accessories: d.accessories.some(w => w.item === item.id)
                     ? d.accessories.filter(w => w.point !== point) : wearAccessory(d.accessories, item) }))} />)}</OptionGrid>
                 {full && <Text style={layout.small}>Take an accessory off to use this spot.</Text>}
-                {selected && worn && <Swatches label={selected.label + ' color'} items={selected.colors} value={worn.color} disabled={busy}
+                {selected && worn && <Swatches label={selected.label + ' color'} items={selected.colors} value={worn.color} disabled={busy} locks={colorLocks(locks, selected.id)}
                   onChange={color => change(d => ({ ...d, accessories: wearAccessory(d.accessories, selected, color) }))} />}
               </View>;
             })}
@@ -206,12 +222,23 @@ function OpenStudio({ value, onClose, onSaved }: StudioProps) {
         </>}
       </ScrollView>
       <View testID="avatar-studio-actions" onLayout={event => setFooterHeight(event.nativeEvent.layout.height)} accessibilityState={{ busy }} style={{ padding: 12, gap: 8, borderTopWidth: 1, borderColor: colors.border, backgroundColor: colors.surface }}>
+        {locked.length > 0 && <View testID="studio-locked" style={{ gap: 6, padding: 10, borderRadius: 12, borderWidth: 2, borderStyle: 'dashed', borderColor: colors.ink }}>
+          <Text style={{ fontFamily: typography.bodyBold, color: colors.text, fontSize: 13 }}>Trying on {locked.length === 1 ? 'a locked item' : `${locked.length} locked items`}. Unlock to save this look.</Text>
+          {locked.map(lock => <View key={lock.key} style={{ flexDirection: 'row', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
+            <RarityTag rarity={lock.rarity} />
+            <Text style={{ flex: 1, minWidth: 140, fontFamily: typography.mono, color: colors.secondary, fontSize: 12 }}>
+              {lock.label}: {lock.text}{lock.target != null && lock.progress != null ? ` (${lock.progress}/${lock.target})` : ''}</Text>
+            {lock.price != null && <BiteButton title={buying === lock.key ? 'Buying…' : `Buy · ${lock.price} coins`} disabled={!!buying}
+              onPress={() => { void buy(lock.key); }} />}
+          </View>)}
+          {buyError && <Text accessibilityRole="alert" style={[layout.small, { color: colors.error }]}>{buyError}</Text>}
+        </View>}
         <Text accessibilityRole={error ? 'alert' : undefined} accessibilityLiveRegion="polite" numberOfLines={3}
           style={[layout.small, { color: error ? colors.error : colors.primary }]}>
           {error || (status === 'saving' ? 'Saving your avatar…' : status === 'outfit' ? 'Updating outfit…' : status === 'saved' ? 'Avatar saved.' : dirty ? 'Unsaved changes' : 'Your look is up to date.')}
         </Text>
         <View style={{ flexDirection: 'row', gap: 8 }}>
-          <View style={{ flex: 1.4 }}><BiteButton title={status === 'saving' ? 'Saving…' : 'Save avatar'} variant="primary" disabled={busy || !dirty || !c} onPress={() => { void save(); }} /></View>
+          <View style={{ flex: 1.4 }}><BiteButton title={status === 'saving' ? 'Saving…' : 'Save avatar'} variant="primary" disabled={busy || !dirty || !c || locked.length > 0} onPress={() => { void save(); }} /></View>
           <View style={{ flex: 1 }}><BiteButton title="Cancel" disabled={busy} onPress={close} /></View>
           <View style={{ flex: 1 }}><BiteButton title="Undo" disabled={busy || !dirty} onPress={session.undo} /></View>
         </View>
