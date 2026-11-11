@@ -60,7 +60,7 @@ def test_catalog_frozen_shape_and_defaults(client, headers):
         ('male', 'Boy', 'boy'), ('female', 'Girl', 'girl')]
     for entry in catalog['items']:
         assert set(entry) == {'id', 'slot', 'label', 'collection', 'meshes', 'tint',
-                              'colors', 'icon', 'description', 'requires'}
+                              'colors', 'icon', 'description', 'requires', 'rarity'}
         assert entry['meshes'] and entry['tint'] and entry['description']
         assert entry['icon'] == 'item_' + entry['id']
     for body in catalog['body_types']:

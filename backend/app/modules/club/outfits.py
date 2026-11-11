@@ -178,6 +178,9 @@ def _write_slot(db, user_id, slot, saved):
     from app.modules.club.wardrobe import CharacterProfile
     db.rollback()
     db.connection().exec_driver_sql('BEGIN IMMEDIATE')
+    if saved is not None:
+        from app.modules.progression.interface import require_unlocked
+        require_unlocked(db, user_id, saved["outfit"])
     row = _profile(db, user_id)
     # An empty deletion need not create an appearance row.
     if row is None and saved is None:

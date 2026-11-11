@@ -22,6 +22,7 @@ router = APIRouter(prefix="/notifications", tags=["notifications"])
 
 def visible(user_id):
     ordinary = or_(
+            and_(Notification.target_type == "progress", Notification.actor_id == user_id),
             and_(
                 Notification.target_type.in_(["conversation", "group"]),
                 community_activity_expression(
