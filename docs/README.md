@@ -20,6 +20,9 @@ and source together; dated reports do not establish today's completion status.
 
 ## Current work and acceptance
 
+- [BITE Vision](features/SHARED-BITE-VISION.md) (PROPOSED): photo food recognition plan,
+  team plan and [photo guide](vision/PHOTO_GUIDE.md).
+
 - [Avatar wardrobe v3](handoffs/SHARED-AVATAR-WARDROBE-V3.md): one shared body, 31 clothes, 16 hair
   styles, 34 accessories and v6 outfit codes; [contract](features/SHARED-AVATAR-WARDROBE-V3.md),
   [shared body](handoffs/SHARED-AVATAR-UNISEX.md), [2026-11-09 cleanup](maintenance/2026-11-09-cleanup.md).
