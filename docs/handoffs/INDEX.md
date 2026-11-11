@@ -5,6 +5,7 @@ add its line here. Older entries are evidence from their date, not current statu
 
 ## Active (Nov 2026)
 
+- [SHARED-PROGRESSION-TESTS](SHARED-PROGRESSION-TESTS.md): progression route contracts, anti-cheat rules, privacy leak tests, Day and Night Market contrast tests.
 - [SHARED-BITE-VISION-BACKEND](SHARED-BITE-VISION-BACKEND.md): local recognition API, raw-score rejection, offline training/evaluation/export pipeline and actual checks.
 - [SHARED-SPRINT-TESTS](SHARED-SPRINT-TESTS.md): baseline test reports, BITE Vision contract tests, Brutal UI token tests, bugs found
 - [SHARED-AVATAR-V3](SHARED-AVATAR-V3.md): avatar rebuild on the boy/girl base meshes. **Start here for avatar work.**
