@@ -24,6 +24,7 @@ function Routes() {
       <Stack.Screen name="post" />
       <Stack.Screen name="person" />
       <Stack.Screen name="settings" />
+      <Stack.Screen name="progress" />
       <Stack.Screen name="chat" />
       <Stack.Screen name="match" />
     </Stack.Protected>

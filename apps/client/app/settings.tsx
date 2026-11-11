@@ -7,6 +7,7 @@ import { useAuth } from '../src/auth/AuthProvider';
 import { colors } from '../src/components/tokens';
 import { BiteButton, BiteChip, BiteError, BiteSheet, PageHeader, Screen, layout } from '../src/components/ui';
 import { useTheme } from '../src/theme/ThemeProvider';
+import { VisibilitySettings } from '../src/progress/VisibilitySettings';
 
 export default function SettingsScreen() {
   const { state, manager } = useAuth();
@@ -45,6 +46,7 @@ export default function SettingsScreen() {
       <Text style={layout.small}>Start each new post with this audience. You can change it before publishing.</Text>
       <View style={layout.row}>{(['private', 'friends', 'public'] as const).map(value => <BiteButton key={value} title={value === 'private' ? 'Only me' : value === 'friends' ? 'Friends' : 'Community'} selected={draft.default_post_visibility === value} disabled={busy} onPress={() => { setDraft(d => ({ ...d, default_post_visibility: value })); setSaved(false); }} />)}</View>
     </View>
+    <View style={layout.card}><Text style={layout.heading}>Club Pass privacy</Text><VisibilitySettings /></View>
     <View style={layout.card} testID="settings-appearance"><Text style={layout.heading}>Appearance</Text>
       <Text style={layout.small}>Day is the receipt look. Night Market is the evening look. Auto switches at 18:00 and back at 05:00 (Taipei time). Saved on this device.</Text>
       <View style={layout.row}>{([['auto', 'Auto'], ['day', 'Day'], ['night', 'Night Market']] as const).map(([value, label]) =>

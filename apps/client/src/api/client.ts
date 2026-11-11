@@ -2,6 +2,7 @@ import { createPresentationApi } from './presentation.ts';
 import { createCharacterApi } from './character.ts';
 import { createBibiApi } from './bibi.ts';
 import { createClubApi } from './club.ts';
+import { createProgressApi } from './progress.ts';
 import { createPartiesApi } from './parties.ts';
 import type { AccountPreferences, FoodProfile, GroupTable, MealTicket } from './experiences.ts';
 import type { BibiActivity, ConnectionCounts, Conversation, GroupInvitation, MatchingCatalog,
@@ -102,6 +103,7 @@ export function createApiClient(options: ApiOptions) {
   return {
     ...createBibiApi(request),
     ...createClubApi(request),
+    ...createProgressApi(request),
     ...createCharacterApi(request),
     ...createPresentationApi(request, (path, init) => request(path, init, true, 'json', 45000), (path, signal) => request<Blob>(path, { signal }, true, 'blob')),
     ...createPartiesApi(request),
