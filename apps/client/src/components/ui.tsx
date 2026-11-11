@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import type { PropsWithChildren } from 'react';
 import {
   ActivityIndicator, KeyboardAvoidingView, Modal, Platform, Pressable, ScrollView,
@@ -6,9 +6,11 @@ import {
 } from 'react-native';
 import type { TextInputInstance, TextInputProps } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import Animated, { useReducedMotion } from 'react-native-reanimated';
+import Animated, {
+  useAnimatedStyle, useReducedMotion, useSharedValue, withSequence, withTiming,
+} from 'react-native-reanimated';
 import { BiteIcon } from './BiteIcon';
-import { colors, typography } from './tokens';
+import { brutal, colors, motion, typography } from './tokens';
 import { MotionView } from '../motion/MotionView';
 import { useIsFocused } from 'expo-router';
 
@@ -16,25 +18,34 @@ export const layout = StyleSheet.create({
   screen: { flex: 1, backgroundColor: colors.background },
   content: { padding: 20, paddingBottom: 40, gap: 28, width: '100%', maxWidth: 860,
     alignSelf: 'center', flexGrow: 1 },
-  title: { fontFamily: typography.displayBold, fontSize: 36, fontWeight: '800', lineHeight: 38, letterSpacing: -1.1, color: colors.text },
+  title: { fontFamily: typography.displayBold, fontSize: 30, fontWeight: '800', lineHeight: 36, letterSpacing: -0.6, color: colors.text },
   subtitle: { fontFamily: typography.body, fontSize: 15, lineHeight: 22, color: colors.secondary },
-  heading: { fontFamily: typography.display, fontSize: 22, fontWeight: '700', lineHeight: 27, letterSpacing: -0.4, color: colors.text },
+  heading: { fontFamily: typography.display, fontSize: 19, fontWeight: '700', lineHeight: 25, letterSpacing: -0.2, color: colors.text },
   small: { fontFamily: typography.body, fontSize: 13, lineHeight: 20, color: colors.secondary },
   row: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, alignItems: 'center' },
   between: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between', alignItems: 'center', gap: 12 },
-  card: { backgroundColor: colors.surface, borderRadius: 24, borderWidth: 1,
-    borderColor: colors.border, padding: 20, gap: 14 },
-  input: { fontFamily: typography.body, color: colors.text, backgroundColor: colors.surface, borderColor: colors.border,
-    borderWidth: 1, borderRadius: 14, padding: 14, minHeight: 50, fontSize: 16 },
-  button: { backgroundColor: colors.surface, borderColor: colors.border, borderWidth: 1,
-    borderRadius: 24, minHeight: 48, paddingHorizontal: 16, paddingVertical: 11,
-    justifyContent: 'center', flexShrink: 1 },
+  card: { ...brutal.slab(4), borderRadius: brutal.radius.card, padding: 20, gap: 14 },
+  input: { fontFamily: typography.body, color: colors.text, ...brutal.slab(3),
+    borderRadius: brutal.radius.button, padding: 14, minHeight: 52, fontSize: 16 },
+  button: { ...brutal.slab(3), borderRadius: brutal.radius.button, minHeight: 48,
+    paddingHorizontal: 16, paddingVertical: 11, justifyContent: 'center', flexShrink: 1 },
   buttonText: { fontFamily: typography.bodyBold, color: colors.text, fontSize: 14, fontWeight: '700', textAlign: 'center', lineHeight: 20 },
-  selected: { backgroundColor: colors.primary, borderColor: colors.primary },
+  selected: { backgroundColor: colors.primary, borderColor: colors.ink },
   disabled: { opacity: 0.5 },
   section: { gap: 12 },
-  divider: { height: 1, backgroundColor: colors.border },
+  divider: { height: 2, backgroundColor: colors.border, opacity: 0.12 },
 });
+
+/** Hard-shadow press: the control sinks into its shadow while held. */
+function pressStyle(pressed: boolean, reduced: boolean, offset = 3) {
+  const sink = pressed ? Math.max(offset - 1, 0) : 0;
+  return {
+    transform: [{ translateX: sink }, { translateY: sink }],
+    boxShadow: `${offset - sink}px ${offset - sink}px 0px 0px ${colors.ink}`,
+    transitionProperty: ['transform', 'box-shadow'], transitionDuration: reduced ? 0 : motion.press,
+    transitionTimingFunction: 'ease-out',
+  } as const;
+}
 
 export function Screen({ children, wide = false, maxWidth = 760, edgeToEdge = false }: PropsWithChildren<{
   wide?: boolean; maxWidth?: number; edgeToEdge?: boolean;
@@ -52,20 +63,18 @@ export function Screen({ children, wide = false, maxWidth = 760, edgeToEdge = fa
 }
 
 export function BiteWordmark({ compact = false }: { compact?: boolean }) {
-  return <View style={{ flexDirection: 'row', gap: 10, alignItems: 'center' }}>
-    <View style={{ width: compact ? 42 : 48, height: compact ? 46 : 52,
-      backgroundColor: colors.accent, borderRadius: 15, borderBottomLeftRadius: 5,
-      alignItems: 'center', justifyContent: 'center', overflow: 'hidden' }}>
-      <Text style={{ fontFamily: typography.displayBold, color: colors.text, fontSize: compact ? 43 : 48,
-        lineHeight: compact ? 50 : 56, marginTop: -5 }}>b</Text>
-      <View style={{ position: 'absolute', top: -2, right: -2, width: 15, height: 15,
-        backgroundColor: colors.background, borderRadius: 10 }} />
+  const tile = compact ? 44 : 50;
+  return <View style={{ flexDirection: 'row', gap: 12, alignItems: 'center' }}>
+    <View style={{ width: tile, height: tile, ...brutal.slab(3, colors.amber), borderRadius: 14,
+      alignItems: 'center', justifyContent: 'center', transform: [{ rotate: '-4deg' }] }}>
+      <Text style={{ fontFamily: typography.displayBold, color: colors.ink, fontSize: compact ? 26 : 30,
+        lineHeight: compact ? 32 : 36 }}>b</Text>
     </View>
     <View><Text style={{ fontFamily: typography.bodyBold, fontSize: 10, letterSpacing: 1.5,
       color: colors.secondary }}>NTHU</Text>
       <Text accessibilityRole="header" style={{ fontFamily: typography.displayBold, color: colors.text,
-        fontSize: compact ? 27 : 32, lineHeight: compact ? 28 : 34, letterSpacing: -1 }}>BITE.</Text>
-      {!compact && <Text style={{ fontFamily: typography.body, fontSize: 10,
+        fontSize: compact ? 24 : 28, lineHeight: compact ? 28 : 32, letterSpacing: -0.5 }}>BITE.</Text>
+      {!compact && <Text style={{ fontFamily: typography.bodyMedium, fontSize: 11,
         color: colors.secondary }}>Discover. Eat. Connect.</Text>}
     </View>
   </View>;
@@ -93,56 +102,73 @@ export function PageHeader({ title, subtitle, action, brand = false }: {
   </View>;
 }
 
-const AnimatedPressable = Animated.createAnimatedComponent(Pressable);
-
 export function BiteButton({ title, onPress, disabled = false, selected, variant = 'secondary' }: {
   title: string; onPress: () => void; disabled?: boolean; selected?: boolean;
   variant?: 'primary' | 'secondary' | 'destructive';
 }) {
   const [focused, setFocused] = useState(false);
-  const [pressed, setPressed] = useState(false);
-  const reducedMotion = useReducedMotion();
-  return <AnimatedPressable accessibilityRole="button" accessibilityLabel={title}
+  const reduced = useReducedMotion();
+  return <Pressable accessibilityRole="button" accessibilityLabel={title}
     {...(Platform.OS === 'web' && selected !== undefined ? { 'aria-pressed': selected } : {})}
     accessibilityState={{ disabled, selected }} disabled={disabled} onPress={onPress}
-    onPressIn={() => setPressed(true)} onPressOut={() => setPressed(false)}
     onFocus={() => setFocused(isFocusVisible())} onBlur={() => setFocused(false)}
-    style={[layout.button,
-      variant === 'primary' && { backgroundColor: colors.primary, borderColor: colors.primary },
+    style={({ pressed }) => [layout.button,
+      variant === 'primary' && { backgroundColor: colors.primary },
       variant === 'destructive' && { backgroundColor: colors.errorSurface, borderColor: colors.error },
-      selected && layout.selected, focused && { borderColor: colors.text, borderWidth: 2 },
-      disabled && layout.disabled, { opacity: pressed && !disabled ? 0.8 : disabled ? 0.5 : 1,
-        transform: [{ scale: pressed && !disabled && !reducedMotion ? 0.97 : 1 }],
-        transitionProperty: ['transform', 'opacity'], transitionDuration: reducedMotion ? 0 : 120,
-        transitionTimingFunction: 'ease-out' }]}>
+      selected && layout.selected, focused && { borderColor: colors.primary, borderWidth: 3 },
+      disabled && layout.disabled, pressStyle(pressed && !disabled, reduced)]}>
     <Text style={[layout.buttonText, (variant === 'primary' || selected) && { color: colors.surface },
       variant === 'destructive' && { color: colors.error }]}>{title}</Text>
-  </AnimatedPressable>;
+  </Pressable>;
+}
+
+/** Filter or choice pill; springs slightly when it becomes selected. */
+export function BiteChip({ label, selected = false, onPress, tone = colors.surface }: {
+  label: string; selected?: boolean; onPress: () => void; tone?: string;
+}) {
+  const reduced = useReducedMotion();
+  const scale = useSharedValue(1);
+  useEffect(() => {
+    if (!selected || reduced) return;
+    scale.value = withSequence(withTiming(1.06, { duration: motion.chip / 2 }),
+      withTiming(1, { duration: motion.chip / 2 }));
+  }, [selected, reduced, scale]);
+  const animated = useAnimatedStyle(() => ({ transform: [{ scale: scale.value }] }));
+  return <Animated.View style={animated}>
+    <Pressable accessibilityRole="button" accessibilityLabel={label} accessibilityState={{ selected }}
+      {...(Platform.OS === 'web' ? { 'aria-pressed': selected } : {})} onPress={onPress}
+      style={{ minHeight: 40, paddingHorizontal: 16, justifyContent: 'center', borderRadius: brutal.radius.chip,
+        borderWidth: brutal.thinOutline, borderColor: colors.ink,
+        backgroundColor: selected ? colors.ink : tone }}>
+      <Text style={{ fontFamily: typography.bodyBold, fontSize: 13,
+        color: selected ? colors.paper : colors.ink }}>{label}</Text>
+    </Pressable>
+  </Animated.View>;
 }
 
 export function IconButton({ title, name, onPress, disabled = false }: {
   title: string; name: React.ComponentProps<typeof BiteIcon>['name']; onPress: () => void; disabled?: boolean;
 }) {
   const [focused, setFocused] = useState(false);
+  const reduced = useReducedMotion();
   return <Pressable accessibilityRole="button" accessibilityLabel={title} disabled={disabled}
     accessibilityState={{ disabled }} onPress={onPress} onFocus={() => setFocused(isFocusVisible())}
-    onBlur={() => setFocused(false)} style={({ pressed }) => ({ width: 48, height: 48,
-      borderRadius: 14, alignItems: 'center', justifyContent: 'center',
-      backgroundColor: pressed ? colors.neutral : colors.surface,
-      opacity: disabled ? 0.5 : 1, borderWidth: 2,
-      borderColor: focused ? colors.link : 'transparent' })}>
-    <BiteIcon name={name} size={26} color={colors.text} />
+    onBlur={() => setFocused(false)} style={({ pressed }) => [{ width: 48, height: 48,
+      borderRadius: brutal.radius.button, alignItems: 'center', justifyContent: 'center',
+      backgroundColor: colors.surface, opacity: disabled ? 0.5 : 1, borderWidth: focused ? 3 : brutal.thinOutline,
+      borderColor: focused ? colors.primary : colors.ink }, pressStyle(pressed && !disabled, reduced, 3)]}>
+    <BiteIcon name={name} size={24} color={colors.text} />
   </Pressable>;
 }
 
 export function BiteInput({ label, inputRef, ...props }: TextInputProps & { label: string; inputRef?: React.Ref<TextInputInstance> }) {
   const [focused, setFocused] = useState(false);
   return <View style={{ gap: 6 }}>
-    <Text style={layout.small}>{label}</Text>
+    <Text style={[layout.small, { fontFamily: typography.bodyBold, color: colors.text }]}>{label}</Text>
     <TextInput ref={inputRef} {...props} accessibilityLabel={label} placeholderTextColor={colors.secondary}
       onFocus={event => { setFocused(true); props.onFocus?.(event); }}
       onBlur={event => { setFocused(false); props.onBlur?.(event); }}
-      style={[layout.input, focused && { borderColor: colors.primary },
+      style={[layout.input, focused && { borderColor: colors.primary, ...brutal.shadow(3, colors.primary) },
         props.multiline && { minHeight: 96, textAlignVertical: 'top' }, props.style]} />
   </View>;
 }
@@ -164,8 +190,8 @@ export function BiteSheet({ title, visible, onClose, children }: PropsWithChildr
 }>) {
   return <Modal visible={visible} transparent animationType="none" onRequestClose={onClose}>
     <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined}
-      style={{ flex: 1, backgroundColor: 'rgba(0,0,0,0.55)', justifyContent: 'center', padding: 16 }}>
-      <SafeAreaView accessibilityViewIsModal style={{ backgroundColor: colors.surface, borderRadius: 24,
+      style={{ flex: 1, backgroundColor: 'rgba(27,27,27,0.55)', justifyContent: 'center', padding: 16 }}>
+      <SafeAreaView accessibilityViewIsModal style={{ ...brutal.slab(6, colors.paper), borderRadius: 22,
         maxHeight: '92%', width: '100%', maxWidth: 600, alignSelf: 'center', overflow: 'hidden' }}>
         <MotionView variant="dialog" triggerKey={String(visible)} style={{ padding: 24, gap: 12 }}>
           <PageHeader title={title} action={<IconButton title="Close" name="close-outline" onPress={onClose} />} />
@@ -194,7 +220,7 @@ export function FeedSkeleton() {
       <View style={{ width: 44, height: 44, borderRadius: 22, backgroundColor: colors.neutral }} />
       <View style={{ height: 14, width: '40%', borderRadius: 7, backgroundColor: colors.neutral }} />
     </View>
-    <View style={{ aspectRatio: 4 / 3, backgroundColor: colors.neutral }} />
+    <View style={{ aspectRatio: 4 / 3, backgroundColor: colors.neutral, borderRadius: brutal.radius.card }} />
     <BiteLoadingState />
   </View>;
 }

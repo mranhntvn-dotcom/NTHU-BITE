@@ -6,6 +6,8 @@ import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { NotificationProvider } from '../src/notifications/NotificationProvider';
 import { AuthProvider, useAuth } from '../src/auth/AuthProvider';
 import { BiteButton, BiteError, BiteLoadingState, Screen } from '../src/components/ui';
+import { colors } from '../src/components/tokens';
+import { LaunchIntro } from '../src/motion/LaunchIntro';
 
 function Routes() {
   const { state, manager } = useAuth();
@@ -32,16 +34,16 @@ function Routes() {
 
 export default function RootLayout() {
   const [fontsReady, fontError] = useFonts({
-    ClubDisplay: require('../assets/fonts/ClubDisplay.ttf'),
-    ClubDisplayBold: require('../assets/fonts/ClubDisplayBold.ttf'),
-    ClubSans: require('../assets/fonts/ClubSans.ttf'),
-    ClubSansMedium: require('../assets/fonts/ClubSansMedium.ttf'),
-    ClubSansBold: require('../assets/fonts/ClubSansBold.ttf'),
+    BiteDisplay: require('../assets/fonts/BiteDisplay.ttf'),
+    BiteDisplayBold: require('../assets/fonts/BiteDisplayBold.ttf'),
+    BiteSans: require('../assets/fonts/BiteSans.ttf'),
+    BiteSansMedium: require('../assets/fonts/BiteSansMedium.ttf'),
+    BiteSansBold: require('../assets/fonts/BiteSansBold.ttf'),
   });
-  if (!fontsReady && !fontError) return <View style={{ flex: 1, justifyContent: 'center' }}>
-    <ActivityIndicator accessibilityLabel="Loading Club" color="#194E3C" />
+  if (!fontsReady && !fontError) return <View style={{ flex: 1, justifyContent: 'center', backgroundColor: colors.background }}>
+    <ActivityIndicator accessibilityLabel="Loading BITE" color={colors.primary} />
   </View>;
   return <GestureHandlerRootView style={{ flex: 1 }}><SafeAreaProvider><AuthProvider>
     <NotificationProvider><Routes /></NotificationProvider>
-  </AuthProvider></SafeAreaProvider></GestureHandlerRootView>;
+  </AuthProvider><LaunchIntro /></SafeAreaProvider></GestureHandlerRootView>;
 }

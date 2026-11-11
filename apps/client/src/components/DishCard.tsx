@@ -3,8 +3,8 @@ import { useRouter } from 'expo-router';
 import { Pressable, Text, View } from 'react-native';
 import type { Dish } from '../api/types.ts';
 import { MotionView } from '../motion/MotionView';
-import { BiteIcon } from './BiteIcon';
-import { colors, typography } from './tokens';
+import { DishArt } from './DishArt';
+import { brutal, colors, typography } from './tokens';
 import { BiteButton, BiteSheet, IconButton, layout } from './ui';
 
 export function DishCard({ dish, compact = false }: { dish: Dish; compact?: boolean }) {
@@ -25,18 +25,12 @@ export function DishCard({ dish, compact = false }: { dish: Dish; compact?: bool
     { label: 'Carbs', value: dish.carb_g, unit: 'g' },
     { label: 'Fat', value: dish.fat_g, unit: 'g' },
   ];
-  return <MotionView variant="card" style={{ gap: compact ? 10 : 14, borderRadius: 22,
-    borderWidth: 1, borderColor: colors.border, backgroundColor: colors.surface,
-    padding: compact ? 14 : 18, height: '100%' }}>
+  return <MotionView variant="card" style={{ gap: compact ? 10 : 14, ...brutal.slab(4),
+    borderRadius: brutal.radius.card, padding: compact ? 12 : 16, height: '100%' }}>
     <Pressable accessibilityRole="button" accessibilityLabel={'View ' + name} onPress={() => setDetail(true)}
-      style={({ pressed }) => ({ gap: 14, opacity: pressed ? 0.7 : 1,
+      style={({ pressed }) => ({ gap: 14, opacity: pressed ? 0.85 : 1,
         flexDirection: compact ? 'row' : 'column', alignItems: compact ? 'center' : undefined })}>
-      <View style={{ backgroundColor: colors.neutral, borderRadius: 15,
-        width: compact ? 56 : '100%', height: compact ? 56 : 120,
-        justifyContent: 'center', alignItems: 'center', gap: 8 }}>
-        <BiteIcon name="restaurant-outline" size={compact ? 24 : 36} color={colors.primary} />
-        {!compact && <Text style={layout.small}>Catalog dish · photo unavailable</Text>}
-      </View>
+      <DishArt dish={dish} size={compact ? 64 : '100%'} />
       <View style={{ flex: 1, minWidth: 0, gap: 6 }}>
         <Text style={{ fontFamily: typography.displayBold, color: colors.text,
           fontSize: compact ? 18 : 24, lineHeight: compact ? 23 : 29 }}>{name}</Text>

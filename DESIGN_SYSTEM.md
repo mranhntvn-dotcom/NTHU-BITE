@@ -1,5 +1,8 @@
 # NTHU BITE Design System
 
+> **2026-11-11: superseded by [BITE Brutal UI](docs/features/SHARED-BRUTAL-UI.md)** (tokens in
+> `apps/client/src/components/tokens.ts`). The Club sections below are history until rewritten.
+
 ## Table and Profile application — 2026-11-08
 
 The latest [banner Profile contract](docs/features/SHARED-PROFILE-BANNER.md)

@@ -50,7 +50,7 @@ export function FoodPassport({ userId, revision = 0, embedded = false }: { userI
   if (userId && !hasContent) return null;
   return <View style={layout.section}>
     <View style={[layout.card, { borderColor: colors.border, backgroundColor: embedded ? 'transparent' : colors.surface, gap: 18,
-      padding: embedded ? 0 : 24, borderWidth: embedded ? 0 : 1, borderTopWidth: embedded ? 0 : 6, borderTopColor: colors.accent, borderRadius: embedded ? 0 : 24 }]}>
+      padding: embedded ? 0 : 24, borderWidth: embedded ? 0 : 1, borderTopWidth: embedded ? 0 : 6, borderTopColor: colors.accent, borderRadius: embedded ? 0 : 24, ...(embedded ? { boxShadow: 'none' } : {}) }]}>
       <View style={[layout.row, { justifyContent: 'space-between' }]}>
         <View style={{ gap: 4 }}>{!embedded && <Text style={[layout.small, { letterSpacing: 2, color: colors.primary,
           fontWeight: '700' }]}>CLUB MEMBER</Text>}<Text style={layout.heading}>Food passport</Text></View>
@@ -61,7 +61,7 @@ export function FoodPassport({ userId, revision = 0, embedded = false }: { userI
       {!!profile?.want_to_try_shop_ids.length && <View style={{ gap: 6 }}><Text style={[layout.small, { color: colors.terracotta, fontFamily: typography.bodyBold }]}>Next on my list</Text>{profile.want_to_try_shop_ids.map(id => <Text key={id} style={layout.subtitle}>{catalog?.shops.find(s => s.id === id)?.name ?? 'A shop no longer listed'}</Text>)}</View>}
       {!userId && <Text style={layout.small}>{profile?.visibility === 'public' ? 'Visible to people who can view your profile.' : profile?.visibility === 'followers' ? 'Shared with approved followers.' : 'Only you can see this passport.'}</Text>}
     </View>
-    {profile?.stories.map(story => <View key={story.prompt_id} style={[layout.card, { gap: 10, padding: 22, backgroundColor: colors.neutral, borderWidth: 0 }]}>
+    {profile?.stories.map(story => <View key={story.prompt_id} style={[layout.card, { gap: 10, padding: 22, backgroundColor: colors.neutral, borderWidth: 0, boxShadow: 'none' }]}>
       <Text style={layout.small}>{foodStoryPrompts[story.prompt_id]}</Text>
       <Text selectable style={{ color: colors.text, fontSize: 18, lineHeight: 28 }}>{story.answer}</Text>
       {!userId && <BiteButton title="Share this story in a chat" onPress={() => { setShareKey(requestKey()); setSharing(story.prompt_id); setError(''); }} />}

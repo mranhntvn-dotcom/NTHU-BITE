@@ -15,6 +15,7 @@ add its line here. Older entries are evidence from their date, not current statu
 - [ACCOUNT-TOGETHER-POLISH](ACCOUNT-TOGETHER-POLISH.md), [SOCIAL-AVATAR-READERS](SOCIAL-AVATAR-READERS.md), [SOCIAL-PROFILE-BIO](SOCIAL-PROFILE-BIO.md)
 - [LOCAL-DEMO-MATCHING](LOCAL-DEMO-MATCHING.md): demo matching data and 5 MB media limit
 - [SHARED-EXPO-SDK58](SHARED-EXPO-SDK58.md): Expo SDK upgrade
+- [SHARED-BRUTAL-UI](SHARED-BRUTAL-UI.md): Brutal design system v2, dish illustrations, launch intro (branch `feature/brutal-ui`)
 - [SHARED-REPO-CLEANUP-2026-11-11](SHARED-REPO-CLEANUP-2026-11-11.md): repository cleanup and agent guide
 
 ## Superseded avatar work (v1/v2, wardrobe v3)
