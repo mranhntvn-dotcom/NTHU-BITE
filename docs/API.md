@@ -1,5 +1,76 @@
 # LOCAL-MVP REST contract
 
+## Progression — frozen v1 contract, 2026-11-12
+
+All routes below use `/api/v1/progress`, bearer authentication and the existing
+`{error: {code, message}}` envelope. Contract: [SHARED-PROGRESSION section 6](features/SHARED-PROGRESSION.md).
+Rewards come from server records, with SQLite write serialization and an immutable
+unique `(user_id, kind, ref)` XP/coin ledger. No endpoint accepts XP, coins, quest
+progress, verification status or a reward recipient from a client.
+
+| Method / path | Response / behavior |
+| --- | --- |
+| GET /me | `{level, xp, xp_into_level, xp_for_next_level, coins, season: {id, xp, tier}, stamps: {dishes, venues, gold}, collection: {unlocked, total}, unseen_unlocks: [Unlock]}`. Season IDs are Taipei `YYYY-MM`; next-level XP is the width of the next level, or 0 at level 50. |
+| POST /me/seen | `{keys: [str]}` (at most 100); acknowledges only the caller's unlocks, unknown keys ignored; 204. |
+| GET /quests | `{daily: [Quest], weekly: [Quest], resets: {daily, weekly}}`; three of each, deterministic SHA-256 assignment from user/period/pool. Reset timestamps are UTC epoch seconds for Taipei midnight / Monday midnight. |
+| POST /quests/{id}/claim | `{quest, granted: {xp, coins}, level_before, level_after, unlocks: [Unlock]}`; unknown/not assigned 404, incomplete/already claimed 409. Retrying never grants twice. |
+| GET /stamps | `{venues: [{canteen_id, name, tier, first_at}], dishes: [{dish_id, name, canteen_name, tier, first_at}], milestones: [Milestone]}`. Venue catalog includes uncollected entries (`none`, null date); dish entries are collected stamps. Owner timestamps are UTC seconds. |
+| GET /collection | `{items: [{key, item, color, slot, label, rarity, unlocked, equipped, rule: {kind, text, progress, target}, price_coins}]}`. Keys use `item:color`; price is null except shop rules. Existing colorways remain Common/free. |
+| POST /shop/{key}/buy | `{key, coins_left}`; unknown 404, non-sale 422, owned/insufficient coins 409. Only Common/Rare can be bought. |
+| GET /achievements | `[{id, label, tier, progress, next_target}]`; tier null/bronze/silver/gold, next target null after gold. |
+| GET /leaderboard | `scope=friends|faculty|campus`, `period=season|all`; `{items: [{rank, user_id, display_name, level, frame, xp, is_self}], self_rank}`. Defaults friends/season. Ties sort by user ID; absent self rank is null. |
+| GET, PUT /visibility | Six booleans: `show_level`, `show_collection`, `show_stamps`, `show_badges` default true; `show_streaks`, `leaderboard_opt_in` default false. PUT accepts partial updates, rejects null/non-booleans/extra fields. Opt-in shares the existing Club preference. |
+| GET /users/{id}/public | Only enabled fields from `{level, frame, collection, stamps, badges, streaks}`. Unknown, blocked, restricted or inaccessible private accounts return 404. |
+
+`Unlock = {key, label, rarity, source_text}`. `Quest = {id, period, title,
+description, progress, target, status, reward: {xp, coins}}`; status is
+active/completed/claimed. `Milestone = {id, label, progress, target, reached,
+reward: {xp, unlock_key}}`. Progression API rarity values are always
+`common` / `rare` / `epic` / `legendary` / `seasonal`, including collection items,
+all unlock receipts, leaderboard frames, public frames and public collection items.
+The schema boundary normalizes internal catalog/rule names to these lowercase enums;
+visibility-hidden frames remain null on boards and absent on public profiles.
+Claim and buy each permit 30 attempts/minute/account with the existing local limiter.
+Unclaimed completed quests settle lazily at reset, credited to the closing period.
+
+Self-reported log XP caps at three per Taipei receipt day; post XP caps at two.
+A photo bonus needs a consumed camera ticket and an exact same-day dish log, or a
+captured Together photo matched once to a same-day log at its venue. Photo/meal
+allocations remain reserved in the ledger; Together replacement captures use a
+versioned photo reference. Backdated consumption dates do not establish photo proof.
+Modern Together credit needs a completed meal and at least two confirmed accepted
+attendees; legacy meals need completed GPS proof. Dorm test/manual confirmation
+alone grants no verified rewards. Pair milestones count distinct verified Taipei
+days, preserving the existing continuity/recovery policy rather than meal counts.
+Dish/venue gold upgrades and all Epic/Legendary rules require verified evidence.
+
+All economy values, pools, achievement targets, stamp milestones and unlocks are
+in `backend/app/modules/progression/rules.py`. Implementation-defined milestone XP
+is 50/100/200/500 for dishes, 75/200 for venues, 100/300/600 for gold; achievement
+tiers grant 25/75/150. Regular's first tier gives the first meal another 25 XP.
+Season tiers are 500/1500/3000 XP. November/December 2026 lantern colorways unlock
+at tier 2 using only their own month's XP, including historical catch-up. Later
+months need additional append-only definitions/swatches within outfit-code capacity.
+Golden uses existing blazer/tie/hoodie meshes; v3 has no graduation gown/cap assets.
+
+Collection sharing includes count and unlocked item keys/labels/rarities. Public
+stamps contain counts and venue tiers without dates or dish history; badge shelves
+omit private progress. Streak partner names require both users' streak consent and
+profile access. Boards honor level visibility and current profile/block/restriction
+policy; campus/faculty require opt-in, friends include self and mutual active
+follows. Hidden collection renders `frame: null` on boards. No public payload
+contains calories, prices, spending, meal dates or photo references.
+
+Level-ups, unlocks and completed quests create self-addressed notifications using
+the existing notification feed and read/summary flows. Source creation hooks keep
+ledger credit after deletion; historical records and Planner progress reconcile
+on reads. No background worker, cloud account or new dependency is required.
+
+`PUT /api/v1/club/character` aliases the existing revision-checked `/club/avatar`.
+Both it and saved-outfit writes enforce `422: This item is locked. <rule>`.
+Catalog validation and outfit-code decoding alone never grant ownership. Current
+schema head is defined in `app/main.py`; migrate a private DB explicitly.
+
 ## BITE Vision — sprint contract v1, clarified 2026-11-12
 
 `POST /api/v1/vision/recognize` requires the normal bearer session and accepts
@@ -40,7 +111,7 @@ meal logging change is part of this endpoint. See the
 ## Profile presentation — current additive contract, 2026-11-08
 
 All routes require the existing bearer session and are relative to `/api/v1`.
-The original database is not upgraded implicitly. Current source expects **0017**.
+The original database is not upgraded implicitly. Current source expects **0018**.
 
 | Endpoint | Request / response and access |
 | --- | --- |
@@ -65,7 +136,7 @@ playback failure. Own totals do not introduce new public analytics endpoints.
 
 ## Club — current additive contract, 2026-11-08
 
-Schema head is **0017**. Endpoints below require the existing bearer session,
+Schema head is **0018**. Endpoints below require the existing bearer session,
 are relative to `/api/v1`, and preserve existing route paths. The approved
 Appearance v3 contract below supersedes v1/v2 and the example-palette response shape.
 
@@ -152,11 +223,10 @@ creates the required revision-1 profile row; refresh GET /club/avatar before
 saving a draft that previously had revision 0. Saved slots never appear through
 owner/public avatar endpoints or lobby appearances.
 
-CP is activity rather than nutrition or verified attendance: logged meals receive
-10,000, capped at four/day using server receipt timestamps; photo posts receive
-50,000 at most once/day, both in Asia/Taipei. Deletions remove derived activity
-credit. No party attendance bonus is awarded. Private photos can contribute to
-CP without exposing their content. Journal/stat endpoints accept no target user.
+CP is now an alias of append-only total XP from the Progression module above.
+The level curve is `50 * L * (L - 1)`, capped at level 50. Deletion never removes
+earned XP. Journal/stat endpoints accept no target user; nutrition and spending
+stay private. Club badges include earned progression achievement tiers.
 
 Party discovery respects host profile access and either-direction blocks or
 restrictions for every active member. Existing group invitation routes reject

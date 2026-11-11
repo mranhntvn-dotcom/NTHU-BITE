@@ -11,6 +11,7 @@ from app.modules.club import (
 )
 from app.modules.food import models as food_models  # noqa: F401
 from app.modules.notifications import models as notification_models  # noqa: F401
+from app.modules.progression import models as progression_models  # noqa: F401
 from app.modules.social import models as social_models  # noqa: F401
 from app.modules.together import (
     community_models,  # noqa: F401

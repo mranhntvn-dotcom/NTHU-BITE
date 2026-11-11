@@ -1,6 +1,34 @@
-# LOCAL-MVP schema revision 0017
+# LOCAL-MVP schema revision 0018
 
-## Banner crop focus — current head, 2026-11-08
+## Progression — additive head, 2026-11-12
+
+Forward-only **0018**, after **0017**, adds the following tables without changing
+existing users, Club preferences, meal logs, posts, captures or Together records.
+
+| Table | Keys / fields / constraints |
+| --- | --- |
+| progression_ledger | Integer PK; user FK/index; kind/ref; unique(user_id, kind, ref); nonnegative XP; signed coin delta; indexed server occurred_at; private JSON evidence payload. Append-only service writes retain zero-XP capped actions and consumed photo allocations. |
+| progression_unlocks | Composite user FK/key PK; source_text; unlocked_at; nullable seen_at (unseen receipts). Common/default ownership is derived rather than inserted for each account. |
+| progression_quests | Composite user FK/quest_id PK; completed_at; nullable claimed_at. IDs encode daily/weekly, Taipei period start and definition key. Reward deltas also have ledger idempotency keys. |
+| progression_visibility | User FK PK; show_level/show_collection/show_stamps/show_badges default true; show_streaks default false. leaderboard_opt_in stays solely in club_preferences, preserving existing consent. |
+
+Stamps, progress, XP totals, balances and levels are derived from ledger/server
+facts; no second meal, follow, friendship, venue, price or nutrition table exists.
+Source receipt times control daily caps. Ledger evidence stores dish/venue IDs and
+names, verification and capture allocation references, without captions, media keys,
+GPS coordinates, calories or spending. Unique source rewards and serialized write
+transactions prevent retries, concurrent claims or purchases from granting twice.
+Quest completion/claim state and unlock/seen state update in the same transaction
+as their ledger/notification changes. Account privacy filters apply at projection.
+
+Startup, explicit local migration/check/provision helpers and catalog import accept
+this head. No real or teammate database was upgraded for this task. Upgrade a
+private backed-up database with Alembic or scripts/migrate_local.py; downgrades
+intentionally refuse to discard earned rewards. Synthetic migration tests cover
+fresh schema, metadata agreement, row preservation and foreign-key integrity.
+See [SHARED-PROGRESSION](features/SHARED-PROGRESSION.md) for the frozen API/rules.
+
+## Banner crop focus — historical addition, 2026-11-08
 
 Forward-only **0017**, after **0016**, adds non-null integer
 `profile_banners.focus_y` with server default 50 and CHECK `focus_y BETWEEN 0 AND 100`.

@@ -129,10 +129,10 @@ def seed_saved_database(database, revision):
     return tables, snapshot(database, tables)
 
 
-def verify_upgraded_database(database, tables, before):
+def verify_upgraded_database(database, tables, before, revision="0017"):
     assert snapshot(database, tables) == before
     with closing(sqlite3.connect(database)) as db:
-        assert db.execute("SELECT version_num FROM alembic_version").fetchone() == ("0017",)
+        assert db.execute("SELECT version_num FROM alembic_version").fetchone() == (revision,)
         assert db.execute("PRAGMA integrity_check").fetchone() == ("ok",)
         assert db.execute("PRAGMA foreign_key_check").fetchall() == []
         # Existing chat/history must not silently turn into a joinable meal party.
@@ -169,7 +169,7 @@ def test_local_upgrade_helper_backs_up_preserves_and_does_not_repeat_migration(t
     with closing(sqlite3.connect(backup)) as db:
         assert db.execute("SELECT version_num FROM alembic_version").fetchone() == (revision,)
         assert db.execute("PRAGMA integrity_check").fetchone() == ("ok",)
-    verify_upgraded_database(database, tables, before)
+    verify_upgraded_database(database, tables, before, revision="0018")
     upgraded = snapshot(database, tables)
     assert module.migrate_database(database, backups) is None
     assert snapshot(database, tables) == upgraded

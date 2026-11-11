@@ -17,7 +17,7 @@ def main():
     try:
         with closing(sqlite3.connect(path.as_uri() + "?mode=ro", uri=True)) as db:
             db.execute("PRAGMA foreign_keys=ON")
-            assert db.execute("SELECT version_num FROM alembic_version").fetchall() == [("0017",)]
+            assert db.execute("SELECT version_num FROM alembic_version").fetchall() == [("0018",)]
             assert db.execute("PRAGMA integrity_check").fetchone() == ("ok",)
             assert db.execute("PRAGMA foreign_key_check").fetchall() == []
             counts = {
@@ -28,7 +28,7 @@ def main():
     except (OSError, sqlite3.Error, AssertionError) as error:
         print("FAILED: SQLite schema/integrity check: " + type(error).__name__)
         return 1
-    print("PASS: persisted SQLite revision 0017, integrity and foreign keys; row counts:", counts)
+    print("PASS: persisted SQLite revision 0018, integrity and foreign keys; row counts:", counts)
     return 0
 
 

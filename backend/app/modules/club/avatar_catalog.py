@@ -5,8 +5,9 @@ from typing import Literal
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 
 
-def swatch(identifier, color, label=None, accent=None):
-    value = {'id': identifier, 'label': label or identifier.title(), 'color': color}
+def swatch(identifier, color, label=None, accent=None, *, rarity="Common"):
+    value = {'id': identifier, 'label': label or identifier.title(), 'color': color,
+             'rarity': rarity}
     if accent:
         value['accent'] = accent
     return value
@@ -70,6 +71,7 @@ class Swatch(StrictModel):
     label: str
     color: str
     accent: str | None = None
+    rarity: Literal["Common", "Rare", "Epic", "Legendary", "Seasonal"] = "Common"
 
 
 
@@ -200,7 +202,7 @@ EYE_COLORS = [swatch('brown', '#5A3A2E'), swatch('black', '#2A2228'),
 def clothing_item(identifier, slot, label, meshes, tint, colors, *, nthu=False, requires=None):
     return {'id': identifier, 'slot': slot, 'label': label,
             'collection': 'nthu' if nthu else 'basic', 'meshes': meshes, 'tint': tint,
-            'colors': colors, 'icon': 'item_' + identifier,
+            'colors': colors, 'icon': 'item_' + identifier, 'rarity': 'Common',
             'description': f'{label} for your campus avatar.', 'requires': requires}
 
 
@@ -264,6 +266,27 @@ ITEMS = [
     clothing_item('loafers', 'shoes', 'Loafers', ['Shoes_loafers'],
                   {'Shoes': 'color', 'ShoesAccent': 'accent'}, [BLACK, BROWN]),
 ]
+# Append colorways only: existing code-v7 indices and Common ownership stay stable.
+PROGRESSION_COLORS = {
+    'stripe_knit': [swatch('tomato', '#C4473D', rarity='Rare'),
+                    swatch('forest', '#24664E', rarity='Rare')],
+    'varsity': [swatch('cyan', '#3BE8D0', rarity='Rare'),
+                swatch('tomato', '#C4473D', rarity='Rare')],
+    'hoodie': [swatch('night_market_neon', '#17122B', 'Night Market neon', '#FFC531',
+                      rarity='Epic'),
+               swatch('pair_neon', '#231B3D', 'Pair neon', '#3BE8D0', rarity='Epic'),
+               swatch('golden', '#EFB32F', 'Golden', '#FFFFFF', rarity='Legendary'),
+               swatch('seasonal_2026_11', '#FF5FA2', 'November lantern', '#FFC531',
+                      rarity='Seasonal'),
+               swatch('seasonal_2026_12', '#3BE8D0', 'December lantern', '#F5EBDD',
+                      rarity='Seasonal')],
+    'tee': [swatch('shuimu_stamp', '#F5EBDD', 'Shuimu stamp', '#6B2C91', rarity='Epic')],
+    'blazer': [swatch('golden', '#EFB32F', 'Golden', '#FFFFFF', rarity='Legendary')],
+    'tie': [swatch('golden', '#EFB32F', 'Golden', rarity='Legendary')],
+}
+for _item in ITEMS:
+    # BASIC is shared by some items; make a fresh list before appending.
+    _item['colors'] = _item['colors'] + PROGRESSION_COLORS.get(_item['id'], [])
 ITEM_BY_ID = {entry['id']: entry for entry in ITEMS}
 ACCESSORIES = []
 
@@ -447,6 +470,7 @@ class Requirement(StrictModel):
 
 
 class CatalogItem(CatalogOption):
+    rarity: Literal["Common", "Rare", "Epic", "Legendary", "Seasonal"] = "Common"
     slot: Slot
     collection: Literal['basic', 'nthu']
     meshes: list[str]
