@@ -34,6 +34,7 @@ from app.modules.together.meals import router as meals_router
 from app.modules.together.parties import router as parties_router
 from app.modules.together.router import router as together_router
 from app.modules.together.swiping import router as swiping_router
+from app.modules.vision.router import router as vision_router
 
 SCHEMA_VERSION = "0017"
 
@@ -124,6 +125,7 @@ def create_app(db_engine: Engine = engine):
     app.include_router(venues_router, prefix="/api/v1")
     app.include_router(capture_router, prefix="/api/v1")
     app.include_router(notifications_router, prefix="/api/v1")
+    app.include_router(vision_router, prefix="/api/v1")
     return app
 
 
