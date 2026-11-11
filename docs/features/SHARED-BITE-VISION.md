@@ -111,6 +111,34 @@ phone camera (existing CameraCapture)
 The image is processed in memory and never stored. Logging the meal uses the existing
 endpoint, with `source: "vision"` added only if the schema owner approves it.
 
+### Sprint contract v1 (approved 2026-11-12, frozen until 11-17)
+
+Exact rules that the backend and the test author both follow. Changing them needs the leader.
+
+- **Route:** `POST /api/v1/vision/recognize`, mounted in `app/main.py`; requires the normal
+  bearer session (`current_user`). No session: **401**.
+- **Body:** `{"image_base64": str, "venue_id": int | null}`. A `data:image/...;base64,` prefix
+  is accepted. Unknown fields: **422**.
+- **Limits:** base64 longer than `MAX_IMAGE_BASE64_CHARS` or decoded bytes over
+  `MAX_IMAGE_BYTES` (`app/core/image_policy.py`): **413**. Bad base64 or bytes that Pillow
+  cannot open as JPEG/PNG/WebP: **422**. More than **20 requests per minute per user**: **429**.
+- **No model loaded** (missing files in `BITE_VISION_MODEL_DIR`, default
+  `backend/models/bite-vision/`): **503** with message `Food recognition is not available yet.`
+- **Errors** use the existing shape `{"error": {"code", "message"}}` from `app/core/errors.py`.
+- **200 response:** `{"status": "ok" | "unsure", "candidates": [...], "model_version": str}`.
+  - Up to 3 candidates, sorted by `confidence` (0–1) descending.
+  - Each candidate: `dish_id` (int), `name`, `venue` (canteen name), `price_twd` (int),
+    `kcal` (int or null). Name, venue, price and kcal always come from the database row,
+    never from the model.
+  - Dish ids that are missing or `available = false` are dropped, and the remaining scores
+    are renormalized. With `venue_id`, only that canteen's dishes remain. No candidate left:
+    `status = "unsure"` with an empty list.
+  - `status` is `"ok"` only when the top confidence is at least the recognizer's `threshold`.
+- **Privacy:** the image is decoded in memory and never written to disk or logged.
+- **Test seam:** `app.modules.vision.service.get_recognizer` is a FastAPI dependency. Tests
+  override it with any object that has `model_version: str`, `threshold: float` and
+  `predict(image: PIL.Image.Image) -> list[tuple[int, float]]` (dish id, probability).
+
 ## 4. Prerequisites
 
 ### Approvals (before coding)

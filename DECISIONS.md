@@ -1,5 +1,22 @@
 # Decision Register
 
+## BITE Vision approvals A1–A3 and three-agent sprint — 2026-11-12
+
+Direct leader decision in a Claude Code conversation (no GitHub Issue). Approves
+[SHARED-BITE-VISION](docs/features/SHARED-BITE-VISION.md) section 4:
+- **A1:** add `onnxruntime` (with NumPy) to `backend/requirements.txt`.
+- **A2:** a separate training environment with CPU `torch`, `torchvision` and `onnx`
+  in `ml/requirements-train.txt`; never imported by the app.
+- **A3:** new shared module `backend/app/modules/vision/` and `POST /vision/recognize`
+  as in spec section 3. Food and Together owners still review at merge.
+A4 (commit model files) and A5 (TA confirmation) stay OPEN. Until a trained model
+exists, the endpoint must answer an explicit "model not available" error, never a guess.
+
+Work split for 11-12 to 11-17, each on its own local branch and worktree, not pushed:
+Codex — Vision backend and `ml/bite_vision/` pipeline; Antigravity — tests only
+(Vision contract tests, client tests, full `make test` reports); Claude Code — leader,
+coordination, design and front-end (Brutal UI phase 3 on shared screens).
+
 ## Profile banner upload limit 10 MB — 2026-11-08
 
 The leader raises the banner original limit from 5 MB to 10 MB. Only `PUT /club/banner`
