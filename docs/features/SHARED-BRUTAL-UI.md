@@ -93,7 +93,7 @@ Rules:
 |---|---|---|---|
 | 1 ✅ | 11-11 to 11-12, branch `feature/brutal-ui` | Leader + agent | This spec, tokens, fonts, shared primitives, tab dock, `DishArt` and illustrations, launch intro, press feedback. Done: see [handoff](../handoffs/SHARED-BRUTAL-UI.md) |
 | 2 | After the base merge (11-13) | Leader | Merge `feature/brutal-ui` into the base; fix conflicts in shared files once |
-| 3 | 11-13 to 11-17 | Each owner, on their screens | Discover hero card + `DishArt` (Food); Social feed (Social); Table/Passport sticker zine (Together); Profile bento (shared) |
+| 3 | 11-13 to 11-17 | Each owner, on their screens | Discover hero card + `DishArt` (Food) ✅; Social feed (Social); Table/Passport sticker zine (Together); Profile bento (shared) ✅. See [phase 3 handoff](../handoffs/SHARED-BRUTAL-UI-PHASE3.md) |
 | 4 | With BITE Vision | Leader | Receipt result screen |
 | 5 | After the pitch | Shared | Night Market dark mode (needs theme switching in `tokens.ts`) |
 
