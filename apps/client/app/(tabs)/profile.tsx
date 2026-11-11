@@ -9,13 +9,13 @@ import { normalizeAppearance } from '../../src/api/character';
 import type { Appearance } from '../../src/api/character';
 import { BANNER_RATIO, BannerSurface } from '../../src/profile/BannerSurface';
 import { BannerEditor } from '../../src/profile/BannerEditor';
+import { AchievementsBento, SocialTotalsBento } from '../../src/profile/ProfileBento';
 import { CLUB_RAIL_BREAKPOINT, CLUB_RAIL_WIDTH } from '../../src/components/BiteTabBar';
 import { useAuth } from '../../src/auth/AuthProvider';
 import { MotionView } from '../../src/motion/MotionView';
 import { CharacterStage } from '../../src/avatar/CharacterStage';
 import { AvatarStudio } from '../../src/avatar/AvatarStudio';
 import { useWardrobeCatalog } from '../../src/avatar/look';
-import { BiteIcon } from '../../src/components/BiteIcon';
 import { BiteAvatar } from '../../src/components/BiteAvatar';
 import { AvatarEditor } from '../../src/components/AvatarEditor';
 import { BitePhoto } from '../../src/components/BitePhoto';
@@ -110,15 +110,7 @@ export default function ProfileScreen() {
                 <Text accessibilityRole="header" numberOfLines={2} style={{ fontFamily: typography.displayBold, color: colors.text, fontSize: compact ? 25 : 34, lineHeight: compact ? 29 : 39 }}>{state.user?.display_name}</Text>
                 <Text numberOfLines={1} style={layout.small}>@{state.user?.username}</Text>
               </View>
-              {!preview && <View testID="profile-social-totals" style={{ flexDirection: 'row', gap: compact ? 14 : 24, paddingVertical: 4 }}>
-                {(['following', 'followers', 'likes'] as const).map(key => {
-                  const title = key === 'following' ? 'Following' : key === 'followers' ? 'Followers' : 'Likes';
-                  const count = totals.data?.[key];
-                  const content = <><Text style={{ color: colors.text, fontFamily: typography.bodyBold, fontSize: compact ? 18 : 22 }}>{count === undefined ? '—' : count.toLocaleString('en-US')}</Text><Text style={{ color: colors.secondary, fontFamily: typography.body, fontSize: compact ? 11 : 13 }}>{title}</Text></>;
-                  return key === 'likes' ? <View key={key} accessibilityLabel={(count ?? 'Unavailable') + ' likes received'} style={{ gap: 3, minHeight: 48 }}>{content}</View>
-                    : <Pressable key={key} accessibilityRole="button" accessibilityLabel={title + ', ' + (count ?? 'unavailable')} onPress={() => { setConnectionsGroup(key); setConnections(true); }} style={({ pressed }) => ({ gap: 3, minHeight: 48, opacity: pressed ? 0.6 : 1 })}>{content}</Pressable>;
-                })}
-              </View>}
+              {!preview && <SocialTotalsBento totals={totals.data} onOpen={key => { setConnectionsGroup(key); setConnections(true); }} />}
               {!!state.user?.bio && <Text testID="profile-bio" numberOfLines={compact ? 3 : 4} style={layout.subtitle}>{state.user.bio}</Text>}
             </View>
             <View testID="profile-character-panel" style={{ flex: 1, minWidth: 0, alignItems: 'stretch', alignSelf: 'flex-end' }}>
@@ -158,12 +150,7 @@ export default function ProfileScreen() {
             </View>}
             {shown === 'private' && <>
               <Text style={layout.small}>Only you can see this section.</Text>
-              {stats.data && <View testID="profile-achievements" style={[layout.card, { gap: 8 }]}>
-                <Text style={layout.heading}>Level {stats.data.level} · {stats.data.cp.toLocaleString('en-US')} CP</Text>
-                {stats.data.badges.length > 0 && <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 12 }}>{stats.data.badges.slice(0, 6).map(badge => <View key={badge.id} accessibilityLabel={badge.name + ': ' + badge.description} style={{ flexDirection: 'row', alignItems: 'center', gap: 5 }}>
-                  <BiteIcon name="ribbon-outline" size={16} color={colors.terracotta} /><Text style={layout.small}>{badge.name}</Text>
-                </View>)}</View>}
-              </View>}
+              {stats.data && <AchievementsBento level={stats.data.level} cp={stats.data.cp} badges={stats.data.badges} />}
               <View style={layout.row}>
                 <BiteButton title="My meals" selected={privateView === 'meals'} onPress={() => setPrivateView('meals')} />
                 <BiteButton title="Activity" selected={privateView === 'activity'} onPress={() => setPrivateView('activity')} />
