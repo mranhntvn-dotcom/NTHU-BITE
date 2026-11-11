@@ -169,7 +169,7 @@ def test_catalog_mapping_filtering_and_renormalization(
 
 
 def test_venue_filter_and_threshold_boundary(client, headers, vision_catalog, fake_vision):
-    fake_vision.threshold = 2 / 3
+    fake_vision.threshold = 0.2
     payload = image_payload()
     payload["venue_id"] = 101
     result = client.post("/api/v1/vision/recognize", headers=headers, json=payload).json()
@@ -179,6 +179,19 @@ def test_venue_filter_and_threshold_boundary(client, headers, vision_catalog, fa
     payload["venue_id"] = 999
     result = client.post("/api/v1/vision/recognize", headers=headers, json=payload).json()
     assert result["status"] == "unsure" and result["candidates"] == []
+
+
+@pytest.mark.parametrize("probability,status", [(0.749, "unsure"), (0.75, "ok")])
+def test_status_uses_raw_probability_before_renormalization(
+    client, headers, vision_catalog, fake_vision, probability, status,
+):
+    fake_vision.threshold = 0.75
+    fake_vision.predict = lambda image: [(1, probability)]
+    response = client.post("/api/v1/vision/recognize", headers=headers, json=image_payload())
+    assert response.status_code == 200
+    result = response.json()
+    assert result["candidates"][0]["confidence"] == 1
+    assert result["status"] == status
 
 
 def test_top_three_uses_full_eligible_mass(client, headers, vision_catalog, fake_vision):

@@ -159,7 +159,7 @@ def recognize(
         price_twd=dish.price_twd, kcal=dish.kcal, confidence=scores[dish.id] / total,
     ) for dish in dishes[:3]] if total > 0 else []
     return RecognizeResponse(
-        status=("ok" if candidates and candidates[0].confidence >= recognizer.threshold
+        status=("ok" if candidates and scores[candidates[0].dish_id] >= recognizer.threshold
                 else "unsure"),
         candidates=candidates, model_version=recognizer.model_version,
     )

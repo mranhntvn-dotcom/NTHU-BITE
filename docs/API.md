@@ -1,5 +1,42 @@
 # LOCAL-MVP REST contract
 
+## BITE Vision — sprint contract v1, clarified 2026-11-12
+
+`POST /api/v1/vision/recognize` requires the normal bearer session and accepts
+`{"image_base64": str, "venue_id": int | null}`. The venue hint is optional;
+unknown fields are rejected. A `data:image/...;base64,` prefix is accepted.
+Images must decode as JPEG, PNG or WebP, within the shared limits in
+`app/core/image_policy.py` (5,000,000 decoded bytes). Images are processed in
+memory, never stored or logged. Limit: 20 requests/minute/account, process-local.
+
+The response is `{status: "ok" | "unsure", candidates: [...], model_version: str}`.
+Each candidate has integer `dish_id`, `name`, `venue` (canteen name), integer
+`price_twd`, nullable integer `kcal` and `confidence` between 0 and 1. All display
+values come from the catalog. Missing/unavailable dishes and dishes outside an
+optional venue are removed; the remaining probabilities are renormalized before
+returning up to three candidates in descending confidence order (ties by dish ID).
+Renormalization uses all eligible dishes before truncation to three.
+
+Per the leader's 2026-11-12 clarification, `status` is `ok` only if the top
+eligible candidate's **raw model probability**, before renormalization, is at
+least the recognizer's threshold. Otherwise it is `unsure`. No eligible candidate
+returns `unsure` with `[]`; filtering cannot promote a weak prediction to `ok`.
+
+Errors use the existing `{error: {code, message}}` envelope: 401 without a valid
+session, 413 for oversized input, 422 for bad images/body fields, 429 for rate
+limits, and 503 with `Food recognition is not available yet.` when the local
+model is missing or unusable. The model loads lazily once under a lock from
+`BITE_VISION_MODEL_DIR`, defaulting to `backend/models/bite-vision/`. Required
+files: `backbone.onnx`, `head.npz` (`W`, `b`), and `labels.json` (ordered objects
+with `label`, `dish_id`). Optional `metrics.json` supplies `threshold` and
+`model_version`; defaults are 0.75 and `bite-vision-unversioned`.
+
+Tests override `app.modules.vision.service.get_recognizer` through FastAPI's
+dependency overrides with an object exposing `model_version`, `threshold` and
+`predict(PIL.Image.Image) -> list[tuple[int, float]]`. No schema migration or
+meal logging change is part of this endpoint. See the
+[feature contract](features/SHARED-BITE-VISION.md).
+
 ## Profile presentation — current additive contract, 2026-11-08
 
 All routes require the existing bearer session and are relative to `/api/v1`.

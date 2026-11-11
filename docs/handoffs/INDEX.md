@@ -5,6 +5,7 @@ add its line here. Older entries are evidence from their date, not current statu
 
 ## Active (Nov 2026)
 
+- [SHARED-BITE-VISION-BACKEND](SHARED-BITE-VISION-BACKEND.md): local recognition API, raw-score rejection, offline training/evaluation/export pipeline and actual checks.
 - [SHARED-AVATAR-V3](SHARED-AVATAR-V3.md): avatar rebuild on the boy/girl base meshes. **Start here for avatar work.**
   Parts: [backend](SHARED-AVATAR-V3-BACKEND.md), [studio](SHARED-AVATAR-V3-STUDIO.md), [textures](SHARED-AVATAR-V3-TEXTURES.md)
 - [SHARED-PROFILE-BANNER](SHARED-PROFILE-BANNER.md): full-page Profile and uploaded wallpaper; [focus/crop](SHARED-PROFILE-BANNER-FOCUS.md), [compact](SHARED-PROFILE-COMPACT.md)
