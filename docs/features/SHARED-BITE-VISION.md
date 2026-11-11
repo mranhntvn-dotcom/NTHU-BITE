@@ -133,7 +133,10 @@ Exact rules that the backend and the test author both follow. Changing them need
   - Dish ids that are missing or `available = false` are dropped, and the remaining scores
     are renormalized. With `venue_id`, only that canteen's dishes remain. No candidate left:
     `status = "unsure"` with an empty list.
-  - `status` is `"ok"` only when the top confidence is at least the recognizer's `threshold`.
+  - `status` is `"ok"` only when the top candidate's **raw model probability** (before
+    renormalization) is at least the recognizer's `threshold`. Renormalization changes the shown
+    `confidence` only; it must never turn a low-confidence guess into `"ok"`.
+    (Clarified 2026-11-12 after the contract test run.)
 - **Privacy:** the image is decoded in memory and never written to disk or logged.
 - **Test seam:** `app.modules.vision.service.get_recognizer` is a FastAPI dependency. Tests
   override it with any object that has `model_version: str`, `threshold: float` and
