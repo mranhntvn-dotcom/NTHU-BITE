@@ -14,8 +14,22 @@ Part of phase 3 of [SHARED-BRUTAL-UI](../features/SHARED-BRUTAL-UI.md), done on 
   stamp is added. The speech bubbles are outlined.
 - **Discover filters:** category filters now use `BiteChip`, and the filter panel is a brutal slab.
   The filter behavior is unchanged.
-- **Profile bento:** Following, Followers and Likes are colored bento tiles. On phones they sit
-  in a full-width row under the hero. The "Only you" achievements show Level, Club points and badges as tiles.
+- **Profile layout (bento grid):** follows the "4 · Profile (bento grid)" board in the BITE Style Lab. The order is:
+  - an identity row (photo, name, handle) and the bio;
+  - a mint avatar tile with the 3D character and a Customize button;
+  - Streak and Meals logged tiles;
+  - Following, Followers and Likes;
+  - a Calories-this-week bar chart with a dashed line at the daily average;
+  - Spent this week and Top table buddy;
+  - Most eaten;
+  - then the tabs.
+
+  Phones stack the tiles in 2 columns. Desktop puts the avatar tile beside the stat column.
+  Every number comes from an existing API: `/club/stats` (week and month), `/together/streaks`, `/club/meals`
+  and `/social` totals. The design's "Under budget" tile and its 2,000 kcal goal have no stored data, so
+  they became "Spent this week" (logged spend, or a menu-price estimate labeled "est.") and the weekly
+  average line. Owner-only tiles are hidden in "Preview my profile". Days with meals that have no
+  calorie data show "?" and are never shown as zero.
 - **`BiteChip`:** `hitSlop` of 4 px top and bottom, so the touch target is 48 px while the pill stays 40 px.
 
 ## Changed files
@@ -24,8 +38,8 @@ Part of phase 3 of [SHARED-BRUTAL-UI](../features/SHARED-BRUTAL-UI.md), done on 
 |---|---|
 | `apps/client/src/components/ClubHero.tsx` | Brutal hero; the testIDs `club-hero-copy/buddy/photo` are kept for `e2e/club.mjs` |
 | `apps/client/app/(tabs)/index.tsx` | Category `BiteChip`s; slab filter panel |
-| `apps/client/src/profile/ProfileBento.tsx` (new) | `BentoTile`, `BentoRow`, `SocialTotalsBento`, `AchievementsBento` |
-| `apps/client/app/(tabs)/profile.tsx` | Uses the bento components; the testIDs `profile-social-totals` and `profile-achievements` are kept |
+| `apps/client/src/profile/ProfileBento.tsx` (new) | Bento tiles: social totals, avatar, streak, meals, week calories, spend, buddy, most eaten, achievements |
+| `apps/client/app/(tabs)/profile.tsx` | Hero rebuilt as identity + bento grid; 3 more read-only resources (month stats, streaks, meal log). The testIDs `profile-hero`, `profile-identity`, `profile-character-panel`, `profile-social-totals`, `profile-bio` and `profile-achievements` are kept |
 | `apps/client/src/components/ui.tsx` | `BiteChip` hitSlop |
 
 No API, schema, token or navigation change.
@@ -37,7 +51,8 @@ No API, schema, token or navigation change.
 - Manual web check with Chromium at 390×844 and 1280×860, on a disposable database with
   `docs/data/demo-catalog.json` and a synthetic account. Discover and Profile were checked, and there were no page errors.
   Screenshots: `.cache/brutal-ui-phase3/`.
-- Not run: native iOS/Android, `e2e/club.mjs`, full `make test`. Antigravity runs `make test` for the sprint.
+- After all branches were merged into `sprint/2026-11-12`, `make test` passed: backend 519, scripts 54 (3 skipped), client 114, ESLint 0 errors.
+- Not run: native iOS/Android, and the Playwright e2e suites (`e2e/profile-banner.mjs` and `e2e/table-profile-acceptance.mjs` check Profile).
 
 ## Known problems and follow-up
 
