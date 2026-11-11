@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#f8f5ee">
+  <meta name="description" content="Three interactive design directions for NTHU BITE: Journal, Club and Night Market.">
+  <title>NTHU BITE — Design directions</title>
+  <link rel="icon" href="assets/bite.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="picker.css">
+  <script defer src="assets/gsap.min.js"></script>
+  <script defer src="assets/lucide.js"></script>
+  <script type="module" src="app.js"></script>
+</head>
+<body>
+  <a class="skip" href="#content">Skip to content</a>
+  <header class="exploration-bar"><span><b>NTHU BITE</b><span class="exploration-label"> / Design exploration</span></span><span>Interactive prototype <span class="demo-dot"></span> Illustrative data</span></header>
+  <div id="stage"></div>
+  <nav class="proto-picker" aria-label="Prototype variants">
+    <span class="proto-picker-highlight" aria-hidden="true"></span>
+    <button class="proto-picker-item" data-active aria-current="true">Journal</button>
+    <button class="proto-picker-item">Club</button>
+    <button class="proto-picker-item">Night</button>
+    <span class="proto-picker-divider" aria-hidden="true"></span>
+    <button class="proto-picker-item proto-picker-replay" aria-label="Replay animation (R)">↻</button>
+  </nav>
+  <dialog id="detail-dialog" aria-labelledby="dialog-title"></dialog>
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+  <noscript>This interactive design comparison needs JavaScript. No account or API key is required.</noscript>
+</body>
+</html>
