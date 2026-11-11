@@ -1,5 +1,26 @@
 # Architecture Blueprint
 
+## Current Club integration
+
+Profile presentation adds local versioned banners in the Club module and consumes
+Social's totals through its interface. Bounded local FFmpeg normalization produces
+silent H.264/JPEG assets, not a cloud pipeline. Web video uses disposable blob URLs;
+native uses a protected fetch followed by an app-cache file. Poster/reduced-motion
+and visibility handling are explicit. Wide web uses a left navigation rail and
+narrow/native uses bottom navigation, with the same route keys.
+
+Club adds a logically owned meal-journal/preferences module to the existing
+monolith; party attendance reuses canonical conversation membership. Food exposes
+catalog snapshots and Social exposes photo-event times through module interfaces.
+No duplicate auth, score authority or membership truth is introduced. Source uses
+schema0016. UI motion has a `.web.tsx` GSAP module and a native Reanimated module;
+only the web bundle imports browser/GSAP APIs. Local font/photo assets carry their
+licenses and illustrative attribution. Character state lives in the Python Club
+module; Three.js/R3F renders one bundled GLB with web/native Canvas adapters.
+Frames render on demand while the screen is focused. A bundled static screenshot
+keeps Profile and Wardrobe usable if GLB loading or WebGL fails. Existing diagrams below remain conceptual.
+
+
 ## High-level shape
 
 ```text
@@ -92,3 +113,20 @@ Store original image files outside a publicly served static folder. Keep metadat
 - 72h interval and 48h grace/recovery require a precise event-time and concurrency policy (see `DECISIONS.md` OPEN questions).
 - Track immutable credit/recovery events or auditable transaction records; calculate derived counters consistently.
 - **Manual fallback must not masquerade as GPS-verified presence.**
+
+
+### Current account/Together policy boundaries - 2026-10-18
+
+Social's interface owns directed follow/privacy/discovery/restriction policy.
+Together's interface adds current conversation membership, group eligibility,
+connection promotion/closure and combined streak history. Notifications use
+SQL equivalents of current access rules, with explicit correlated subqueries.
+No separate friendship truth or second auth implementation exists.
+
+Together now has focused matching, community/chat/Bibi, and meal-plan routers
+alongside the preserved legacy GPS/camera session router. They share the same
+SQLite session/transaction and streak policy. REST polling is sufficient for
+local chat and matching; no Redis, Celery, paid AI, API key or cloud dependency
+is introduced. Feature screens reuse the existing client transport, auth state,
+UI primitives, private photos and five-tab navigation, adding an authenticated
+chat route. See docs/archive/reports/IMPLEMENTATION_REPORT-2026-10-18.md for runtime evidence and limitations.

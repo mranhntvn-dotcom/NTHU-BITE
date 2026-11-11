@@ -1,0 +1,37 @@
+{
+  "deck": "artifacts/proposal-showcase-interactive/NTHU-BITE-Proposal-Interactive.pptx",
+  "deck_sha256": "c913eee75494bfb609cbbfab21fa4117d51f606ddf0c9dd7342e8e50fffdd617",
+  "slides": 35,
+  "spoken_blocks": 24,
+  "automatic_silent_slides": [
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    34
+  ],
+  "word_count_method": "Whitespace-separated spoken words only; excludes headings and cues.",
+  "spoken_words": 478,
+  "words_by_speaker": {
+    "Ruan Jin Ying": 155,
+    "Zhang Ming Zhi": 170,
+    "Lee Zhong Zhe": 153
+  },
+  "planning_seconds": {
+    "speech_at_120_wpm": 239.0,
+    "speech_at_125_wpm": 229.4,
+    "showcase_allowance": 28.3,
+    "logo_allowance": 1,
+    "handoff_and_pause_allowance": 20,
+    "total_at_120_wpm": 288.3,
+    "total_at_125_wpm": 278.7
+  },
+  "live_rehearsal": "Not run; estimates are not measured speaker timing.",
+  "pptx_modified": false
+}

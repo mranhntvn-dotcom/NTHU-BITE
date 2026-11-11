@@ -10,17 +10,28 @@ A campus food/social app for NTHU students, built by **three teammates, each own
 | **24 November - First pitch** | Integrated Core MVP with working multi-account journeys |
 | **27 December - Final** | Stable product, selected differentiating features, device verification, and demonstration |
 
+## Local development
+
+The repository provides a unified [Makefile](Makefile) and [WORKFLOW.md](WORKFLOW.md):
+
+```bash
+make dev     # Start FastAPI backend (8000) & Expo web client (8081)
+make test    # Run full verification (Python/API and script tests, Ruff, Node tests, types and lint)
+make lint    # Lint backend & client
+make clean   # Clean temporary build and cache artifacts
+```
+
 ## Start working
 
-**Current shared branch: `team/development-baseline`; it has not been merged into `main`.**
-Follow [GETTING_STARTED.md](docs/GETTING_STARTED.md) to clone the correct branch, install dependencies, run locally, and create a task branch. For a teammate starting Social in Antigravity, use [the Social quickstart](docs/ANTIGRAVITY_SOCIAL_QUICKSTART.md). Workflows based on `main` apply after the team reviews and merges the baseline.
+**This checkout is active feature work, not an accepted release. Confirm the published integration branch with the team before cloning or merging.**
+Follow [WORKFLOW.md](WORKFLOW.md) and [GETTING_STARTED.md](docs/GETTING_STARTED.md) to understand roles, install dependencies, run locally, and create a task branch. For a teammate starting Social in Antigravity, use [the Social quickstart](docs/ANTIGRAVITY_SOCIAL_QUICKSTART.md).
 
 **Project language: English for all maintained documentation and app interface text.** User-generated content and verified source names retain their original meaning; see [DECISIONS.md](DECISIONS.md).
 
-1. Read [product scope](PRODUCT_SCOPE.md), [team workflow](TEAM_WORKFLOW.md), and [file ownership](docs/FEATURE_OWNERSHIP.md).
-2. Follow [setup instructions](TEAM_WORKFLOW.md#setting-up-each-teammates-machine). Detailed commands and environment troubleshooting are in [RUNNING.md](docs/RUNNING.md).
+1. Read [product scope](PRODUCT_SCOPE.md), [team workflow](WORKFLOW.md), and [file ownership](docs/FEATURE_OWNERSHIP.md).
+2. Follow setup instructions or run `make dev`.
 3. Receive an Issue with an owner, acceptance criteria, and allowed paths. Branch from the agreed baseline and use [the AI task template](templates/AI_TASK_TEMPLATE.md).
-4. Implement -> check scope and tests -> write a handoff -> open a PR -> obtain another teammate's review -> have the integrator verify shared journeys. Do not exchange copied source folders.
+4. Implement -> run `make test` -> write a handoff -> open a PR -> obtain another teammate's review.
 
 ## Current layout
 

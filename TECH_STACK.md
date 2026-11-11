@@ -1,5 +1,12 @@
 # Technology Overview
 
+Current Club web motion uses the explicitly requested `gsap` and `@gsap/react`
+with scoped cleanup and reduced-motion handling. A platform module boundary keeps
+GSAP/DOM code out of native; native uses existing Reanimated. `expo-font` is a
+direct pinned Expo-compatible dependency for local licensed TrueType fonts.
+These additions do not introduce a paid or remote runtime service.
+
+
 ## Platform layers
 
 | Layer | Selected / suggested technology | Reason |

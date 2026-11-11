@@ -1,5 +1,37 @@
 # Repository cleanup audit - 2026-10-14
 
+## Current cleanup — 2026-11-08
+
+The leader explicitly requested a whole-tree/docs cleanup while restoring Club.
+An inventory scanned209 documentation files, including source/checkpoint records;
+there were no byte-identical document duplicates. The earlier42 broken Markdown
+file references were repaired. Current setup and product guides were consolidated;
+the old run/product narratives are dated archives with repaired relative links.
+The additional archived links were also repaired. The audit does not claim every
+external URL, anchor fragment or binary document's statements were verified.
+
+Removed538.27MiB across26 disposable pytest-fixture/cache trees. Fixture deletion
+required recognizable test_* children, not just a plausible directory name.
+Exact removed paths, byte counts and reasons are in
+[the cleanup manifest](maintenance/2026-11-08-cleanup-manifest.json).
+The maintained [documentation audit](maintenance/2026-11-08-docs-audit.json)
+records file-link checks. No global Git clean/reset or history rewriting occurred.
+
+The original database/private media, active Club preview, backups, worktrees,
+environments, dependencies, skills, migrations, lockfiles, authored proposal/media
+sources and final deliverables were retained. Large proposal artifacts contain
+custom scripts/authored deliverables and were not inferred disposable. Installed
+skills are passive files; deleting them would not itself establish lower usage.
+The user instead requested skipping costly workflow invocations, which is now the
+working approach. Only narrow shared/runtime additions for fonts and GSAP were made.
+
+Canonical entry points are README → docs/README → docs/RUNNING. WORKFLOW is a short
+pointer to TEAM_WORKFLOW instead of a competing guide. APP_DESCRIPTION now has a
+compact current journey map; old checkpoint/verification documents are explicitly
+historical. Agent rules and ownership policy were not weakened or reclassified.
+Earlier findings below are historical context, not current completion assertions.
+
+
 Direct task: TEAMWORK-SETUP. Scope: source tree hygiene, documentation, and three-person/three-AI workflow. No business logic, API, schema, or real-data changes. This is a historical audit; later publication records describe subsequent commits/cleanup.
 
 ## Findings and actions

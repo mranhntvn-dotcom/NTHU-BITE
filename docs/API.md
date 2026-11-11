@@ -1,5 +1,306 @@
 # LOCAL-MVP REST contract
 
+## Profile presentation — current additive contract, 2026-11-08
+
+All routes require the existing bearer session and are relative to `/api/v1`.
+The original database is not upgraded implicitly. Current source expects **0017**.
+
+| Endpoint | Request / response and access |
+| --- | --- |
+| GET /club/profile-summary | Own following/followers/likes totals, derived from active canonical follows and actual received post likes. Block/restriction exclusions match Social. No target-user parameter or invented counters. |
+| GET /club/banner | Own kind none/image/video, nullable media_path/poster_path/duration_ms, revision and integer focus_y (0–100, default 50). Absence defaults none, revision 0, focus_y 50. Focus 0 aligns the media top; 100 aligns its bottom. |
+| PUT /club/banner | data_base64 up to a banner-only 10,000,000-byte decoded bound (14,000,000-byte request bound on this exact path; all other uploads keep 5 MB / 7 MB); strict nonnegative revision and optional strict focus_y 0–100 (default 50); no actor/URL/MIME trust. JPEG/PNG sanitized locally; GIF/MP4/WebM normalized to H.264 MP4 plus JPEG poster. Source audio/metadata removed. Up to 15s, 4K source, 360 GIF frames and bounded pixel/CPU budgets; 6 changes/min/account and two normalization jobs per process. Validation 422, contention/rate 429, stale revision 409. 45s client timeout for this upload only. |
+| DELETE /club/banner?revision=N | Owner from session, compare revision, remove files and keep a none tombstone with incremented revision. Old URLs no longer resolve. |
+| PATCH /club/banner/focus | Body `{focus_y, revision}`; required strict integers, focus_y 0–100 and revision >=0. Changes only the signed-in owner's existing banner focus and increments revision; files and versioned URLs remain intact. Stale revision returns 409 before absence checks; no banner at the current revision returns 404. Invalid input returns 422. |
+| GET /club/profiles/{uuid}/banner | Banner descriptor only under existing profile permissions; unavailable/private/blocked returns 404. |
+| GET /club/banners/{uuid}/{media\|poster} | Versioned protected JPEG or MP4 bytes; no filesystem keys exposed. Existing profile access applies on every request; no-store and nosniff headers. Replaced/removed versions return 404. |
+
+PUT also accepts optional strict integer `focus_y` (0–100, default 50); non-integers
+are rejected. All banner descriptors, including permitted Person readers, expose
+the saved focus. Removal resets focus to 50. Migration **0017** adds a non-null
+integer `profile_banners.focus_y` with server default 50 and CHECK 0–100.
+Rendering uses a 4:1 crop and the saved vertical position. The editor supports
+vertical dragging and accessible Move up / Move down controls in steps of 10;
+selecting a new file resets its preview focus to 50. Focus-only saves use PATCH.
+Selection/preview never publishes automatically. Rendering uses a muted loop,
+pauses offscreen/background, and falls back to the poster for reduced motion or
+playback failure. Own totals do not introduce new public analytics endpoints.
+
+## Club — current additive contract, 2026-11-08
+
+Schema head is **0017**. Endpoints below require the existing bearer session,
+are relative to `/api/v1`, and preserve existing route paths. The approved
+Appearance v3 contract below supersedes v1/v2 and the example-palette response shape.
+
+| Endpoint | Request / result and access |
+| --- | --- |
+| POST /food/bibi | prompt 1–500 chars; limit 1–20, default 5. Returns provider local/gemini, validated intent, actual catalog dishes, total and warnings. Six requests/minute per account. Unsupported/invalid hard constraints return no dishes; Gemini cannot weaken explicit budget/diet/protein. |
+| GET /club/meals | Own undeleted journal; optional date YYYY-MM-DD, limit 1–500 (default 100). Returns items. |
+| POST /club/meals | client_key 1–64 ASCII letters/digits/underscore/hyphen; available dish_id; meal_date no later than server's Taiwan-local today; nullable strict integer actual_spend_twd 0–100000. Returns 201 snapshot, including unknown nutrition and provenance. Identical retry returns original; changed/deleted key 409. |
+| DELETE /club/meals/{id} | Own row only, 404 for another actor. Repeat-safe soft deletion, 204; consumed retry keys remain reserved. |
+| GET /club/stats | period week/month (7/30 Taiwan-local days). Own spending/nutrition coverage, dated trend, private canteen heatmap, all-time CP/level and derived badges. Partial known_kcal differs from nullable complete total_kcal. |
+| GET, PUT /club/preferences | Own optional faculty (80 chars, whitespace normalized) and leaderboard_opt_in (default false). Faculty is self-declared. |
+| GET /club/leaderboard | scope campus/faculty; limit 1–100, default 20. Opted-in eligible names/faculty/CP/level only; profile privacy, approved follows, blocks/restrictions apply. Faculty scope without own faculty returns empty. |
+| GET /together/parties | Optional canteen_id, offset 0–10000, scope explore/mine, state upcoming/history, date YYYY-MM-DD in Taiwan, meal any/lunch/dinner. Membership/privacy/date/meal filtering precedes 20-row pagination. Explore closes +30min; My plans retains active meals through +2h. History is mine-only: older or cancelled tables. Lunch 10–16h, dinner 16–23h. |
+| GET /together/parties/overview | Own next active joined meal through +2h, total eligible upcoming_count and server_time; independent of lobby page/filters. |
+| GET /together/parties/{uuid} | Authorized details with host_name/avatar, attendance_state (not_open/open/recorded/closed/cancelled), joinable and current membership/capacity. Unavailable/private/blocked returns 404. conversation_id is member-only. |
+| GET /club/wardrobe | Strict v3 catalog (`model_id: bite_avatar_v3`, `version: 3`): male/female body types with boy/girl asset keys and complete portable default outfits; height range and three sliders; six skin tones; ten faces and seven hair styles with mesh/icon/set; hair and eye colours; ordered top/neck/outer/bottom/dress/legwear/shoes slots; 22 items with meshes/tint/colors/requires; empty accessories with seven reserved points; Idle/Wave/Cheer poses. Frozen IDs, item order and palettes follow [SHARED-AVATAR-V3](features/SHARED-AVATAR-V3.md). |
+| GET /club/avatar | Own Appearance v3: model_id, body_type, body, skin, face, hair, eyes `{color}`, clothing, empty accessories, pose and revision. No row uses the male default, 170 cm, derived height 45, sliders 50, tone_3, bright, short/black hair, brown eyes, tee/white, wide_pants/black, sneakers/white, Idle and revision 0. Saved outfits are never embedded in Appearance. |
+| PUT /club/avatar | V3 without model_id/body.height plus strict nonnegative revision. Existing strict v1/robot request shapes remain accepted and convert to v3 defaults. Catalog IDs/colours and nested fields are validated; dress requires null top/bottom/neck, otherwise both top and bottom are required; tie requires shirt; shoes required, outer/legwear optional; accessories must be empty. Invalid input returns 422 English errors. Server derives height=round((height_cm-145)/55*100). BEGIN IMMEDIATE compare-and-increment; stale revision 409. Saves preserve private outfit slots. |
+| GET /club/avatars/{uuid} | Public v3 appearance under canonical profile/block/restriction permissions, otherwise 404. Always height_cm:null with derived height 0–100, including self; exact height is available only through GET /club/avatar. Stored legacy rows convert on read without writes or revision changes. No saved outfits, journal, spending or private photo is included. |
+| GET /club/outfits | Owner-only object with exactly three nullable slots. Each saved slot has slot 1–3, name, code, portable outfit and updated_at (Unix seconds). Other users have separate slots; no target-user parameter. |
+| PUT /club/outfits/{slot} | Slot 1–3, name 1–30 characters (nonblank), portable v3 outfit using the same catalog validation as avatar saves. Retains model_id, body_type, width/head/proportions, skin, face, hair, eyes, clothing and empty accessories; height_cm/height/pose/revision/extra fields forbidden. Overwrites only this slot and returns it with a 39-character version-7 code. BEGIN IMMEDIATE in existing profile JSON; no schema migration. |
+| DELETE /club/outfits/{slot} | Own slot 1–3; idempotent 204. BEGIN IMMEDIATE preserves appearance and other slots; deleting an absent slot need not create a profile. |
+| POST /club/outfits/decode | Authenticated body {code}; returns {outfit}. Invalid, tampered, unknown-version/index or oversized code returns 422 with message "This outfit code is not valid." Uses the standard error envelope. Decoding does not save or apply an outfit. |
+| GET /together/parties/time-options | Seven Taiwan-local calendar days including today, with English labels; half-hour lunch (10:00–15:30) and dinner (16:00–22:30) slots. Optional date YYYY-MM-DD selects one advertised day, default today; selected-date slots are strictly future and within the existing seven-day POST window. Past/outside dates return 422. |
+| GET /together/parties/{uuid}/lobby | Current members only, otherwise 404; existing require_party visibility/block/restriction rules apply. Returns party_id/title/canteen_name/scheduled_at/capacity/status/attendance_state and exactly capacity indexed seats. Host at 0; others by joined_at then user_id; empty member:null. Member fields: user_id/display_name/avatar_path/host/me/checked_in/appearance. All appearances redact height_cm, including self; private-profile attendees' 3D appearances remain visible to eligible fellow members. |
+| POST /together/parties | title 1–60, note max240, strict canteen_id, scheduled_at server-relative now through seven days, capacity 2–5 including host, client_key 8–64. Retry-safe create, differing payload 409, canonical group conversation. |
+| POST /together/parties/{uuid}/{action} | join/leave/cancel/check-in; membership/capacity/time enforced atomically. Join closes 30min after start; attendance allowed -30min to +2h and is self-declared. Only host cancels; host cannot leave/transfer via generic group routes. |
+
+Party responses add `members_preview: [{display_name, avatar_path}]`, at most
+five current members with host first, only for joined viewers; outsiders receive
+`[]`. Photo paths retain canonical photo permissions, including in the lobby.
+The lobby exception grants 3D appearance access, not private photo binary access.
+Existing host profile visibility remains part of `require_party`.
+
+The leader-approved [v3 contract](features/SHARED-AVATAR-V3.md) uses two bundled
+base bodies: `male` → `bite-avatar-boy.glb`, `female` → `bite-avatar-girl.glb`.
+`body_types[].default` is a complete Outfit without height, pose or revision.
+The female default is tone_2, sweet, bob/brown hair, brown eyes, shirt/white,
+tie/wine, pleated_skirt/grey and high_tops/white. All sliders default to 50.
+Any body may use any catalog face or hair; their boy/girl `set` only groups pickers.
+Eyes contain only `color` (brown/black/hazel/blue/green/violet); v2 eye styles are removed.
+
+Clothing slots are ordered top, neck, outer, bottom, dress, legwear, shoes. Only
+shoes are unconditionally required: without a dress both top and bottom must be
+set; with a dress top, bottom and neck must all be null. Neck ties require the
+shirt top. Outerwear and legwear can accompany either combination. All selected
+items must match their slots and item-specific colour lists. Accessories must
+be `[]` until assets and a later coordinated contract introduce them.
+
+Each catalog item lists all `meshes` to show and a material-name `tint` map:
+`color` selects swatch.color; `accent` selects swatch.accent or the existing
+light ×0.86 / dark ×1.25 shade rule; `print` selects purple on light colours or
+white on dark; hex strings are fixed colours. The hoodie palette has ten colours,
+so outfit codes use four bits per clothing colour. Faces identify their mesh;
+eye colour tints `Iris`. The catalog and all nested response models forbid extras.
+
+Stored v1/v2 appearances and saved outfits convert on read, retaining body_type,
+skin, hair colour, width/head/proportions and owner height. V1 build maps to width,
+legs to proportions, and missing head defaults to 50; absent body_type defaults
+to male. All other visual choices and stored pose reset to that body's v3 default.
+Saved slots keep their name, slot and updated_at, and return a regenerated v7 code
+for the converted outfit. Reads do not persist or increment revisions. The next
+save writes v3 JSON in the existing character_profiles row; no DB migration.
+Legacy robot requests/rows also receive the v3 male default.
+
+New outfit codes use **code version 7**, distinct from catalog version 3. They are
+deterministic 39-character `BITE-XXXX-XXXX-XXXX-XXXX-XXXX-XXXX-XXXX` strings using
+uppercase Crockford base32 and CRC16-CCITT (initial 0xFFFF). The 105-bit payload in
+14 bytes is followed by two checksum bytes and encoded as 28 base32 digits.
+Fields, MSB first: version4, body_type1, width7, head7, proportions7, skin3, face4,
+hair_style3, hair_color3, eye_color3, then seven item5/color4 pairs in slot order.
+Item indices are global and one-based (zero means null, with zero colour); other
+indices are zero-based. Leading padding must be zero. Catalog and palette orders
+are frozen for this code version. Code versions 2–6 and all other versions are
+rejected with the existing generic `This outfit code is not valid.` message.
+The decoder checks checksum, version, indices, slot/colour compatibility, clothing
+rules and canonical re-encoding. Codes contain no identity, name, exact/derived
+height, pose or revision.
+
+Applying a decoded outfit is a client draft operation that preserves the owner's
+height, followed by the usual revision-checked avatar save. Slot writes do not
+change an existing appearance revision. Saving the first slot without a profile
+creates the required revision-1 profile row; refresh GET /club/avatar before
+saving a draft that previously had revision 0. Saved slots never appear through
+owner/public avatar endpoints or lobby appearances.
+
+CP is activity rather than nutrition or verified attendance: logged meals receive
+10,000, capped at four/day using server receipt timestamps; photo posts receive
+50,000 at most once/day, both in Asia/Taipei. Deletions remove derived activity
+credit. No party attendance bonus is awarded. Private photos can contribute to
+CP without exposing their content. Journal/stat endpoints accept no target user.
+
+Party discovery respects host profile access and either-direction blocks or
+restrictions for every active member. Existing group invitation routes reject
+party membership changes that would bypass the lobby. Blocking/restricting
+an attendee automatically cancels a departing host's party. Cancelled chats
+remain subject to canonical member access; no dating history is converted.
+
+Bibi defaults to local-only. Optional server variables BIBI_ENABLED, BIBI_API_KEY
+and BIBI_MODEL enable the previously authorized provider test integration. Never
+place a key in EXPO_PUBLIC variables. Provider receives only the entered request
+and fixed taxonomy/instructions; timeout/size/rate bounds and local fallback apply.
+No real provider call or billing verification was performed.
+
+Photobooth reuses POST /social/posts and existing fresh camera tickets. It previews
+up to four captures and publishes one chosen frame only after explicit audience
+and Publish selection; there is no gallery bypass or automatic cross-post.
+
+
+
+## Swipe dating and shared-meal dates — 2026-10-29
+
+Schema **0012** adds explicit dating discovery and reciprocal swipes under the
+[approved replacement contract](features/TOGETHER-SWIPE-MATCHING.md). All routes
+below require the current bearer session and are relative to `/api/v1`.
+
+| Endpoint | Request and behavior |
+| --- | --- |
+| GET /together/matching/discovery | Own enabled, meal_slots, budget, intent and consented_at; absent consent defaults hidden |
+| PUT /together/matching/discovery | Strict enabled boolean; optional meal_slots 0–20 (Mon breakfast through Sun dinner), TWD budget [min,max] 0–10000, intent open/long_term/casual; requires an adult matching profile to enable |
+| GET /together/matching/candidates | Optional opaque cursor and limit 1–20 (default 10); returns items, next_cursor, ranking_version; requires enabled discovery (409 otherwise) |
+| POST /together/matching/swipes | target_id UUID, decision like/pass, client_key 8–64 chars; saved or matched plus nullable conversation_id; target is not the actor |
+| GET /together/matching/matches | Optional opaque cursor and limit 1–50 (default 20); items are authorized swipe-origin conversations, with next_cursor |
+| POST /together/matching/matches/{connection_id}/unmatch | Participant-only, repeat-safe closure; returns saved, null conversation_id; cancels pending/confirmed dates without changing Social follows/groups |
+| POST /together/matching/queue | Retired: 410; never creates automatic matches |
+
+Profile/catalog routes remain available. Saving a profile does not opt into dating.
+Discovery settings are private; candidates expose matching card fields and genuine
+shared-food explanations, never incoming Likes, private filters, budgets, schedules
+or birth dates. Eligible opted-in viewers may read the matching-specific photo
+before a match, separately from avatar/Social permissions. Pausing revokes pre-match
+photo access; current matching participants keep authorized reads. After Unmatch,
+matching photos stay denied even if a new separate Social conversation exists.
+
+Candidate cursors reference a viewer-owned snapshot, valid for 15 minutes; invalid
+syntax is 422, expired/other-viewer snapshots 410. A fresh request without a cursor
+replaces that viewer's prior deck. Current eligibility and decisions are rechecked
+on each page, swipe and photo read. Match cursors are opaque ordering tokens.
+
+One-sided Likes do not create memberships, chats or notifications. Reciprocal
+Likes atomically create one swipe pair, match, conversation, two members and one
+notification per participant under SQLite BEGIN IMMEDIATE. There is no new global
+per-user match slot. A repeated decision returns its current saved/matched state;
+changing a saved decision or reusing its request key for another target/action
+returns 409. Unavailable targets/unauthorized matches return neutral 404 errors.
+Blocking/restricting invalidates outstanding decisions; old Likes do not resurrect
+connections after reconnection. Existing queue GET/DELETE remain legacy read/cleanup.
+
+Conversation responses add nullable `swipe_match_id`, the connection ID used for
+Unmatch. New dating views show only swipe-origin matches; existing authorized
+legacy records remain stored and are not converted to new consent.
+
+Meal dates reuse POST/GET `/together/conversations/{id}/meals`, proposal
+`previous_id` revisions, RSVP accept/decline/cancel and per-user attendance. Both
+participants must accept a changed plan, and completion requires both to confirm
+actual attendance after its time. The existing 24-hour attendance window,
+idempotency, immutable revisions and credit caps remain in force. Unmatched and
+unrelated accounts cannot read or mutate those dates. This is self-attested
+attendance, not GPS proof. Dating chat hides Bibi, groups and old streak controls.
+
+The ranking version is `meal-reciprocal-v1`: bounded-IDF food vectors, reciprocal
+coverage with sparse-evidence shrinkage, optional time/budget/intent compatibility,
+and diversity reranking. Details/weights and limitations are in the approved
+contract; scores are not exposed as romantic compatibility percentages.
+
+## Account and Together refinement - 2026-10-18
+
+Current schema is **0011**. All routes below require the current bearer session;
+inputs forbid extra fields. This section extends the reform and takes precedence
+over historical schema numbers below. See
+[the refinement contract](features/ACCOUNT-TOGETHER-POLISH.md).
+
+| Method / path (relative to /api/v1) | Behavior |
+| --- | --- |
+| GET/PUT /auth/preferences | Own persistent Bibi/match/reduced-motion/default-audience/notification preferences; notification settings affect future delivery, never authorization |
+| GET/PUT /auth/food-profile | Own Food Passport: visibility, up to 3 favorite dish IDs, 5 shops to try, invitation line <=140 and up to 3 unique prompt answers <=240 |
+| GET /auth/food-story-prompts | Maintained prompt IDs and English text |
+| GET /social/people/{id}/food-profile | Permitted Passport or null; current account privacy and directed restrictions take precedence; unavailable person returns neutral 404 |
+| POST /together/conversations/{id}/food-story | Explicitly copy one own prompt/answer into an authorized chat; client_key deduplicates retries; does not grant Passport access |
+| GET/POST /together/conversations/{id}/match-moment | Eligible actual active match introduction / acknowledge per-member receipt; an ordinary friend chat never creates a receipt |
+| GET /together/meal-tickets?target=&offset= | Up to 20 consent-filtered tickets with next_offset; own confirmed-attendee copies are private, another profile requires every confirmed attendee's consent and current profile permission |
+| PUT /together/meal-tickets/{id}/consent | Confirmed attendee sets own public boolean; cannot grant another person's consent or award streak credit |
+| GET/PUT /together/groups/{id}/table | Current group member reads; owner/admin edits description <=240 and optional canonical signature dish |
+| POST /together/groups/{id}/table/suggestions | Member proposes canonical dish/shop with note <=240 and retry client_key; at most 100 current suggestions |
+| DELETE /together/groups/{id}/table/suggestions/{suggestion} | Proposer or current owner/admin removes the suggestion and its votes |
+| PUT /together/groups/{id}/table/suggestions/{suggestion}/vote | Member sets own voted boolean, idempotently; voting is neither RSVP nor attendance |
+
+Passport and new-meal catalog IDs must be strict positive integers fitting SQLite
+signed 64-bit storage; invalid input returns 422 rather than a database exception.
+Unavailable saved Passport choices remain removable in the client. These are
+validation corrections; no schema migration or permission expansion is needed.
+
+Bibi's `template_id=secret_menu` uses category `play`; each answer must include
+an available dish_id and nonblank reason <=240. Picks/reasons remain server-held
+until every snapshot participant answers. Cancellation/expiry never reveals a
+partial answer. Starting another prompt cancels all previous active prompts,
+including multiple starts within the same second.
+
+Meal time is entered as a real calendar date in Asia/Taipei. Server time remains
+authoritative for future-time validation, RSVP and the 24-hour attendance window.
+The client retains chat drafts through transient network errors and clears chat
+content/dialogs after current authorization is denied. Read-receipt failure alone
+does not discard a successfully loaded conversation. None of these paths claim
+GPS verification or change the existing streak/recovery limits.
+
+## Current accounts and Together reform - 2026-10-18
+
+Schema **0011** and [SHARED-ACCOUNTS-TOGETHER](features/SHARED-ACCOUNTS-TOGETHER.md)
+supersede the historical independent Friend contract below. Generated
+[OpenAPI](openapi.json) contains request and response schemas. All endpoints
+below are relative to `/api/v1` and require a bearer session. All protected
+responses, including binary photos, use `Cache-Control: no-store`.
+
+| API | Behavior |
+| --- | --- |
+| GET /social/search?q= | Literal username prefix lookup, 20 per page; directed discovery policy |
+| GET /social/people/{id} | Minimal shell; bio only with profile permission |
+| POST/DELETE /social/follows/{id} | Own directed follow/request, or unfollow/cancel |
+| POST /social/follow-requests/{id}/accept | Approve only the incoming direction; never auto-follow back |
+| DELETE /social/follow-requests/{id} | Decline incoming request |
+| DELETE /social/followers/{id} | Remove only that incoming follower |
+| GET /social/connections?group= | Own friends/incoming/outgoing/following/followers/blocked, bounded pages |
+| GET /social/counts | Counts derived from active, accessible follows |
+| PUT /social/privacy | is_private; approve_pending=true required for private-to-public consent |
+| POST /social/friends | Existing friend-code entry now creates only the caller's directed follow |
+| DELETE /social/friends/{id} | Compatibility alias for unfollow, not reciprocal deletion |
+| POST /social/restrictions/{id} | End connection, close DMs, cancel future plans and leave shared groups |
+| GET /social/reconnections | Limited incoming reconnection invitations, no profile/DM access |
+| POST /social/reconnections/{id} | Owner-only reconnection request; repeat pending is idempotent |
+| POST /social/reconnections/{id}/{accept,decline,cancel} | Recipient accept/decline, sender cancel; revalidate all restrictions |
+| GET/PUT /together/matching/profile | Own saved card and private age/gender criteria |
+| GET /together/matching/catalog | Existing catalog IDs and food tags; no candidate directory |
+| GET/POST/DELETE /together/matching/queue | Status/join/cancel; explicit share_matching_card consent; 30-minute expiry |
+| GET /together/matching/photos/{id}/image | Owner or currently authorized matching/direct-chat participant only |
+| GET /together/conversations | Current accessible chats, 50 per page |
+| POST /together/conversations/direct | Friends only; reuse current chat, never reopen hidden closed chats |
+| GET /together/conversations/{id} | Revalidated membership, card, shared favorites and unread count |
+| GET/POST /together/conversations/{id}/messages | Ordered cursor history/send; client_key deduplicates sends |
+| POST /together/conversations/{id}/read | Monotonic read watermark bounded by actual chat messages |
+| GET/POST /together/conversations/{id}/activities | Bibi templates, current activities and new prompt |
+| POST /together/conversations/{id}/activities/{activity}/answer | Store own answer; serialize none before reveal |
+| POST /together/conversations/{id}/activities/{activity}/cancel | Skip/cancel without preventing chat |
+| POST /together/groups | Optional name/photo, friend IDs, retry client_key; invitees are not members yet |
+| GET /together/groups/{id}/image | Current member and original-uploader restriction checks; authenticated private image |
+| GET/POST /together/groups/{id}/invitations | Owner/admin pending list; members invite only their friends |
+| GET /together/group-invitations | Current eligible incoming group invitations |
+| POST /together/groups/{id}/invitations/{accept,decline,cancel} | Revalidate friendship/current members/expiry; cancel uses target query |
+| POST /together/groups/{id}/leave | Leave; deterministic succession, archive when empty |
+| DELETE /together/groups/{id}/members/{user} | Owner/admin removal, owner protected |
+| POST /together/groups/{id}/role | Owner assigns admin/member or transfers ownership |
+| GET/POST /together/conversations/{id}/meals | Plans and versioned proposals; canonical food references |
+| POST /together/conversations/{id}/meals/{meal}/rsvp/{accept,decline,cancel} | Individual RSVP; host cancellation |
+| POST /together/conversations/{id}/meals/{meal}/attendance | Own accepted attendance after start; optional recovery request |
+
+No actor/sender ID, credited amount or completion timestamp is accepted from the
+client. Input objects forbid extra fields. Unknown/inaccessible people, chats
+and hidden content return a neutral unavailable response. Group history retains
+other members' messages but redacts restricted authors and meal/answer metadata.
+Notifications recheck current target access; reconnection is a narrow invitation
+exception exposing only decision information while normal access stays closed.
+
+Text is limited to 2,000 characters/message, 500/answer, 300/meal note and
+240/matching bio. Messages use `before`/`after` cursors with a default page of 40.
+Activities expire after 24 hours; group invitations after 7 days. Reconnection
+retries after decline/cancel require a 24-hour cooldown; duplicate pending
+requests never produce more notifications. Group reinvitations have a 1-hour
+cooldown. Matching requires adulthood (18-100), at least one available catalog
+preference, mutual age/gender eligibility and no existing friend/slot/restriction.
+Dietary requirements are shared preferences, not allergy verification.
+
+
+
 ## Current Social/Together V2 contract — 2026-10-15
 
 Schema0007 and the following changes supersede the older Social/Together rows
@@ -54,8 +355,9 @@ included in notification content.
 
 [UI-REFRESH.md](features/UI-REFRESH.md) requires Profile avatar and daily selected
 plan nutrition, plus reviewed catalog imagery for the new Discover layout.
-Own-avatar endpoints and nullable Profile.avatar_path are now implemented below.
-Partner reads remain undecided. Nutrition provenance/servings/partial totals and
+Avatar endpoints and nullable Profile.avatar_path are implemented below.
+As approved on 2026-10-18, other readers use current profile privacy/restrictions.
+Nutrition provenance/servings/partial totals and
 private saved-day plan read/replace/retention remain pending product choices;
 there are no new nutrition/daily-plan endpoints in this slice.
 
@@ -66,7 +368,7 @@ manual TypeScript types against the generated docs/openapi.json. API behavior is
 
 | Method / path | Body / parameters | Success | Permissions and errors |
 | --- | --- | --- | --- |
-| GET /health | none | status=ok, schema_version=0006 | Public; unmigrated DB prevents startup |
+| GET /health | none | status=ok, schema_version=0011 | Public; unmigrated DB prevents startup |
 | POST /auth/register | username, password; optional display_name for API compatibility | 201 session + own profile | Public; 409 duplicate username, 422 invalid, 429 throttle |
 | POST /auth/login | username, password | 200 session + own profile | Public; 401 invalid, 422 invalid, 429 throttle |
 | POST /auth/logout | none | 204 empty | Bearer; revokes only current session; 401 missing/expired |
@@ -74,7 +376,7 @@ manual TypeScript types against the generated docs/openapi.json. API behavior is
 | PATCH /auth/me | display_name, optional bio | Updated own profile | Bearer; 401 auth, 422 invalid/extra fields |
 | POST /auth/me/avatar | image_base64 only | Own Profile with new avatar_path | Bearer; owner from token; 413 body limit, 422 image/extra fields |
 | DELETE /auth/me/avatar | none | Own Profile with avatar_path=null | Bearer; idempotent, revokes old image identifier |
-| GET /auth/avatars/{version}/image | none | Metadata-free JPEG | Bearer; current owner only; 404 missing/stale/unauthorized; partner reads pending |
+| GET /auth/avatars/{version}/image | none | Metadata-free JPEG | Bearer; owner, public-profile reader or approved private follower; current block/restriction denies; 404 missing/stale/unauthorized |
 | GET /food/canteens | none | Canteen array sorted by name/id | Bearer; 401 auth |
 | GET /food/dishes | q, canteen_id, diet, min_price_twd, max_price_twd, tag, sort_by, offset, limit | DishPage (items contain optional kcal, protein_g, carb_g, fat_g) | Bearer; 401 auth, 422 invalid |
 | POST /food/planner | budget_twd, meals, diet, preferred_tags, optional canteen_id, mode (balanced/budget/nutrition/calories/survival), target_calories | PlannerResponse | Bearer; 401 auth, 422 invalid/catalog too large |
@@ -85,7 +387,7 @@ manual TypeScript types against the generated docs/openapi.json. API behavior is
 
 ## Input bounds and filter behavior
 
-Avatar uploads reuse the 3 MB request / 2 MB decoded / 16 MP JPEG/PNG image policy,
+Avatar uploads reuse the 7 MB request / 5 MB decoded JPEG/PNG image policy,
 strip EXIF/location metadata and generate private JPEG keys. Avatar mutations
 serialize with SQLite BEGIN IMMEDIATE. Rollback removes the new file and preserves
 the old avatar; successful replacement/removal cleans up the old file. No user ID,
@@ -138,6 +440,19 @@ Schedule summary returns daily counts and totals for up to 31 days.
 Profile: id UUID, username, display_name, bio, created_at UTC epoch seconds,
 avatar_path nullable relative /auth/avatars/{version}/image. Version is random;
 paths never carry tokens. Registration/login/me/profile updates return this field.
+Person summaries and conversation members also include nullable `avatar_path`;
+posts/comments include nullable `author_avatar_path`. Metadata and binary reads
+both enforce current profile privacy and either direction of block/restriction.
+Unknown, removed, replaced and no-longer-authorized versions return neutral 404;
+anonymous reads remain 401. Pending requests, group membership and active matching
+do not grant private avatar access. Matching-card photos are separately consented.
+
+The authenticated client page `/person?id=<user UUID>` uses the existing
+`GET /social/people/{identifier}` Person contract for another user's Bio page.
+No additional account directory or profile API is introduced. It renders `bio`
+only when `can_view_content` permits; private pending/restricted shells retain
+null bio/avatar. Unknown/blocked targets remain neutral 404. The owner's identity
+links to the existing editable `/profile` page instead of a self-person lookup.
 Session: access_token, token_type=bearer, expires_at UTC epoch seconds, user Profile.
 Canteen: id, name, area, description, source, is_demo.
 Dish: id, canteen_id, name, description, price_twd, diet, tags, available,
@@ -171,7 +486,8 @@ or revoked sessions clear client auth. Stale responses cannot clear a newer toke
 
 All endpoints require bearer authentication. Unauthorized/private identifiers use
 404 to avoid exposing records. Errors use the same safe ErrorResponse envelope.
-Photo JSON bodies are capped at 3 MB before parsing, including chunked requests.
+Photo JSON bodies are capped at 7 MB before parsing, including chunked requests;
+decoded images are capped at 5,000,000 bytes.
 
 | Method / path | Input | Success / permissions |
 | --- | --- | --- |
@@ -192,8 +508,10 @@ Photo JSON bodies are capped at 3 MB before parsing, including chunked requests.
 
 All relationship endpoints below require bearer authentication and no-store.
 Target IDs are UUIDs; self follow/friend/block is 422. Person summaries contain
-user_id/display_name/friend_status/following/followed_by/blocked; no emails,
-codes or other users' avatar paths. Missing/blocked request targets use 404.
+user_id/display_name/friend_status/following/followed_by/blocked and a nullable,
+permission-filtered avatar_path; no emails or friend codes. Missing/blocked
+request targets use 404. Minimal private/restriction shells never disclose an
+unauthorized avatar path.
 
 | Method / path | Input | Success / permissions |
 | --- | --- | --- |
@@ -218,8 +536,12 @@ and Together actions. Unfriend/block revokes historical album access; rows/files
 and original participant meal/streak history are retained. Pending sessions can
 still be cancelled without friendship. Reconnecting restores participant albums.
 
-Photo base64 decodes to <=2 MB JPEG/PNG and <=16 megapixels. Metadata is removed,
-images resize to at most 1600x1600, filenames are generated. Media keys/owner IDs
+Photo base64 decodes to <=5,000,000 bytes of JPEG/PNG (up to 6,666,668 base64
+characters inside a <=7,000,000-byte JSON request). There is no 16 MP application
+ceiling; Pillow's decompression-bomb safeguards remain. Metadata is removed.
+Original/cropped resolution is retained when the JPEG fits 5 MB, using quality
+95 first, then 92/88/84; only an output still over budget is scaled proportionally.
+There is no fixed 1600 px storage ceiling. Filenames are generated. Media keys/owner IDs
 are never accepted from the client. No static upload mount or token-bearing URL.
 Posts default to private. Moderation operations and memory edit/delete remain
 unapproved and are not offered; broad public release is not established.
@@ -264,3 +586,9 @@ persisted. An existing conflicting account is never reset. No public seed or
 elevation endpoint, API contract change, or schema migration was added.
 Authenticated-user access is the highest permission currently implemented.
 Administrator capabilities require a separately approved policy.
+
+
+Legacy login emails are not public usernames: people/search responses never
+expose an email-shaped legacy identifier. Those accounts retain login and
+code/QR connections. Legacy meal lookup by email or known user ID returns the
+same neutral unavailable response for a restricted pair as for an unknown account.

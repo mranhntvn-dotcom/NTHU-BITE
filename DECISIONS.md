@@ -1,5 +1,206 @@
 # Decision Register
 
+## Profile banner upload limit 10 MB — 2026-11-08
+
+The leader raises the banner original limit from 5 MB to 10 MB. Only `PUT /club/banner`
+gets the larger decoded (10 MB) and request (14 MB) bounds; avatar photos and post
+images keep the shared 5 MB / 7 MB policy. Normalized banner output may use up to 10 MB.
+
+## Avatar v2: chibi, body types, layered clothing, outfit codes — 2026-11-08
+
+The leader chooses a chibi art style, two base bodies (male/female), Roblox-like
+mechanics with original art (scale sliders, layered tops/bottoms/dresses/outerwear,
+accessory attachment points for later, saved outfits), default white short-sleeve tee
+plus white shorts, three saved outfits with shareable outfit codes (no height inside),
+and seated avatars around the Table lobby. No DB migration; data stays in the existing
+JSON column. Contract: [SHARED-AVATAR-V2](docs/features/SHARED-AVATAR-V2.md).
+
+## Personal avatar, NTHU wardrobe and Table lobby — 2026-11-08
+
+The leader assigns Claude Code as lead for Table and Profile, with Codex as the
+Python assistant. Approved: replace the RobotExpressive example with a
+project-generated customizable avatar (height, body sliders, skin, hair, outfit
+colors) including an NTHU collection that may freely use the NTHU name and
+Tsinghua purple (course project, not distributed). Table members see each other's
+avatars in a 3D table lobby even when a member's profile is private. Exact height
+in cm stays owner-only. Dating swipe moves to its own `/match` route. Profile tabs
+become Posts · Tables · Locker · Only you. No commit snapshot is required first.
+Contract: [SHARED-AVATAR-LOBBY](docs/features/SHARED-AVATAR-LOBBY.md).
+
+## Full-page Profile and uploaded banner — 2026-11-08
+
+The leader explicitly replaces the boxed green Profile with a page that starts
+at the top, uses the app background and a larger avatar, and shows actual
+following/follower/received-like totals. Wide navigation moves to a left rail;
+narrow or zoom-reduced CSS viewports use bottom navigation. Existing routes stay.
+A banner fades into the background through the display-name area. This requested
+functional fade supersedes the earlier no-gradient rule for this banner.
+
+The leader chooses uploaded photos, GIFs and videos. The coordinated assignment
+includes local normalized media, additive schema 0016, protected media/summary
+routes, small SDK-compatible gradient/video/filesystem/document-picker adapters
+and portable imageio-ffmpeg. No paid/cloud service or remote media URL is used.
+Require explicit Save, canonical profile access, revisions and bounded decoding;
+strip source audio/metadata and provide static fallback/reduced-motion behavior.
+Keep original data and older previews intact; upgrade a fresh private copy.
+Affected-owner review remains required before integration; no merge is implied.
+Contract: [SHARED-PROFILE-BANNER](docs/features/SHARED-PROFILE-BANNER.md).
+
+## Table and character Profile implementation — 2026-11-08
+
+The direct assignment authorizes the coordinated Table/Profile slice described in
+[SHARED-TABLE-PROFILE](docs/features/SHARED-TABLE-PROFILE.md), including additive
+query/API fields, schema 0015, client adapters and small Three.js/R3F/Expo GL
+rendering dependencies. Keep the selected Club visual system and existing routes.
+Table separates Explore, complete My plans and Inbox. Profile centers the example
+character, wardrobe and personal identity; journal/activity remain private.
+
+Use the bundled CC0 RobotExpressive model temporarily. No personal 3D modeling,
+face reconstruction, cloud avatar service or real NTHU garment asset is created.
+Three free sample palettes demonstrate equip/pose persistence; they are explicitly
+examples, not earned inventory or actual school uniforms. Wardrobe mutations are
+authorized and revision-checked by Python. Other viewers follow profile permissions.
+The original database and previous preview remain intact; only a private copy is
+upgraded for the running preview. Course grading criteria remain unconfirmed.
+
+## Strict Python majority across the entire project — 2026-11-08
+
+The leader explicitly clarifies that Python must account for **more than50% of
+the code across the entire NTHU BITE project**, including client, server and
+project tooling within the grading scope. This is a project-wide constraint on
+all existing and future features, not a separate ratio for Profile3D/wardrobe.
+It is stricter than the earlier >=50% planning floor. No current percentage or
+coursework compliance is claimed without measurement.
+
+Keep authentication, catalog/inventory ownership, outfit compatibility/equip
+validation, reward rules and business calculations in Python/FastAPI. Use Python
+for substantive offline asset tooling where appropriate: Blender automation,
+asset validation, batch export and preview generation. Client TypeScript remains
+responsible for the interface and interactive rendering. Do not add padding,
+duplicate implementations or count vendor/generated files to manufacture a ratio.
+
+Measure before and after implementation using a documented source scope; the
+course/TA definition of the grading metric still requires confirmation. Python
+asset scripts count toward the requirement only if that definition permits them.
+Evaluate every feature against the whole-project ratio. If a selected approach
+would violate that ratio under the actual metric, revise its scope or architecture
+before implementation rather than claiming compliance.
+
+
+## Original Club fidelity, production GSAP and cleanup — 2026-11-08
+
+The leader says the implementation does not match the selected Club prototype,
+requests preserving that design with less pastel colors, explicitly adds GSAP,
+and assigns a repository/docs cleanup plus thoughtful feature coordination.
+This direct coordinated assignment authorizes shared visual/navigation appearance,
+local fonts, small GSAP dependencies, existing-flow improvements and portable
+startup/test fixes. No Issue number was supplied. The former web-prototype-only
+GSAP and simplified cobalt visual choices are superseded. Five routes, APIs,
+privacy, accounts, original data and active preview are preserved.
+
+Use the original Club composition, richer forest/amber/terracotta, local licensed
+fonts, purposeful web GSAP/native fallback and reduced motion. Do not invent
+product policies/data or convert attendance into proof. The user subsequently
+asks to reduce expensive skill usage: use focused reads and checks, no additional
+agents or repeated multi-stage reviews; finish already assigned bounded work.
+
+Cleanup is evidence-based: remove disposable pytest fixtures/cache, repair stale
+links and separate canonical setup from dated history. Preserve saved/private
+DB/media, active preview, backups/worktrees, skills, migrations, lockfiles and
+authored course materials. Record removed paths/bytes and retained categories.
+No history rewrite, push, merge or public deployment is authorized.
+
+
+## Club implementation and anti-slop completion — 2026-11-08
+
+The direct assignment asks to implement the existing plans, refresh UI/UX using
+[Vanszs/Anti-AI-UI](https://github.com/Vanszs/Anti-AI-UI), and proceed autonomously
+while the leader is away. Continue the existing
+[Club contract](docs/features/SHARED-CLUB.md) and
+[implementation plan](docs/plans/2026-11-08-club.md); no GitHub Issue
+number was provided. This coordinates Food, Social, Together and shared integration.
+
+Club supersedes older Instagram appearance: white/ink, cobalt actions, solid yellow
+accents, native system typography, semantic icons, varied content hierarchy and
+reduced motion. Five labels are Discover, Planner, Feed, Table and Profile, with
+existing route identifiers and dating/history retained. No decorative gradients,
+remote font dependency, invented menus/nutrition/counts or automatic photo sharing.
+
+Implement existing Bibi, journal, CP, opt-in rankings/private heatmap and party
+contracts. Photo posts contribute 50,000 CP once per Taiwan-local server day;
+meal logs contribute 10,000 each up to four per day. Deletion removes derived
+credit. Party attendance is self-declared and currently awards no additional CP.
+Generic group invitations cannot bypass party capacity; automatic host departure
+cancels the table, preserving historical membership/attendance. Cancelled party
+member chats remain accessible under the existing conversation policy.
+
+Preserve the mixed working tree and original saved database/media. Synthetic
+upgrades and disposable browser/API checks are authorized. No merge, force push,
+public deployment or real provider call is part of this implementation. Open
+product policies and physical-device acceptance remain explicit follow-ups;
+autonomous implementation does not manufacture third-party review or TA approval.
+
+## Together swipe dating and meal dates — 2026-10-29
+
+The user explicitly approves the reviewed Together replacement plan, clarifies
+that it is dating through finding a meal companion, requires structured shared-meal
+appointments and substantial server-side ranking, and preserves existing data.
+This direct coordinated High-impact assignment supersedes automatic queue pairing,
+one-active-match slots and the old Together UI for the new dating experience.
+See [the contract](docs/features/TOGETHER-SWIPE-MATCHING.md).
+
+Explicit new discovery consent is required even for existing matching profiles.
+Only reciprocal Likes create a new dating match/chat; multiple matches are allowed.
+Matching-specific photos can be viewed before matching by eligible opted-in users;
+private avatars/Social remain governed separately. Unmatch closes the dating chat,
+cancels its upcoming dates and prevents rediscovery without removing follows,
+creating restrictions, leaving groups or resetting streaks. Hard block remains
+stronger. Old queue writes retire with 410; legacy matches/data remain historical,
+never converted into mutual-Like consent. Existing RSVP/revision/attendance guards
+apply to new meal dates; attendance is self-confirmed, not GPS proof.
+
+The implementation may add a forward-only migration and focused client/server,
+API/schema/OpenAPI, health/migration helper and regression changes. Preserve all
+unrelated dirty work; do not apply to saved data, reset accounts/media, push, merge
+or deploy. Human cross-owner review remains required before integration.
+
+## View another person's Bio page - 2026-10-18
+
+The leader directly requests a Bio/profile page for other users. This authorizes
+the authenticated person route and coordinated identity links across Social,
+Connections and Together. Reuse the existing Person API and profile authorization;
+no new privacy, matching or relationship rules. Show display name, public handle,
+permitted avatar/bio and connection state; private/restricted shells remain
+minimal, unavailable people use neutral errors. Own identities open the existing
+editable Profile. No database migration or new dependency is needed.
+
+## Other people's avatars - 2026-10-18
+
+The leader directly requests fixing other users' avatars being invisible. This
+authorizes coordinated Auth/Social/Together API metadata and client rendering
+changes, superseding the earlier owner-only avatar reader decision. Mutations
+remain owner-only. Signed-in viewers may read public-profile avatars and private
+avatars only with an approved active follow. Either direction of hard block or
+connection restriction denies access, including a known old avatar URL. Pending
+follows/reconnections, shared groups and matching alone do not grant private
+avatar access. Explicit matching-card photos retain their separate consent rules.
+No database migration or public static media endpoint is needed.
+
+## Local demo accounts and image quality - 2026-10-18
+
+The leader directly authorizes importing the supplied local portraits into
+fictional demo accounts, adding public food posts using those accounts and
+permitted online food photos, and preparing matching for local testing. This
+permits explicit development seeding in this clone, not production fake users,
+public deployment or changes to existing users. Demo names/content must be clear;
+portraits do not establish the depicted person's identity, age or gender.
+
+The same steering raises image uploads to 5 MB and removes the 16 megapixel
+application limit. Apply it consistently to avatars, matching/group photos,
+Social and Together media. Retain private media authorization, metadata removal,
+format/byte validation and decompression-bomb safeguards. Preserve high-resolution
+output within the byte budget; remove fixed 1024/1600 px reductions.
+
 **Legend:** `AGREED` = explicitly agreed in planning conversation; `RECOMMENDED DEFAULT` = technical suggestion in this package, can be changed by Impact-Based Approval; `OPEN` = not yet decided. Do not treat recommendations as user-approved requirements.
 
 ## Agreed
@@ -292,3 +493,36 @@ Memory shared editing/deletion and broad Social visibility remain OPEN.
 8. **UI details:** exact color hex codes, accessibility contrast validation, icon set and shared UI library.
 
 Resolve an OPEN question in a GitHub Issue/PR discussion and record the signed-off outcome here. Agent-generated defaults must never silently become policy.
+
+
+### Accounts and Together reform - approved direct assignment, 2026-10-18
+
+The leader explicitly authorizes coordinated repository-wide implementation of
+accounts, privacy, directed follows/restrictions/reconnection, opt-in one-to-one
+food matching, chat/Bibi, friend-created groups, meal plans and attendance.
+Task ID: SHARED-ACCOUNTS-TOGETHER; no GitHub Issue was supplied. Continue the
+existing feature/accounts-together-reform branch and preserve unrelated work.
+No push, merge, deployment, database reset or destructive migration is authorized.
+
+This supersedes independent accepted Friend records: friendship now means two
+active directed follows. A private recipient must approve a follow; public
+conversion approves valid pending requests with explicit UI acknowledgement.
+Match alone never follows or grants private Social content access. Hard blocks
+remain stronger than reconnection. End connection stores a directed stable-ID
+restriction: the owner can deliberately search a minimal shell and request
+reconnection; recipient consent alone removes that owner's restriction and
+creates mutual follows. A reverse restriction or either hard block prevents it.
+
+The requested white/pastel green/red/purple palette supersedes the earlier
+no-green rule for this task. Existing shared tokens remain the foundation;
+Bibi is code-native cream bun artwork with a green leaf and static accessible
+poses, without an external image service or motion dependency.
+
+New planned meals use per-account RSVP and explicit self-confirmed attendance,
+without claiming GPS proof. Existing V1/V2 GPS/camera/test provenance and history
+remain intact. Both credit paths share the existing 3/day, 3-hour spacing,
+72-hour continuity, 48-hour recovery grace and 2 recoveries/month policy.
+Counterproposals preserve an agreed plan until the changed plan is accepted.
+Group changes require the proposal participants to reconfirm; group attendance
+credits only actual confirming participants. See the implementation report and
+[contract](docs/features/SHARED-ACCOUNTS-TOGETHER.md) for precise defaults and tests.

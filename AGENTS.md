@@ -6,6 +6,10 @@ Applies to **Codex CLI, Claude Code, Antigravity, and any future agent**. This i
 
 Build NTHU BITE as an NTHU campus food/social app, with **Expo + React Native + TypeScript** client and **Python FastAPI modular monolith** server. MVP is **local-first** with SQLite and secure local photo storage. Milestones: **2026-10-31 Proposal / target 50% Core MVP**, **2026-11-24 MVP first pitch**, **2026-12-27 final demonstration**. See `docs/ROADMAP.md` for proposed measurable gates; do not claim a current completion percentage without evidence. Maintain **>=50% Python** in line with the *actual* I2P grading definition (verify with TA). See `DECISIONS.md` for binding versus recommended choices.
 
+## Read efficiently
+
+Start with [docs/AGENT_CONTEXT.md](docs/AGENT_CONTEXT.md): code map, what to read per task type, and large generated/historical files to skip. Find prior work through [docs/handoffs/INDEX.md](docs/handoffs/INDEX.md). The checklist below still applies; for long shared files, read the sections relevant to the task.
+
 ## Required startup checklist
 
 1. Read this file and the assigned GitHub Issue or explicit direct task assignment. Do not invent an Issue number.

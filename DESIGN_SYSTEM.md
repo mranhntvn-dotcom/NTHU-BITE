@@ -1,5 +1,96 @@
 # NTHU BITE Design System
 
+## Table and Profile application — 2026-11-08
+
+The latest [banner Profile contract](docs/features/SHARED-PROFILE-BANNER.md)
+supersedes the earlier green rounded member box. Use a full-page warm background,
+an edge-to-edge top banner fading into the background through the display name,
+a larger avatar and real social totals. Keep the right-side character and
+Wardrobe. The requested banner fade is a purposeful gradient exception.
+Desktop navigation is a left rail from 1000 CSS px; zoom/narrow layouts use the
+bottom bar. Banner selection and playback controls remain inside Profile options.
+
+The later [compact Profile follow-up](docs/features/SHARED-PROFILE-COMPACT.md)
+keeps identity/bio/earned achievements on the left and the character on the right
+through zoom-equivalent narrower viewports. Character height uses available width
+and height. Omit equipped-palette and drag-help captions from the main hero;
+retain Wardrobe and place display controls/credits in Profile options. This
+supersedes the earlier narrow-screen vertical stack and current-outfit footer.
+
+The later cohesion refinement reduces visible chrome: Profile identity, character
+and current outfit share one forest surface, with content tabs joined below.
+One options menu holds secondary/private destinations; character controls live
+behind one labeled icon. Table uses a connected board, text tabs and rows, one
+Filters summary, a single global create action and contextual chat links. Use
+specific accessible action names for each table/conversation and keep 48px touch
+targets even when controls look like text. See the
+[cohesion contract](docs/features/SHARED-TABLE-PROFILE-COHESION.md).
+
+Table uses a compact utility header, Explore/My plans, a pinned joined meal and
+single-purpose table cards. Inbox stays independent of matching. Creation uses
+three short steps and date/time choices. Details explain chat access before join.
+Profile uses compact identity, a forest character stage, Wardrobe/Edit actions,
+About/Collection/Memories and clearly private journal/activity destinations.
+CP is secondary. Reuse scoped GSAP for web panels/cards/dialogs, native Reanimated
+and reduced-motion handling. Do not animate the 3D scene continuously.
+
+## Current authority — original Club fidelity, 2026-11-08
+
+The leader corrects the simplified translation: preserve the actual Club prototype
+composition, use richer colors, add GSAP and make feature microflows coherent.
+This supersedes the earlier cobalt/white adaptation and GSAP-prototype-only rule.
+Reference: `design/prototypes/bite-directions/variants/club.js` and its Club CSS.
+
+Use warm paper #FAF9F4, forest ink #183D31, deep forest actions #194E3C,
+rich amber #F2B632 and terracotta #C65332. The explicit return to original Club
+supersedes the older Instagram/no-green appearance. Local licensed Bricolage
+Grotesque and DM Sans establish display/content roles. Keep heading hierarchy,
+48px touch targets, real readable states and honest unknown nutrition.
+
+Wide web uses horizontal pill navigation, campus utility line, a large amber
+hero with Bibi and an arched illustrative food photo, then actual catalog and
+live table columns. Mobile adapts this composition with bottom tabs. A hero
+illustration never becomes catalog proof or invented nutrition/availability.
+
+GSAP is now used in the production web app: scoped hero choreography, route/card
+entrances, mouse-only card feedback and dialog reveals. React cleanup, reduced
+motion and interrupted navigation are mandatory. Native uses its separate
+Reanimated module and never imports DOM/GSAP code. No scroll hijacking, perpetual
+ambient loops, remote fonts or cloud motion dependency.
+
+Dish actions carry validated context into explicit Planner/logging decisions;
+joining a table explains member-chat visibility first; attendance windows update;
+Profile activity and ranks use server results. Preserve all existing privacy,
+capture-ticket retry consent, stable routes and optional provider behavior.
+
+The sections below are dated history. Current implementation/evidence is recorded
+in docs/handoffs/SHARED-CLUB-REFINEMENT.md.
+
+
+## Current authority — Club, 2026-11-08
+
+The [Club contract](docs/features/SHARED-CLUB.md) supersedes the historical
+Instagram appearance below. Shared tokens use white surfaces, ink `#141414`,
+cobalt `#2149E8`, solid yellow `#FFD600`, gray separators and semantic red errors.
+No pastel washes, decorative gradients, emoji UI icons or remote font downloads.
+
+Native system sans typography separates large editorial headings from readable
+16pt inputs and compact supporting text. Radius follows purpose: small labels,
+12–14pt controls, larger dialogs; photos keep their existing protected rendering.
+Touch controls retain at least 48pt targets, visible keyboard focus, accessible
+labels and reduced-motion press feedback. Layouts wrap at 320px and use a sidebar
+at 1000px on web. The private heatmap has its own labeled horizontal scroller.
+
+Discover keeps real catalog filters with an optional Bibi request; Planner separates
+saved plans from actual meal logs; Feed is a campus bulletin with an explicitly
+published fresh-camera frame; Table leads with meal parties and links to dating;
+Profile shows real CP, nutrition coverage, badges, private canteen history and
+opt-in campus/faculty ranks. No fabricated social counts or health scoring.
+
+Four-frame composite export, native device/screen-reader acceptance and real
+Gemini calls remain unverified or undelivered as recorded in
+[the handoff](docs/handoffs/SHARED-CLUB.md). The earlier sections are historical.
+
 ## Product language — 2026-10-15
 
 All app interface text and maintained project documentation use English, including

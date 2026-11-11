@@ -1,0 +1,41 @@
+{
+  "date": "2026-10-31",
+  "status": "document_checks_passed_human_rehearsal_pending",
+  "source_deck": "artifacts/proposal-showcase-interactive/NTHU-BITE-Proposal-Interactive.pptx",
+  "source_deck_sha256_unchanged": "c913eee75494bfb609cbbfab21fa4117d51f606ddf0c9dd7342e8e50fffdd617",
+  "checks": {
+    "all_35_slides_covered_once_in_order": "passed",
+    "existing_speaking_roster_preserved": "passed",
+    "spoken_words": 478,
+    "speaker_word_counts": {"Ruan Jin Ying": 155, "Zhang Ming Zhi": 170, "Lee Zhong Zhe": 153},
+    "docx_zip_xml_and_speech_readback": "passed for all three files",
+    "pdf_pages_per_presenter": 3,
+    "pdf_speech_readback": "passed; all own speech and no other speaker's speech; wrapped hyphen whitespace normalized",
+    "pdf_script_language": "English-only; ASCII text throughout",
+    "pdf_text_inside_page_bounds": "passed for all nine pages",
+    "pdf_visual_review": "passed; rendered and reviewed all nine pages in montage; speech and cues distinct, no clipped text or split blocks",
+    "html_390px_and_794px_viewports": "passed for all three files; no horizontal overflow, 24px speech, exact paragraph match",
+    "markdown_internal_links": "passed for packaged README and Google Meet guide",
+    "task_document_whitespace": "passed",
+    "script_bundle_crc_and_payload_hashes": "passed"
+  },
+  "scope_gate": {
+    "command": "python -X utf8 scripts/check_scope.py --owner together --base origin/main",
+    "exit_code": 1,
+    "changed_paths_at_run": 4526,
+    "result": "Existing mixed workspace contains shared and other-owner changes; this task adds shared presentation documents.",
+    "log": ".cache/proposal-speaking-scope.txt",
+    "exemptions_or_policy_changes": false
+  },
+  "not_run": [
+    "Opening the new DOCX files in desktop Word",
+    "Actual PowerPoint playback in the chosen Google Meet sharing configuration",
+    "Remote Google Meet audio and private-script visibility check",
+    "Full live five-minute rehearsal or recording",
+    "Physical-device reading check",
+    "App Python tests, TS checks, migrations and runtime UI tests (no app changes)"
+  ],
+  "dependencies": "Document QA only: pypdf and pymupdf cached outside source under .cache/proposal-speaking-qa. Existing Playwright and Edge used for PDF export and responsive HTML checks. No app dependency or lockfile changes.",
+  "pptx_or_embedded_notes_modified": false,
+  "public_upload_push_merge": false
+}

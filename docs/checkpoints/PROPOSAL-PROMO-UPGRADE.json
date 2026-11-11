@@ -1,0 +1,48 @@
+{
+  "task": "SHARED-PROPOSAL-PROMO-UPGRADE",
+  "status": "Ready for Review \u2014 final video exports verified; source delivery prepared",
+  "savedAtUtc": "2026-10-30T05:03:10.706822+00:00",
+  "project": "artifacts/proposal-video-revision",
+  "originalPreserved": "artifacts/proposal-video",
+  "mode": "autonomous free creation; user requested unattended continuation",
+  "completed": [
+    "Isolated source/media copy",
+    "Visual motion and typography revision",
+    "HyperFrames10-second actual render/check",
+    "ElevenLabs12-scene narration and6SFX sources",
+    "102real timestamp-derived captions",
+    "35cue soundtrack and separated stems",
+    "20-second sample rendered/decoded/frame-inspected",
+    "Independent preliminary review"
+  ],
+  "pending": [],
+  "limits": [
+    "Sound measured, not heard",
+    "Actual mentor records, official dates and contribution balance not supplied"
+  ],
+  "outputs": {
+    "full": "artifacts/proposal-video-revision/out/NTHU-BITE-Proposal.mp4",
+    "noBgm": "artifacts/proposal-video-revision/out/NTHU-BITE-Proposal-no-bgm.mp4",
+    "editableZip": "artifacts/proposal-video-revision/out/NTHU-BITE-Proposal-editable.zip"
+  },
+  "continuation": "Finished media available locally. Inspect QA/review, listen to final audio and verify team facts before course submission. Reproduction commands in README.md.",
+  "humanFollowUp": [
+    "Perceptual audio listening/pronunciation",
+    "Actual team contribution and mentor records/official dates",
+    "Course portal submission"
+  ],
+  "checks": {
+    "fullDecode": true,
+    "durationSeconds": 300,
+    "frames": 9000,
+    "allFrameParity": true,
+    "narrationProbes": 12,
+    "maxMeasuredLagSeconds": 0,
+    "independentReview": "out/qa/independent-final-review.md",
+    "workbenchPhotoParity": "known preview-only limitation"
+  },
+  "outputHashes": {
+    "full": "89f65ddbf5c238fa7167fb0ad163a452a093a6522fa74a69f9b2dc646a69122c",
+    "noBgm": "0e4868d4f6fd351ee01ccff5040a23cbe0909ea9123fec1c93512361ff22eef5"
+  }
+}

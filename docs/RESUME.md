@@ -1,5 +1,10 @@
 # Resume NTHU BITE
 
+> Historical/checkpoint material below may describe older source or environments.
+> Current setup: [RUNNING.md](RUNNING.md). Current implementation and acceptance:
+> [documentation map](README.md#current-work-and-acceptance). Do not treat older
+> schema versions, test counts or missing-dependency diagnoses as current facts.
+
 ## Latest task — AUTH-USERNAME, 2026-10-11
 
 Direct leader request replaces email/display-name forms with username/password.
@@ -16,7 +21,7 @@ and pending review; this Auth task does not complete combined release acceptance
 
 ## Latest checkpoint — INTEGRATION-CYCLE-001, 2026-10-11
 
-Read [current project status](PROJECT_STATUS_2026-10-11.md) before historical
+Read [current project status](archive/reports/PROJECT_STATUS_2026-10-11.md) before historical
 sections below. Both Food and Lead branches remain at c9ceeb9 with dirty work
 preserved. Lead Auth health0004→0005 correction was explicitly approved and passes
 21 final browser groups; final Social regression11 passes. Saved DB remains0004

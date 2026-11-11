@@ -1,5 +1,18 @@
 # Actual verification — MVP-COMPLETION resume
 
+
+## Table/Profile checkpoint — 2026-11-08
+
+Current behavior, exact checks, native limitations, Python measurement and live
+preview preservation are recorded in [SHARED-TABLE-PROFILE](handoffs/SHARED-TABLE-PROFILE.md).
+The example character is CC0; personal modeling and actual NTHU garment assets
+remain deferred. Earlier entries below are historical evidence.
+
+> Historical/checkpoint material below may describe older source or environments.
+> Current setup: [RUNNING.md](RUNNING.md). Current implementation and acceptance:
+> [documentation map](README.md#current-work-and-acceptance). Do not treat older
+> schema versions, test counts or missing-dependency diagnoses as current facts.
+
 ## Social/Together V2 — 2026-10-15
 
 153 backend tests passed; Ruff passed;42 Node tests, TypeScript and ESLint passed;

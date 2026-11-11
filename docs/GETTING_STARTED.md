@@ -4,7 +4,7 @@ Repository: https://github.com/mranhntvn-dotcom/NTHU-BITE
 
 ## Choose the correct branch
 
-The shared development snapshot is **`team/development-baseline`**, most recently published as `107e50b` on 15 October 2026 before the English documentation update. It is a review/development baseline, not a fully accepted release, and has not been merged into `main`. Until the team reviews and merges it, start from this shared branch. Do not combine files copied from unrelated branches.
+The shared development snapshot is **`team/development-baseline`**, recorded as published on 15 October 2026 before later feature work. Confirm the current integration branch with the leader; this historical baseline is not necessarily the latest Club code. It is a review/development baseline, not a fully accepted release, and has not been merged into `main`. Until the team reviews and merges it, start from this shared branch. Do not combine files copied from unrelated branches.
 
 For Antigravity and Social, follow [the Social quickstart](ANTIGRAVITY_SOCIAL_QUICKSTART.md). All maintained documentation and app interface text use English.
 
@@ -39,7 +39,7 @@ powershell.exe -NoProfile -ExecutionPolicy Bypass -File ./scripts/run-local.ps1 
 powershell.exe -NoProfile -ExecutionPolicy Bypass -File ./scripts/run-local.ps1
 ```
 
-The launcher creates missing local environment files from examples, migrates the local database to schema 0007, configures sourced campus venues, prepares a local test account, and runs the backend/client. Open http://localhost:8081. Local test credentials are stored in `.local/test-account-username.json`; alternatively register your own account. Never commit/copy that file, `.env`, databases, uploads, or private media. A clone contains no real accounts/data from the leader's machine.
+The launcher creates missing local environment files from examples, migrates the local database to schema 0014, configures sourced campus venues, prepares a local test account, and runs the backend/client. Open http://localhost:8081. Local test credentials are stored in `.local/test-account-username.json`; alternatively register your own account. Never commit/copy that file, `.env`, databases, uploads, or private media. A clone contains no real accounts/data from the leader's machine.
 
 If Discover is empty, you may explicitly import synthetic catalog data once after migration, using another terminal at the repository root:
 

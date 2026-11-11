@@ -1,0 +1,284 @@
+{
+  "documents": 213,
+  "markdown_files": 155,
+  "additional_link_repairs": [
+    {
+      "file": "docs/archive/reports/APP_DESCRIPTION-before-club-refinement.md",
+      "old": "../DECISIONS.md",
+      "new": "../../../DECISIONS.md"
+    },
+    {
+      "file": "docs/archive/reports/APP_DESCRIPTION-before-club-refinement.md",
+      "old": "../PRODUCT_SCOPE.md",
+      "new": "../../../PRODUCT_SCOPE.md"
+    },
+    {
+      "file": "docs/archive/reports/APP_DESCRIPTION-before-club-refinement.md",
+      "old": "features/SHARED-SOCIAL-TOGETHER-V2.md",
+      "new": "../../features/SHARED-SOCIAL-TOGETHER-V2.md"
+    },
+    {
+      "file": "docs/archive/reports/APP_DESCRIPTION-before-club-refinement.md",
+      "old": "handoffs/SHARED-SOCIAL-TOGETHER-V2.md",
+      "new": "../../handoffs/SHARED-SOCIAL-TOGETHER-V2.md"
+    },
+    {
+      "file": "docs/archive/reports/APP_DESCRIPTION-before-club-refinement.md",
+      "old": "ROADMAP.md",
+      "new": "../../ROADMAP.md"
+    },
+    {
+      "file": "docs/archive/reports/APP_DESCRIPTION-before-club-refinement.md",
+      "old": "API.md",
+      "new": "../../API.md"
+    },
+    {
+      "file": "docs/archive/reports/APP_DESCRIPTION-before-club-refinement.md",
+      "old": "SCHEMA.md",
+      "new": "../../SCHEMA.md"
+    },
+    {
+      "file": "docs/archive/reports/APP_DESCRIPTION-before-club-refinement.md",
+      "old": "openapi.json",
+      "new": "../../openapi.json"
+    },
+    {
+      "file": "docs/archive/reports/APP_DESCRIPTION-before-club-refinement.md",
+      "old": "handoffs/TEAM-PUBLISH-001.md",
+      "new": "../../handoffs/TEAM-PUBLISH-001.md"
+    },
+    {
+      "file": "docs/archive/reports/APP_DESCRIPTION-before-club-refinement.md",
+      "old": "handoffs/TEAM-PUBLISH-002.md",
+      "new": "../../handoffs/TEAM-PUBLISH-002.md"
+    },
+    {
+      "file": "docs/archive/reports/APP_DESCRIPTION-before-club-refinement.md",
+      "old": "FEATURE_OWNERSHIP.md",
+      "new": "../../FEATURE_OWNERSHIP.md"
+    },
+    {
+      "file": "docs/archive/reports/APP_DESCRIPTION-before-club-refinement.md",
+      "old": "GETTING_STARTED.md",
+      "new": "../../GETTING_STARTED.md"
+    },
+    {
+      "file": "docs/archive/reports/APP_DESCRIPTION-before-club-refinement.md",
+      "old": "ANTIGRAVITY_SOCIAL_QUICKSTART.md",
+      "new": "../../ANTIGRAVITY_SOCIAL_QUICKSTART.md"
+    },
+    {
+      "file": "docs/archive/reports/APP_DESCRIPTION-before-club-refinement.md",
+      "old": "ROADMAP.md",
+      "new": "../../ROADMAP.md"
+    },
+    {
+      "file": "docs/archive/reports/APP_DESCRIPTION-before-club-refinement.md",
+      "old": "../DECISIONS.md",
+      "new": "../../../DECISIONS.md"
+    },
+    {
+      "file": "docs/archive/reports/APP_DESCRIPTION-before-club-refinement.md",
+      "old": "../PRODUCT_SCOPE.md",
+      "new": "../../../PRODUCT_SCOPE.md"
+    },
+    {
+      "file": "docs/archive/reports/APP_DESCRIPTION-before-club-refinement.md",
+      "old": "../ARCHITECTURE.md",
+      "new": "../../../ARCHITECTURE.md"
+    },
+    {
+      "file": "docs/archive/reports/APP_DESCRIPTION-before-club-refinement.md",
+      "old": "../TECH_STACK.md",
+      "new": "../../../TECH_STACK.md"
+    },
+    {
+      "file": "docs/archive/reports/APP_DESCRIPTION-before-club-refinement.md",
+      "old": "../DESIGN_SYSTEM.md",
+      "new": "../../../DESIGN_SYSTEM.md"
+    },
+    {
+      "file": "docs/archive/reports/APP_DESCRIPTION-before-club-refinement.md",
+      "old": "../apps/client/src/components/tokens.ts",
+      "new": "../../../apps/client/src/components/tokens.ts"
+    },
+    {
+      "file": "docs/archive/reports/APP_DESCRIPTION-before-club-refinement.md",
+      "old": "../backend/app/modules/auth/schemas.py",
+      "new": "../../../backend/app/modules/auth/schemas.py"
+    },
+    {
+      "file": "docs/archive/reports/APP_DESCRIPTION-before-club-refinement.md",
+      "old": "../backend/app/modules/auth/router.py",
+      "new": "../../../backend/app/modules/auth/router.py"
+    },
+    {
+      "file": "docs/archive/reports/APP_DESCRIPTION-before-club-refinement.md",
+      "old": "../backend/app/core/security.py",
+      "new": "../../../backend/app/core/security.py"
+    },
+    {
+      "file": "docs/archive/reports/APP_DESCRIPTION-before-club-refinement.md",
+      "old": "../backend/app/modules/food/schemas.py",
+      "new": "../../../backend/app/modules/food/schemas.py"
+    },
+    {
+      "file": "docs/archive/reports/APP_DESCRIPTION-before-club-refinement.md",
+      "old": "../backend/app/modules/food/repository.py",
+      "new": "../../../backend/app/modules/food/repository.py"
+    },
+    {
+      "file": "docs/archive/reports/APP_DESCRIPTION-before-club-refinement.md",
+      "old": "../backend/app/modules/food/planner.py",
+      "new": "../../../backend/app/modules/food/planner.py"
+    },
+    {
+      "file": "docs/archive/reports/APP_DESCRIPTION-before-club-refinement.md",
+      "old": "../backend/app/modules/food/router.py",
+      "new": "../../../backend/app/modules/food/router.py"
+    },
+    {
+      "file": "docs/archive/reports/APP_DESCRIPTION-before-club-refinement.md",
+      "old": "../backend/app/modules/food/models.py",
+      "new": "../../../backend/app/modules/food/models.py"
+    },
+    {
+      "file": "docs/archive/reports/APP_DESCRIPTION-before-club-refinement.md",
+      "old": "../backend/migrations/versions/v0006_meal_planner_schedule.py",
+      "new": "../../../backend/migrations/versions/v0006_meal_planner_schedule.py"
+    },
+    {
+      "file": "docs/archive/reports/APP_DESCRIPTION-before-club-refinement.md",
+      "old": "../apps/client/src/components/NutritionSummary.tsx",
+      "new": "../../../apps/client/src/components/NutritionSummary.tsx"
+    },
+    {
+      "file": "docs/archive/reports/APP_DESCRIPTION-before-club-refinement.md",
+      "old": "../backend/app/modules/social/schemas.py",
+      "new": "../../../backend/app/modules/social/schemas.py"
+    },
+    {
+      "file": "docs/archive/reports/APP_DESCRIPTION-before-club-refinement.md",
+      "old": "../backend/app/modules/social/router.py",
+      "new": "../../../backend/app/modules/social/router.py"
+    },
+    {
+      "file": "docs/archive/reports/APP_DESCRIPTION-before-club-refinement.md",
+      "old": "../backend/app/modules/social/connections.py",
+      "new": "../../../backend/app/modules/social/connections.py"
+    },
+    {
+      "file": "docs/archive/reports/APP_DESCRIPTION-before-club-refinement.md",
+      "old": "../backend/app/modules/social/interface.py",
+      "new": "../../../backend/app/modules/social/interface.py"
+    },
+    {
+      "file": "docs/archive/reports/APP_DESCRIPTION-before-club-refinement.md",
+      "old": "../backend/app/modules/together/schemas.py",
+      "new": "../../../backend/app/modules/together/schemas.py"
+    },
+    {
+      "file": "docs/archive/reports/APP_DESCRIPTION-before-club-refinement.md",
+      "old": "../backend/app/modules/together/router.py",
+      "new": "../../../backend/app/modules/together/router.py"
+    },
+    {
+      "file": "docs/archive/reports/APP_DESCRIPTION-before-club-refinement.md",
+      "old": "../backend/app/modules/together/policy.py",
+      "new": "../../../backend/app/modules/together/policy.py"
+    },
+    {
+      "file": "docs/archive/reports/APP_DESCRIPTION-before-club-refinement.md",
+      "old": "../backend/app/modules/together/locations.py",
+      "new": "../../../backend/app/modules/together/locations.py"
+    },
+    {
+      "file": "docs/archive/reports/APP_DESCRIPTION-before-club-refinement.md",
+      "old": "../backend/app/core/media.py",
+      "new": "../../../backend/app/core/media.py"
+    },
+    {
+      "file": "docs/archive/reports/APP_DESCRIPTION-before-club-refinement.md",
+      "old": "API.md",
+      "new": "../../API.md"
+    },
+    {
+      "file": "docs/archive/reports/APP_DESCRIPTION-before-club-refinement.md",
+      "old": "SCHEMA.md",
+      "new": "../../SCHEMA.md"
+    },
+    {
+      "file": "docs/archive/reports/APP_DESCRIPTION-before-club-refinement.md",
+      "old": "openapi.json",
+      "new": "../../openapi.json"
+    },
+    {
+      "file": "docs/archive/reports/APP_DESCRIPTION-before-club-refinement.md",
+      "old": "DATA.md",
+      "new": "../../DATA.md"
+    },
+    {
+      "file": "docs/archive/reports/APP_DESCRIPTION-before-club-refinement.md",
+      "old": "data/demo-catalog.json",
+      "new": "../../data/demo-catalog.json"
+    },
+    {
+      "file": "docs/archive/reports/APP_DESCRIPTION-before-club-refinement.md",
+      "old": "../TEAM_WORKFLOW.md",
+      "new": "../../../TEAM_WORKFLOW.md"
+    },
+    {
+      "file": "docs/archive/reports/APP_DESCRIPTION-before-club-refinement.md",
+      "old": "FEATURE_OWNERSHIP.md",
+      "new": "../../FEATURE_OWNERSHIP.md"
+    },
+    {
+      "file": "docs/archive/reports/APP_DESCRIPTION-before-club-refinement.md",
+      "old": "ownership.json",
+      "new": "../../ownership.json"
+    },
+    {
+      "file": "docs/archive/reports/APP_DESCRIPTION-before-club-refinement.md",
+      "old": "GETTING_STARTED.md",
+      "new": "../../GETTING_STARTED.md"
+    },
+    {
+      "file": "docs/archive/reports/APP_DESCRIPTION-before-club-refinement.md",
+      "old": "RUNNING.md",
+      "new": "../../RUNNING.md"
+    },
+    {
+      "file": "docs/archive/reports/APP_DESCRIPTION-before-club-refinement.md",
+      "old": "ROADMAP.md",
+      "new": "../../ROADMAP.md"
+    },
+    {
+      "file": "docs/archive/reports/APP_DESCRIPTION-before-club-refinement.md",
+      "old": "handoffs/TEAM-PUBLISH-001.md",
+      "new": "../../handoffs/TEAM-PUBLISH-001.md"
+    },
+    {
+      "file": "docs/archive/reports/APP_DESCRIPTION-before-club-refinement.md",
+      "old": "handoffs/TEAM-PUBLISH-002.md",
+      "new": "../../handoffs/TEAM-PUBLISH-002.md"
+    },
+    {
+      "file": "docs/archive/reports/APP_DESCRIPTION-before-club-refinement.md",
+      "old": "handoffs/APP-DESCRIPTION.md",
+      "new": "../../handoffs/APP-DESCRIPTION.md"
+    },
+    {
+      "file": "docs/archive/reports/APP_DESCRIPTION-before-club-refinement.md",
+      "old": "features/SHARED-SOCIAL-TOGETHER-V2.md",
+      "new": "../../features/SHARED-SOCIAL-TOGETHER-V2.md"
+    },
+    {
+      "file": "docs/archive/reports/APP_DESCRIPTION-before-club-refinement.md",
+      "old": "handoffs/SHARED-SOCIAL-TOGETHER-V2.md",
+      "new": "../../handoffs/SHARED-SOCIAL-TOGETHER-V2.md"
+    }
+  ],
+  "unresolved_local_file_links": [],
+  "note": "All local file references scanned; URL fragments/external destinations and linked contents are not verified. Historical reports remain dated evidence.",
+  "final_markdown_files": 157
+}

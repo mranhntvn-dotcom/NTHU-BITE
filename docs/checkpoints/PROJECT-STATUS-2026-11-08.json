@@ -1,0 +1,48 @@
+{
+  "kind": "project_progress_snapshot",
+  "recorded_at": "2026-11-08T07:10:59.138317+00:00",
+  "branch": "feature/accounts-together-reform",
+  "head": "46b1f797614ab04d966f4d207de28013ec5ea970",
+  "working_tree": "mixed, uncommitted; no commit/push/merge performed",
+  "status": "local implementation and browser verification complete; integration/native/release acceptance pending",
+  "report": "docs/reports/PROJECT-STATUS-2026-11-08.md",
+  "resume": "docs/RESUME.md",
+  "handoff": "docs/handoffs/SHARED-PROFILE-BANNER.md",
+  "source_snapshot": ".local/progress-snapshots/20261108T071059Z/source.tar.gz",
+  "runtime": {
+    "web": "http://localhost:8081",
+    "api": "http://127.0.0.1:8000/api/v1",
+    "schema": "0016",
+    "preview_path": "/media/karl-kulus/Data/NTHU-BITE/.local/profile-banner-preview-20261108T064826Z"
+  },
+  "verification": {
+    "backend_passed": 292,
+    "client_passed": 63,
+    "scripts_passed": 34,
+    "scripts_skipped": 3,
+    "banner_browser_gates": 6,
+    "table_profile_browser_gates": 8,
+    "club_browser_gates": 8,
+    "typecheck": "passed",
+    "eslint": "passed",
+    "scoped_ruff": "passed",
+    "web_export": "passed",
+    "android_export": "passed",
+    "live_tcp_check": "passed",
+    "physical_devices": "not run"
+  },
+  "python_metric": {
+    "total_nonblank_lines": 27470,
+    "total_bytes": 1931466,
+    "python_line_percent": 60.53,
+    "python_byte_percent": 38.76
+  },
+  "python_language": {
+    "files": 140,
+    "nonblank_lines": 16628,
+    "bytes": 748689
+  },
+  "grading_definition": "Unverified with TA; source composition is not MVP completion.",
+  "original_data": "Original 0012 and older previews retained; new preview uses a preserved 0016 copy.",
+  "legacy_checkpoint_registry": "Historical docs/checkpoints.json is retained; this is an evidence snapshot, not a replay of its old gates."
+}

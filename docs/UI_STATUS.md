@@ -1,5 +1,13 @@
 # UI implementation status
 
+
+## Table/Profile checkpoint — 2026-11-08
+
+Current behavior, exact checks, native limitations, Python measurement and live
+preview preservation are recorded in [SHARED-TABLE-PROFILE](handoffs/SHARED-TABLE-PROFILE.md).
+The example character is CC0; personal modeling and actual NTHU garment assets
+remain deferred. Earlier entries below are historical evidence.
+
 ## FRIENDS-SOCIAL — 2026-10-11
 
 Client adds My posts/Following/Friends/Community feeds, explicit audience picker

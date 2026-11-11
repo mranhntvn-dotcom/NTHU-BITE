@@ -1,5 +1,39 @@
 # Dependency diagnosis and recovery
 
+> Historical/checkpoint material below may describe older source or environments.
+> Current setup: [RUNNING.md](RUNNING.md). Current implementation and acceptance:
+> [documentation map](README.md#current-work-and-acceptance). Do not treat older
+> schema versions, test counts or missing-dependency diagnoses as current facts.
+
+## Uploaded profile banners — 2026-11-08
+
+Add Expo SDK 55 `expo-linear-gradient` ~55.0.18, `expo-video` ~55.0.21,
+`expo-file-system` ~55.0.26 and `expo-document-picker` ~55.0.17. Existing package
+versions are unchanged. Native video adds its default Expo config plugin; no
+cloud capability or audio recording permission is enabled. Original picked file
+bytes are used for GIF/video rather than gallery transformations.
+
+Python `imageio-ffmpeg==0.6.0` supplies the portable local FFmpeg executable
+(the Linux wheel is about 30 MB). Source and output are bounded; use the package's
+bundled licensing notices when distributing its binary. No binary is committed
+to the repository and no API key/provider is needed. Install backend requirements
+and the client lockfile before running source at schema 0016.
+References: [Expo Video](https://docs.expo.dev/versions/v55.0.0/sdk/video/),
+[Gradient](https://docs.expo.dev/versions/v55.0.0/sdk/linear-gradient/),
+[DocumentPicker](https://docs.expo.dev/versions/v55.0.0/sdk/document-picker/),
+[FileSystem](https://docs.expo.dev/versions/v55.0.0/sdk/filesystem/).
+
+## Character preview — 2026-11-08
+
+The assigned temporary 3D example adds Three.js 0.187, R3F 9.8 and Expo SDK 55
+expo-gl/expo-asset adapters plus development-only @types/three. Dependencies are
+local MIT-licensed libraries; no avatar account, API key or paid service is needed.
+The 464 KB CC0 GLB and its attribution/provenance are bundled. Metro adds glb to
+Expo's existing asset extensions. No decoder, remote texture or runtime asset-host
+request is needed. Web and Android export checks are recorded in the current
+[Table/Profile handoff](handoffs/SHARED-TABLE-PROFILE.md); physical native rendering
+still requires device acceptance. Use the committed lockfile with npm ci.
+
 ## FRIENDS-SOCIAL — 2026-10-11
 
 qrcode==8.2 is a small pure-Python addition for the leader-selected personal QR
@@ -66,3 +100,12 @@ The selected SDK55 manifest follows Expo's official
 [blank TypeScript template](https://raw.githubusercontent.com/expo/expo/sdk-55/templates/expo-template-blank-typescript/package.json)
 and [SDK55 native module matrix](https://raw.githubusercontent.com/expo/expo/sdk-55/packages/expo/bundledNativeModules.json).
 This is a documented baseline, not an installed or verified dependency graph.
+
+## 2026-11-09: upgrade to Expo SDK 58 (approved by the leader)
+
+The client now uses **Expo SDK 58**: `expo` ~58.0.23, React Native 0.88.1, React 19.3.0, TypeScript ~6.0.
+- Every Expo module was aligned with `npx expo install --fix`. `expo-doctor` passes all 20 checks.
+- Major-version changes: `react-native-gesture-handler` 3.x, `react-native-worklets` 0.13 and `eslint-config-expo` 58.
+- `package-lock.json` was regenerated.
+
+Details, code changes and rollback: [SHARED-EXPO-SDK58 handoff](handoffs/SHARED-EXPO-SDK58.md). The SDK 55 notes above are historical.

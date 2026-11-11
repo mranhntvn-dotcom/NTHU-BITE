@@ -113,4 +113,4 @@ marked Done and no PR is automatically approved or merged.
 
 ## Prepared PR
 
-See [PR_TEAM_PUBLISH_002.md](../PR_TEAM_PUBLISH_002.md).
+See [PR_TEAM_PUBLISH_002.md](../archive/prs/PR_TEAM_PUBLISH_002.md).

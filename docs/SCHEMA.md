@@ -1,4 +1,167 @@
-# LOCAL-MVP schema revision 0007
+# LOCAL-MVP schema revision 0017
+
+## Banner crop focus — current head, 2026-11-08
+
+Forward-only **0017**, after **0016**, adds non-null integer
+`profile_banners.focus_y` with server default 50 and CHECK `focus_y BETWEEN 0 AND 100`.
+Existing selections retain their version, revision, file keys and timestamps;
+the new column centers their crop by default. SQLite adds the checked column
+without rebuilding the table. Focus 0 aligns the top, 100 the bottom, and the
+client renders a 4:1 crop. Focus-only PATCH increments the revision but keeps
+media versions/files; removal resets focus to 50.
+
+Startup and local migration/health/import helpers now accept head **0017**.
+Upgrade explicitly on a private copy with a backup; no saved database was
+upgraded for SHARED-PROFILE-BANNER-FOCUS. Physical device acceptance remains open.
+
+## Profile banner — historical addition, 2026-11-08
+
+Forward-only **0016**, after0015, adds `profile_banners`: user FK primary key,
+nullable unique UUID version, kind none/image/video, private media/poster keys,
+nullable duration_ms, revision >=1 and server updated_at. Existing users receive
+no banner or sharing consent implicitly. Removal retains a none/revision tombstone
+to reject stale writes. Physical files are normalized under private_media/banners.
+No score/follow/like table is duplicated; social totals remain derived.
+The current running preview uses an upgraded copy; original0012 and previous
+0014/0015 previews remain untouched. Startup/helpers now expect0016.
+
+## Club and meal parties — historical additions, 2026-11-08
+
+Forward-only migrations **0013** (after0012) and **0014** (after0013) and **0015** (after0014) are additive.
+Existing accounts, tokens, private media references, dating/chat, attendance and
+prior catalog data are preserved. No upgrade was applied to the original saved DB.
+
+| New table | Ownership / keys / constraints |
+| --- | --- |
+| club_meal_logs | UUID PK; user/dish FKs; unique(user_id, client_key); meal_date; nullable actual_spend_twd 0–100000; immutable catalog snapshot JSON with nullable nutrition/provenance; server created_at; deleted tombstone reserves retry key. User/date indexes. |
+| club_preferences | user FK PK; nullable self-declared faculty; leaderboard_opt_in defaults false in service. No imported ranking consent. |
+| meal_parties | UUID PK; unique conversation FK to canonical group; owner/canteen FKs; unique(owner_id,client_key); title/note/time; capacity check2–5; status open/cancelled. Owner/time indexes. |
+| party_attendance | Composite party/user FK PK; checked_at server timestamp. Idempotent self-confirmation, never GPS proof. |
+| character_profiles | User FK PK; model_id; allowlisted appearance JSON (palette/pose); revision >=1; updated_at server timestamp. Absent row reads as original sample, revision 0. No replacement of photo-avatar storage or new sharing consent. |
+
+CP, levels, badges, trends and heatmaps are derived by Python; no client-owned
+score table or new auth implementation. Photo credit uses Social's module-facing
+interface. Party membership remains conversation_members, avoiding a second truth.
+Generic group invitations cannot exceed party capacity; host auto-departure cancels
+the open event. SQLite write locks serialize capacity, retries and attendance.
+
+Startup/client health and local diagnostic/migration/import helpers expect0016.
+The migration helper accepts known0001–0016, privately backs up before a real
+upgrade, compares original columns/rows and checks integrity/FKs; do not run it
+on saved data as part of browser tests. Synthetic0012/0013 upgrade coverage is in
+`backend/tests/test_club_migration.py`. Earlier sections below describe history.
+
+
+
+## Opt-in swipe dating — 2026-10-29
+
+Additive forward-only **0012**, down_revision 0011, preserves all prior tables and
+records. It deliberately creates no new dating consent or Likes from old data.
+
+| New table | Keys and purpose |
+| --- | --- |
+| matching_discovery | User FK primary key; enabled boolean, private settings JSON, server consent timestamp |
+| matching_swipes | Actor/target FK composite primary key; like/pass check, self-swipe check, unique actor/client_key, server time and invalidated boolean |
+| matching_swipe_pairs | Ordered user-pair FK composite primary key, first<second check; unique matching_connections FK, nullable ended_at tombstone |
+| matching_candidate_decks | UUID primary key, user FK/index, ordered candidate IDs JSON and server creation time/index |
+
+The ordered pair is retained after Unmatch, preventing rediscovery and duplicate
+swipe matches. New swipe matches never populate old matching_slots. Reciprocal
+Like, pair, connection, conversation, membership and notification writes use one
+SQLite write transaction. Blocking/restricting invalidates pending swipes through
+Together's existing interface. Unmatch closes only the dating conversation and
+its pending/confirmed dates; it preserves all rows, Social follows/groups and
+credit history. New Social chats cannot reopen the closed matching conversation.
+
+Candidate decks expire after 15 minutes and only their owner may page through
+them. Regeneration replaces the owner's previous deck. Consent/settings changes
+invalidate the owner's deck; live eligibility is also checked for every returned
+card. Decks are transient ordering state, not permanent access grants.
+
+Local startup and diagnostic helpers now expect 0012. The migration helper accepts
+known revisions 0001–0012, backs up before upgrades and checks original rows,
+foreign keys and integrity. The Food importer only adds 0012 to its known-revision
+allowlist; catalog input/output is unchanged. Do not apply this task's migration
+to the saved developer database without the separately coordinated rollout.
+
+## Account and Together refinement - 2026-10-18
+
+Additive **0011** adds the following without rewriting existing account, follow,
+message, meal, attendance, photo or streak records:
+
+| Table | Identity and purpose |
+| --- | --- |
+| account_customizations | User FK primary key; private preferences and audience-controlled Food Passport JSON |
+| match_reveal_receipts | Conversation/user FK composite primary key; server seen_at for an actual matching introduction |
+| meal_ticket_consents | Meal/user FK composite primary key; individual public-sharing boolean |
+| group_table_boards | Conversation FK primary key; description and nullable signature dish FK |
+| group_table_suggestions | UUID primary key; conversation/user FKs, canonical kind/reference, note/time; unique conversation/user/client_key for retry deduplication |
+| group_table_votes | Suggestion/user FK composite primary key; at most one current vote per member |
+
+Application transactions serialize updates. Privacy and current group/meal access
+are checked at read and mutation time, not captured as a permanent grant in JSON.
+Ticket public status is derived from the current confirmed attendee set, individual
+consents and current profile access. A ticket never creates another credit event.
+Table deletion removes votes before its suggestion; group departures remove access
+without rewriting historical meal participation or awarding inherited credit.
+
+0011 downgrade refuses to destroy personalizations/consent. The local migration
+helper recognizes revisions 0001-0011, backs up before upgrade and verifies row
+preservation. No new revision or saved-data migration is needed for the subsequent
+validation, Bibi lifecycle and client-reliability corrections.
+
+## Accounts and Together reform - 2026-10-18
+
+Additive **0008** adds users.is_private, follows.status/created_at, directed
+connection_restrictions and reconnection_requests. Accepted legacy friendships
+map to two active follows unless hard-blocked; pending friendships map only the
+requester's pending direction. Existing one-way follows remain one-way. The
+legacy friendships table is retained as history and has no runtime authority.
+Follows keep their directed composite primary key, self-follow check and target
+index; 0008 adds a target/status index. 0009 adds insert/update status validation
+triggers without rebuilding the legacy table.
+
+Additive **0009** creates matching_profiles, matching_queue, conversations,
+conversation_members, matching_connections, matching_slots, chat_messages,
+group_invitations, bibi_activities, bibi_answers, meal_events, meal_attendance,
+meal_credit_ledger and group_streaks. All user/food/parent references use foreign
+keys. One matching_slots row per user is the cross-worker uniqueness guard.
+Matching transitions occur under SQLite BEGIN IMMEDIATE, including both slots,
+queue removals, membership, conversation and notifications in one transaction.
+
+Message, activity and meal retries use unique conversation/creator/client_key
+constraints; attendance uses a meal/user primary key. Proposal previous_id is
+unique, so a version has only one successor. Plans never overwrite predecessor
+place/time; a predecessor remains agreed until the replacement is confirmed.
+Credit ledger uses meal/scope as primary key, records successful AND denied
+credit attempts, and includes exact attendees. This prevents delayed retries
+from earning a point. Existing pair Streak rows and StreakEvent records are
+reused and read together with new ledger credit to enforce all existing caps.
+Group streaks record event-level credit; ledger attendees determine who actually
+participated. New members receive no historical attendance. A leave/rejoin does
+not permit confirming an older invitation snapshot.
+
+Private matching criteria and full birth dates appear only in the owner's setup
+response. Matching photo files use the existing validated private media store,
+with a separately authorized image endpoint. No public static media mount is
+introduced. Hidden conversations are closed permanently; clearing/renaming a
+chat cannot remove restrictions. Reconnect creates new accessible chat history
+on demand and never restores an ended pair streak.
+
+The launcher now accepts recognized 0001-0010 revisions, creates a private
+SQLite backup before upgrading and verifies all original rows/columns remain.
+Additions are allowed in the preservation comparison because migrated mutual
+follows are new legitimate rows. 0008/0009 refuse downgrade; no table or private
+history is dropped. Test fixtures start at older revisions on fresh disposable
+databases to verify forward preservation without destructive fixture resets.
+
+
+
+Additive **0010** creates `group_photos` with a group/conversation primary key,
+original uploader FK and private media key. Retaining uploader identity keeps
+photo access restrictions correct when group ownership transfers after a hide.
+No existing row/table is dropped or rewritten. All 0008-0010 downgrades refuse
+instead of destroying private history. The current launcher recognizes 0001-0011.
 
 ## Social/Together V2 and activity — 2026-10-15
 
@@ -83,7 +246,7 @@ The current API checks revision 0005 and never creates tables on startup.
 | --- | --- | --- |
 | users | Auth | Stable UUID, unique normalized username/legacy identifier stored in `email`, Argon2id hash, bounded name/bio, server UTC creation time |
 | auth_sessions | Auth | SHA-256 token digest, user FK, server expiry; user delete cascades |
-| avatars | Auth | User FK/primary key, unique random version UUID, generated private media key; user delete cascades; owner-only read/mutation core |
+| avatars | Auth | User FK/primary key, unique random version UUID, generated private media key; user delete cascades; owner-only mutations; reads use current profile privacy and block/restriction policy |
 | canteens / dishes | Food | Original integer IDs, prices/diets/tags, FKs, provenance, is_demo; unchanged |
 | dish_nutritions | Food | Dish FK primary key (cascade delete), kcal, protein_g, carb_g, fat_g estimates |
 | daily_plans | Food | Unique user FK + plan_date, target calories, meals json, server computed macro/price totals |

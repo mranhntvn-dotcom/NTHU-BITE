@@ -1,36 +1,71 @@
-# Documentation index
+# Documentation map
 
-## Joining the project
+All maintained project documentation and UI text use English. Read current rules
+and source together; dated reports do not establish today's completion status.
 
-[APP_DESCRIPTION.md](APP_DESCRIPTION.md) describes the product in English: overview, features, journeys, permissions, architecture, API/data, verification, limitations, teamwork, and roadmap. It distinguishes existing implementation, requirements, OPEN decisions, and future ideas; primary contracts remain authoritative.
+## Start here
 
-For a first clone, use [GETTING_STARTED.md](GETTING_STARTED.md) and the `team/development-baseline` branch until it is reviewed/merged into `main`. For a Social teammate using Antigravity, start with [ANTIGRAVITY_SOCIAL_QUICKSTART.md](ANTIGRAVITY_SOCIAL_QUICKSTART.md).
+0. AI agents: [agent context](AGENT_CONTEXT.md) (code map, reading budget, skip list) and
+   [handoff index](handoffs/INDEX.md).
+1. [Run the app](RUNNING.md): canonical setup, startup, database and troubleshooting.
+2. [Getting started](GETTING_STARTED.md): team access, clone and review workflow.
+3. [Feature ownership](FEATURE_OWNERSHIP.md), [team workflow](../TEAM_WORKFLOW.md)
+   and [agent rules](../AGENTS.md): boundaries and collaboration.
+4. [Decisions](../DECISIONS.md), [product scope](../PRODUCT_SCOPE.md),
+   [architecture](../ARCHITECTURE.md): agreed policy versus OPEN/future work.
+5. [API](API.md), [schema](SCHEMA.md), [OpenAPI](openapi.json): current contracts;
+   source expects0016. This says nothing about a saved database's actual revision.
+6. [Design system](../DESIGN_SYSTEM.md) and [Club prototype](../design/prototypes/bite-directions/README.md):
+   the selected composition and its current implementation direction.
 
-1. [Root README](../README.md): overview, layout, deadlines.
-2. [TEAM_WORKFLOW](../TEAM_WORKFLOW.md): setup, branches, AI, review.
-3. [FEATURE_OWNERSHIP](FEATURE_OWNERSHIP.md): file owners, shared hotspots, target layout, scope checks.
-4. [ROADMAP](ROADMAP.md): 31 October, 24 November, 27 December, and progress measurement.
-5. [DECISIONS](../DECISIONS.md), [PRODUCT_SCOPE](../PRODUCT_SCOPE.md), [ARCHITECTURE](../ARCHITECTURE.md), [AGENTS](../AGENTS.md): rules and contracts.
+## Current work and acceptance
 
-All maintained documentation and app interface text use English under the leader's 15 October 2026 instruction.
+- [Avatar wardrobe v3](handoffs/SHARED-AVATAR-WARDROBE-V3.md): one shared body, 31 clothes, 16 hair
+  styles, 34 accessories and v6 outfit codes; [contract](features/SHARED-AVATAR-WARDROBE-V3.md),
+  [shared body](handoffs/SHARED-AVATAR-UNISEX.md), [2026-11-09 cleanup](maintenance/2026-11-09-cleanup.md).
 
-## Running and developing
+- [Full-page banner Profile](handoffs/SHARED-PROFILE-BANNER.md): latest page,
+  left/bottom navigation, actual totals, uploaded image/GIF/video and schema 0016.
 
-- [RUNNING](RUNNING.md): local commands; old PID/database observations are historical.
-- [DEPENDENCIES](DEPENDENCIES.md): environment and dependency troubleshooting.
-- [API](API.md), [SCHEMA](SCHEMA.md), [OpenAPI](openapi.json): compare with the branch/commit under review; report discrepancies rather than silently changing contracts.
-- [DATA](DATA.md), [catalog template](data/food-catalog.template.json), [DEMO catalog](data/demo-catalog.json): data and provenance.
-- [DESIGN_SYSTEM](../DESIGN_SYSTEM.md), [QUALITY_SECURITY_DEMO](../QUALITY_SECURITY_DEMO.md), [MANUAL_TESTS](MANUAL_TESTS.md), [VERIFICATION](VERIFICATION.md): design and checks.
-- [REPOSITORY_CLEANUP](REPOSITORY_CLEANUP.md): findings, completed cleanup, proposals.
-- Templates: [Issue](../templates/ISSUE_TEMPLATE.md), [AI task](../templates/AI_TASK_TEMPLATE.md), [PR](../templates/PR_TEMPLATE.md), [handoff](../templates/HANDOFF_TEMPLATE.md).
+- [Compact Profile](handoffs/SHARED-PROFILE-COMPACT.md): latest zoom-aware hero,
+  right-side character, bio/achievements and simplified display controls.
 
-## Specifications and history
+- [Table/Profile cohesion](handoffs/SHARED-TABLE-PROFILE-COHESION.md): latest
+  connected layouts, compact controls and menu/filter access; preserves the
+  earlier Table/Profile contracts.
 
-- `features/`: feature/change specifications; newer DECISIONS entries and explicit approvals override older examples.
-- `handoffs/`: one file per task, preserving test evidence and limitations at handoff time.
-- `checkpoints.json`, `checkpoints/`, [PROGRESS](PROGRESS.md), [RESUME](RESUME.md): script-used checkpoint/recovery records, not an automatically maintained team progress dashboard. Do not edit generated records to imply completion.
-- `PR_*.md`: prepared review descriptions; their presence does not mean a PR was opened or merged.
-- [PROJECT_STATUS_2026-10-11](PROJECT_STATUS_2026-10-11.md), [PROJECT_PROGRESS_2026-10-15](PROJECT_PROGRESS_2026-10-15.md), [UI_STATUS](UI_STATUS.md): dated snapshots, potentially older than current code.
-- [PRODUCT_STRATEGY](PRODUCT_STRATEGY.md): analysis/proposals, not approval to implement every feature or launch publicly.
+- [Table/Profile implementation](handoffs/SHARED-TABLE-PROFILE.md): current character
+  preview, wardrobe, Table flows, schema 0015, runtime and verification evidence.
 
-Current source requires schema 0007, including Social/Together V2 and in-app notifications, on top of daily-plan/nutrition implementation. Source alone does not establish that any saved database was upgraded or OPEN product decisions were resolved. Use current decisions, diffs, tests, and evidence for the specific branch/commit.
+- [Club implementation](handoffs/SHARED-CLUB.md): actual local tests and explicit gaps.
+- [Club refinement](handoffs/SHARED-CLUB-REFINEMENT.md): prototype fidelity,
+  GSAP, linked microflows and cleanup; use its handoff for current results.
+- [Run handoff](handoffs/RUN-APP.md): actual runtime paths, preview versus original data.
+- [Verification](VERIFICATION.md), [manual tests](MANUAL_TESTS.md),
+  [security/demo requirements](../QUALITY_SECURITY_DEMO.md): checks and limits.
+- [Data/provenance](DATA.md), [catalog template](data/food-catalog.template.json),
+  [demo catalog](data/demo-catalog.json): never confuse illustrative menus with facts.
+- [Roadmap](ROADMAP.md): milestones24November and27December; no current percentage assumed.
+
+## Specialized documents
+
+`features/` holds versioned feature contracts. Later explicit decisions supersede
+older appearance/policy examples; retain implementation history and migration rules.
+[Product description](APP_DESCRIPTION.md) is an orientation, not another authority
+for conflicting contracts. [Product strategy](PRODUCT_STRATEGY.md) contains proposals,
+not automatic approval for every feature. Proposal media/meeting files are authored
+coursework deliverables, not disposable application source. All proposal material
+(plans, guides, `proposal.png`, per-person speaking scripts) is in [proposal/](proposal/PROPOSAL.md);
+implementation plans are in `plans/`.
+
+## History and generated records
+
+`handoffs/` preserves per-task implementation/test evidence. `archive/prs/` and
+`archive/reports/` preserve older PR drafts/status/run snapshots. `PROGRESS.md`,
+`RESUME.md` and `checkpoints*` belong to the historical checkpoint generator; they
+may show old failures, old counts or superseded policy. Start with the current
+handoff instead of treating these records as a second status dashboard.
+
+[Cleanup audit](REPOSITORY_CLEANUP.md) identifies removed generated output, repaired
+links, retained evidence and actual size reduction. No ownership policy, migration,
+private database/media, environment, lockfile or authored proposal was deleted.

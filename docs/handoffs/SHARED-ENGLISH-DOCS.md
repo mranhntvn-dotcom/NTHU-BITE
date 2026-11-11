@@ -99,4 +99,4 @@ force push, or Issue-Done action is performed.
 
 Publish this reviewed local diff to the explicitly authorized existing
 team/development-baseline branch. Verify GitHub points to the resulting commit
-and the working tree is clean. Prepared PR: [PR_SHARED_ENGLISH_DOCS.md](../PR_SHARED_ENGLISH_DOCS.md).
+and the working tree is clean. Prepared PR: [PR_SHARED_ENGLISH_DOCS.md](../archive/prs/PR_SHARED_ENGLISH_DOCS.md).

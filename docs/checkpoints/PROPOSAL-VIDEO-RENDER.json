@@ -1,0 +1,107 @@
+{
+  "task": "SHARED-PROPOSAL-VIDEO-RENDER",
+  "savedAtUtc": "2026-10-29T16:10:17.950413+00:00",
+  "status": "rendered-review-candidate; final QA incomplete",
+  "userLatestInstruction": "Save progress",
+  "project": "artifacts/proposal-video",
+  "handoff": "docs/handoffs/SHARED-PROPOSAL-VIDEO-RENDER.md",
+  "brief": "docs/PROPOSAL-PROMO-BRIEF.md",
+  "constraints": {
+    "type": "Proposal with rendered promo graphics/motion; rubric in proposal.png governs content",
+    "language": "English narration/captions/graphics; supplied proper names preserved",
+    "durationTargetSeconds": 300,
+    "aiVoice": "Original en-US-GuyNeural, -12% rate, -2Hz pitch; not an identity imitation",
+    "roles": {
+      "A": "張明智 — Food / Python Planner",
+      "B": "李仲哲 — Social only",
+      "C": "阮進英 — Profile Page"
+    },
+    "extra": "AI Calories Cam — Good to Have / Concept Preview",
+    "privacy": "Synthetic disposable app fixture; no saved-data changes; no private portraits"
+  },
+  "completed": [
+    "12-scene 9000-frame Remotion project",
+    "English original neural narration: 12 clips, approximately 263.47 seconds",
+    "99 word-timed English subtitle cues and SRT",
+    "Real synthetic-demo app captures including filtering, plan/save, Social, Profile, reciprocal Like, chat, meal-date acceptance",
+    "64px captions and minimum 32px editorial labels",
+    "Both 1080p 30fps H.264/AAC renders complete",
+    "TypeScript check passed",
+    "Workbench parity: 6/6 sampled frames; zero differing pixels",
+    "Editable local workbench available at http://localhost:5198/?import=project"
+  ],
+  "exports": [
+    {
+      "path": "artifacts/proposal-video/out/NTHU-BITE-Proposal.mp4",
+      "bytes": 31379184,
+      "sha256": "d69186d257a73da6d2a43b3bd81cf60ce4bb3b7aa58c42c93c49bbe0b8382d12",
+      "durationSeconds": 300.053333,
+      "streams": [
+        {
+          "type": "video",
+          "codec": "h264",
+          "duration": "300.000000",
+          "frames": "9000",
+          "width": 1920,
+          "height": 1080
+        },
+        {
+          "type": "audio",
+          "codec": "aac",
+          "duration": "300.053333",
+          "frames": "14065",
+          "width": null,
+          "height": null
+        }
+      ]
+    },
+    {
+      "path": "artifacts/proposal-video/out/NTHU-BITE-Proposal-no-bgm.mp4",
+      "bytes": 31399154,
+      "sha256": "c1a95332eab04334b8cf287dd7093829c713922fa8ef1a521b56aa22470861a7",
+      "durationSeconds": 300.053333,
+      "streams": [
+        {
+          "type": "video",
+          "codec": "h264",
+          "duration": "300.000000",
+          "frames": "9000",
+          "width": 1920,
+          "height": 1080
+        },
+        {
+          "type": "audio",
+          "codec": "aac",
+          "duration": "300.053333",
+          "frames": "14065",
+          "width": null,
+          "height": null
+        }
+      ]
+    }
+  ],
+  "currentIssue": "Initial technical QA failed strict duration threshold: container 300.053333s despite 9000 video frames. Do not claim final submission readiness. Investigate AAC end padding/container duration; preserve all video frames and caption sync.",
+  "remaining": [
+    "Fix or account for 53ms container overrun to satisfy a strict five-minute limit; verify both exports",
+    "Run scripts/qa.py: full decode, audio peaks, all-frame BGM/no-BGM parity, exported QA frames, narration alignment",
+    "Complete clean-context independent final review by proposal_final_review agent",
+    "Inspect final exported frames including actual chat, timeline and checkpoint member rows",
+    "Create editable source ZIP excluding node_modules/.venv/browser caches; finalize handoff/QA report",
+    "Open workbench and deliver verified links; do not upload or submit automatically"
+  ],
+  "resumeCommands": [
+    "cd artifacts/proposal-video",
+    "npm run typecheck",
+    ".venv/bin/python scripts/qa.py",
+    "node scripts/render.mjs full   # only if a source correction requires a fresh render",
+    "node scripts/render.mjs no-bgm # same corrected timeline when rerendering"
+  ],
+  "runningTools": "Rendering has finished; workbench server remains local. Independent review agent has not certified final media.",
+  "notPerformed": [
+    "Final independent film review",
+    "Perceptual full listening / physical phone playback",
+    "Course upload",
+    "Git commit/push/merge"
+  ],
+  "workspaceRule": "Preserve extensive unrelated dirty work. Do not reset/stash/switch branches, modify app dependencies or migrate saved data."
+}

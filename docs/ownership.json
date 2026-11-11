@@ -20,8 +20,6 @@
     {"pattern": "apps/client/src/components/NutritionSummary.tsx", "owner": "food"},
     {"pattern": "apps/client/src/components/AvatarEditor.tsx", "owner": "social"},
     {"pattern": "apps/client/src/components/ConnectionsPanel.tsx", "owner": "social"},
-    {"pattern": "apps/client/src/components/MemoryAlbum.tsx", "owner": "together"},
-    {"pattern": "apps/client/src/location.ts", "owner": "together"},
     {"pattern": "backend/tests/test_food.py", "owner": "food"},
     {"pattern": "backend/tests/test_planner.py", "owner": "food"},
     {"pattern": "backend/tests/test_daily_plans.py", "owner": "food"},
