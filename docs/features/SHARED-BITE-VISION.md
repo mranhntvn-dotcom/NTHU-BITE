@@ -15,16 +15,17 @@ Approvals in [section 4](#4-prerequisites) are required before any code or depen
   ([photo guide](../vision/PHOTO_GUIDE.md)).
 - **Cost:** free, offline, runs on the team laptop without a GPU.
 - **Order of work:**
-  1. Collect Shuimu canteen menu data.
-  2. Merge the three members' branches into one base.
+  1. Leader collects Shuimu canteen menu data and sends it to the Food owner.
+  2. Food owner adds it to the catalog, Discover and filters, then pushes.
+  3. Leader merges the three members' branches into one base.
   3. Build BITE Vision on that base, while the other two members finish their features.
 
 ## Team plan
 
 | When | Leader | Other two members |
 |---|---|---|
-| 11-12 | Collect the full **Shuimu (水木餐廳)** menu: dish names, prices and photos of the menu board, into the food catalog. Start dish photos. | Push their latest work to their GitHub branches |
-| 11-12 to 11-13 | **Merge all branches into one base branch.** Run `make test` and fix conflicts with each owner. | Review the merge of their own area; confirm their feature still works |
+| 11-12 | Collect the full **Shuimu (水木餐廳)** menu (dish names, prices, menu-board photos) and send it to the Food owner. Start dish photos. | **Food owner:** add Shuimu to the catalog, Discover and filters, then push. **Social owner:** push latest work. |
+| After both pushes | **Merge all branches into one base branch.** Run `make test` and fix conflicts with each owner. | Review the merge of their own area; confirm their feature still works |
 | 11-13 onward | Develop BITE Vision on the base, with the AI agent | Finish and polish their assigned features on the base (Issues from the leader) |
 | Every meal | Everyone photographs the dishes on the list | Same |
 
@@ -153,7 +154,7 @@ endpoint, with `source: "vision"` added only if the schema owner approves it.
 
 ### Phase 0: base and decisions (2026-11-11 to 11-13)
 
-- [ ] Leader: Shuimu menu data into the food catalog (names, prices, kcal with provenance).
+- [ ] Leader: collect Shuimu menu data. Food owner: catalog rows (names, prices, kcal with provenance), Discover and filters, then push.
 - [ ] Leader: merge all members' branches into one base branch; `make test` passes on it.
 - [ ] Approvals A1–A5 recorded in `DECISIONS.md`.
 - [ ] Pick the first 10 dishes, preferably from Shuimu: common, visually distinct, with a catalog row.
