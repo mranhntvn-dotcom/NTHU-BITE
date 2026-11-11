@@ -1,5 +1,8 @@
 import { View } from 'react-native';
-import { colors } from './tokens';
+import { DAY } from './tokens';
+
+/** Bibi keeps its day colors in both themes: a white bun with ink lines and an amber leaf. */
+const colors = { text: DAY.ink, surface: DAY.surface, accent: DAY.amber };
 
 export type BibiMood = 'wave' | 'curious' | 'thinking' | 'happy' | 'eating';
 /** Code-native Bite Buddy artwork. Static poses also respect reduced motion. */

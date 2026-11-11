@@ -10,11 +10,12 @@ import Animated, {
   useAnimatedStyle, useReducedMotion, useSharedValue, withSequence, withTiming,
 } from 'react-native-reanimated';
 import { BiteIcon } from './BiteIcon';
-import { brutal, colors, motion, typography } from './tokens';
+import { brutal, colors, motion, onThemeChange, typography } from './tokens';
 import { MotionView } from '../motion/MotionView';
 import { useIsFocused } from 'expo-router';
 
-export const layout = StyleSheet.create({
+/** Rebuilt in place on theme change, so `layout.x` read at render time follows the theme. */
+const buildLayout = () => StyleSheet.create({
   screen: { flex: 1, backgroundColor: colors.background },
   content: { padding: 20, paddingBottom: 40, gap: 28, width: '100%', maxWidth: 860,
     alignSelf: 'center', flexGrow: 1 },
@@ -35,13 +36,15 @@ export const layout = StyleSheet.create({
   section: { gap: 12 },
   divider: { height: 2, backgroundColor: colors.border, opacity: 0.12 },
 });
+export const layout = buildLayout();
+onThemeChange(() => { Object.assign(layout, buildLayout()); });
 
 /** Hard-shadow press: the control sinks into its shadow while held. */
 function pressStyle(pressed: boolean, reduced: boolean, offset = 3) {
   const sink = pressed ? Math.max(offset - 1, 0) : 0;
   return {
     transform: [{ translateX: sink }, { translateY: sink }],
-    boxShadow: `${offset - sink}px ${offset - sink}px 0px 0px ${colors.ink}`,
+    boxShadow: `${offset - sink}px ${offset - sink}px 0px 0px ${colors.shadow}`,
     transitionProperty: ['transform', 'box-shadow'], transitionDuration: reduced ? 0 : motion.press,
     transitionTimingFunction: 'ease-out',
   } as const;
@@ -67,7 +70,7 @@ export function BiteWordmark({ compact = false }: { compact?: boolean }) {
   return <View style={{ flexDirection: 'row', gap: 12, alignItems: 'center' }}>
     <View style={{ width: tile, height: tile, ...brutal.slab(3, colors.amber), borderRadius: 14,
       alignItems: 'center', justifyContent: 'center', transform: [{ rotate: '-4deg' }] }}>
-      <Text style={{ fontFamily: typography.displayBold, color: colors.ink, fontSize: compact ? 26 : 30,
+      <Text style={{ fontFamily: typography.displayBold, color: colors.onAccent, fontSize: compact ? 26 : 30,
         lineHeight: compact ? 32 : 36 }}>b</Text>
     </View>
     <View><Text style={{ fontFamily: typography.bodyBold, fontSize: 10, letterSpacing: 1.5,
@@ -117,7 +120,7 @@ export function BiteButton({ title, onPress, disabled = false, selected, variant
       variant === 'destructive' && { backgroundColor: colors.errorSurface, borderColor: colors.error },
       selected && layout.selected, focused && { borderColor: colors.primary, borderWidth: 3 },
       disabled && layout.disabled, pressStyle(pressed && !disabled, reduced)]}>
-    <Text style={[layout.buttonText, (variant === 'primary' || selected) && { color: colors.surface },
+    <Text style={[layout.buttonText, (variant === 'primary' || selected) && { color: colors.onPrimary },
       variant === 'destructive' && { color: colors.error }]}>{title}</Text>
   </Pressable>;
 }

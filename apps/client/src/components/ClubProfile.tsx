@@ -59,9 +59,9 @@ export function ClubProfile({ revision = 0 }: { revision?: number }) {
       <Text style={layout.small}>{summary.start_date} — {summary.end_date} · Journal totals for your selected period</Text>
       <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 12 }}>
         <View style={{ flex: 1, minWidth: 170, backgroundColor: colors.accent, padding: 20, gap: 8, borderRadius: 20 }}>
-          <Text style={[layout.small, { color: colors.text }]}>Meals you logged</Text>
-          <Text style={{ fontFamily: typography.displayBold, fontSize: 36, lineHeight: 42, color: colors.text }}>{summary.meal_count}</Text>
-          <Text style={[layout.small, { color: colors.text }]}>Planned meals count after you log them.</Text>
+          <Text style={[layout.small, { color: colors.onAccent }]}>Meals you logged</Text>
+          <Text style={{ fontFamily: typography.displayBold, fontSize: 36, lineHeight: 42, color: colors.onAccent }}>{summary.meal_count}</Text>
+          <Text style={[layout.small, { color: colors.onAccent }]}>Planned meals count after you log them.</Text>
         </View>
         <View style={{ flex: 1, minWidth: 170, backgroundColor: colors.neutral, padding: 20, gap: 8, borderRadius: 20 }}>
           <Text style={layout.small}>Recorded spending</Text>

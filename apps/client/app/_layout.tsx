@@ -8,6 +8,7 @@ import { AuthProvider, useAuth } from '../src/auth/AuthProvider';
 import { BiteButton, BiteError, BiteLoadingState, Screen } from '../src/components/ui';
 import { colors } from '../src/components/tokens';
 import { LaunchIntro } from '../src/motion/LaunchIntro';
+import { ThemeProvider } from '../src/theme/ThemeProvider';
 
 function Routes() {
   const { state, manager } = useAuth();
@@ -39,11 +40,13 @@ export default function RootLayout() {
     BiteSans: require('../assets/fonts/BiteSans.ttf'),
     BiteSansMedium: require('../assets/fonts/BiteSansMedium.ttf'),
     BiteSansBold: require('../assets/fonts/BiteSansBold.ttf'),
+    BiteMono: require('../assets/fonts/BiteMono.ttf'),
+    BiteMonoBold: require('../assets/fonts/BiteMonoBold.ttf'),
   });
   if (!fontsReady && !fontError) return <View style={{ flex: 1, justifyContent: 'center', backgroundColor: colors.background }}>
     <ActivityIndicator accessibilityLabel="Loading BITE" color={colors.primary} />
   </View>;
   return <GestureHandlerRootView style={{ flex: 1 }}><SafeAreaProvider><AuthProvider>
-    <NotificationProvider><Routes /></NotificationProvider>
+    <ThemeProvider><NotificationProvider><Routes /></NotificationProvider></ThemeProvider>
   </AuthProvider><LaunchIntro /></SafeAreaProvider></GestureHandlerRootView>;
 }
