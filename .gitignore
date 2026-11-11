@@ -41,3 +41,7 @@ artifacts/
 build/
 .DS_Store
 Thumbs.db
+*.log
+.venv-audio/
+promo-video/.thumbnails/
+promo-video/.hyperframes/

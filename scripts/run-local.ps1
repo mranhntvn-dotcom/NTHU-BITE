@@ -24,7 +24,7 @@ function Get-MissingBackendPackages {
 function Test-BackendReady {
     try {
         $Health = Invoke-RestMethod -Uri "$ApiUrl/health" -TimeoutSec 2
-        return ($Health.status -eq 'ok' -and $Health.schema_version -eq '0007')
+        return ($Health.status -eq 'ok' -and $Health.schema_version -eq '0017')
     } catch { return $false }
 }
 
@@ -101,8 +101,8 @@ try {
             try { $ExistingBiteHealth = Invoke-RestMethod -Uri "$ApiUrl/health" -TimeoutSec 2 }
             catch { $ExistingBiteHealth = $null }
             if ($ExistingBiteHealth -and $ExistingBiteHealth.status -eq 'ok' -and
-                $ExistingBiteHealth.schema_version -in @('0001','0002','0003','0004','0005','0006')) {
-                throw "NTHU BITE backend on port 8000 is still using schema $($ExistingBiteHealth.schema_version). Stop its terminal/process, then rerun this script to back up and migrate to 0007. See docs/RUNNING.md."
+                $ExistingBiteHealth.schema_version -in @('0001','0002','0003','0004','0005','0006','0007','0008','0009')) {
+                throw "NTHU BITE backend on port 8000 is still using schema $($ExistingBiteHealth.schema_version). Stop its terminal/process, then rerun this script to back up and migrate to 0017. See docs/RUNNING.md."
             }
             throw 'Port 8000 is occupied but the NTHU BITE health check failed. Inspect the existing server before continuing.'
         }

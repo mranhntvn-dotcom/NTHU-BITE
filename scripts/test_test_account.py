@@ -53,7 +53,7 @@ class TestProvisioning(unittest.TestCase):
                         self.send_header("Location", case.url + "/unexpected")
                         self.end_headers()
                         return
-                    return self.reply(200, {"status": "ok", "schema_version": "0007",
+                    return self.reply(200, {"status": "ok", "schema_version": "0017",
                                            "together_confirmation_mode": "test"})
                 if self.path == "/api/v1/auth/me":
                     token = self.headers.get("Authorization", "").removeprefix("Bearer ")

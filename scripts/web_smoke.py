@@ -97,8 +97,10 @@ def main():
             env = {**os.environ, "BITE_WEB_PHOTO": str(photo),
                    "BITE_SCREENSHOTS": str(cache / "web-screenshots")}
             suite = os.environ.get("BITE_WEB_SUITE", "social-v2")
-            if suite not in {"workflows", "ui-review", "social-v2"}:
+            if suite not in {"workflows", "ui-review", "social-v2", "account-together-polish"}:
                 raise ValueError("Unknown browser suite")
+            if suite == "account-together-polish":
+                env["BITE_WEB_HTTP"] = "1"
             result = subprocess.run(["node", f"e2e/{suite}.mjs"], cwd=ROOT / "apps/client",
                                     env=env, timeout=300, check=False)
             return result.returncode

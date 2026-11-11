@@ -30,13 +30,13 @@ def migrate_database(path, backup_directory):
     if path.is_file():
         with closing(sqlite3.connect(path.as_uri() + "?mode=ro", uri=True)) as source:
             revision = source.execute("SELECT version_num FROM alembic_version").fetchone()
-            if revision not in {(f"000{i}",) for i in range(1, 8)}:
+            if revision not in {(f"{i:04d}",) for i in range(1, 18)}:
                 raise ValueError("Unknown database revision; inspect before migrating")
             if source.execute("PRAGMA integrity_check").fetchone() != ("ok",):
                 raise ValueError("Database integrity failed; inspect before migrating")
             if source.execute("PRAGMA foreign_key_check").fetchall():
                 raise ValueError("Database foreign keys failed; inspect before migrating")
-            if revision == ("0007",):
+            if revision == ("0017",):
                 return None
             tables = [row[0] for row in source.execute(
                 "SELECT name FROM sqlite_master WHERE type='table' "
@@ -49,19 +49,19 @@ def migrate_database(path, backup_directory):
             directory = Path(backup_directory).resolve()
             directory.mkdir(parents=True, exist_ok=True)
             stamp = datetime.now(UTC).strftime("%Y%m%dT%H%M%SZ")
-            backup = directory / f"bite-before-0007-{stamp}-{uuid.uuid4().hex[:8]}.db"
+            backup = directory / f"bite-before-0017-{stamp}-{uuid.uuid4().hex[:8]}.db"
             with closing(sqlite3.connect(backup)) as target:
                 source.backup(target)
     else:
         path.parent.mkdir(parents=True, exist_ok=True)
     command.upgrade(config, "head")
     with closing(sqlite3.connect(path.as_uri() + "?mode=ro", uri=True)) as db:
-        if db.execute("SELECT version_num FROM alembic_version").fetchone() != ("0007",):
+        if db.execute("SELECT version_num FROM alembic_version").fetchone() != ("0017",):
             raise RuntimeError("Migration revision verification failed; keep backup and inspect")
         for table, (columns, rows) in baseline.items():
             fields = ",".join(quoted(column) for column in columns)
             current = Counter(db.execute(f"SELECT {fields} FROM {quoted(table)}").fetchall())
-            if current != rows:
+            if rows - current:
                 raise RuntimeError("Row preservation failed; keep backup and inspect")
         if db.execute("PRAGMA foreign_key_check").fetchall():
             raise RuntimeError("Post-migration foreign key check failed; inspect backup")
@@ -85,7 +85,7 @@ def main():
     if not db_path.is_absolute():
         db_path = ROOT / "backend" / db_path
     backup = migrate_database(db_path, ROOT / ".local/backups")
-    print("SQLite 0007 ready; existing rows preserved.")
+    print("SQLite 0017 ready; existing rows preserved.")
     if backup:
         print("Private pre-upgrade backup:", backup)
     return 0
