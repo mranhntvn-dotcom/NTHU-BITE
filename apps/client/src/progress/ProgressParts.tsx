@@ -3,6 +3,7 @@ import type {
   Achievement, ClaimResult, Leaderboard, Milestone, ProgressMe, Quest, Rarity, StampBook, Unlock,
 } from '../api/progress';
 import { RARITY_LABEL } from '../api/progress';
+import { normalizeRarity } from './locks';
 import { BiteIcon } from '../components/BiteIcon';
 import { Receipt, ReceiptLine, ReceiptRule } from '../components/Receipt';
 import { brutal, colors, currentTheme, palette, typography } from '../components/tokens';
@@ -13,9 +14,9 @@ import { BiteButton, BiteSheet } from '../components/ui';
 const n = (v: number) => v.toLocaleString('en-US');
 
 /** Frame color per rarity; Night Market uses lantern colors (spec section 3). */
-export function frameColor(rarity: Rarity | null | undefined) {
+export function frameColor(value: Rarity | string | null | undefined) {
   const night = currentTheme() === 'night';
-  switch (rarity) {
+  switch (value ? normalizeRarity(value) : null) {
     case 'rare': return night ? '#3BE8D0' : palette.forest;
     case 'epic': return palette.amber;
     case 'legendary': return night ? '#FF5FA2' : palette.tomato;
@@ -24,7 +25,8 @@ export function frameColor(rarity: Rarity | null | undefined) {
   }
 }
 
-export function RarityTag({ rarity }: { rarity: Rarity }) {
+export function RarityTag({ rarity: raw }: { rarity: Rarity | string }) {
+  const rarity = normalizeRarity(raw);
   const tone = frameColor(rarity);
   return <View style={{ alignSelf: 'flex-start', paddingHorizontal: 8, paddingVertical: 2, borderRadius: brutal.radius.chip,
     borderWidth: brutal.thinOutline, borderColor: tone }}>
@@ -220,7 +222,7 @@ export function PublicProgressCard({ data }: { data: import('../api/progress').P
     borderColor: data.frame ? frameColor(data.frame) : colors.ink }}>
     <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10, flexWrap: 'wrap' }}>
       {data.level !== undefined && <LevelChip level={data.level} frame={data.frame} />}
-      {data.frame && data.frame !== 'common' && <RarityTag rarity={data.frame} />}
+      {data.frame && normalizeRarity(data.frame) !== 'common' && <RarityTag rarity={data.frame} />}
       {data.collection && <Text style={{ fontFamily: typography.mono, color: colors.text, fontSize: 12 }}>
         CLOSET {data.collection.unlocked}/{data.collection.total}</Text>}
     </View>
