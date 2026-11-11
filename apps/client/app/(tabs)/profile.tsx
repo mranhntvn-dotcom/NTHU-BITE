@@ -9,7 +9,10 @@ import { normalizeAppearance } from '../../src/api/character';
 import type { Appearance } from '../../src/api/character';
 import { BANNER_RATIO, BannerSurface } from '../../src/profile/BannerSurface';
 import { BannerEditor } from '../../src/profile/BannerEditor';
-import { AchievementsBento, SocialTotalsBento } from '../../src/profile/ProfileBento';
+import {
+  AchievementsBento, AvatarTile, BentoRow, BuddyTile, MealsTile, MostEatenTile, SocialTotalsBento, SpendTile, StreakTile,
+  WeekCaloriesTile,
+} from '../../src/profile/ProfileBento';
 import { CLUB_RAIL_BREAKPOINT, CLUB_RAIL_WIDTH } from '../../src/components/BiteTabBar';
 import { useAuth } from '../../src/auth/AuthProvider';
 import { MotionView } from '../../src/motion/MotionView';
@@ -57,8 +60,8 @@ export default function ProfileScreen() {
   const availableWidth = Math.min(viewport.width - rail, PROFILE_WIDTH) - 48;
   const compact = availableWidth < 700;
   const characterHeight = Math.round(compact
-    ? Math.min(330, Math.max(260, viewport.height * 0.42))
-    : Math.min(460, Math.max(340, viewport.height * 0.5)));
+    ? Math.min(300, Math.max(250, viewport.height * 0.32))
+    : Math.min(440, Math.max(340, viewport.height * 0.48)));
   const [section, setSection] = useState<Section>('posts'); const [privateView, setPrivateView] = useState<PrivateView>('meals');
   const [preview, setPreview] = useState(false); const [revision, setRevision] = useState(0);
   const [storedAppearance, setAppearance] = useState<Appearance | null>(null);
@@ -67,6 +70,9 @@ export default function ProfileScreen() {
   const character = useResource(useCallback(async (signal: AbortSignal) => { const a = await api.character(signal); if (!signal.aborted) setAppearance(a); return a; }, [api]), { revision });
   const stats = useResource(useCallback((signal: AbortSignal) => api.clubStats('week', signal), [api]), { revision });
   const posts = useResource(useCallback((signal: AbortSignal) => api.posts(0, signal, 'own'), [api]), { revision });
+  const monthStats = useResource(useCallback((signal: AbortSignal) => api.clubStats('month', signal), [api]), { revision });
+  const streaks = useResource(useCallback((signal: AbortSignal) => api.streaks(signal), [api]), { revision });
+  const mealLogs = useResource(useCallback((signal: AbortSignal) => api.mealLogs(undefined, signal), [api]), { revision });
   const totals = useResource(useCallback((signal: AbortSignal) => api.profileTotals(signal), [api]), { revision });
   const [banner, setBanner] = useState<ProfileBanner>(emptyBanner);
   const bannerResource = useResource(useCallback(async (signal: AbortSignal) => { const result = await api.profileBanner(signal); if (!signal.aborted) setBanner(result); return result; }, [api]), { revision });
@@ -104,23 +110,37 @@ export default function ProfileScreen() {
           {preview ? <ClubAction title="Exit preview" onPress={() => setPreview(false)} /> : <IconButton title="Profile options" name="ellipsis-horizontal" onPress={() => setOptions(true)} />}
         </View>
         <View style={{ width: '100%', maxWidth: PROFILE_WIDTH, alignSelf: 'center', paddingHorizontal: 24 }}>
-          <View testID="profile-hero" style={{ paddingTop: heroTop, paddingBottom: 0, flexDirection: 'row', alignItems: 'flex-start', gap: compact ? 8 : 32 }}>
-            <View testID="profile-identity" style={{ flex: 1.15, minWidth: 0, gap: 10, paddingTop: identityOffset }}>
+          <View testID="profile-hero" style={{ paddingTop: heroTop, gap: 14 }}>
+            <View testID="profile-identity" style={{ flexDirection: 'row', alignItems: 'flex-end', gap: 14, paddingTop: identityOffset, minWidth: 0 }}>
               <BiteAvatar name={state.user?.display_name ?? 'You'} path={state.user?.avatar_path} size={photoSize} ring />
-              <View style={{ gap: 2 }}>
-                <Text accessibilityRole="header" numberOfLines={2} style={{ fontFamily: typography.displayBold, color: colors.text, fontSize: compact ? 25 : 34, lineHeight: compact ? 29 : 39 }}>{state.user?.display_name}</Text>
+              <View style={{ flex: 1, minWidth: 0, gap: 2, paddingBottom: 4 }}>
+                <Text accessibilityRole="header" numberOfLines={2} style={{ fontFamily: typography.displayBold, color: colors.text, fontSize: compact ? 24 : 34, lineHeight: compact ? 28 : 39 }}>{state.user?.display_name}</Text>
                 <Text numberOfLines={1} style={layout.small}>@{state.user?.username}</Text>
               </View>
-              {!preview && !compact && socialBento}
-              {!!state.user?.bio && <Text testID="profile-bio" numberOfLines={compact ? 3 : 4} style={layout.subtitle}>{state.user.bio}</Text>}
             </View>
-            <View testID="profile-character-panel" style={{ flex: 1, minWidth: 0, alignItems: 'stretch', alignSelf: 'flex-end' }}>
-              {character.loading && !appearance && <BiteLoadingState />}
-              {character.error && <BiteError message={character.error} retry={character.reload} />}
-              {appearance && <CharacterStage appearance={appearance} height={characterHeight} />}
+            {!!state.user?.bio && <Text testID="profile-bio" numberOfLines={compact ? 3 : 4} style={layout.subtitle}>{state.user.bio}</Text>}
+            <View testID="profile-bento" style={{ flexDirection: compact ? 'column' : 'row', gap: 14, alignItems: 'stretch' }}>
+              <View style={{ flexDirection: 'row', gap: 12, alignItems: 'stretch', flex: compact ? undefined : 1, minHeight: characterHeight }}>
+                <AvatarTile flex={1} onCustomize={preview ? undefined : () => setStudio(true)} stage={<>
+                  {character.loading && !appearance && <BiteLoadingState />}
+                  {character.error && <BiteError message={character.error} retry={character.reload} />}
+                  {appearance && <CharacterStage appearance={appearance} height={characterHeight - (preview ? 20 : 76)} />}
+                </>} />
+                {!preview && compact && <View style={{ flex: 1, gap: 12 }}>
+                  <StreakTile streaks={streaks.data} /><MealsTile month={monthStats.data} />
+                </View>}
+              </View>
+              {!preview && <View style={{ flex: compact ? undefined : 1.5, gap: 12, minWidth: 0 }}>
+                {!compact && <BentoRow><StreakTile streaks={streaks.data} /><MealsTile month={monthStats.data} /></BentoRow>}
+                {socialBento}
+                <WeekCaloriesTile week={stats.data} />
+                <BentoRow><SpendTile week={stats.data} /><BuddyTile streaks={streaks.data} /></BentoRow>
+                <MostEatenTile logs={mealLogs.data?.items} />
+                <Text style={[layout.small, { color: colors.inkSoft }]}>Stats, streaks and meals are only visible to you.</Text>
+              </View>}
             </View>
           </View>
-          {!preview && compact && <View style={{ paddingTop: 16, paddingBottom: 8 }}>{socialBento}</View>}
+          <View style={{ height: 8 }} />
           <ClubTabs<Section> items={preview ? tabs.filter(t => t.id !== 'private') : tabs} value={shown} onChange={setSection} />
           {preview && <Text style={[layout.small, { paddingBottom: 8 }]}>Profile preview · Private sections are hidden. Visitors follow your account permissions.</Text>}
           {notice !== '' && !preview && <Text accessibilityLiveRegion="polite" style={[layout.small, { paddingBottom: 8, color: colors.primary }]}>{notice}</Text>}
