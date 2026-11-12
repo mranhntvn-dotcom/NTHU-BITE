@@ -62,7 +62,7 @@ try {
   await register(c, 'browser.c@example.com', 'Outside');
   console.log('PASS: rendered registration and authenticated Discover on three accounts');
 
-  await a.getByRole('button', { name: 'Show filters' }).click();
+  await a.getByRole('button', { name: 'Filters · Sort' }).click();
   await a.getByRole('button', { name: 'Vegan', exact: true }).click();
   await a.getByRole('textbox', { name: 'Maximum price per dish (TWD, optional)' }).fill('70');
   await a.getByRole('button', { name: 'Apply filters' }).click();

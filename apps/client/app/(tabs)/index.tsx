@@ -1,17 +1,17 @@
-import { useLocalSearchParams } from 'expo-router';
+import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { Text, View, useWindowDimensions } from 'react-native';
+import { Pressable, ScrollView, Text, View, useWindowDimensions } from 'react-native';
 import type { Diet, DishFilters, PreferenceTag, SortOption } from '../../src/api/types.ts';
 import { useAuth } from '../../src/auth/AuthProvider';
-import { DiscoverTables } from '../../src/components/DiscoverTables';
+import { DiscoverTables, PassportCard } from '../../src/components/DiscoverTables';
+import { RightNow } from '../../src/components/RightNow';
 import { brutal, colors, typography } from '../../src/components/tokens';
 import { MotionView } from '../../src/motion/MotionView';
 import { DishCard } from '../../src/components/DishCard';
-import { ClubHero } from '../../src/components/ClubHero';
 import { BibiSearch } from '../../src/components/BibiSearch';
 import { TodayQuests } from '../../src/progress/TodayQuests';
 import {
-  BiteButton, BiteChip, BiteEmptyState, BiteError, BiteInput, BiteLoadingState, IconButton, PageHeader, Reveal, Screen, layout,
+  BiteButton, BiteChip, BiteEmptyState, BiteError, BiteInput, BiteLoadingState, Reveal, Screen, layout,
 } from '../../src/components/ui';
 import { toast } from '../../src/components/Toast';
 import { useResource } from '../../src/hooks/useResource';
@@ -25,6 +25,34 @@ const categories: { label: string; value: PreferenceTag }[] = [
   { label: 'Comfort', value: 'comfort' },
 ];
 
+/** Greeting and meal window in Taiwan time; the windows match the Table time slots. */
+function mealWindow(now = new Date()) {
+  const parts = new Intl.DateTimeFormat('en-US', { timeZone: 'Asia/Taipei', weekday: 'short', day: 'numeric', month: 'short', hour: 'numeric', minute: 'numeric', hour12: false })
+    .formatToParts(now);
+  const get = (type: string) => parts.find(p => p.type === type)?.value ?? '';
+  const minutes = Number(get('hour')) % 24 * 60 + Number(get('minute'));
+  const day = `${get('weekday')} ${get('day')} ${get('month')}`.toUpperCase();
+  if (minutes >= 660 && minutes <= 810) return { greeting: 'Lunch time', label: day + ' · LUNCH WINDOW 11:00–13:30' };
+  if (minutes >= 1020 && minutes <= 1200) return { greeting: 'Dinner time', label: day + ' · DINNER WINDOW 17:00–20:00' };
+  if (minutes < 660) return { greeting: 'Morning', label: day + ' · LUNCH OPENS 11:00' };
+  if (minutes < 1020) return { greeting: 'Snack o’clock', label: day + ' · DINNER OPENS 17:00' };
+  return { greeting: 'Still hungry', label: day + ' · PLAN TOMORROW' };
+}
+
+/** Level and today's quest count; opens the Club Pass. */
+function QuestChip() {
+  const { api } = useAuth(); const router = useRouter();
+  const me = useResource(useCallback((s: AbortSignal) => api.progressMe(s), [api]));
+  const quests = useResource(useCallback((s: AbortSignal) => api.quests(s), [api]));
+  if (!me.data || !quests.data) return null;
+  const done = quests.data.daily.filter(q => q.status !== 'active').length;
+  return <Pressable accessibilityRole="button" accessibilityLabel={`Level ${me.data.level}, ${done} of ${quests.data.daily.length} quests done. Open Club Pass`}
+    onPress={() => router.push('/progress')}
+    style={({ pressed }) => ({ paddingHorizontal: 14, paddingVertical: 10, borderRadius: 999, ...brutal.slab(3, pressed ? colors.neutral : colors.surface) })}>
+    <Text style={{ fontFamily: typography.monoBold, fontSize: 13, color: colors.text }}>LV {me.data.level} · {done}/{quests.data.daily.length} QUESTS</Text>
+  </Pressable>;
+}
+
 const sortOptions: { label: string; value: SortOption }[] = [
   { label: 'Default', value: 'id' },
   { label: 'Price: Low–High', value: 'price_asc' },
@@ -33,7 +61,7 @@ const sortOptions: { label: string; value: SortOption }[] = [
 ];
 
 export default function DiscoverScreen() {
-  const { api } = useAuth();
+  const { api, state } = useAuth();
   const { width } = useWindowDimensions();
   const params = useLocalSearchParams<{ canteenId?: string }>();
   const [search, setSearch] = useState('');
@@ -118,28 +146,39 @@ export default function DiscoverScreen() {
   }
 
   const desktop = width >= 1040;
+  const upTo100 = filters.max_price_twd === 100;
+  const window = mealWindow();
+  const name = state.user?.display_name?.split(' ')[0];
   return <Screen wide>
-    <PageHeader title="Discover" brand />
-    <ClubHero />
-    <TodayQuests />
+    <View style={{ flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between', alignItems: 'flex-end', gap: 12 }}>
+      <View style={{ gap: 4, flexShrink: 1 }}>
+        <Text style={{ fontFamily: typography.mono, fontSize: 12, letterSpacing: 2, color: colors.text }}>{window.label}</Text>
+        <Text accessibilityRole="header" style={{ fontFamily: typography.displayBold, color: colors.text,
+          fontSize: desktop ? 44 : 30, lineHeight: desktop ? 48 : 34 }}>{window.greeting}{name ? `, ${name}` : ''}?</Text>
+      </View>
+      <QuestChip />
+    </View>
     <BibiSearch />
-    <View style={{ flexDirection: desktop ? 'row' : 'column', gap: desktop ? 30 : 28, alignItems: 'stretch' }}>
-      <View style={{ flex: desktop ? 1.8 : undefined, minWidth: 0, gap: 18 }}>
-        <MotionView variant="reveal" style={{ gap: 8 }}>
-          <Text style={[layout.small, { letterSpacing: 1.5, textTransform: 'uppercase' }]}>Picked for your appetite</Text>
-          <View style={layout.between}>
-            <Text accessibilityRole="header" style={{ fontFamily: typography.displayBold,
-              fontSize: width < 400 ? 30 : 38, lineHeight: width < 400 ? 35 : 43, color: colors.text }}>{"What's for lunch?"}</Text>
-            <IconButton title={showFilters ? 'Hide filters' : 'Show filters'} name="options-outline"
-              onPress={() => setShowFilters(value => !value)} />
-          </View>
-          <View style={layout.row}>
-            <BiteChip label="All" selected={tag === undefined}
-              onPress={() => applyFilters({ tag: undefined })} />
+    <View style={{ flexDirection: desktop ? 'row' : 'column', gap: desktop ? 28 : 22, alignItems: 'flex-start' }}>
+      <View style={{ flex: desktop ? 2 : undefined, width: desktop ? undefined : '100%', minWidth: 0, gap: 16 }}>
+        {desktop ? <View style={layout.row}>
+            <BiteChip label="All" selected={tag === undefined} onPress={() => applyFilters({ tag: undefined })} />
             {categories.map(cat => <BiteChip key={cat.value} label={cat.label} selected={tag === cat.value}
               onPress={() => toggleTag(cat.value)} />)}
-          </View>
-        </MotionView>
+            <BiteChip label="Up to NT$ 100" selected={upTo100} tone={colors.background}
+              onPress={() => { setMaxPrice(upTo100 ? '' : '100'); applyFilters({ max_price_twd: upTo100 ? undefined : 100 }); }} />
+          <BiteChip label={showFilters ? 'Hide filters' : 'Filters · Sort'} selected={showFilters} tone={colors.neutral}
+            onPress={() => setShowFilters(value => !value)} />
+        </View> : <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ marginHorizontal: -20 }}
+          contentContainerStyle={{ gap: 8, paddingHorizontal: 20, paddingVertical: 4 }}>
+            <BiteChip label="All" selected={tag === undefined} onPress={() => applyFilters({ tag: undefined })} />
+            {categories.map(cat => <BiteChip key={cat.value} label={cat.label} selected={tag === cat.value}
+              onPress={() => toggleTag(cat.value)} />)}
+            <BiteChip label="Up to NT$ 100" selected={upTo100} tone={colors.background}
+              onPress={() => { setMaxPrice(upTo100 ? '' : '100'); applyFilters({ max_price_twd: upTo100 ? undefined : 100 }); }} />
+          <BiteChip label={showFilters ? 'Hide filters' : 'Filters · Sort'} selected={showFilters} tone={colors.neutral}
+            onPress={() => setShowFilters(value => !value)} />
+        </ScrollView>}
         {showFilters && <Reveal><MotionView variant="reveal" style={{ gap: 16, padding: 18,
           ...brutal.slab(4), borderRadius: brutal.radius.card }}>
           <BiteInput label="Search dishes or canteens" value={search} onChangeText={setSearch}
@@ -177,16 +216,19 @@ export default function DiscoverScreen() {
         {filterError && <Reveal><BiteError message={filterError} /></Reveal>}
         {dishes.loading && <BiteLoadingState />}
         {dishes.error && <BiteError message={dishes.error} retry={dishes.reload} />}
+        {!desktop && <RightNow />}
         {dishes.data && <>
           <View style={layout.between}>
-            <Text style={layout.small}>{dishes.data.total} matching dishes</Text>
+            <Text accessibilityRole="header" style={{ fontFamily: typography.displayBold, fontSize: desktop ? 30 : 24, color: colors.text }}>Today’s menu</Text>
+            <Text style={{ fontFamily: typography.mono, fontSize: 12, color: colors.text }}>
+              {dishes.data.total} {dishes.data.total === 1 ? 'DISH' : 'DISHES'} · {(sortOptions.find(o => o.value === (filters.sort_by ?? 'id'))?.label ?? 'Default').toUpperCase()}</Text>
             {!!Object.values(filters).filter(value => value !== undefined && value !== '' && value !== 'any' && value !== 'id').length &&
               <BiteButton title="Reset menu" onPress={reset} />}
           </View>
           {dishes.data.items.some(dish => dish.is_demo) && <Text style={layout.small}>DEMO menu · invented dishes and prices.</Text>}
           <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 16 }}>
             {dishes.data.items.map(dish => <View key={dish.id} style={{
-              width: width >= 650 ? '48%' : '100%', minWidth: 0,
+              width: desktop ? '31.5%' : width >= 650 ? '31%' : '47.5%', minWidth: 0,
             }}><DishCard dish={dish} /></View>)}
           </View>
           {dishes.data.items.length === 0 && <BiteEmptyState title="No dishes to show"
@@ -201,7 +243,14 @@ export default function DiscoverScreen() {
           </View>}
         </>}
       </View>
-      <View style={{ flex: desktop ? 1 : undefined, minWidth: 0 }}><DiscoverTables /></View>
+      {desktop ? <View style={{ flex: 1, minWidth: 0, gap: 18 }}>
+        <DiscoverTables />
+        <TodayQuests variant="receipt" />
+        <PassportCard />
+      </View> : <View style={{ width: '100%', gap: 18 }}>
+        <TodayQuests variant="receipt" />
+        <PassportCard />
+      </View>}
     </View>
   </Screen>;
 }

@@ -1,42 +1,48 @@
 import { useState } from 'react';
 import { useRouter } from 'expo-router';
-import { Pressable, Text, View } from 'react-native';
+import { Pressable, Text, View, useWindowDimensions } from 'react-native';
 import type { Dish } from '../api/types.ts';
 import { MotionView } from '../motion/MotionView';
 import { DishArt } from './DishArt';
-import { brutal, colors, typography } from './tokens';
+import { brutal, colors, palette, typography } from './tokens';
 import { ReceiptLine, ReceiptRule } from './Receipt';
-import { BiteButton, BiteSheet, IconButton, layout } from './ui';
+import { BiteButton, BiteSheet, layout } from './ui';
 
+const TONES = ['coral', 'mint', 'pink', 'amber', 'cream'] as const;
+
+/** Menu tile: a colored band with the dish art, then name, canteen and a mono price with a quick Plan. */
 export function DishCard({ dish, compact = false }: { dish: Dish; compact?: boolean }) {
   const router = useRouter();
   const [detail, setDetail] = useState(false);
   const name = dish.name.replace(/^\[DEMO\]\s*/, '');
-  const post = () => router.push({ pathname: '/social', params: {
-    dishId: String(dish.id), canteenId: String(dish.canteen_id), dishName: dish.name,
-  } });
-  return <MotionView variant="card" style={{ gap: compact ? 10 : 14, ...brutal.slab(4),
-    borderRadius: brutal.radius.card, padding: compact ? 12 : 16, height: compact ? undefined : '100%' }}>
-    <Pressable accessibilityRole="button" accessibilityLabel={'View ' + name} onPress={() => setDetail(true)}
-      style={({ pressed }) => ({ gap: 14, opacity: pressed ? 0.85 : 1,
-        flexDirection: compact ? 'row' : 'column', alignItems: compact ? 'center' : undefined })}>
-      <DishArt dish={dish} size={compact ? 64 : '100%'} />
-      <View style={{ flex: 1, minWidth: 0, gap: 6 }}>
-        <Text style={{ fontFamily: typography.displayBold, color: colors.text,
-          fontSize: compact ? 18 : 24, lineHeight: compact ? 23 : 29 }}>{name}</Text>
-        <Text style={layout.small}>{dish.canteen.name.replace(/^\[DEMO\]\s*/, '')}</Text>
-        <View style={layout.between}>
-          <Text style={{ fontFamily: typography.bodyBold, fontSize: 18, lineHeight: 26, color: colors.primary,
-            fontVariant: ['tabular-nums'] }}>NT$ {dish.price_twd}</Text>
-          <Text style={layout.small}>{dish.kcal == null ? dish.diet : `${dish.kcal} kcal`}</Text>
-        </View>
-        {dish.is_demo && <Text style={[layout.small, { color: colors.terracotta }]}>DEMO · invented menu</Text>}
+  const canteen = dish.canteen.name.replace(/^\[DEMO\]\s*/, '');
+  const plan = () => router.push({ pathname: '/planner', params: { selectedDishId: String(dish.id),
+    dishName: dish.name, canteenId: String(dish.canteen_id), action: 'plan' } });
+  const tone = palette[TONES[dish.id % TONES.length]];
+  const narrow = useWindowDimensions().width < 650;
+  return <MotionView variant="card" style={{ ...brutal.slab(compact ? 3 : 4), borderRadius: 16, overflow: 'hidden',
+    height: compact ? undefined : '100%' }}>
+    <Pressable accessibilityRole="button" accessibilityLabel={`View ${name}, NT$ ${dish.price_twd}, ${canteen}`} onPress={() => setDetail(true)}
+      style={({ pressed }) => ({ flex: 1, opacity: pressed ? 0.88 : 1 })}>
+      <View style={{ height: compact ? 92 : 124, backgroundColor: tone, borderBottomWidth: 2, borderColor: colors.ink,
+        alignItems: 'center', justifyContent: 'center' }}>
+        <DishArt dish={dish} size={compact ? 60 : 80} />
+      </View>
+      <View style={{ padding: compact ? 10 : 14, paddingBottom: 4, gap: 3 }}>
+        <Text numberOfLines={2} style={{ fontFamily: typography.bodyBold, color: colors.text, fontSize: compact ? 15 : 17, lineHeight: compact ? 20 : 22 }}>{name}</Text>
+        <Text numberOfLines={1} style={{ fontFamily: typography.mono, color: colors.secondary, fontSize: compact ? 10 : 11, letterSpacing: 0.5, textTransform: 'uppercase' }}>
+          {canteen}{dish.is_demo ? ' · demo' : ''}</Text>
       </View>
     </Pressable>
-    {!compact && <View style={layout.between}>
-      <Text style={[layout.small, { textTransform: 'capitalize' }]}>{dish.tags.slice(0, 2).join(' · ') || dish.diet}</Text>
-      <IconButton title="Post about this dish" name="add-circle-outline" onPress={post} />
-    </View>}
+    <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 8,
+      paddingHorizontal: compact ? 10 : 14, paddingBottom: compact ? 10 : 14, paddingTop: 6 }}>
+      <Text numberOfLines={1} style={{ flexShrink: 1, fontFamily: typography.monoBold, color: colors.text, fontSize: compact || narrow ? 14 : 16 }}>NT$ {dish.price_twd}</Text>
+      {!compact && <Pressable accessibilityRole="button" accessibilityLabel={'Plan ' + name} disabled={!dish.available} onPress={plan}
+        style={({ pressed }) => ({ minHeight: 40, minWidth: 40, paddingHorizontal: narrow ? 0 : 12, alignItems: 'center', justifyContent: 'center', borderRadius: 10, borderWidth: 2,
+          borderColor: colors.ink, backgroundColor: pressed ? palette.amber : palette.mint, opacity: dish.available ? 1 : 0.5 })}>
+        <Text style={{ fontFamily: typography.bodyBold, fontSize: narrow ? 18 : 13, color: colors.onAccent }}>{narrow ? '+' : '+ Plan'}</Text>
+      </Pressable>}
+    </View>
     <DishSheet dish={dish} visible={detail} onClose={() => setDetail(false)} />
   </MotionView>;
 }

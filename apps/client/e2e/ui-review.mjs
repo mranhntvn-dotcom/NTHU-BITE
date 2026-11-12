@@ -45,7 +45,7 @@ try {
   await expect(page.getByText('8 matching dishes', { exact: true })).toBeVisible();
   await capture('discover-390');
   if (prefix === 'instagram') {
-    await page.getByRole('button', { name: 'Show filters' }).click();
+    await page.getByRole('button', { name: 'Filters · Sort' }).click();
     await page.getByRole('button', { name: 'Vegan', exact: true }).click();
     await capture('selected-filter');
     await page.getByRole('button', { name: 'Clear filters' }).click();

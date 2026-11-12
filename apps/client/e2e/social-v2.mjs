@@ -87,7 +87,7 @@ try {
   const outsider = await person('v2outside');
   const a = first.page, b = second.page;
   checks.push('Three real browser accounts and authenticated Discover');
-  await button(a, 'Show filters').click();
+  await button(a, 'Filters · Sort').click();
   await button(a, 'Vegan').click();
   await a.getByRole('textbox', { name: 'Max price (TWD)', exact: true }).fill('70');
   await button(a, 'Apply filters').click();

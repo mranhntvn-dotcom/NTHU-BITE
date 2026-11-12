@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { Pressable, Text, TextInput, View, type TextInputInstance } from 'react-native';
+import { Pressable, Text, TextInput, View, useWindowDimensions, type TextInputInstance } from 'react-native';
 import { useLocalSearchParams } from 'expo-router';
 import type { BibiSearchResult } from '../api/bibi';
 import type { Dish } from '../api/types';
@@ -8,7 +8,7 @@ import { Bibi } from './Bibi';
 import { BiteIcon } from './BiteIcon';
 import { DishArt } from './DishArt';
 import { DishSheet } from './DishCard';
-import { brutal, colors, typography } from './tokens';
+import { brutal, colors, palette, typography } from './tokens';
 import { BiteError, Reveal } from './ui';
 
 const IDEAS = ['Noodles under 100', 'Something vegetarian', 'Comfort food', 'Surprise me'];
@@ -79,57 +79,64 @@ export function BibiSearch() {
     paddingHorizontal: 14, paddingVertical: 10, borderRadius: 16, borderWidth: 2, borderColor: colors.ink,
     backgroundColor: mine ? colors.ink : colors.paper, ...(mine ? { borderBottomRightRadius: 4 } : { borderBottomLeftRadius: 4 }) });
 
-  return <View testID="bibi-search" style={{ ...brutal.slab(4, colors.surface), borderRadius: brutal.radius.card, padding: 18, gap: 14 }}>
-    <View style={{ flexDirection: 'row', alignItems: 'flex-end', gap: 10 }}>
-      <Bibi small mood={busy ? 'thinking' : result?.total ? 'happy' : 'wave'} />
-      <View style={[bubble(false), { marginBottom: 8 }]}>
-        <Text style={{ fontFamily: typography.monoBold, fontSize: 11, letterSpacing: 1.5, color: colors.secondary }}>BIBI · MENU BUDDY</Text>
-        <Text style={{ fontFamily: typography.bodyBold, fontSize: 16, lineHeight: 22, color: colors.text }}>What are you craving? Tell me a dish, a diet or a budget.</Text>
+  const { width } = useWindowDimensions();
+  const wide = width >= 700;
+  const chips = <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
+    {IDEAS.map(idea => <Pressable key={idea} accessibilityRole="button" disabled={busy} onPress={() => { void search(idea); }}
+      style={({ pressed }) => ({ paddingHorizontal: 14, paddingVertical: 8, borderRadius: 999, borderWidth: 1.5, borderColor: palette.ink,
+        backgroundColor: pressed ? palette.cream : palette.surface, opacity: busy ? 0.5 : 1 })}>
+      <Text style={{ fontFamily: typography.bodyBold, fontSize: 13, color: palette.onAccent }}>{idea}</Text>
+    </Pressable>)}
+  </View>;
+
+  // The amber hero keeps its day colors in both themes, like Bibi; the thread below follows the theme.
+  return <View testID="bibi-search" style={{ ...brutal.slab(5, palette.amber), borderRadius: 20, padding: wide ? 24 : 16, gap: 16 }}>
+    <View style={{ flexDirection: 'row', alignItems: 'center', gap: wide ? 22 : 10 }}>
+      <Bibi small={!wide} mood={busy ? 'thinking' : result?.total ? 'happy' : 'wave'} />
+      <View style={{ flex: 1, minWidth: 0, gap: 12 }}>
+        <Text accessibilityRole="header" style={{ fontFamily: typography.displayBold, fontSize: wide ? 28 : 21, lineHeight: wide ? 33 : 26,
+          color: palette.onAccent }}>Tell Bibi what you’re craving.</Text>
+        {wide && chips}
       </View>
     </View>
-
-    {!!asked && <View style={bubble(true)}>
-      <Text style={{ fontFamily: typography.body, fontSize: 15, color: colors.paper }}>{asked}</Text>
-    </View>}
-    {busy && <View style={bubble(false)}><Text style={{ fontFamily: typography.mono, color: colors.secondary }}>Checking the menu…</Text></View>}
-    {error && <Reveal><BiteError message={error} retry={() => { void search(asked); }} /></Reveal>}
-    {result && <Reveal style={{ gap: 10 }}>
-      <View style={[bubble(false), { gap: 6 }]} accessibilityLiveRegion="polite">
-        <Text style={{ fontFamily: typography.bodyBold, fontSize: 15, lineHeight: 21, color: colors.text }}>{reply(result)}</Text>
-        <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6 }}>
-          {understood(result).map(item => <Text key={item} style={{ fontFamily: typography.mono, fontSize: 11, color: colors.text,
-            borderWidth: 1.5, borderColor: colors.ink, borderRadius: 999, paddingHorizontal: 8, paddingVertical: 2 }}>{item}</Text>)}
-        </View>
-      </View>
-      {result.dishes.length > 0 && <View style={{ borderWidth: 2, borderColor: colors.ink, borderStyle: 'dashed', borderRadius: 12, paddingVertical: 4 }}>
-        {result.dishes.map((dish, index) => <View key={dish.id}>
-          {index > 0 && <View style={{ borderTopWidth: 1, borderColor: colors.border, marginHorizontal: 8 }} />}
-          <DishLine dish={dish} onOpen={() => setOpen(dish)} />
-        </View>)}
-      </View>}
-      <Text style={{ fontFamily: typography.mono, fontSize: 11, lineHeight: 16, color: colors.secondary }}>
-        {result.provider === 'gemini' ? 'Understood with Gemini · ' : ''}Only real catalog dishes.{result.dishes.some(d => d.is_demo) ? ' Demo entries are illustrative.' : ''}</Text>
-    </Reveal>}
-
-    <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
-      {IDEAS.map(idea => <Pressable key={idea} accessibilityRole="button" disabled={busy} onPress={() => { void search(idea); }}
-        style={({ pressed }) => ({ paddingHorizontal: 12, paddingVertical: 8, borderRadius: 999, borderWidth: 1.5, borderColor: colors.ink,
-          backgroundColor: pressed ? colors.amber : colors.surface, opacity: busy ? 0.5 : 1 })}>
-        <Text style={{ fontFamily: typography.bodyBold, fontSize: 13, color: colors.text }}>{idea}</Text>
-      </Pressable>)}
-    </View>
-    <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, borderWidth: 2, borderColor: colors.ink, borderRadius: 999,
-      paddingLeft: 16, paddingRight: 6, minHeight: 52, backgroundColor: colors.paper }}>
+    <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, borderWidth: 2, borderColor: palette.ink, borderRadius: 999,
+      paddingLeft: 18, paddingRight: 6, minHeight: 56, backgroundColor: '#FFF4E0' }}>
       <TextInput ref={field} value={prompt} onChangeText={setPrompt} accessibilityLabel="Ask Bibi for a meal"
-        placeholder="e.g. vegetarian noodles under 100" placeholderTextColor={colors.secondary} maxLength={500}
+        placeholder="vegetarian noodles under 100" placeholderTextColor="#6A6A6A" maxLength={500}
         editable={!busy} returnKeyType="send" onSubmitEditing={() => { void search(); }}
-        style={{ flex: 1, minWidth: 0, fontFamily: typography.body, fontSize: 16, color: colors.text, paddingVertical: 12 }} />
+        style={{ flex: 1, minWidth: 0, fontFamily: typography.body, fontSize: 17, color: '#1B1B1B', paddingVertical: 12 }} />
       <Pressable accessibilityRole="button" accessibilityLabel="Ask Bibi" disabled={busy || !prompt.trim()} onPress={() => { void search(); }}
-        style={{ width: 42, height: 42, borderRadius: 21, alignItems: 'center', justifyContent: 'center',
-          backgroundColor: colors.primary, opacity: busy || !prompt.trim() ? 0.4 : 1 }}>
-        <BiteIcon name="arrow-up" size={22} color={colors.onPrimary} />
+        style={{ width: 44, height: 44, borderRadius: 22, alignItems: 'center', justifyContent: 'center',
+          backgroundColor: '#1E7A55', opacity: busy || !prompt.trim() ? 0.45 : 1 }}>
+        <BiteIcon name="arrow-up" size={22} color="#FFFFFF" />
       </Pressable>
     </View>
+    {!wide && chips}
+
+    {(!!asked || busy || !!error) && <View style={{ backgroundColor: colors.background, borderWidth: 2, borderColor: colors.ink, borderRadius: 14, padding: 14, gap: 12 }}>
+      {!!asked && <View style={bubble(true)}>
+        <Text style={{ fontFamily: typography.body, fontSize: 15, color: colors.paper }}>{asked}</Text>
+      </View>}
+      {busy && <View style={bubble(false)}><Text style={{ fontFamily: typography.mono, color: colors.secondary }}>Bibi is checking the menu…</Text></View>}
+      {error && <Reveal><BiteError message={error} retry={() => { void search(asked); }} /></Reveal>}
+      {result && <Reveal style={{ gap: 10 }}>
+        <View style={[bubble(false), { gap: 6 }]} accessibilityLiveRegion="polite">
+          <Text style={{ fontFamily: typography.bodyBold, fontSize: 15, lineHeight: 21, color: colors.text }}>{reply(result)}</Text>
+          <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6 }}>
+            {understood(result).map(item => <Text key={item} style={{ fontFamily: typography.mono, fontSize: 11, color: colors.text,
+              borderWidth: 1.5, borderColor: colors.ink, borderRadius: 999, paddingHorizontal: 8, paddingVertical: 2 }}>{item}</Text>)}
+          </View>
+        </View>
+        {result.dishes.length > 0 && <View style={{ backgroundColor: colors.surface, borderWidth: 2, borderColor: colors.ink, borderStyle: 'dashed', borderRadius: 12, paddingVertical: 4 }}>
+          {result.dishes.map((dish, index) => <View key={dish.id}>
+            {index > 0 && <View style={{ borderTopWidth: 1, borderColor: colors.border, marginHorizontal: 8 }} />}
+            <DishLine dish={dish} onOpen={() => setOpen(dish)} />
+          </View>)}
+        </View>}
+        <Text style={{ fontFamily: typography.mono, fontSize: 11, lineHeight: 16, color: colors.secondary }}>
+          {result.provider === 'gemini' ? 'Understood with Gemini · ' : ''}Only real catalog dishes.{result.dishes.some(d => d.is_demo) ? ' Demo entries are illustrative.' : ''}</Text>
+      </Reveal>}
+    </View>}
     {open && <DishSheet dish={open} visible onClose={() => setOpen(null)} />}
   </View>;
 }
