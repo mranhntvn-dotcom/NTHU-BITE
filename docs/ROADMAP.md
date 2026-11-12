@@ -2,6 +2,8 @@
 
 Leader-confirmed deadlines: **31 October Proposal**, **24 November MVP/first pitch**, **27 December final**. The final date was corrected from 27 November to 27 December. The target of 50% before Proposal is recorded; weights and gates below are **management proposals**, not a claim of current 50% completion or the course grading definition.
 
+**Current plan (2026-11-12):** the team is two people, the 24 November pitch is a progress check, and the **feature freeze is 10 December**. BITE Vision is the spearhead. See [DECISIONS.md](../DECISIONS.md#two-person-team-12-10-freeze-and-bite-vision-as-the-spearhead--2026-11-12). Where the A/B/C plan or dates below disagree, that decision wins.
+
 Historical planning baseline: 14 October 2026. Later approved decisions and the Social/Together V2 contract supersede older schema/manual/album assumptions below. In particular, V2 requires two confirmations and two camera photos; GPS failures do not permit a manual fallback, while explicitly labeled temporary dorm mode is separately approved.
 
 ## Defining progress

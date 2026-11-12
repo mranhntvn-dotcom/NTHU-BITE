@@ -12,6 +12,8 @@ const cleanup = await attachInProcess(context);
 const origin = 'http://127.0.0.1:8766', base = 'http://127.0.0.1:8765/api/v1';
 const button = (page, name) => page.getByRole('button', { name, exact: true });
 const input = (page, name) => page.getByRole('textbox', { name, exact: true });
+const ticket = (p, title) => p.getByRole('button', { name: new RegExp('\\. ' + title + ', .*Open lobby$') });
+const nextMeal = (p, title) => p.getByRole('button', { name: new RegExp('^Your next meal: ' + title + ', .*Open lobby$') });
 const sheet = page => page.getByRole('dialog').last();
 const checks = [], errors = [], attempts = [];
 let current, failure;
@@ -49,8 +51,8 @@ try {
   const title = 'T'.repeat(60), name = 'N'.repeat(60), bio = 'A'.repeat(240), note = 'Meet at the entrance. '.repeat(12).slice(0, 240);
   await tab(host.page, 'Table');
   const venues = await call(host, 'GET', '/food/canteens');
-  await button(host.page, 'Open a table').click();
-  await button(sheet(host.page), venues[0].name).click();
+  await button(host.page, 'Open a table').first().click();
+  await button(sheet(host.page), venues[0].name.replace(/^\[DEMO\]\s*/, '')).click();
   await button(sheet(host.page), 'Tomorrow').click(); await button(sheet(host.page), 'lunch 12:30').click();
   await button(sheet(host.page), 'Fewer people').click(); await button(sheet(host.page), 'Fewer people').click();
   await input(sheet(host.page), 'Table name (optional)').fill(title);
@@ -85,21 +87,21 @@ try {
   await button(sheet(host.page), 'Close').click();
   record('Lost create response retains the draft and retry key, recovers the committed table without duplication');
 
-  await tab(guest.page, 'Table'); await button(guest.page, 'Refresh tables').click();
-  await button(guest.page, 'View table: ' + title).click();
+  await tab(guest.page, 'Table'); // the Table tab refetches on focus
+  await ticket(guest.page, title).click();
   await button(sheet(guest.page), 'Join this table').focus(); await guest.page.keyboard.press('Enter');
   await button(sheet(guest.page), 'Confirm join').click();
-  await expect(sheet(guest.page).getByTestId('table-lobby-stage')).toBeVisible();
+  await expect(button(sheet(guest.page), 'Show the 3D lobby')).toBeEnabled(); // joined lobby; 3D loads on demand
   await call(outsider, 'POST', '/together/parties/' + party.id + '/join', undefined, 409);
   await call(outsider, 'GET', '/together/conversations/' + party.conversation_id, undefined, 404);
   await button(sheet(guest.page), 'Leave table').click(); await button(sheet(guest.page), 'Confirm leave').click();
   await expect(guest.page.getByRole('dialog')).toHaveCount(0);
   await call(guest, 'GET', '/together/conversations/' + party.conversation_id, undefined, 404);
-  await button(host.page, 'Your next meal: ' + title + '. Open lobby').click();
+  await nextMeal(host.page, title).click();
   await button(sheet(host.page), 'Cancel table').click(); await button(sheet(host.page), 'Confirm cancellation').click();
   await expect(host.page.getByRole('dialog')).toHaveCount(0);
-  await button(host.page, 'Past and cancelled').click();
-  await expect(button(host.page, 'View table: ' + title)).toBeVisible();
+  await button(host.page, 'Past').click();
+  await expect(ticket(host.page, title)).toBeVisible();
   await noOverflow(host.page); await capture(host.page, 'table-history-long-title');
   record('Keyboard join, full-table rejection, third-account chat denial, leave revocation and cancelled history work');
 
@@ -112,7 +114,7 @@ try {
   await expect(host.page.getByLabel('3D avatar, drag sideways to turn', { exact: true })).toBeVisible({ timeout: 30000 });
   await noOverflow(host.page); await capture(host.page, 'profile-long-identity');
   await call(host, 'POST', '/social/posts', { caption: 'Acceptance profile link', purpose: 'question', visibility: 'public' }, 201);
-  await tab(guest.page, 'Feed'); await button(guest.page, 'Community').click();
+  await tab(guest.page, 'Feed'); await button(guest.page, 'For you').click();
   await button(guest.page, 'View ' + name + "'s profile").click();
   await expect(guest.page.getByText(bio, { exact: true })).toBeVisible();
   await noOverflow(guest.page); await capture(guest.page, 'person-long-identity');

@@ -1,5 +1,24 @@
 # Decision Register
 
+## Two-person team, 12-10 freeze and BITE Vision as the spearhead — 2026-11-12
+
+Direct leader decision in a Claude Code conversation (no GitHub Issue):
+- **Team.** One member withdrew from the course, so the team is now two people. Ownership
+  in `docs/ownership.json` is unchanged until the leader reassigns the withdrawn member's
+  areas in a separate change. Until then, the leader reviews those paths.
+- **Roles.** Person 1 keeps the experience stable and polished: real catalog data, the
+  demo journey, e2e checks, usability fixes. Person 2 builds the spearhead, BITE Vision.
+- **Dates.** The 11-24 first pitch is a progress check, not a freeze. The **feature
+  freeze is 2026-12-10** (contracts, API, schema and new features). After it: fixes,
+  polish and rehearsal only, until the 12-27 final demonstration.
+- **Spearhead.** BITE Vision recognizes a dish from **3-5 reference photos per dish**
+  (few-shot prototypes on the existing MobileNetV3 embeddings), so the team can collect data
+  from its own meals. A4 and A5 of the BITE Vision approvals stay OPEN.
+- **Constraints.** No server, no paid services, few test users. Demos run from a laptop
+  on a hotspot LAN. Evidence comes from the team's own daily use of the app and a
+  five-person usability test, not from a large pilot.
+- **Dropped:** a live 3D table scene over WebSocket. Reconsidering it needs a new decision.
+
 ## Web feedback round: boxes, Feed, Table privacy, friends, dating and banner — 2026-11-12
 
 Direct leader decision in a Claude Code conversation (no GitHub Issue). Coordinated
