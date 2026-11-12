@@ -37,13 +37,18 @@ export type DishFilters = {
 export type PlannerRequest = {
   budget_twd: number; meals: number; diet: Diet; preferred_tags: PreferenceTag[];
   canteen_id?: number; mode?: PlannerMode; target_kcal?: number;
+  /** Named meals; one dish per slot, in this order. Replaces `meals` when given. */
+  slots?: DaySlot[];
 };
+export type DaySlot = 'breakfast' | 'lunch' | 'dinner';
 export type Plan = {
   dishes: Dish[]; total_twd: number; remaining_twd: number;
   preference_matches: number; explanation: string;
   total_kcal?: number | null; total_protein_g?: number | null;
   total_carb_g?: number | null; total_fat_g?: number | null;
   mode?: PlannerMode;
+  /** Slot of each dish, aligned with `dishes` (empty for older count-based plans). */
+  meal_slots?: ('breakfast' | 'lunch' | 'dinner' | 'snack')[];
 };
 export type PlannerResponse = {
   budget_twd: number; meals: number; options: Plan[]; no_match_reason: string | null;

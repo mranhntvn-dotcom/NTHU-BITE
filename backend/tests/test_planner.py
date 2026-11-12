@@ -151,6 +151,26 @@ class PlannerTests(unittest.TestCase):
                 [(-p.preference_matches, p.total_twd, p.dish_ids) for p in actual], expected
             )
 
+    def test_named_slots_pick_slot_suited_dishes_in_order(self):
+        dishes = [Candidate(1, 40, "vegan", category="toast", kcal=450, protein_g=12, vendor="A"),
+                  Candidate(2, 90, "vegan", category="rice", kcal=700, protein_g=30, vendor="B"),
+                  Candidate(3, 85, "vegan", category="noodles", kcal=650, protein_g=28, vendor="C")]
+        plan = recommend(dishes, 200, slots=("breakfast", "dinner"))[0]
+        self.assertEqual(plan.slots, ("breakfast", "dinner"))
+        self.assertEqual(plan.dish_ids[0], 1)  # toast for breakfast, a main for dinner
+        self.assertIn(plan.dish_ids[1], (2, 3))
+        self.assertEqual(recommend(dishes, 200, slots=("dinner",))[0].dish_ids[0] in (2, 3), True)
+
+    def test_slot_validation_and_budget(self):
+        dishes = [Candidate(i, 50, "vegan", category="rice", kcal=600) for i in range(1, 5)]
+        with self.assertRaises(ValueError):
+            recommend(dishes, 200, slots=("lunch", "lunch"))
+        with self.assertRaises(ValueError):
+            recommend(dishes, 200, slots=("brunch",))
+        self.assertEqual(recommend(dishes, 99, slots=("lunch", "dinner")), [])
+        plans = recommend(dishes, 150, slots=("breakfast", "lunch", "dinner"))
+        self.assertTrue(plans and len(set(plans[0].dish_ids)) == 3)
+
 
 if __name__ == "__main__":
     unittest.main()

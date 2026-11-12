@@ -1,7 +1,7 @@
 import time
 from uuid import uuid4
 
-from fastapi import APIRouter, Depends, HTTPException, Query
+from fastapi import APIRouter, Depends, HTTPException, Path, Query
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
@@ -74,6 +74,15 @@ def dishes(
                     total=total, offset=offset, limit=limit)
 
 
+@router.get("/dishes/{dish_id}", response_model=DishResponse)
+def dish(dish_id: int = Path(ge=1, le=2**63 - 1), db: Session = Depends(get_db)):
+    """One available catalog dish, e.g. to confirm a BITE Vision suggestion."""
+    found = db.get(Dish, dish_id)
+    if found is None or not found.available:
+        raise HTTPException(404, "Dish not found")
+    return DishResponse.model_validate(found)
+
+
 @router.post("/planner", response_model=PlannerResponse)
 def planner(
     data: PlannerRequest, user: User = Depends(current_user), db: Session = Depends(get_db),
@@ -83,6 +92,8 @@ def planner(
     ).order_by(Dish.id)
     candidates = list(db.scalars(query).unique())
     taste = build_profile(db, user.id)
+    meals = len(data.slots) or data.meals
+    meal_words = " + ".join(data.slots).capitalize() if data.slots else f"{meals} distinct meal(s)"
     try:
         plans = recommend(
             [
@@ -103,11 +114,12 @@ def planner(
                 for d in candidates
             ],
             data.budget_twd,
-            data.meals,
+            meals,
             data.diet,
             tuple(data.preferred_tags),
             mode=data.mode,
             target_kcal=data.target_kcal,
+            slots=tuple(data.slots),
         )
     except ValueError as exc:
         raise HTTPException(422, str(exc)) from exc
@@ -132,16 +144,16 @@ def planner(
                 f"within a budget of NT$ {data.budget_twd}."
             )
         elif plan.mode == "calories":
-            target = data.target_kcal if data.target_kcal is not None else 650 * data.meals
+            target = data.target_kcal if data.target_kcal is not None else 650 * meals
             diff = abs((plan.total_kcal or target) - target)
             return (
                 f"Calorie target: {plan.total_kcal or '—'} kcal "
                 f"({diff} kcal from the target of {target} kcal)."
             )
         elif plan.mode == "budget":
-            return f"Cost saver: NT$ {plan.total_twd} total for {data.meals} meal(s)."
+            return f"Cost saver: NT$ {plan.total_twd} total for {meals} meal(s)."
         return (
-            f"{data.meals} distinct meal(s) within your total budget"
+            f"{meal_words} within your total budget"
             + (f"; {plan.preference_matches} preferred tag match(es)"
                if data.preferred_tags else "")
             + (f"; {plan.total_kcal} kcal, {plan.total_protein_g} g protein"
@@ -161,12 +173,13 @@ def planner(
             total_fat_g=plan.total_fat_g,
             mode=plan.mode,
             explanation=plan_explanation(plan),
+            meal_slots=list(plan.slots),
         )
         for plan in plans
     ]
     return PlannerResponse(
         budget_twd=data.budget_twd,
-        meals=data.meals,
+        meals=meals,
         mode=data.mode,
         options=options,
         no_match_reason=(

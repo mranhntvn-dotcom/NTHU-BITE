@@ -500,7 +500,11 @@ and the signed-in user's taste affinity from their own meal logs, favorites and 
 stalls; dishes eaten in the last two days are penalised). Above 300 eligible dishes the best 240
 plus the 60 cheapest are shortlisted, then the exact budget search runs. A repeated stall within
 one plan is lightly penalised. `explanation` ends with "Why: ..." reasons when any apply.
-No request or response field changed.
+Optional `slots` (subset of breakfast/lunch/dinner, each at most once) replaces `meals`: one dish
+per named meal in that order, with the slot's share of the calories (25/40/35%) and slot-suited
+categories preferred (toast/sandwich/burger/omelet/... for breakfast, rice/noodles/curry/... later).
+Each option then returns `meal_slots` aligned with `dishes`. `GET /food/dishes/{id}` returns one
+available dish (404 otherwise), used to confirm a BITE Vision suggestion.
 Supports multi-objective optimization via `mode`:
 - `balanced` (default): maximizes tag matches plus relevance, then minimizes cost.
 - `budget`: minimizes cost first.

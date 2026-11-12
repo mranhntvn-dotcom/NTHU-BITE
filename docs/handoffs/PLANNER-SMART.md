@@ -41,3 +41,15 @@ With the real catalog (1,064 dishes) every unfiltered plan failed with
 
 - Survival mode still prefers the cheapest calories (e.g. two toasts); that is its contract.
 - Taste needs logged meals; new users get nutrition/value ranking only.
+
+## Follow-up (same day): named meals, option layout, meal logging
+
+- Planner request takes optional `slots` (breakfast/lunch/dinner); one dish per slot with the
+  slot's calorie share and slot-suited categories; options return `meal_slots`. The Plan sheet
+  asks "Which meals?" (Breakfast/Lunch/Dinner toggles) instead of 1/2/3 meals.
+- Plan options are a wrapping card list instead of a horizontal scroller (mouse users could not
+  reach options 2–3).
+- "Log a meal" offers two ways (`MealFinder`): canteen -> stall (storefront photo) -> dish, with an
+  "All dishes at this canteen" fallback; or BITE Vision (photo -> top-3 -> confirm). Vision has no
+  trained model yet, so the server answers 503 and the sheet says so and offers the canteen path.
+- New `GET /food/dishes/{id}`. `e2e/club.mjs` updated to the new logging flow (not run).

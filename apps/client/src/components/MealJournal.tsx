@@ -5,6 +5,7 @@ import type { Dish } from '../api/types.ts';
 import { useAuth } from '../auth/AuthProvider';
 import { useResource } from '../hooks/useResource';
 import { MotionView } from '../motion/MotionView';
+import { MealFinder } from './MealFinder';
 import { colors, typography } from './tokens';
 import { BiteButton, BiteEmptyState, BiteError, BiteInput, BiteLoadingState, BiteSheet, layout } from './ui';
 
@@ -16,42 +17,23 @@ export function MealJournal({ date, plannedDishes = [], future = false, requeste
   const [revision, setRevision] = useState(0);
   const [open, setOpen] = useState(false);
   const [dish, setDish] = useState<Dish | null>(null);
-  const [query, setQuery] = useState('');
-  const [results, setResults] = useState<Dish[]>([]);
-  const [searched, setSearched] = useState(false);
   const [spend, setSpend] = useState('');
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
   const [removing, setRemoving] = useState<string | null>(null);
   const busyRef = useRef(false);
-  const searchRequest = useRef<AbortController | null>(null);
-  const [searching, setSearching] = useState(false);
   const pendingLog = useRef<{ signature: string; key: string } | null>(null);
   const load = useCallback((signal: AbortSignal) => api.mealLogs(date, signal), [api, date]);
   const logs = useResource(load, { revision });
   useFocusEffect(useCallback(() => { setRevision(value => value + 1); }, []));
 
-  useEffect(() => () => searchRequest.current?.abort(), []);
   useEffect(() => {
     if (!requestedDish || future) return;
     setDish(requestedDish); setOpen(true); setSpend(''); setError(null);
-    setResults([]); setSearched(false);
     onRequestConsumed?.();
   }, [requestedDish, future, onRequestConsumed]);
 
-  async function search() {
-    if (busyRef.current) return;
-    searchRequest.current?.abort();
-    const controller = new AbortController(); searchRequest.current = controller;
-    setSearching(true); setError(null); setResults([]); setSearched(false);
-    try {
-      const page = await api.dishes({ q: query.trim(), limit: 12 }, controller.signal);
-      if (!controller.signal.aborted) { setResults(page.items); setSearched(true); }
-    } catch (reason) {
-      if (!controller.signal.aborted) setError(reason instanceof Error ? reason.message : 'Could not search dishes.');
-    } finally { if (!controller.signal.aborted) setSearching(false); }
-  }
   async function log() {
     if (!dish || busyRef.current || future) return;
     const trimmed = spend.trim();
@@ -89,8 +71,7 @@ export function MealJournal({ date, plannedDishes = [], future = false, requeste
     <View style={layout.between}>
       <Text accessibilityRole="header" style={{ fontFamily: typography.displayBold, fontSize: 29, lineHeight: 34, color: colors.text }}>What you actually ate</Text>
       <BiteButton title="Log a meal" variant="primary" disabled={future || busy} onPress={() => {
-        searchRequest.current?.abort(); setSearching(false);
-        setOpen(true); setDish(null); setSpend(''); setQuery(''); setError(null); setSearched(false); setResults([]);
+        setOpen(true); setDish(null); setSpend(''); setError(null);
       }} />
     </View>
     <Text style={layout.small}>Private journal · {date}. Planned meals appear here only after you record them.</Text>
@@ -121,7 +102,7 @@ export function MealJournal({ date, plannedDishes = [], future = false, requeste
       <View style={{ alignSelf: 'flex-start' }}><BiteButton title="Remove meal" variant="destructive"
         disabled={busy} onPress={() => { setRemoving(item.id); setError(null); }} /></View>
     </View>)}
-    <BiteSheet title="Record a meal" visible={open} onClose={() => { if (!busy) { searchRequest.current?.abort(); setSearching(false); setOpen(false); } }}>
+    <BiteSheet title="Record a meal" visible={open} onClose={() => { if (!busy) setOpen(false); }}>
       <Text style={layout.small}>Record a meal you ate on {date}. Catalog nutrition is an estimate; actual spending is optional.</Text>
       {!dish ? <>
         {plannedDishes.length > 0 && <>
@@ -129,12 +110,7 @@ export function MealJournal({ date, plannedDishes = [], future = false, requeste
           {plannedDishes.map((item, index) => <BiteButton key={`${item.id}-${index}`} title={`${item.name} · NT$ ${item.price_twd} catalog price`}
             onPress={() => setDish(item)} disabled={busy} />)}
         </>}
-        <BiteInput label="Find another dish" value={query} onChangeText={setQuery} maxLength={100}
-          editable={!busy} returnKeyType="search" onSubmitEditing={() => { void search(); }} />
-        <BiteButton title={searching ? 'Searching…' : 'Search catalog'} disabled={busy || searching} onPress={() => { void search(); }} />
-        {results.map(item => <BiteButton key={item.id} title={`${item.name} · ${item.canteen.name}`}
-          disabled={busy} onPress={() => setDish(item)} />)}
-        {searched && results.length === 0 && <Text style={layout.small}>No matching dishes. Try another search.</Text>}
+        <MealFinder onPick={setDish} disabled={busy} />
       </> : <>
         <Text style={layout.heading}>{dish.name}</Text>
         <Text style={layout.small}>{dish.canteen.name} · NT$ {dish.price_twd} catalog price</Text>

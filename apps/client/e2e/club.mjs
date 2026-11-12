@@ -80,9 +80,12 @@ try {
   await expect(host.page.getByText('Unavailable', { exact: true }).first()).toBeVisible();
   await expect(host.page.getByText(/Goal\s*2000/)).toHaveCount(0);
   await button(host.page, 'Log a meal').click();
-  await input(sheet(host.page), 'Find another dish').fill(dish.name);
-  await button(sheet(host.page), 'Search catalog').click();
-  await button(sheet(host.page), `${dish.name} · ${dish.canteen.name}`).click();
+  // Log a meal: canteen -> (all dishes) -> dish. Stalls are optional in this synthetic catalog.
+  const plainName = dish.name.replace(/^\[[^\]]+\]\s*/, '');
+  await sheet(host.page).getByRole('button', { name: new RegExp('^' + dish.canteen.name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')) }).click();
+  await button(sheet(host.page), 'All dishes at this canteen, Browse or filter the full menu').click();
+  await input(sheet(host.page), 'Filter the menu').fill(plainName);
+  await sheet(host.page).getByRole('button', { name: new RegExp('^' + plainName.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + ', NT\\$') }).first().click();
   await input(sheet(host.page), 'Actual amount paid (TWD, optional)').fill('87');
   await button(sheet(host.page), 'I ate this · record meal').click();
   await expect(host.page.getByText('Meal recorded in your private journal.', { exact: true })).toBeVisible();

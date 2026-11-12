@@ -15,6 +15,13 @@ CHEAP_RESERVE = 60  # cheapest dishes always kept so a tight budget still finds 
 NON_MEAL = frozenset({"drink", "drinks", "addon", "dessert", "snack"})  # not a meal alone
 DEFAULT_MEAL_KCAL = 650
 VENDOR_REPEAT_PENALTY = 0.3
+# Share of the day's calories per named meal, and dish categories that suit each slot.
+SLOT_KCAL_SHARE = {"breakfast": 0.25, "lunch": 0.40, "dinner": 0.35}
+BREAKFAST_FOOD = frozenset({"toast", "sandwich", "submarine", "burger", "omelet", "pancake", "bao",
+                            "mantou", "congee", "bread", "wrap"})
+MAIN_FOOD = frozenset({"rice", "noodle", "noodles", "pasta", "curry", "soup", "dumpling",
+                       "dumplings", "combo", "salad"})
+SLOT_CANDIDATES = 120  # per-slot shortlist; the slot search is O(budget x this x slots)
 # Weights of (calorie fit, protein, kcal per NT$, taste affinity) per planner mode.
 WEIGHTS = {
     "balanced": (0.35, 0.25, 0.10, 0.30),
@@ -54,6 +61,14 @@ class Plan:
     total_carb_g: float | None = None
     total_fat_g: float | None = None
     mode: str = "balanced"
+    slots: tuple[str, ...] = ()
+
+
+def slot_fit(candidate: Candidate, slot: str) -> float:
+    category = (candidate.category or "").lower()
+    if slot == "breakfast":
+        return 0.6 if category in BREAKFAST_FOOD else -0.3 if category in MAIN_FOOD else 0.0
+    return 0.2 if category in MAIN_FOOD else -0.4 if category in BREAKFAST_FOOD else 0.0
 
 
 def matches_diet(dish_diet: str, requested: str) -> bool:
@@ -76,14 +91,15 @@ def relevance(candidate: Candidate, mode: str, meal_kcal: float) -> float:
     return fit_w * fit + protein_w * protein_score + value_w * value + taste_w * candidate.affinity
 
 
-def shortlist(eligible: list[Candidate], scores: dict[int, float]) -> list[Candidate]:
-    """Best-scored dishes plus the cheapest reserve, at most MAX_CANDIDATES, deterministic."""
-    if len(eligible) <= MAX_CANDIDATES:
+def shortlist(eligible: list[Candidate], scores: dict[int, float],
+              size: int = MAX_CANDIDATES) -> list[Candidate]:
+    """Best-scored dishes plus the cheapest reserve (a fifth), at most `size`, deterministic."""
+    if len(eligible) <= size:
         return eligible
     ranked = sorted(eligible, key=lambda c: (-scores[c.id], c.id))
-    keep = {c.id for c in ranked[: MAX_CANDIDATES - CHEAP_RESERVE]}
+    keep = {c.id for c in ranked[: size - size // 5]}
     for c in sorted(eligible, key=lambda c: (c.price_twd, c.id)):
-        if len(keep) >= MAX_CANDIDATES:
+        if len(keep) >= size:
             break
         keep.add(c.id)
     return [c for c in eligible if c.id in keep]
@@ -98,6 +114,7 @@ def recommend(
     limit: int = 3,
     mode: str = "balanced",
     target_kcal: int | None = None,
+    slots: tuple[str, ...] = (),
 ) -> list[Plan]:
     """Multi-objective budget, calorie and nutrition constrained meal selection.
 
@@ -109,7 +126,13 @@ def recommend(
     - survival: Maximize calorie-per-TWD efficiency within tight student budget.
 
     Every mode uses the smart score (tag matches + relevance) as its first tie-breaker.
+    With `slots` (e.g. ("breakfast", "dinner")) one dish is chosen per named meal, in that order,
+    with that meal's share of the calories and slot-suited dishes preferred.
     """
+    if slots:
+        if len(set(slots)) != len(slots) or not set(slots) <= SLOT_KCAL_SHARE.keys():
+            raise ValueError("Choose each of breakfast, lunch or dinner at most once")
+        meals = len(slots)
     if type(budget_twd) is not int or not 1 <= budget_twd <= 3000:
         raise ValueError("Total budget must be a whole TWD amount from 1 to 3000")
     if type(meals) is not int or not 1 <= meals <= 3:
@@ -153,7 +176,8 @@ def recommend(
         c.id: len(preferences.intersection(c.tags)) + relevance(c, mode, meal_kcal)
         for c in eligible
     }
-    eligible = shortlist(eligible, smart)
+    if not slots:
+        eligible = shortlist(eligible, smart)
     cand_map = {c.id: c for c in eligible}
 
     def state_score(value: float, path: tuple[int, ...]) -> tuple:
@@ -170,31 +194,52 @@ def recommend(
             return (tot_kcal / max(cost, 1), value)
         return (value,)
 
+    def keep_better(table, cost, state):
+        old = table.get(cost)
+        if old is None:
+            table[cost] = state
+            return
+        new_val, old_val = state_score(state[0], state[2]), state_score(old[0], old[2])
+        if new_val > old_val or (new_val == old_val and state[2] < old[2]):
+            table[cost] = state
+
+    def repeat_penalty(candidate, path):
+        if candidate.vendor and any(cand_map[i].vendor == candidate.vendor for i in path):
+            return VENDOR_REPEAT_PENALTY  # variety across the day's meals
+        return 0.0
+
     # Per meal count: total cost -> (smart value, tag matches, dish ids); exact over the shortlist.
     states: list[dict[int, tuple[float, int, tuple[int, ...]]]] = [
         {} for _ in range(meals + 1)
     ]
     states[0][0] = (0.0, 0, ())
-    for candidate in sorted(eligible, key=lambda dish: dish.id):
-        match_score = len(preferences.intersection(candidate.tags))
-        for count in range(meals, 0, -1):
-            for cost, (value, matches, path) in list(states[count - 1].items()):
-                new_cost = cost + candidate.price_twd
-                if new_cost > budget_twd:
-                    continue
-                gain = smart[candidate.id]
-                if candidate.vendor and any(cand_map[i].vendor == candidate.vendor for i in path):
-                    gain -= VENDOR_REPEAT_PENALTY  # variety across the day's meals
-                new_path = path + (candidate.id,)
-                new_state = (value + gain, matches + match_score, new_path)
-                old = states[count].get(new_cost)
-                if old is None:
-                    states[count][new_cost] = new_state
-                else:
-                    new_val = state_score(new_state[0], new_path)
-                    old_val = state_score(old[0], old[2])
-                    if new_val > old_val or (new_val == old_val and new_path < old[2]):
-                        states[count][new_cost] = new_state
+    if slots:
+        share = sum(SLOT_KCAL_SHARE[slot] for slot in slots)
+        for index, slot in enumerate(slots):
+            slot_kcal = default_target_kcal * SLOT_KCAL_SHARE[slot] / share
+            scores = {c.id: len(preferences.intersection(c.tags)) + relevance(c, mode, slot_kcal)
+                      + slot_fit(c, slot) for c in eligible}
+            pool = shortlist(eligible, scores, SLOT_CANDIDATES)
+            for cost, (value, matches, path) in states[index].items():
+                for candidate in pool:
+                    new_cost = cost + candidate.price_twd
+                    if new_cost > budget_twd or candidate.id in path:
+                        continue
+                    gain = scores[candidate.id] - repeat_penalty(candidate, path)
+                    keep_better(states[index + 1], new_cost, (
+                        value + gain, matches + len(preferences.intersection(candidate.tags)),
+                        path + (candidate.id,)))
+    else:
+        for candidate in sorted(eligible, key=lambda dish: dish.id):
+            match_score = len(preferences.intersection(candidate.tags))
+            for count in range(meals, 0, -1):
+                for cost, (value, matches, path) in list(states[count - 1].items()):
+                    new_cost = cost + candidate.price_twd
+                    if new_cost > budget_twd:
+                        continue
+                    gain = smart[candidate.id] - repeat_penalty(candidate, path)
+                    keep_better(states[count], new_cost,
+                                (value + gain, matches + match_score, path + (candidate.id,)))
 
     plans = []
     smart_total = {}
@@ -229,6 +274,7 @@ def recommend(
                 total_carb_g=tot_carb,
                 total_fat_g=tot_fat,
                 mode=mode,
+                slots=tuple(slots),
             )
         )
 

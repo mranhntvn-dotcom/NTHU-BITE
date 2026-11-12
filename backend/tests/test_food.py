@@ -285,3 +285,10 @@ def test_combined_filtering_sorting_and_pagination(client, headers, catalog):
     assert len(second_page["items"]) == 1
     assert second_page["items"][0]["id"] == 1
     assert second_page["items"][0]["price_twd"] == 60
+
+
+def test_single_dish_lookup(client, headers, catalog):
+    assert client.get("/api/v1/food/dishes/1", headers=headers).json()["id"] == 1
+    assert client.get("/api/v1/food/dishes/999999", headers=headers).status_code == 404
+    assert client.get("/api/v1/food/dishes/0", headers=headers).status_code == 422
+    assert client.get("/api/v1/food/dishes/1").status_code == 401

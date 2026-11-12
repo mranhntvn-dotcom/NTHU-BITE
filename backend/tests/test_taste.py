@@ -66,3 +66,17 @@ def test_planner_endpoint_personalises_and_explains(client, headers, session_fac
     assert first["dishes"][0]["id"] == 2  # liked stall, not the dish eaten yesterday, not a drink
     assert "Why:" in first["explanation"]
     assert all(d["id"] != 4 for option in body["options"] for d in option["dishes"])
+
+
+def test_planner_endpoint_accepts_named_slots(client, headers, session_factory, account):
+    with session_factory() as db:
+        seed(db, account["user"]["id"])
+    body = client.post("/api/v1/food/planner", headers=headers,
+                       json={"budget_twd": 300, "slots": ["lunch", "dinner"]}).json()
+    assert body["meals"] == 2
+    assert body["options"][0]["meal_slots"] == ["lunch", "dinner"]
+    assert body["options"][0]["explanation"].startswith("Lunch + dinner")
+    assert client.post("/api/v1/food/planner", headers=headers,
+                       json={"budget_twd": 300, "slots": ["lunch", "lunch"]}).status_code == 422
+    assert client.post("/api/v1/food/planner", headers=headers,
+                       json={"budget_twd": 300, "slots": ["snack"]}).status_code == 422

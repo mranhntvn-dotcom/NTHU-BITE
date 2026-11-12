@@ -64,6 +64,8 @@ class PlannerRequest(BaseModel):
     canteen_id: int | None = Field(default=None, ge=1, le=2**63 - 1, strict=True)
     mode: PlannerMode = "balanced"
     target_kcal: int | None = Field(default=None, ge=100, le=5000, strict=True)
+    # Named meals; when given they replace `meals` and one dish is planned per slot, in order.
+    slots: list[Literal["breakfast", "lunch", "dinner"]] = Field(default_factory=list, max_length=3)
 
 
 class PlanResponse(BaseModel):
@@ -77,6 +79,7 @@ class PlanResponse(BaseModel):
     total_fat_g: float | None = None
     mode: PlannerMode = "balanced"
     explanation: str
+    meal_slots: list[MealSlot] = Field(default_factory=list)
 
 
 class PlannerResponse(BaseModel):

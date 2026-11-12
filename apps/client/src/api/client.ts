@@ -1,6 +1,7 @@
 import { createPresentationApi } from './presentation.ts';
 import { createCharacterApi } from './character.ts';
 import { createBibiApi } from './bibi.ts';
+import { createVisionApi } from './vision.ts';
 import { createClubApi } from './club.ts';
 import { createProgressApi } from './progress.ts';
 import { createPartiesApi } from './parties.ts';
@@ -10,7 +11,7 @@ import type { BibiActivity, ConnectionCounts, Conversation, GroupInvitation, Mat
   Reconnection } from './together.ts';
 import type {
   ConfirmationInput, Memory, PairStreak, PhotoInput, Post, PostInput, TogetherSession,
-  Canteen, Credentials, DishFilters, DishPage, ErrorEnvelope, ErrorField,
+  Canteen, Credentials, Dish, DishFilters, DishPage, ErrorEnvelope, ErrorField,
   PlannerRequest, PlannerResponse, Profile, ProfileUpdate, Registration, SessionResponse,
   Audience, BoardTab, ConnectionGroup, FeedPage, FeedScope, FriendCode, Person,
   DailyPlanResponse, DailyPlanSaveRequest, DayScheduleSummary,
@@ -101,6 +102,7 @@ export function createApiClient(options: ApiOptions) {
 
   return {
     ...createBibiApi(request),
+    ...createVisionApi(request),
     ...createClubApi(request),
     ...createProgressApi(request),
     ...createCharacterApi(request),
@@ -269,6 +271,7 @@ export function createApiClient(options: ApiOptions) {
     removeAvatar: () => request<Profile>('/auth/me/avatar', { method: 'DELETE' }),
     canteens: (signal?: AbortSignal) => request<Canteen[]>('/food/canteens', { signal }),
     shops: (canteenId: number, signal?: AbortSignal) => request<Shop[]>('/food/shops?canteen_id=' + canteenId, { signal }),
+    dish: (id: number, signal?: AbortSignal) => request<Dish>('/food/dishes/' + id, { signal }),
     dishes: (filters: DishFilters = {}, signal?: AbortSignal) => {
       const query = new URLSearchParams();
       for (const [key, value] of Object.entries(filters)) {

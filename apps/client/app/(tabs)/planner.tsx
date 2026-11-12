@@ -1,9 +1,9 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useLocalSearchParams, useRouter } from 'expo-router';
-import { Pressable, ScrollView, Text, View } from 'react-native';
+import { Pressable, Text, View } from 'react-native';
 import { ApiError } from '../../src/api/client.ts';
 import type {
-  DailyPlanResponse, DayScheduleSummary, Diet, Dish, MealSlot, Plan, PlannerMode, PlannerResponse, PreferenceTag,
+  DailyPlanResponse, DayScheduleSummary, DaySlot, Diet, Dish, MealSlot, Plan, PlannerMode, PlannerResponse, PreferenceTag,
 } from '../../src/api/types.ts';
 import { useAuth } from '../../src/auth/AuthProvider';
 import { BiteIcon } from '../../src/components/BiteIcon';
@@ -41,6 +41,13 @@ function addDays(dateStr: string, days: number): string {
   return date.toISOString().slice(0, 10);
 }
 
+
+const DAY_SLOTS: DaySlot[] = ['breakfast', 'lunch', 'dinner'];
+
+/** Slot of the i-th dish: the planner's own slot when it planned named meals, else day order. */
+function slotFor(plan: Plan, index: number) {
+  return plan.meal_slots?.[index] ?? (['breakfast', 'lunch', 'dinner'] as const)[index] ?? 'snack';
+}
 
 export default function PlannerScreen() {
   const { api } = useAuth();
@@ -102,7 +109,7 @@ export default function PlannerScreen() {
 
   // Generation Modal & Optimization State
   const [budget, setBudget] = useState('200');
-  const [meals, setMeals] = useState(2);
+  const [daySlots, setDaySlots] = useState<DaySlot[]>(['lunch', 'dinner']);
   const [diet, setDiet] = useState<Diet>('any');
   const [preferences, setPreferences] = useState<PreferenceTag[]>([]);
   const [canteenId, setCanteenId] = useState<number | undefined>();
@@ -218,7 +225,8 @@ export default function PlannerScreen() {
     try {
       const response = await api.plan({
         budget_twd: amount,
-        meals,
+        meals: daySlots.length,
+        slots: DAY_SLOTS.filter(slot => daySlots.includes(slot)),
         diet,
         preferred_tags: preferences,
         canteen_id: canteenId,
@@ -245,7 +253,7 @@ export default function PlannerScreen() {
       const slotNames: ('breakfast' | 'lunch' | 'dinner' | 'snack')[] = ['breakfast', 'lunch', 'dinner', 'snack'];
       planToSave.dishes.forEach((d, idx) => {
         slots.push({
-          slot: slotNames[idx] ?? 'snack',
+          slot: planToSave.meal_slots?.[idx] ?? slotNames[idx] ?? 'snack',
           dish_id: d.id,
         });
       });
@@ -370,7 +378,7 @@ export default function PlannerScreen() {
       {loadingPlan ? <BiteLoadingState /> : planError ? null : preview ? (
         <MotionView variant="reveal" triggerKey={selectedDate} style={{ gap: 16 }}>
           <PlanReceipt testID="planner-preview" date={selectedDate} mode={preview.mode ?? mode}
-            slots={preview.dishes.map((dish, index) => ({ slot: ['breakfast', 'lunch', 'dinner'][index] ?? 'snack', dish }))}
+            slots={preview.dishes.map((dish, index) => ({ slot: slotFor(preview, index), dish }))}
             budget={wholeTwd(budget) ?? preview.total_twd} total={preview.total_twd} stamp={{ label: 'PREVIEW', tone: colors.secondary }}>
             <Text style={{ fontFamily: typography.mono, color: colors.secondary, fontSize: 12, lineHeight: 18 }}>{preview.explanation}</Text>
           </PlanReceipt>
@@ -429,7 +437,7 @@ export default function PlannerScreen() {
       </BiteSheet>
 
       <BiteSheet title={`Build a plan · ${receiptDate(selectedDate)}`} visible={generating}
-        scrollKey={result ? 'result-' + result.options.length + '-' + result.budget_twd + '-' + result.meals : 'form'}
+        scrollKey={result ? 'result-' + result.options.length + '-' + result.budget_twd + '-' + daySlots.join('-') : 'form'}
         footer={<>
           {error && <BiteError message={error} retry={() => { void generate(); }} />}
           <BiteButton variant="primary" title={busy ? 'Finding the best meals…' : result ? 'Print new options' : 'Print plan options'}
@@ -439,13 +447,15 @@ export default function PlannerScreen() {
         {busy && <BiteLoadingState />}
         {result && <>
           <Text style={{ fontFamily: typography.monoBold, fontSize: 12, letterSpacing: 2, color: colors.secondary }}>YOUR OPTIONS · SCROLL DOWN TO CHANGE THE FILTERS</Text>
-          <Text style={layout.heading}>{result.options.length} option{result.options.length === 1 ? '' : 's'} · NT$ {result.budget_twd} · {result.meals} meal{result.meals === 1 ? '' : 's'}</Text>
+          <Text style={layout.heading}>{result.options.length} option{result.options.length === 1 ? '' : 's'} · NT$ {result.budget_twd} · {result.options[0]?.meal_slots?.length ? result.options[0].meal_slots.map(slot => SLOT_LABEL[slot]).join(' + ') : `${result.meals} meal${result.meals === 1 ? '' : 's'}`}</Text>
           {result.options.length === 0 && <BiteEmptyState title="No matching plan"
             message={result.no_match_reason ?? 'Try a different budget or preferences.'} />}
-          <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 14, paddingVertical: 10, paddingRight: 8 }}>
-            {result.options.map((option, index) => <View key={index} style={{ width: 300, gap: 10 }}>
+          {/* Wrapping cards: every option is visible without sideways scrolling (mouse users included). */}
+          <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 14, paddingVertical: 10 }}>
+            {result.options.map((option, index) => <MotionView key={index} variant="card" delay={index * 0.08}
+              style={{ flexGrow: 1, flexBasis: 280, maxWidth: 460, gap: 10 }}>
               <PlanReceipt date={selectedDate} mode={option.mode ?? mode} budget={result.budget_twd} total={option.total_twd}
-                slots={option.dishes.map((dish, i) => ({ slot: ['breakfast', 'lunch', 'dinner'][i] ?? 'snack', dish }))}
+                slots={option.dishes.map((dish, i) => ({ slot: slotFor(option, i), dish }))}
                 stamp={{ label: `#${index + 1}`, tone: colors.secondary }}>
                 <Text numberOfLines={4} style={{ fontFamily: typography.mono, color: colors.secondary, fontSize: 11, lineHeight: 16 }}>{option.explanation}</Text>
               </PlanReceipt>
@@ -453,8 +463,8 @@ export default function PlannerScreen() {
                 <BiteButton variant="primary" title="Save" disabled={savingSchedule || loadingPlan} onPress={() => { void savePlanToDate(option); }} />
                 <BiteButton title="Preview" disabled={savingSchedule} onPress={() => { setPreview(option); setGenerating(false); }} />
               </View>
-            </View>)}
-          </ScrollView>
+            </MotionView>)}
+          </View>
         </>}
         {result && <View style={{ borderTopWidth: 2, borderStyle: 'dashed', borderColor: colors.ink, opacity: 0.5 }} />}
         <Text style={layout.heading}>Budget</Text>
@@ -464,8 +474,12 @@ export default function PlannerScreen() {
             onChangeText={value => { setBudget(value); setResult(null); }} keyboardType="number-pad" maxLength={4} /></View>
           <IconButton title="Raise budget by 10" name="add-outline" disabled={busy} onPress={() => stepBudget(10)} />
         </View>
-        <Text style={layout.heading}>Meals</Text>
-        <View style={layout.row}>{[1, 2, 3].map(value => chip(String(value), `${value} meal${value > 1 ? 's' : ''}`, meals === value, () => { setMeals(value); setResult(null); }))}</View>
+        <Text style={layout.heading}>Which meals?</Text>
+        <View style={layout.row}>{DAY_SLOTS.map(slot => chip(slot, SLOT_LABEL[slot], daySlots.includes(slot), () => {
+          // At least one meal stays selected; order always follows the day.
+          setDaySlots(current => current.includes(slot) ? (current.length > 1 ? current.filter(s => s !== slot) : current) : [...current, slot]);
+          setResult(null);
+        }))}</View>
         <Text style={layout.heading}>What matters today?</Text>
         <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 10 }}>
           {MODES.map(item => {
