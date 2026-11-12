@@ -131,7 +131,7 @@ export function RewardReceipt({ visible, onClose, result, unlocks, onEquip }: {
   </BiteSheet>;
 }
 
-const STAMP_TONES = [palette.amber, palette.coral, palette.pink, palette.mint, palette.tomato];
+const STAMP_TONES = ['amber', 'coral', 'pink', 'mint', 'tomato'] as const;  // looked up per render: themes rewrite `palette`
 
 /** Food Passport page: one round stamp per venue (paper, gold or empty) and milestone rows. */
 export function StampPage({ book }: { book: StampBook }) {
@@ -146,7 +146,7 @@ export function StampPage({ book }: { book: StampBook }) {
           accessibilityLabel={`${venue.name}: ${got ? (gold ? 'gold stamp' : 'paper stamp') : 'not stamped yet'}`}>
           <View style={{ width: 64, height: 64, borderRadius: 32, alignItems: 'center', justifyContent: 'center', padding: 4,
             borderWidth: brutal.outline, borderStyle: got ? 'solid' : 'dashed', borderColor: got ? colors.ink : colors.secondary,
-            backgroundColor: gold ? palette.amber : got ? STAMP_TONES[i % STAMP_TONES.length] : 'transparent',
+            backgroundColor: gold ? palette.amber : got ? palette[STAMP_TONES[i % STAMP_TONES.length]] : 'transparent',
             transform: [{ rotate: `${((i * 37) % 20) - 10}deg` }] }}>
             {got ? <>
               {gold && <BiteIcon name="star" size={14} color={palette.onAccent} />}

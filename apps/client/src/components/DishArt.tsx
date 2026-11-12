@@ -25,11 +25,11 @@ const ART: Record<DishCategory, ImageSourcePropType> = {
 };
 
 /** Tile colors rotate by dish id so a long list of one category does not look like a repeat. */
-const TILES = [colors.amber, colors.mint, colors.pink, colors.coral];
+const TILES = ['amber', 'mint', 'pink', 'coral'] as const;  // looked up per render: themes rewrite `colors`
 
 function tileFor(category: DishCategory, id?: number) {
   const base = DISH_CATEGORIES.indexOf(category);
-  return TILES[(base + (id ?? 0)) % TILES.length];
+  return colors[TILES[(base + (id ?? 0)) % TILES.length]];
 }
 
 /**

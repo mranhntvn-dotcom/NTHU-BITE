@@ -48,10 +48,11 @@ const n = (value: number) => value.toLocaleString('en-US');
 /* ---------- Social totals ---------- */
 
 export type SocialKey = 'following' | 'followers' | 'likes';
-const SOCIAL: { key: SocialKey; title: string; tone: string }[] = [
-  { key: 'following', title: 'Following', tone: palette.surface },
-  { key: 'followers', title: 'Followers', tone: palette.surface },
-  { key: 'likes', title: 'Likes', tone: palette.surface },
+// Colors are read at render time: `palette` is rewritten in place when the theme changes.
+const SOCIAL: { key: SocialKey; title: string }[] = [
+  { key: 'following', title: 'Following' },
+  { key: 'followers', title: 'Followers' },
+  { key: 'likes', title: 'Likes' },
 ];
 
 /** Following / Followers open the connections sheet; Likes is a read-only count. */
@@ -59,7 +60,8 @@ export function SocialTotalsBento({ totals, onOpen }: {
   totals?: Partial<Record<SocialKey, number>> | null; onOpen: (key: 'following' | 'followers') => void;
 }) {
   return <View testID="profile-social-totals"><BentoRow gap={10}>
-    {SOCIAL.map(({ key, title, tone }) => {
+    {SOCIAL.map(({ key, title }) => {
+      const tone = palette.surface;
       const count = totals?.[key];
       const body = <><Value value={count === undefined ? '—' : n(count)} /><Label text={title} /></>;
       if (key === 'likes') {
