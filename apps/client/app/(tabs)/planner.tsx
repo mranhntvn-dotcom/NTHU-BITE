@@ -17,6 +17,7 @@ import {
   BiteButton, BiteChip, BiteEmptyState, BiteError, BiteInput, BiteLoadingState,
   BiteSheet, IconButton, PageHeader, Screen, layout,
 } from '../../src/components/ui';
+import { toast } from '../../src/components/Toast';
 import { useResource } from '../../src/hooks/useResource';
 import { wholeTwd } from '../../src/validation.ts';
 
@@ -258,6 +259,7 @@ export default function PlannerScreen() {
       setSavedPlan(saved);
       setPreview(null);
       setGenerating(false);
+      toast(`Plan saved to ${receiptDate(selectedDate)}.`);
       void refreshSchedule();
     } catch (reason) {
       setError(reason instanceof ApiError ? reason.message : 'Cannot save plan to schedule.');
@@ -284,7 +286,7 @@ export default function PlannerScreen() {
       await api.saveDailyPlan({ plan_date: targetDate, budget_twd: savedPlan.budget_twd,
         dish_ids: savedPlan.dishes.map(dish => dish.id), mode: savedPlan.mode as PlannerMode,
         meal_slots: savedPlan.meal_slots.map(item => ({ slot: item.slot as 'breakfast' | 'lunch' | 'dinner' | 'snack', dish_id: item.dish.id })) });
-      setScheduleNotice(`Plan copied to ${targetDate}. Actual meals were not logged.`);
+      setScheduleNotice(`Plan copied to ${targetDate}. Actual meals were not logged.`); toast(`Plan copied to ${targetDate}.`);
       void refreshSchedule();
     } catch (reason) {
       setError(reason instanceof Error ? reason.message : 'Could not repeat this plan.');
@@ -323,7 +325,7 @@ export default function PlannerScreen() {
         meal_slots: [...(savedPlan?.meal_slots ?? []).map(item => ({ slot: item.slot as MealSlot, dish_id: item.dish.id })),
           { slot: chosenSlot, dish_id: chosenDish.id }] });
       setSavedPlan(saved); setDishAction(null); setChosenDish(null);
-      setScheduleNotice(`Dish added to ${selectedDate}. Record it in your journal after eating.`);
+      setScheduleNotice(`Dish added to ${selectedDate}. Record it in your journal after eating.`); toast(`Dish added to ${selectedDate}.`);
       void refreshSchedule();
     } catch (reason) { setContextError(reason instanceof Error ? reason.message : 'Could not schedule this dish.'); }
     finally { mutationBusy.current = false; setSavingSchedule(false); }
@@ -426,7 +428,34 @@ export default function PlannerScreen() {
       </BiteSheet>
 
       <BiteSheet title={`Build a plan · ${receiptDate(selectedDate)}`} visible={generating}
+        scrollKey={result ? 'result-' + result.options.length + '-' + result.budget_twd + '-' + result.meals : 'form'}
+        footer={<>
+          {error && <BiteError message={error} retry={() => { void generate(); }} />}
+          <BiteButton variant="primary" title={busy ? 'Finding the best meals…' : result ? 'Print new options' : 'Print plan options'}
+            disabled={busy} onPress={() => { void generate(); }} />
+        </>}
         onClose={() => { if (!savingSchedule) { request.current?.abort(); setBusy(false); setGenerating(false); } }}>
+        {busy && <BiteLoadingState />}
+        {result && <>
+          <Text style={{ fontFamily: typography.monoBold, fontSize: 12, letterSpacing: 2, color: colors.secondary }}>YOUR OPTIONS · SCROLL DOWN TO CHANGE THE FILTERS</Text>
+          <Text style={layout.heading}>{result.options.length} option{result.options.length === 1 ? '' : 's'} · NT$ {result.budget_twd} · {result.meals} meal{result.meals === 1 ? '' : 's'}</Text>
+          {result.options.length === 0 && <BiteEmptyState title="No matching plan"
+            message={result.no_match_reason ?? 'Try a different budget or preferences.'} />}
+          <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 14, paddingVertical: 10, paddingRight: 8 }}>
+            {result.options.map((option, index) => <View key={index} style={{ width: 300, gap: 10 }}>
+              <PlanReceipt date={selectedDate} mode={option.mode ?? mode} budget={result.budget_twd} total={option.total_twd}
+                slots={option.dishes.map((dish, i) => ({ slot: ['breakfast', 'lunch', 'dinner'][i] ?? 'snack', dish }))}
+                stamp={{ label: `#${index + 1}`, tone: colors.secondary }}>
+                <Text numberOfLines={4} style={{ fontFamily: typography.mono, color: colors.secondary, fontSize: 11, lineHeight: 16 }}>{option.explanation}</Text>
+              </PlanReceipt>
+              <View style={layout.row}>
+                <BiteButton variant="primary" title="Save" disabled={savingSchedule || loadingPlan} onPress={() => { void savePlanToDate(option); }} />
+                <BiteButton title="Preview" disabled={savingSchedule} onPress={() => { setPreview(option); setGenerating(false); }} />
+              </View>
+            </View>)}
+          </ScrollView>
+        </>}
+        {result && <View style={{ borderTopWidth: 2, borderStyle: 'dashed', borderColor: colors.ink, opacity: 0.5 }} />}
         <Text style={layout.heading}>Budget</Text>
         <View style={{ flexDirection: 'row', alignItems: 'flex-end', gap: 8 }}>
           <IconButton title="Lower budget by 10" name="remove-outline" disabled={busy} onPress={() => stepBudget(-10)} />
@@ -470,27 +499,6 @@ export default function PlannerScreen() {
           {canteens.data?.map(canteen => chip(String(canteen.id), canteen.name.replace(/^\[DEMO\]\s*/, ''), canteenId === canteen.id,
             () => { setCanteenId(canteen.id); setResult(null); }))}
         </View>
-        <BiteButton variant="primary" title={busy ? 'Finding the best meals…' : 'Print plan options'} disabled={busy} onPress={() => { void generate(); }} />
-        {error && <BiteError message={error} retry={() => { void generate(); }} />}
-        {busy && <BiteLoadingState />}
-        {result && <>
-          <Text style={layout.heading}>{result.options.length} option{result.options.length === 1 ? '' : 's'} · NT$ {result.budget_twd} · {result.meals} meal{result.meals === 1 ? '' : 's'}</Text>
-          {result.options.length === 0 && <BiteEmptyState title="No matching plan"
-            message={result.no_match_reason ?? 'Try a different budget or preferences.'} />}
-          <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 14, paddingVertical: 10, paddingRight: 8 }}>
-            {result.options.map((option, index) => <View key={index} style={{ width: 300, gap: 10 }}>
-              <PlanReceipt date={selectedDate} mode={option.mode ?? mode} budget={result.budget_twd} total={option.total_twd}
-                slots={option.dishes.map((dish, i) => ({ slot: ['breakfast', 'lunch', 'dinner'][i] ?? 'snack', dish }))}
-                stamp={{ label: `#${index + 1}`, tone: colors.secondary }}>
-                <Text numberOfLines={4} style={{ fontFamily: typography.mono, color: colors.secondary, fontSize: 11, lineHeight: 16 }}>{option.explanation}</Text>
-              </PlanReceipt>
-              <View style={layout.row}>
-                <BiteButton variant="primary" title="Save" disabled={savingSchedule || loadingPlan} onPress={() => { void savePlanToDate(option); }} />
-                <BiteButton title="Preview" disabled={savingSchedule} onPress={() => { setPreview(option); setGenerating(false); }} />
-              </View>
-            </View>)}
-          </ScrollView>
-        </>}
       </BiteSheet>
     </Screen>
   );
