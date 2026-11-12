@@ -1,4 +1,4 @@
-"""Table privacy: public/private visibility, room codes and friend invites."""
+"""Table privacy (visibility, room codes, friend invites) and post verdicts for the Lunch Board."""
 
 import secrets
 
@@ -40,7 +40,12 @@ def upgrade():
         sa.Column("created_at", sa.Integer(), nullable=False),
     )
     op.create_index("ix_party_invites_user_id", "party_invites", ["user_id"])
+    with op.batch_alter_table("posts") as batch:
+        batch.add_column(sa.Column("verdict", sa.String(8), nullable=True))
+        batch.create_check_constraint(
+            "ck_post_verdict", "verdict IS NULL OR verdict IN ('worth_it','okay','skip')"
+        )
 
 
 def downgrade():
-    raise RuntimeError("Forward-only: preserve table invitations and privacy choices")
+    raise RuntimeError("Forward-only: preserve table invitations, privacy choices and verdicts")

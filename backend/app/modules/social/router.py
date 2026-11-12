@@ -4,7 +4,7 @@ from typing import Literal
 
 from fastapi import APIRouter, Depends, HTTPException, Query, Response
 from fastapi.responses import FileResponse
-from sqlalchemy import exists, func, select
+from sqlalchemy import and_, exists, func, or_, select
 
 from app.core.database import get_db
 from app.core.media import delete_image, media_path, save_image
@@ -12,7 +12,7 @@ from app.core.schemas import ErrorResponse
 from app.core.security import current_user
 from app.modules.auth.interface import account_name, visible_avatar_path
 from app.modules.capture.interface import ticket_for
-from app.modules.food.interface import shop_reference, validate_reference, venue
+from app.modules.food.interface import dish_label, shop_reference, validate_reference, venue
 from app.modules.notifications.interface import emit, invalidate_target
 from app.modules.social.interface import (
     active_follow,
@@ -25,6 +25,8 @@ from app.modules.social.schemas import (
     AudienceInput,
     CommentInput,
     CommentResponse,
+    FeedPage,
+    FeedPulse,
     PollOptionResponse,
     PollResponse,
     PostInput,
@@ -99,6 +101,7 @@ def present(db, post, viewer):
         )
     canteen = venue(db, post.canteen_id) if post.canteen_id else None
     shop = shop_reference(db, post.shop_id, post.canteen_id)
+    dish = dish_label(db, post.dish_id)
     return PostResponse(
         id=post.id,
         caption=post.caption,
@@ -119,6 +122,9 @@ def present(db, post, viewer):
         likes_count=count(PostLike),
         comments_count=count(Comment),
         poll=poll,
+        verdict=post.verdict,
+        dish_name=dish[0] if dish else None,
+        dish_price_twd=dish[1] if dish else None,
     )
 
 
@@ -162,6 +168,71 @@ def feed(
     ]
 
 
+def board_filters(viewer, tab):
+    """Lunch Board tabs over the same audience rules as /posts: newest first, never re-ranked."""
+    filters = [readable(viewer)]
+    if tab == "friends":
+        filters.extend([friends_expression(viewer, Post.owner_id), Post.visibility != "private"])
+    else:
+        # For you: your friends, the people you follow and the campus community.
+        filters.append(or_(Post.owner_id == viewer, Post.visibility != "private"))
+    return filters
+
+
+def parse_cursor(value):
+    try:
+        stamp, identifier = value.split(":", 1)
+        return int(stamp), str(uuid.UUID(identifier))
+    except (ValueError, AttributeError):
+        raise HTTPException(422, "Invalid feed cursor") from None
+
+
+@router.get("/feed", response_model=FeedPage)
+def board(
+    db=Depends(get_db),
+    user=Depends(current_user),
+    tab: Literal["for_you", "friends"] = "for_you",
+    before: str | None = Query(None, max_length=60),
+    limit: int = Query(20, ge=1, le=50),
+):
+    filters = board_filters(user.id, tab)
+    if before:
+        stamp, identifier = parse_cursor(before)
+        filters.append(
+            or_(Post.created_at < stamp, and_(Post.created_at == stamp, Post.id > identifier))
+        )
+    rows = list(
+        db.scalars(
+            select(Post)
+            .where(*filters)
+            .order_by(Post.created_at.desc(), Post.id)
+            .limit(limit + 1)
+        )
+    )
+    more = len(rows) > limit
+    rows = rows[:limit]
+    return FeedPage(
+        items=[present(db, p, user) for p in rows],
+        next_cursor=f"{rows[-1].created_at}:{rows[-1].id}" if more else None,
+    )
+
+
+@router.get("/feed/pulse", response_model=FeedPulse)
+def pulse(
+    db=Depends(get_db),
+    user=Depends(current_user),
+    tab: Literal["for_you", "friends"] = "for_you",
+    since: int = Query(ge=0, le=2**40),
+):
+    """How many newer posts exist, for the "new posts" pill; your own posts do not count."""
+    count = db.scalar(
+        select(func.count())
+        .select_from(Post)
+        .where(*board_filters(user.id, tab), Post.created_at > since, Post.owner_id != user.id)
+    )
+    return FeedPulse(count=min(count or 0, 99))
+
+
 @router.get("/posts/{identifier}", response_model=PostResponse)
 def detail(identifier: str, db=Depends(get_db), user=Depends(current_user)):
     return present(db, find_post(db, identifier, user), user)
@@ -181,7 +252,7 @@ def create(data: PostInput, db=Depends(get_db), user=Depends(current_user)):
     post = Post(id=str(uuid.uuid4()), owner_id=user.id, caption=data.caption,
                 media_key=key, dish_id=data.dish_id, canteen_id=data.canteen_id,
                 visibility=data.visibility, created_at=int(time.time()),
-                purpose=data.purpose, shop_id=data.shop_id)
+                purpose=data.purpose, shop_id=data.shop_id, verdict=data.verdict)
     db.add(post)
     if ticket:
         ticket.target_id = post.id

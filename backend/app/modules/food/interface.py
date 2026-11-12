@@ -14,6 +14,12 @@ def validate_reference(db, dish_id, canteen_id):
         raise HTTPException(422, "Dish or canteen reference is unavailable or mismatched")
 
 
+def dish_label(db, dish_id):
+    """Name and price for a post's receipt line; None when the dish is gone."""
+    dish = db.get(Dish, dish_id) if dish_id is not None else None
+    return (dish.name, dish.price_twd) if dish is not None else None
+
+
 def venue(db, identifier, *, gps=False):
     row = db.get(Canteen, identifier)
     if row is None:

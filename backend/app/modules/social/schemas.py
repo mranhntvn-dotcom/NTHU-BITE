@@ -5,6 +5,7 @@ from pydantic import BaseModel, ConfigDict, Field, field_validator, model_valida
 from app.core.image_policy import MAX_IMAGE_BASE64_CHARS
 
 Audience = Literal["private", "friends", "public"]
+Verdict = Literal["worth_it", "okay", "skip"]
 
 
 class AudienceInput(BaseModel):
@@ -27,6 +28,7 @@ class PostInput(PhotoInput):
     dish_id: int | None = Field(default=None, ge=1, le=2**63 - 1, strict=True)
     canteen_id: int | None = Field(default=None, ge=1, le=2**63 - 1, strict=True)
     shop_id: int | None = Field(default=None, ge=1, le=2**63 - 1, strict=True)
+    verdict: Verdict | None = None
 
     @model_validator(mode="after")
     def content(self):
@@ -47,6 +49,8 @@ class PostInput(PhotoInput):
             raise ValueError("Only polls have options")
         if self.shop_id is not None and self.canteen_id is None:
             raise ValueError("Select a canteen before a shop")
+        if self.verdict is not None and self.dish_id is None and self.canteen_id is None:
+            raise ValueError("A verdict needs a dish or canteen")
         self.poll_options = options
         return self
 
@@ -109,3 +113,15 @@ class PostResponse(BaseModel):
     likes_count: int
     comments_count: int
     poll: PollResponse | None
+    verdict: Verdict | None = None
+    dish_name: str | None = None
+    dish_price_twd: int | None = None
+
+
+class FeedPage(BaseModel):
+    items: list[PostResponse]
+    next_cursor: str | None
+
+
+class FeedPulse(BaseModel):
+    count: int

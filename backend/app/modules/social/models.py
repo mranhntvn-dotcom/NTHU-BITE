@@ -17,6 +17,8 @@ class Post(Base):
     visibility: Mapped[str] = mapped_column(String(10), default="private", server_default="private")
     purpose: Mapped[str] = mapped_column(String(12), default="legacy", server_default="legacy")
     shop_id: Mapped[int | None] = mapped_column(ForeignKey("food_shops.id"))
+    # Lunch Board receipt stamp for a dish or canteen post: worth_it, okay or skip.
+    verdict: Mapped[str | None] = mapped_column(String(8))
 
 
 class PostLike(Base):
