@@ -207,6 +207,9 @@ export function createApiClient(options: ApiOptions) {
     connectionPerson: (id: string, signal?: AbortSignal) => request<Person>('/social/people/' + encodeURIComponent(id), { signal }),
     requestFriend: (code: string) => request<Person>('/social/friends',
       { method: 'POST', body: JSON.stringify({ code }) }),
+    /** Add friend: follows them and asks them to follow back. */
+    inviteFriend: (id: string) => request<Person>('/social/friends/' + encodeURIComponent(id) + '/request',
+      { method: 'POST' }),
     acceptFriend: (id: string) => request<Person>('/social/friends/' + encodeURIComponent(id) + '/accept',
       { method: 'POST' }),
     removeFriend: (id: string) => request<void>('/social/friends/' + encodeURIComponent(id), { method: 'DELETE' }),

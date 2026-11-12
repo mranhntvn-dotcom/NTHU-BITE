@@ -30,8 +30,16 @@ from app.modules.social.interface import (
     can_request_reconnection,
     can_view_profile,
     discoverable_expression,
+    pair_key,
 )
-from app.modules.social.models import Block, Follow, FriendCode, Reconnection, Restriction
+from app.modules.social.models import (
+    Block,
+    Follow,
+    FriendCode,
+    Friendship,
+    Reconnection,
+    Restriction,
+)
 
 router = APIRouter(
     prefix="/social",
@@ -87,8 +95,11 @@ def person(db, viewer, target):
     following = active_follow(db, viewer, target)
     followed_by = active_follow(db, target, viewer)
     status = "none"
+    invite = pending_invite(db, viewer, target)
     if are_friends(db, viewer, target):
         status = "friends"
+    elif invite is not None:
+        status = "outgoing" if invite.requester_id == viewer else "incoming"
     elif incoming and incoming.status == "pending":
         status = "incoming"
     elif outgoing and outgoing.status == "pending":
@@ -121,6 +132,16 @@ def person(db, viewer, target):
         reconnect_pending=bool(reconnect and reconnect.status == "pending"),
         bio=account.bio if can_view_profile(db, viewer, target) else None,
     )
+
+
+def pending_invite(db, first, second):
+    """A friend request: friendship means mutual follows, so this only records the intent."""
+    row = db.get(Friendship, pair_key(first, second))
+    return row if row is not None and row.status == "pending" else None
+
+
+def clear_invite(db, first, second):
+    db.execute(delete(Friendship).where(Friendship.pair_key == pair_key(first, second)))
 
 
 def target_account(db, viewer, identifier, *, discovery=False):
@@ -237,6 +258,7 @@ def add_follow(db, owner, target):
 
 def promote(db, first, second):
     if are_friends(db, first, second):
+        clear_invite(db, first, second)
         from app.modules.together.interface import promote_friend_connection
 
         promote_friend_connection(db, first, second)
@@ -280,6 +302,32 @@ def request_friend(data: CodeInput, db: Session = Depends(get_db), user=Depends(
     return person(db, user.id, code.user_id)
 
 
+@router.post("/friends/{identifier}/request", response_model=PersonResponse)
+def invite_friend(identifier: UUID, db: Session = Depends(get_db), user=Depends(current_user)):
+    """Add friend: follow them and ask them to follow back. Their acceptance makes both follow."""
+    lock(db)
+    target = str(identifier)
+    if target == user.id:
+        raise HTTPException(422, "Choose another person")
+    target_account(db, user.id, target, discovery=True)
+    add_follow(db, user.id, target)
+    if not are_friends(db, user.id, target) and pending_invite(db, user.id, target) is None:
+        first, second = sorted((user.id, target))
+        db.add(
+            Friendship(
+                pair_key=pair_key(first, second),
+                first_id=first,
+                second_id=second,
+                requester_id=user.id,
+                status="pending",
+                created_at=int(time.time()),
+            )
+        )
+        emit(db, target, user.id, "friend_request", "connection", user.id)
+    db.commit()
+    return person(db, user.id, target)
+
+
 @router.post("/friends/{identifier}/accept", response_model=PersonResponse)
 @router.post("/follow-requests/{identifier}/accept", response_model=PersonResponse)
 def accept_friend(identifier: UUID, db: Session = Depends(get_db), user=Depends(current_user)):
@@ -287,12 +335,35 @@ def accept_friend(identifier: UUID, db: Session = Depends(get_db), user=Depends(
     target = str(identifier)
     target_account(db, user.id, target)
     row = db.get(Follow, (target, user.id))
-    if row is None:
+    invite = pending_invite(db, user.id, target)
+    if invite is not None and invite.requester_id == user.id:
+        invite = None
+    if row is None and invite is None:
         raise HTTPException(404, "Request unavailable")
-    if row.status == "pending":
+    if row is not None and row.status == "pending":
         row.status = "active"
         invalidate_connection(db, user.id, target, kind="friend_request")
         emit(db, target, user.id, "follow_approved", "connection", user.id)
+        db.flush()
+    if invite is not None:
+        # Accepting a friend request makes both people follow each other.
+        if row is None:
+            db.add(
+                Follow(
+                    owner_id=target, target_id=user.id, status="active", created_at=int(time.time())
+                )
+            )
+        mine = db.get(Follow, (user.id, target))
+        if mine is None:
+            db.add(
+                Follow(
+                    owner_id=user.id, target_id=target, status="active", created_at=int(time.time())
+                )
+            )
+        else:
+            mine.status = "active"
+        invalidate_connection(db, user.id, target, kind="friend_request")
+        emit(db, target, user.id, "friend_accepted", "connection", user.id)
         db.flush()
     promote(db, user.id, target)
     db.commit()
@@ -312,6 +383,7 @@ def remove_follower(identifier: UUID, db=Depends(get_db), user=Depends(current_u
     db.execute(
         delete(Follow).where(Follow.owner_id == str(identifier), Follow.target_id == user.id)
     )
+    clear_invite(db, user.id, str(identifier))
     invalidate_pair(db, user.id, str(identifier), albums_only=True)
     invalidate_connection(db, user.id, str(identifier))
     db.commit()
@@ -319,6 +391,25 @@ def remove_follower(identifier: UUID, db=Depends(get_db), user=Depends(current_u
 
 
 @router.delete("/friends/{identifier}", status_code=204)
+def unfriend(identifier: UUID, db: Session = Depends(get_db), user=Depends(current_user)):
+    """Unfriend removes both follows and any pending friend request."""
+    lock(db)
+    target = str(identifier)
+    db.execute(
+        delete(Follow).where(
+            or_(
+                and_(Follow.owner_id == user.id, Follow.target_id == target),
+                and_(Follow.owner_id == target, Follow.target_id == user.id),
+            )
+        )
+    )
+    clear_invite(db, user.id, target)
+    invalidate_pair(db, user.id, target, albums_only=True)
+    invalidate_connection(db, user.id, target)
+    db.commit()
+    return Response(status_code=204)
+
+
 @router.delete("/follows/{identifier}", status_code=204)
 def unfollow(identifier: UUID, db: Session = Depends(get_db), user=Depends(current_user)):
     lock(db)
@@ -418,6 +509,7 @@ def end_connection(identifier: UUID, db=Depends(get_db), user=Depends(current_us
 def sever(db, first, second):
     from app.modules.together.interface import end_pair
 
+    clear_invite(db, first, second)
     db.execute(
         delete(Follow).where(
             or_(
