@@ -40,6 +40,9 @@ def export_model(weights: Path, head_path: Path, metrics_path: Path,
                 or head["labels"].tolist() != metrics.get("labels")
                 or head["dish_ids"].tolist() != metrics.get("dish_ids")):
             raise ValueError("Checkpoint, head and evaluation must describe the same training run")
+        mode = head["mode"].item() if "mode" in head else "softmax"
+        if mode not in {"softmax", "prototype"} or mode != metrics.get("mode", "softmax"):
+            raise ValueError("Head and calibration must describe the same supported mode")
         w, b = head["W"], head["b"]
         if (w.shape != (960, len(labels)) or b.shape != (len(labels),)
                 or not np.isfinite(w).all() or not np.isfinite(b).all()):
@@ -48,6 +51,19 @@ def export_model(weights: Path, head_path: Path, metrics_path: Path,
         import onnx
         import onnxruntime as ort
         import torch
+
+        if mode == "prototype":
+            from ml.bite_vision.prototypes import SCALE
+
+            if not np.allclose(np.linalg.norm(w, axis=0), SCALE) or np.any(b != 0):
+                raise ValueError("Cosine prototype heads need scaled unit columns and zero bias")
+
+            class UnitEmbedding(torch.nn.Module):
+                def forward(self, embedding):
+                    # https://docs.pytorch.org/docs/2.9/generated/torch.nn.functional.normalize.html
+                    return torch.nn.functional.normalize(embedding, dim=1)
+
+            model = torch.nn.Sequential(model, UnitEmbedding()).eval()
 
         # Publish a complete bundle at once; retain earlier releases for reproducibility.
         output.parent.mkdir(parents=True, exist_ok=True)

@@ -82,6 +82,35 @@ phone camera (existing CameraCapture)
   → client confirm sheet → existing meal-log flow → Passport / streak
 ```
 
+### Few-shot prototype mode (direct leader assignment, 2026-11-12)
+
+For the two-person collection plan, `ml.bite_vision.prototypes` offers a gradient-free
+alternative to the trained softmax head. Aim for **3–5 diverse reference photos per dish**;
+recognition at that count is a target, not verified accuracy. Use the existing label map
+and embedding extractor. At least two catalog dishes and two photos per dish are required
+to publish a calibrated bundle; no three-day split is required for this mode.
+
+For each dish, compute `p = mean(x / ||x||)` over its references. Store its unit direction
+times a fixed scale `s = 20` (1/temperature) as a column of `W` and set `b = 0`. Prototype export includes L2 normalization in the ONNX
+backbone: `z = x / ||x||`, so the unchanged runtime's `z @ W + b` gives scaled cosine logits. Without the scale, softmax over cosines in [-1, 1] stays near
+uniform for many dishes (about 4% top confidence for 40), and the threshold cannot separate.
+The runtime applies softmax to these logits; returned confidences are relative probabilities,
+not cosine values. An affine head alone cannot normalize arbitrary raw embeddings.
+Deploy the entire exported bundle, never a prototype head with an older raw backbone.
+The existing trained-head export continues to emit raw backbone embeddings.
+
+Calibration leaves each known reference out, rebuilds prototypes from the remaining
+references, and scores the excluded image. The existing threshold search maximizes known
+coverage at >=90% accepted precision and, when optional unknown images exist, >=80% unknown
+rejection. A lower bound halfway between uniform confidence (`1 / dish_count`) and the
+lowest LOO confidence avoids a zero threshold when every prediction is correct. Unknown
+images are scored against the full reference prototypes and never enter their means.
+Missing classes, degenerate vectors, singleton dishes or infeasible calibration fail explicitly.
+Reported metrics describe calibration only; unknown rejection is `null` without unknown images.
+They do not establish separate-day accuracy or open-set safety. Adding a dish rebuilds
+the head, calibration and bundle without gradient training. See the
+[commands and benchmark limitations](../handoffs/VISION-FEWSHOT.md).
+
 ### Planned locations (to confirm in the ownership review)
 
 | Path | Contents |
