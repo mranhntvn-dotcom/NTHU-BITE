@@ -13,7 +13,6 @@ import { toast } from './Toast';
 import { CreateTableSheet } from '../table/CreateTableSheet';
 import { FilterSheet, noFilters } from '../table/FilterSheet';
 import type { Filters } from '../table/FilterSheet';
-import { InboxSheet } from '../table/InboxSheet';
 import { NextMealPass, Ticket, groupTables } from '../table/Tickets';
 import { TableDetails } from '../table/TableDetails';
 import { localDay } from '../table/format';
@@ -33,7 +32,7 @@ export function TableLobby() {
   // The Feed's "Right now" strip links straight into a table's details.
   const params = useLocalSearchParams<{ tableId?: string }>();
   useEffect(() => { if (typeof params.tableId === 'string' && params.tableId) setDetailId(params.tableId); }, [params.tableId]);
-  const [createOpen, setCreateOpen] = useState(false); const [inbox, setInbox] = useState(false);
+  const [createOpen, setCreateOpen] = useState(false);
   const [codeOpen, setCodeOpen] = useState(false); const [code, setCode] = useState(''); const [codeBusy, setCodeBusy] = useState(false); const [codeError, setCodeError] = useState('');
 
   const page = useResource(useCallback((signal: AbortSignal) => api.parties(filters.canteen, offset, signal,
@@ -105,7 +104,7 @@ export function TableLobby() {
     <View style={[layout.between, { gap: 12 }]}>
       <Text accessibilityRole="header" style={{ fontFamily: typography.displayBold, fontSize: desktop ? 44 : 32, color: colors.text }}>Table</Text>
       <View style={layout.row}>
-        <IconButton title="Inbox" name="chatbubbles-outline" onPress={() => setInbox(true)} />
+        <IconButton title="Inbox" name="chatbubbles-outline" onPress={() => router.push('/inbox')} />
         <NotificationBell />
         <BiteButton title={desktop ? 'Join with code' : 'Code'} onPress={() => { setCodeError(''); setCodeOpen(true); }} />
         {desktop ? <BiteButton title="Open a table" variant="primary" onPress={() => setCreateOpen(true)} />
@@ -131,7 +130,6 @@ export function TableLobby() {
       setCreateOpen(false); reset(() => { setScope('mine'); setHistory(false); setFilters(noFilters); });
       setRevision(v => v + 1); open(party.id);
     }} />
-    <InboxSheet visible={inbox} onClose={() => setInbox(false)} />
     <BiteSheet title="Join with a room code" visible={codeOpen} onClose={() => { if (!codeBusy) setCodeOpen(false); }}
       footer={<>
         {!!codeError && <BiteError message={codeError} />}

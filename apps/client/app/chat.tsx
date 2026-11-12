@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useFocusEffect, useLocalSearchParams, useRouter } from 'expo-router';
-import { AppState, KeyboardAvoidingView, Platform, ScrollView, Text, View } from 'react-native';
+import { AppState, KeyboardAvoidingView, Platform, Pressable, ScrollView, Text, TextInput, View } from 'react-native';
+import type { ScrollViewInstance } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import type { BibiActivity, Conversation, MealEvent, MessageInput, MessagePage } from '../src/api/together';
 import { requestKey } from '../src/api/together';
@@ -15,9 +16,20 @@ import { ConnectionsPanel } from '../src/components/ConnectionsPanel';
 import { OurTable } from '../src/components/OurTable';
 import type { MealStartingPoint } from '../src/components/OurTable';
 import { MealPlanner } from '../src/components/MealPlanner';
-import { colors } from '../src/components/tokens';
+import { brutal, colors, palette, typography } from '../src/components/tokens';
+import { BiteIcon } from '../src/components/BiteIcon';
+import { toast } from '../src/components/Toast';
+import { closesIn } from '../src/chat/time';
 import { attendanceWindow } from '../src/mealTime';
-import { BiteButton, BiteError, BiteInput, BiteLoadingState, BiteSheet, PageHeader, layout } from '../src/components/ui';
+import { BiteButton, BiteError, BiteInput, BiteLoadingState, BiteSheet, IconButton, layout } from '../src/components/ui';
+
+const dayOf = (seconds: number) => new Date(seconds * 1000 + 8 * 3600000).toISOString().slice(0, 10);
+const dayLabel = (seconds: number) => {
+  const day = dayOf(seconds); const today = dayOf(Date.now() / 1000);
+  if (day === today) return 'TODAY';
+  if (day === dayOf(Date.now() / 1000 - 86400)) return 'YESTERDAY';
+  return new Date(seconds * 1000).toLocaleDateString('en-US', { timeZone: 'Asia/Taipei', weekday: 'short', month: 'short', day: 'numeric' }).toUpperCase();
+};
 
 export default function ChatScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
@@ -37,7 +49,6 @@ export default function ChatScreen() {
   const [before, setBefore] = useState<number>();
   const [bibiOpen, setBibiOpen] = useState(false);
   const dating = Boolean(conversation?.swipe_match_id);
-  const suggestions = !dating && (state.user?.preferences?.bibi_suggestions ?? true);
   const [tableOpen, setTableOpen] = useState(false);
   const [initialMeal, setInitialMeal] = useState<MealStartingPoint>();
   const [secretDish, setSecretDish] = useState<number>();
@@ -51,6 +62,9 @@ export default function ChatScreen() {
   const [shareQuery, setShareQuery] = useState('');
   const [catalog, setCatalog] = useState<Awaited<ReturnType<typeof api.matchingCatalog>> | null>(null);
   const [confirm, setConfirm] = useState<{ text: string; action: () => Promise<unknown> } | null>(null);
+  const [optionsOpen, setOptionsOpen] = useState(false); const [extrasOpen, setExtrasOpen] = useState(false);
+  const [closed, setClosed] = useState(false);
+  const scroller = useRef<ScrollViewInstance>(null);
   const pending = useRef<MessageInput | null>(null);
   const generation = useRef(0);
   const clearConversation = useCallback(() => {
@@ -60,7 +74,7 @@ export default function ChatScreen() {
     setText(''); setAnswer(''); pending.current = null;
   }, []);
   useEffect(() => {
-    clearConversation(); setBefore(undefined); setLoading(true); setError(''); setLoadError('');
+    clearConversation(); setBefore(undefined); setLoading(true); setError(''); setLoadError(''); setClosed(false);
   }, [id, clearConversation]);
   const refresh = useCallback(async () => {
     const current = ++generation.current;
@@ -84,7 +98,8 @@ export default function ChatScreen() {
       }
     } catch (e) {
       if (current !== generation.current) return;
-      if (e instanceof ApiError && [401, 403, 404, 422].includes(e.status)) clearConversation();
+      if (e instanceof ApiError && e.status === 410) { clearConversation(); setClosed(true); }
+      else if (e instanceof ApiError && [401, 403, 404, 422].includes(e.status)) clearConversation();
       setLoadError(e instanceof Error ? e.message : 'Conversation unavailable.');
     } finally { if (current === generation.current) setLoading(false); }
   }, [api, id, before, state.user?.id, clearConversation]);
@@ -112,70 +127,109 @@ export default function ChatScreen() {
   const active = activities.find(a => a.status === 'active') ?? activities.find(a => a.status === 'revealed');
   useEffect(() => { setAnswer(''); setSecretDish(undefined); setSecretQuery(''); }, [active?.id]);
   const ownRole = conversation?.members.find(m => m.user_id === state.user?.id)?.role;
+  const me = state.user?.id;
+  const other = conversation?.kind === 'direct' ? conversation.members.find(m => m.user_id !== me) : undefined;
+  const incoming = conversation?.request?.status === 'pending' && !conversation.request.from_me;
+  const outgoing = conversation?.request?.status === 'pending' && conversation.request.from_me;
+  const sentOne = outgoing && !!page?.items.some(m => m.sender_id === me);
+  const subtitle = conversation?.table_id ? `Table chat · disappears in ${closesIn(conversation.expires_at ?? 0)}`
+    : conversation?.kind === 'group' ? `${conversation.members.length} people`
+    : incoming ? 'Message request' : outgoing ? 'Request sent' : person?.username ? '@' + person.username : person?.follow_state ?? '';
+  const back = () => { if (router.canGoBack()) router.back(); else router.replace('/inbox'); };
+  const items = page?.items ?? [];
+  const bubble = (mine: boolean) => ({ alignSelf: mine ? 'flex-end' as const : 'flex-start' as const, maxWidth: '82%' as const,
+    paddingHorizontal: 14, paddingVertical: 9, borderRadius: 18, borderWidth: 2, borderColor: colors.ink,
+    backgroundColor: mine ? colors.ink : colors.surface, ...(mine ? { borderBottomRightRadius: 6 } : { borderBottomLeftRadius: 6 }) });
+
   return <SafeAreaView style={layout.screen} edges={['top', 'left', 'right', 'bottom']}>
     <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
-      <View style={{ flex: 1, width: '100%', maxWidth: 760, alignSelf: 'center', padding: 16, gap: 12 }}>
-        <View style={[layout.row, { flexWrap: 'nowrap' }]}>
-          {conversation?.kind === 'direct' && conversation.members.some(m => m.user_id !== state.user?.id) &&
-            <ProfileLink userId={conversation.members.find(m => m.user_id !== state.user?.id)!.user_id} name={conversation.name}>
-              <BiteAvatar name={conversation.name} path={conversation.members.find(m => m.user_id !== state.user?.id)?.avatar_path} />
-            </ProfileLink>}
-          <View style={{ flex: 1 }}><PageHeader title={conversation?.name ?? 'Chat'} subtitle={conversation?.kind === 'group' ? 'Your shared table' : 'A little conversation, a good meal'}
-            action={<BiteButton title="Back" onPress={() => { if (router.canGoBack()) router.back(); else router.replace('/together'); }} />} /></View>
-        </View>
-        {loading && <BiteLoadingState />}
-        {loadError !== '' && <BiteError message={loadError} retry={() => { void refresh(); }} />}
-        {conversation && <>
-          <View style={layout.row}>
-            {conversation.kind === 'group' && <BiteButton title="Our table" onPress={() => setTableOpen(true)} />}
-            {!dating && <BiteButton title="Invite to a meal" variant="primary" disabled={busy} onPress={() => { setPrevious(undefined); setInitialMeal(undefined); setPlanning(true); }} />}
-            <BiteButton title="Members" onPress={() => { setMembersOpen(true); if (conversation.kind === 'group' && (ownRole === 'owner' || ownRole === 'admin')) { void perform(async () => setGroupRequests(await api.managedGroupInvitations(id))); } }} />
-            {person && <BiteButton title={person.requested ? 'Cancel follow request' : person.follow_state} disabled={busy || person.follow_state === 'Friends' || person.following}
-              onPress={() => { void perform(() => person.requested ? api.unfollow(person.user_id) : api.follow(person.user_id)); }} />}
-            {person?.friend_status === 'incoming' && <BiteButton title="Accept follow request" disabled={busy} onPress={() => { void perform(() => api.acceptFriend(person.user_id)); }} />}
+      <View style={{ flex: 1, width: '100%', maxWidth: 760, alignSelf: 'center' }}>
+        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10, paddingHorizontal: 12, paddingVertical: 10, borderBottomWidth: 2, borderColor: colors.ink, backgroundColor: colors.background }}>
+          <IconButton title="Back" name="arrow-back" onPress={back} />
+          {other ? <ProfileLink userId={other.user_id} name={conversation?.name ?? ''}><BiteAvatar name={conversation?.name ?? ''} path={other.avatar_path} size={42} /></ProfileLink>
+            : conversation && <View style={{ width: 42, height: 42, borderRadius: 12, alignItems: 'center', justifyContent: 'center', ...brutal.slab(2, conversation.table_id ? palette.amber : palette.mint) }}>
+              <BiteIcon name={conversation.table_id ? 'restaurant-outline' : 'people-outline'} size={20} color={palette.onAccent} /></View>}
+          <View style={{ flex: 1, minWidth: 0 }}>
+            <Text numberOfLines={1} accessibilityRole="header" style={{ fontFamily: typography.displayBold, fontSize: 19, color: colors.text }}>{conversation?.name ?? (closed ? 'Table chat' : 'Chat')}</Text>
+            {!!subtitle && <Text numberOfLines={1} style={{ fontFamily: typography.mono, fontSize: 11, color: conversation?.table_id ? colors.terracotta : colors.secondary }}>{subtitle.toUpperCase()}</Text>}
           </View>
-          <ScrollView style={{ flex: 1 }} contentContainerStyle={{ gap: 14, paddingBottom: 16 }} keyboardShouldPersistTaps="handled">
-            {page?.next_cursor && <BiteButton title="Earlier messages" onPress={() => setBefore(page.next_cursor ?? undefined)} />}
-            {before && <BiteButton title="Latest messages" onPress={() => setBefore(undefined)} />}
-            {page?.items.length === 0 && <Text style={layout.small}>{suggestions ? 'Say hello, or let Bibi offer a gentle first question.' : 'Your conversation starts here.'}</Text>}
-            {page?.items.map(m => <View key={m.id} style={[layout.card, { alignSelf: m.sender_id === state.user?.id ? 'flex-end' : 'flex-start', maxWidth: '94%', backgroundColor: m.sender_id === state.user?.id ? '#F3EEFA' : colors.surface }]}>
-              <Text style={layout.small}>{m.sender_name} · {new Date(m.created_at * 1000).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}</Text>
-              <Text selectable style={{ fontSize: 16, lineHeight: 23, color: colors.text }}>{m.text}</Text>
-              {(m.kind === 'dish' || m.kind === 'shop') && <Text style={layout.small}>Shared from Discover · {m.kind === 'dish' ? 'Dish' : 'Shop'}</Text>}
-            </View>)}
-            {!dating && meals.map(meal => <View key={meal.id} style={layout.card}>
-              <Text style={layout.heading}>{meal.status === 'unavailable' ? 'Meal unavailable' : (meal.shop_name ?? meal.canteen_name) + ' · ' + meal.status}</Text>
+          {conversation && <IconButton title="Chat options" name="ellipsis-horizontal" onPress={() => setOptionsOpen(true)} />}
+        </View>
+
+        {loading && !conversation && <View style={{ padding: 16 }}><BiteLoadingState /></View>}
+        {closed && <View style={{ padding: 24, gap: 12, alignItems: 'center' }}>
+          <Bibi mood="eating" />
+          <Text style={{ fontFamily: typography.displayBold, fontSize: 22, color: colors.text, textAlign: 'center' }}>This table chat has closed</Text>
+          <Text style={[layout.subtitle, { textAlign: 'center' }]}>Table chats and their messages are deleted two hours after the meal, or when the table is cancelled.</Text>
+          <BiteButton title="Back to inbox" variant="primary" onPress={() => router.replace('/inbox')} />
+        </View>}
+        {!closed && loadError !== '' && <View style={{ padding: 16 }}><BiteError message={loadError} retry={() => { void refresh(); }} /></View>}
+
+        {conversation && <>
+          {incoming && <View style={{ margin: 12, padding: 14, gap: 10, borderRadius: 14, ...brutal.slab(3, palette.amber) }}>
+            <Text style={{ fontFamily: typography.bodyBold, fontSize: 15, color: palette.onAccent }}>{conversation.name} wants to chat with you.</Text>
+            <Text style={{ fontFamily: typography.body, fontSize: 13, color: palette.onAccent }}>They are not your friend yet. Reply or accept to chat; decline deletes the request.</Text>
+            <View style={layout.row}>
+              <BiteButton title="Accept" variant="primary" disabled={busy} onPress={() => { void perform(() => api.answerMessageRequest(id, 'accept')); }} />
+              <BiteButton title="Decline" variant="destructive" disabled={busy} onPress={() => { void perform(async () => { await api.answerMessageRequest(id, 'decline'); toast('Request declined.'); router.replace('/inbox'); }); }} />
+            </View>
+          </View>}
+          {conversation.table_id && !!conversation.expires_at && conversation.expires_at * 1000 - Date.now() < 30 * 60000 &&
+            <View style={{ marginHorizontal: 12, marginTop: 10, padding: 10, borderRadius: 10, borderWidth: 2, borderStyle: 'dashed', borderColor: colors.ink }}>
+              <Text style={{ fontFamily: typography.monoBold, fontSize: 12, color: colors.terracotta }}>THIS CHAT DISAPPEARS IN {closesIn(conversation.expires_at).toUpperCase()}. SWAP CONTACTS NOW IF YOU WANT TO KEEP TALKING.</Text>
+            </View>}
+          <ScrollView ref={scroller} style={{ flex: 1 }} contentContainerStyle={{ gap: 6, padding: 14, paddingBottom: 20 }} keyboardShouldPersistTaps="handled"
+            onContentSizeChange={() => { if (!before) scroller.current?.scrollToEnd({ animated: false }); }}>
+            {page?.next_cursor && <View style={{ alignSelf: 'center' }}><BiteButton title="Earlier messages" onPress={() => setBefore(page.next_cursor ?? undefined)} /></View>}
+            {before && <View style={{ alignSelf: 'center' }}><BiteButton title="Latest messages" onPress={() => setBefore(undefined)} /></View>}
+            {items.length === 0 && <View style={{ alignItems: 'center', gap: 8, paddingVertical: 24 }}>
+              <Bibi small mood="wave" />
+              <Text style={[layout.small, { textAlign: 'center' }]}>{outgoing ? 'Say hello. You can send one message until they accept.' : conversation.table_id ? 'Say hi to your table. This chat disappears two hours after the meal.' : 'Your conversation starts here.'}</Text>
+            </View>}
+            {items.map((m, index) => {
+              const mine = m.sender_id === me;
+              const prev = items[index - 1];
+              const newDay = !prev || dayOf(prev.created_at) !== dayOf(m.created_at);
+              const showName = !mine && conversation.kind === 'group' && (newDay || prev?.sender_id !== m.sender_id);
+              return <View key={m.id} style={{ gap: 4 }}>
+                {newDay && <Text style={{ alignSelf: 'center', fontFamily: typography.mono, fontSize: 11, color: colors.secondary, marginVertical: 8 }}>{dayLabel(m.created_at)}</Text>}
+                {showName && <Text style={{ fontFamily: typography.bodyBold, fontSize: 12, color: colors.secondary, marginLeft: 6 }}>{m.sender_name}</Text>}
+                <View style={bubble(mine)}>
+                  {(m.kind === 'dish' || m.kind === 'shop') && <Text style={{ fontFamily: typography.monoBold, fontSize: 10, letterSpacing: 1, color: mine ? colors.paper : colors.secondary }}>SHARED {m.kind === 'dish' ? 'DISH' : 'SHOP'}</Text>}
+                  <Text selectable style={{ fontFamily: typography.body, fontSize: 16, lineHeight: 22, color: mine ? colors.paper : colors.text }}>{m.text}</Text>
+                  <Text style={{ alignSelf: 'flex-end', fontFamily: typography.mono, fontSize: 10, color: mine ? colors.paper : colors.secondary, opacity: 0.8 }}>
+                    {new Date(m.created_at * 1000).toLocaleTimeString('en-GB', { timeZone: 'Asia/Taipei', hour: '2-digit', minute: '2-digit' })}</Text>
+                </View>
+              </View>;
+            })}
+            {!dating && meals.map(meal => <View key={meal.id} style={[layout.card, { borderRadius: 8, marginTop: 8 }]}>
+              <Text style={{ fontFamily: typography.monoBold, fontSize: 12, letterSpacing: 1.5, color: colors.text }}>MEAL PLAN · {meal.status.toUpperCase()}</Text>
+              <Text style={layout.heading}>{meal.status === 'unavailable' ? 'Meal unavailable' : meal.shop_name ?? meal.canteen_name}</Text>
               {meal.scheduled_at && <Text style={layout.small}>{new Date(meal.scheduled_at * 1000).toLocaleString('en-GB', { timeZone: meal.timezone ?? 'Asia/Taipei' })} · {meal.timezone}</Text>}
-              <Text style={layout.subtitle}>{meal.note}</Text>
+              {!!meal.note && <Text style={layout.subtitle}>{meal.note}</Text>}
               {meal.attendees.map(a => <Text key={a.user_id} style={layout.small}>{a.display_name}: {a.rsvp}{a.confirmed_at ? ' · attended' : ''}</Text>)}
-              {['pending', 'confirmed', 'declined'].includes(meal.status) && attendanceWindow(meal.scheduled_at) === 'upcoming' && meal.attendees.some(a => a.user_id === state.user?.id) && <View style={layout.row}>
-                <BiteButton title="Accept meal" disabled={busy || meal.attendees.some(a => a.user_id === state.user?.id && a.rsvp === 'accepted')} onPress={() => { void perform(() => api.mealRsvp(id, meal.id, 'accept')); }} />
-                <BiteButton title="Decline meal" disabled={busy || meal.attendees.some(a => a.user_id === state.user?.id && a.rsvp === 'declined')} onPress={() => { void perform(() => api.mealRsvp(id, meal.id, 'decline')); }} />
+              {['pending', 'confirmed', 'declined'].includes(meal.status) && attendanceWindow(meal.scheduled_at) === 'upcoming' && meal.attendees.some(a => a.user_id === me) && <View style={layout.row}>
+                <BiteButton title="Accept meal" disabled={busy || meal.attendees.some(a => a.user_id === me && a.rsvp === 'accepted')} onPress={() => { void perform(() => api.mealRsvp(id, meal.id, 'accept')); }} />
+                <BiteButton title="Decline meal" disabled={busy || meal.attendees.some(a => a.user_id === me && a.rsvp === 'declined')} onPress={() => { void perform(() => api.mealRsvp(id, meal.id, 'decline')); }} />
                 <BiteButton title="Suggest another time or place" disabled={busy || meals.some(m => m.previous_id === meal.id)} onPress={() => { setPrevious(meal); setInitialMeal(undefined); setPlanning(true); }} />
               </View>}
-              {['pending', 'confirmed'].includes(meal.status) && !meal.attendees.some(a => a.confirmed_at !== null) && (meal.creator_id === state.user?.id || conversation.owner_id === state.user?.id) && <BiteButton title="Cancel meal" disabled={busy} onPress={() => { void perform(() => api.mealRsvp(id, meal.id, 'cancel')); }} />}
-              {['confirmed', 'completed'].includes(meal.status) && meal.attendees.some(a => a.user_id === state.user?.id && a.rsvp === 'accepted' && !a.confirmed_at) && <>
+              {['pending', 'confirmed'].includes(meal.status) && !meal.attendees.some(a => a.confirmed_at !== null) && (meal.creator_id === me || conversation.owner_id === me) && <BiteButton title="Cancel meal" disabled={busy} onPress={() => { void perform(() => api.mealRsvp(id, meal.id, 'cancel')); }} />}
+              {['confirmed', 'completed'].includes(meal.status) && meal.attendees.some(a => a.user_id === me && a.rsvp === 'accepted' && !a.confirmed_at) && <>
                 <Text style={layout.small}>{attendanceWindow(meal.scheduled_at) === 'closed'
                   ? 'The 24-hour attendance confirmation window has closed.'
                   : 'Confirm within 24 hours after the scheduled time, only if you actually ate together. This is self-confirmed attendance, not GPS verification. RSVP alone earns no streak credit.'}</Text>
                 {attendanceWindow(meal.scheduled_at) !== 'closed' && <>
                   <BiteButton title="I attended this meal" disabled={busy || attendanceWindow(meal.scheduled_at) !== 'open'} onPress={() => { void perform(() => api.mealAttendance(id, meal.id)); }} />
-                  {!dating && <BiteButton title="I attended · request recovery if eligible" disabled={busy || attendanceWindow(meal.scheduled_at) !== 'open'} onPress={() => { void perform(() => api.mealAttendance(id, meal.id, true)); }} />}
+                  <BiteButton title="I attended · request recovery if eligible" disabled={busy || attendanceWindow(meal.scheduled_at) !== 'open'} onPress={() => { void perform(() => api.mealAttendance(id, meal.id, true)); }} />
                 </>}
               </>}
-              {meal.attendees.some(a => a.user_id === state.user?.id && a.confirmed_at !== null) && <Text accessibilityLiveRegion="polite" style={layout.small}>Your attendance is confirmed.</Text>}
+              {meal.attendees.some(a => a.user_id === me && a.confirmed_at !== null) && <Text accessibilityLiveRegion="polite" style={layout.small}>Your attendance is confirmed.</Text>}
               {!!meal.credited?.length && <Text style={layout.small}>Meal credit recorded for confirmed attendees only.</Text>}
             </View>)}
           </ScrollView>
-          {!dating && <>
-          <View style={layout.row}><Bibi small mood={busy ? 'thinking' : active?.status === 'revealed' ? 'happy' : meals.some(m => m.status === 'completed') ? 'eating' : 'curious'} />
-            <BiteButton title={bibiOpen ? 'Close Bibi' : 'Call Bibi'} onPress={() => { setBibiOpen(v => !v); if (!catalog) { void perform(async () => setCatalog(await api.matchingCatalog())); } }} />
-            <BiteButton title="Bibi preferences" onPress={() => router.push('/settings')} />
-          </View>
-          <BiteSheet title="Bibi - Bite Buddy" visible={bibiOpen} onClose={() => setBibiOpen(false)}>
+          {!dating && <BiteSheet title="Bibi - Bite Buddy" visible={bibiOpen} onClose={() => setBibiOpen(false)}>
             <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={{ gap: 10 }}>
               {error !== '' && <BiteError message={error} />}
-              <Text style={layout.heading}>Bibi · Bite Buddy</Text>
               <Text style={layout.small}>{active ? active.template.text : (conversation.common[0] ? conversation.common[0] + '! ' : '') + 'A little food question to start? Skip whenever you like.'}</Text>
               <View style={layout.row}>{(['ice', 'play', 'meal'] as const).map(category => <BiteButton key={category} title={category === 'ice' ? 'Break the ice' : category === 'play' ? 'Play together' : 'Make a meal happen'} disabled={busy} onPress={() => { void perform(() => api.startBibi(id, category, requestKey())); }} />)}</View>
               <BiteButton title="Secret Menu" disabled={busy} onPress={() => { setSecretDish(undefined); setAnswer(''); void perform(async () => { setCatalog(await api.matchingCatalog()); await api.startBibi(id, 'play', requestKey(), 'secret_menu'); }); }} />
@@ -189,7 +243,7 @@ export default function ChatScreen() {
                     {catalog?.dishes.length === 0 && <Text style={layout.small}>No dishes are listed yet. Try another Bibi question instead.</Text>}
                   </>}
                   <BiteInput label="Your private answer" value={answer} onChangeText={setAnswer} maxLength={active.template.id === 'secret_menu' ? 240 : 500} />
-                  <BiteButton title="Submit private answer" disabled={busy || !answer.trim() || (active.template.id === 'secret_menu' && !secretDish) || (conversation.kind === 'group' && active.turn_user_id !== state.user?.id)} onPress={() => { void perform(async () => { await api.answerBibi(id, active.id, answer, active.template.id === 'secret_menu' ? secretDish : undefined); setAnswer(''); }); }} /></>}
+                  <BiteButton title="Submit private answer" disabled={busy || !answer.trim() || (active.template.id === 'secret_menu' && !secretDish) || (conversation.kind === 'group' && active.turn_user_id !== me)} onPress={() => { void perform(async () => { await api.answerBibi(id, active.id, answer, active.template.id === 'secret_menu' ? secretDish : undefined); setAnswer(''); }); }} /></>}
               </>}
               {active?.answers.map(a => <View key={a.user_id} style={layout.card}>
                 <Text style={layout.heading}>{a.display_name}{a.dish_name ? ' picked ' + a.dish_name : ''}</Text>
@@ -202,18 +256,47 @@ export default function ChatScreen() {
               <View style={layout.row}>
                 <BiteButton title="Skip" disabled={busy} onPress={() => { if (active) { void perform(() => api.cancelBibi(id, active.id)); } setBibiOpen(false); }} />
                 <BiteButton title="Another prompt" disabled={busy} onPress={() => { void perform(() => api.startBibi(id, active?.template.category ?? 'ice', requestKey())); }} />
-                <BiteButton title="Close" onPress={() => setBibiOpen(false)} />
+                <BiteButton title="Bibi preferences" onPress={() => { setBibiOpen(false); router.push('/settings'); }} />
               </View>
             </ScrollView>
-          </BiteSheet>
-          </>}
-          {error !== '' && <BiteError message={error} />}
-          <BiteInput label="Message" style={{ maxHeight: 128 }} onFocus={() => setBibiOpen(false)} value={text} onChangeText={value => { setText(value); setBibiOpen(false); }} multiline maxLength={2000} editable={!busy} />
-          <View style={layout.row}><BiteButton title={busy ? 'Sending...' : error && pending.current ? 'Retry send' : 'Send'} variant="primary" disabled={busy || !text.trim()} onPress={() => { void sendMessage(); }} />
-            <BiteButton title="Share dish or shop" disabled={busy} onPress={() => { setShareOpen(true); void perform(async () => setCatalog(await api.matchingCatalog())); }} /></View>
+          </BiteSheet>}
+
+          {error !== '' && <View style={{ paddingHorizontal: 12 }}><BiteError message={error} /></View>}
+          {extrasOpen && <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8, paddingHorizontal: 12, paddingTop: 10, borderTopWidth: 1, borderColor: colors.border }}>
+            <BiteButton title="Share a dish or shop" disabled={busy || incoming || sentOne} onPress={() => { setExtrasOpen(false); setShareOpen(true); void perform(async () => setCatalog(await api.matchingCatalog())); }} />
+            {!dating && !conversation.request && <BiteButton title="Invite to a meal" disabled={busy} onPress={() => { setExtrasOpen(false); setPrevious(undefined); setInitialMeal(undefined); setPlanning(true); }} />}
+            {!dating && !conversation.request && <BiteButton title="Ask Bibi" onPress={() => { setExtrasOpen(false); setBibiOpen(true); if (!catalog) { void perform(async () => setCatalog(await api.matchingCatalog())); } }} />}
+          </View>}
+          <View style={{ flexDirection: 'row', alignItems: 'flex-end', gap: 8, padding: 12, borderTopWidth: 2, borderColor: colors.ink, backgroundColor: colors.background }}>
+            <IconButton title={extrasOpen ? 'Hide extras' : 'More: share, meal, Bibi'} name={extrasOpen ? 'close' : 'add'} onPress={() => setExtrasOpen(v => !v)} />
+            <View style={{ flex: 1, minHeight: 48, borderRadius: 24, borderWidth: 2, borderColor: colors.ink, backgroundColor: colors.surface, paddingHorizontal: 16, justifyContent: 'center' }}>
+              <TextInput accessibilityLabel="Message" value={text} onChangeText={setText} multiline maxLength={2000}
+                numberOfLines={1} editable={!busy && !sentOne} placeholder={sentOne ? 'Waiting for them to accept…' : incoming ? 'Reply to accept…' : 'Message'}
+                placeholderTextColor={colors.secondary} onFocus={() => setExtrasOpen(false)}
+                style={{ maxHeight: 120, paddingVertical: 10, fontFamily: typography.body, fontSize: 16, color: colors.text }} />
+            </View>
+            <Pressable accessibilityRole="button" accessibilityLabel={error ? 'Retry send' : 'Send'} disabled={busy || !text.trim() || sentOne}
+              onPress={() => { void sendMessage(); }}
+              style={{ width: 48, height: 48, borderRadius: 24, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.primary, opacity: busy || !text.trim() || sentOne ? 0.4 : 1 }}>
+              <BiteIcon name="arrow-up" size={22} color={colors.onPrimary} />
+            </Pressable>
+          </View>
         </>}
       </View>
     </KeyboardAvoidingView>
+    <BiteSheet title="Chat options" visible={optionsOpen} onClose={() => setOptionsOpen(false)}>
+      {conversation?.kind === 'group' && <BiteButton title="Our table" onPress={() => { setOptionsOpen(false); setTableOpen(true); }} />}
+      <BiteButton title={conversation?.kind === 'group' ? 'Members' : 'About this person'} onPress={() => {
+        setOptionsOpen(false);
+        if (other) { router.push({ pathname: '/person', params: { id: other.user_id } }); return; }
+        setMembersOpen(true); if (conversation?.kind === 'group' && (ownRole === 'owner' || ownRole === 'admin')) { void perform(async () => setGroupRequests(await api.managedGroupInvitations(id))); }
+      }} />
+      {person && <BiteButton title={person.requested ? 'Cancel follow request' : person.follow_state} disabled={busy || person.follow_state === 'Friends' || person.following}
+        onPress={() => { void perform(() => person.requested ? api.unfollow(person.user_id) : api.follow(person.user_id)); }} />}
+      {person?.friend_status === 'incoming' && <BiteButton title="Accept friend request" disabled={busy} onPress={() => { void perform(() => api.acceptFriend(person.user_id)); }} />}
+      <BiteButton title="Bibi preferences" onPress={() => { setOptionsOpen(false); router.push('/settings'); }} />
+      {error !== '' && <BiteError message={error} />}
+    </BiteSheet>
     <BiteSheet title="Our table" visible={tableOpen && conversation?.kind === 'group'} onClose={() => setTableOpen(false)}>
       {tableOpen && conversation?.kind === 'group' && <OurTable id={id} canEdit={ownRole === 'owner' || ownRole === 'admin'} onPlan={start => { setInitialMeal(start); setPrevious(undefined); setTableOpen(false); setPlanning(true); }} />}
     </BiteSheet>

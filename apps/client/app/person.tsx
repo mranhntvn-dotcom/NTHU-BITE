@@ -20,6 +20,13 @@ export default function PersonScreen() {
   const router = useRouter();
   const [revision, setRevision] = useState(0);
   const [managing, setManaging] = useState(false);
+  const [messaging, setMessaging] = useState(false); const [messageError, setMessageError] = useState('');
+  async function message(userId: string) {
+    setMessaging(true); setMessageError('');
+    try { const chat = await api.directConversation(userId); router.push({ pathname: '/chat', params: { id: chat.id } }); }
+    catch (e) { setMessageError(e instanceof Error ? e.message : 'Could not open a chat.'); }
+    finally { setMessaging(false); }
+  }
   const ownProfile = identifier === state.user?.id;
   const person = useResource(useCallback(async (signal: AbortSignal) => {
     if (ownProfile) return null;
@@ -73,8 +80,13 @@ export default function PersonScreen() {
           : 'This account is private. An approved follow is needed to view their bio.'}</Text>}
       </BiteCard>
       {profile.can_view_content && <>{character.loading && <BiteLoadingState />}{character.error && <BiteError message={character.error} retry={character.reload} />}{character.data && <CharacterStage appearance={character.data} />}<FoodPassport key={'passport-' + profile.user_id} userId={profile.user_id} revision={revision} /><MealTickets key={'tickets-' + profile.user_id} userId={profile.user_id} revision={revision} /></>}
-      <BiteButton title="Manage connection" onPress={() => setManaging(true)} />
-      <BiteButton title="Refresh profile" onPress={() => setRevision(v => v + 1)} />
+      <View style={layout.row}>
+        {!ownProfile && !profile.blocked && <BiteButton title={messaging ? 'Opening chat…' : profile.friend_status === 'friends' ? 'Message' : 'Send a message request'}
+          variant="primary" disabled={messaging} onPress={() => { void message(profile.user_id); }} />}
+        <BiteButton title="Manage connection" onPress={() => setManaging(true)} />
+        <BiteButton title="Refresh profile" onPress={() => setRevision(v => v + 1)} />
+      </View>
+      {!!messageError && <BiteError message={messageError} />}
     </>}
     <BiteSheet title="Connection" visible={managing && !!profile} onClose={closeConnections}>
       {managing && profile && <ConnectionsPanel focusUserId={profile.user_id}

@@ -134,6 +134,8 @@ export function createApiClient(options: ApiOptions) {
     directConversation: (user_id: string) => request<Conversation>('/together/conversations/direct', { method: 'POST', body: JSON.stringify({ user_id }) }),
     messages: (id: string, before?: number) => request<MessagePage>('/together/conversations/' + encodeURIComponent(id) + '/messages' + (before ? '?before=' + before : '')),
     sendMessage: (id: string, data: MessageInput) => request<import('./together.ts').ChatMessage>('/together/conversations/' + encodeURIComponent(id) + '/messages', { method: 'POST', body: JSON.stringify(data) }),
+    answerMessageRequest: (id: string, action: 'accept' | 'decline') => request<Conversation>(
+      '/together/conversations/' + encodeURIComponent(id) + '/request/' + action, { method: 'POST' }),
     readMessages: (id: string, message_id: number) => request<Conversation>('/together/conversations/' + encodeURIComponent(id) + '/read', { method: 'POST', body: JSON.stringify({ message_id }) }),
     createGroup: (name: string, friends: string[], client_key: string, photo_base64?: string) => request<Conversation>('/together/groups', { method: 'POST', body: JSON.stringify({ name, friends, client_key, photo_base64 }) }),
     groupInvitations: () => request<GroupInvitation[]>('/together/group-invitations'),

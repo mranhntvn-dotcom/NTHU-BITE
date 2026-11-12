@@ -329,6 +329,9 @@ responses, including binary photos, use `Cache-Control: no-store`.
 | POST /social/friends/{id}/request | 2026-11-12. Add friend: follows the target (pending for a private account) and records a friend request; the recipient's `POST /social/friends/{id}/accept` makes both follow each other. Friend = mutual active follows. Self 422. |
 | GET /social/feed | 2026-11-12 Lunch Board. `tab` for_you/friends, `before` cursor (`created_at:id`, invalid → 422), `limit` 1–50. Same audience rules as /posts, newest first. Returns `{items, next_cursor}`. |
 | POST /social/posts (photo_source) | 2026-11-12: optional `photo_source` camera (default, needs `capture_ticket`) or upload (needs `image_base64`, forbids a ticket). Uploads are re-encoded and stripped of metadata like every photo, are labeled in `PostResponse.photo_source`, and are never meal proof. |
+| POST /together/conversations/direct | 2026-11-12: any discoverable person. A friend gets a normal DM; anyone else gets a message request (`request.status` pending): one message until the recipient accepts or replies. Declined requesters get 409 on asking again; blocks are 404. |
+| POST /together/conversations/{id}/request/{accept\|decline} | Recipient only. Decline deletes the messages and closes the chat. |
+| Table chats | 2026-11-12: a table's chat (messages and Bibi activities) is deleted two hours after the meal or at cancellation; afterwards conversation routes answer 410. ConversationResponse adds `request`, `table_id`, `expires_at`, `last_message`. |
 | GET /social/feed/pulse | `tab`, `since` (unix seconds). `{count}` of newer readable posts by others in that tab, capped at 99. |
 | POST /social/restrictions/{id} | End connection, close DMs, cancel future plans and leave shared groups |
 | GET /social/reconnections | Limited incoming reconnection invitations, no profile/DM access |

@@ -7,7 +7,8 @@ import { useResource } from '../hooks/useResource';
 import { BiteAvatar } from '../components/BiteAvatar';
 import { toast } from '../components/Toast';
 import { brutal, colors, typography } from '../components/tokens';
-import { BiteButton, BiteEmptyState, BiteLoadingState, Reveal, layout } from '../components/ui';
+import { BiteButton, BiteEmptyState, BiteLoadingState, IconButton, Reveal, layout } from '../components/ui';
+import { useRouter } from 'expo-router';
 
 /** Room code for members to share; on the web it copies, on phones it opens the share sheet. */
 export function RoomCode({ party }: { party: MealParty }) {
@@ -62,7 +63,7 @@ export function InviteFriends({ party, seated, onInvited }: { party: MealParty; 
 
 /** Follow or add a tablemate as a friend; friends are people who follow each other. */
 export function MemberActions({ member }: { member: LobbyMember }) {
-  const { api } = useAuth();
+  const { api } = useAuth(); const router = useRouter();
   const [revision, setRevision] = useState(0); const [busy, setBusy] = useState(false);
   const person = useResource(useCallback((signal: AbortSignal) => api.connectionPerson(member.user_id, signal), [api, member.user_id]), { revision, retainData: true });
   async function run(action: () => Promise<unknown>, message: string) {
@@ -74,11 +75,16 @@ export function MemberActions({ member }: { member: LobbyMember }) {
   const p = person.data;
   if (!p || p.blocked) return null;
   const name = member.display_name;
-  if (p.friend_status === 'friends') return <Text style={[layout.small, { color: colors.primary, fontFamily: typography.bodyBold }]}>Friends</Text>;
+  const message = <IconButton title={'Message ' + name} name="chatbubble-outline" disabled={busy} onPress={() => {
+    void run(async () => { const chat = await api.directConversation(member.user_id); router.push({ pathname: '/chat', params: { id: chat.id } }); }, 'Chat opened.');
+  }} />;
+  if (p.friend_status === 'friends') return <View style={layout.row}>
+    <Text style={[layout.small, { color: colors.primary, fontFamily: typography.bodyBold }]}>Friends</Text>{message}</View>;
   if (p.friend_status === 'incoming') return <BiteButton title="Accept friend" variant="primary" disabled={busy}
     onPress={() => { void run(() => api.acceptFriend(member.user_id), `You and ${name} are friends now.`); }} />;
   if (p.friend_status === 'outgoing') return <Text style={layout.small}>Friend request sent</Text>;
   return <View style={layout.row}>
+    {message}
     {!p.following && !p.requested && <BiteButton title={p.followed_by ? 'Follow back' : 'Follow'} disabled={busy}
       onPress={() => { void run(() => api.follow(member.user_id), p.followed_by ? `You and ${name} are friends now.` : `Following ${name}.`); }} />}
     <BiteButton title="Add friend" variant="primary" disabled={busy}

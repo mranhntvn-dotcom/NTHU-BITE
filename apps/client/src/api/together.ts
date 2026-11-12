@@ -15,6 +15,11 @@ export type Conversation = {
   members: { user_id: string; display_name: string; avatar_path?: string | null; role: 'owner' | 'admin' | 'member' }[];
   matching_card: MatchingCard | null; common: string[]; connection_status: 'active' | 'friends' | 'ended';
   streak: { count: number; state: string; last_credit_at: number | null } | null;
+  /** A non-friend's chat: one message until the recipient accepts. */
+  request?: { status: 'pending' | 'accepted' | 'declined'; from_me: boolean } | null;
+  /** Table chats are deleted at expires_at (two hours after the meal). */
+  table_id?: string | null; expires_at?: number | null;
+  last_message?: { text: string; kind: string; mine: boolean; created_at: number } | null;
 };
 export type ChatMessage = {
   id: number; kind: 'text' | 'dish' | 'shop' | 'meal' | 'bibi' | 'unavailable'; text: string;

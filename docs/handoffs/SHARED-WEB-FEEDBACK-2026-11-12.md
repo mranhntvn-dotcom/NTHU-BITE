@@ -55,6 +55,17 @@
   The e2e create steps were updated, but their lobby assertions (`table-lobby-stage`, sheet-only
   lobby) still expect the old modal and **were not run**.
 
+- **Chat (fifth round):**
+  - New Inbox screen with three sections: message requests, table chats with a countdown until they
+    disappear, and messages.
+  - Chat screen redesigned: a header with avatar and status, bubbles grouped by day, request banner
+    with Accept / Decline, a warning in the last 30 minutes before a table chat disappears, a closed
+    state (410), and a pill composer with a "+" button for share / meal / Bibi.
+  - "Message" buttons on profiles and next to tablemates.
+  - Backend: table chats are deleted two hours after the meal (lazily, before chat reads and writes),
+    and non-friend chats are message requests (`message_requests` table in 0019).
+  - Two older tests were changed to the superseding decisions.
+
 ## API / schema impact
 
 Migration **0019** (forward-only, `v0019_tables_feed.py`):

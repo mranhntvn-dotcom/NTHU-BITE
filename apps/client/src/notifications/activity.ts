@@ -2,7 +2,8 @@ import type { Activity } from '../api/types.ts';
 
 const messages: Record<string, string> = {
   friend_request: 'sent you a request to connect', friend_accepted: 'accepted your friend request. You follow each other now',
-  table_invite: 'invited you to a table',
+  table_invite: 'invited you to a table', message_request: 'sent you a message request',
+  message_accepted: 'accepted your message request',
   reconnection: 'would like to reconnect and follow each other',
   match: 'matched with you', message: 'sent a message', group_invite: 'invited you to a group',
   follow_approved: 'approved your follow request',

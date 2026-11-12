@@ -1,4 +1,4 @@
-import { useFocusEffect, useLocalSearchParams } from 'expo-router';
+import { useFocusEffect, useLocalSearchParams, useRouter } from 'expo-router';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Pressable, Text, View, useWindowDimensions } from 'react-native';
 import type { Audience, BoardTab, ConnectionGroup, Post } from '../../src/api/types';
@@ -18,7 +18,7 @@ import { useResource } from '../../src/hooks/useResource';
 import { useNotifications } from '../../src/notifications/NotificationProvider';
 
 export default function SocialScreen() {
-  const { api, state } = useAuth();
+  const { api, state } = useAuth(); const router = useRouter();
   const { width } = useWindowDimensions();
   const columns = width >= 900;
   const notifications = useNotifications();
@@ -88,6 +88,7 @@ export default function SocialScreen() {
       <PageHeader title="Feed" subtitle="What campus is eating today."
         action={<View style={layout.row}>
         <NotificationBell />
+        <IconButton title="Inbox" name="chatbubbles-outline" onPress={() => router.push('/inbox')} />
         <View><IconButton title="Connections" name="people-outline" onPress={() => setConnections(true)} />
           <UnreadBadge count={notifications.summary.incoming} /></View>
       </View>} />
