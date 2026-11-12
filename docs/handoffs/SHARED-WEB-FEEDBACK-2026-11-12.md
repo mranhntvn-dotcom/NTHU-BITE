@@ -33,6 +33,17 @@
   screen: a shutter over the viewfinder, a library button, and a crop frame capped by window height.
   Migration 0019 also adds `posts.photo_source`.
 
+- **Bibi and Discover redesign (third round):** Bibi results overflowed the page because `DishCard`
+  had `height: 100%`. Bibi is now a chat-style amber hero with receipt-line results that open the shared
+  `DishSheet`. Discover was rebuilt to the approved canvas demo (https://claude.ai/artifact/GX2KrcPGKgrNj37J79mkmd):
+  - a meal-window greeting;
+  - Bibi as the hero;
+  - category, budget and filter chips;
+  - menu tiles;
+  - a side column with open tables, today's quests as a receipt, and the food passport.
+  `ClubHero` was removed. Checked on desktop 1280 and phone 390 (Chromium); the Night Market theme was
+  not checked; e2e scripts were not run.
+
 ## API / schema impact
 
 Migration **0019** (forward-only, `v0019_tables_feed.py`):
