@@ -151,3 +151,22 @@ def test_blocked_or_self_cannot_request(client):
         ).status_code
         == 422
     )
+
+
+def test_unread_badge_and_recent_tablemates(client, session_factory):
+    host, guest, party, chat = table_with_chat(client, session_factory, "badge")
+    counts = client.get(TOGETHER + "/conversations/unread", headers=guest[0]).json()
+    assert counts == {"messages": 1, "requests": 0}
+    recent = client.get(TOGETHER + "/people/recent", headers=guest[0]).json()
+    assert [p["user_id"] for p in recent] == [host[1]]
+    assert recent[0]["table_title"] == "Chatty lunch" and recent[0]["friend"] is False
+    stranger = person(client, "badgestranger")
+    asked = client.post(
+        TOGETHER + "/conversations/direct", headers=stranger[0], json={"user_id": guest[1]}
+    ).json()
+    say(client, stranger, asked["id"], "hello")
+    counts = client.get(TOGETHER + "/conversations/unread", headers=guest[0]).json()
+    assert counts == {"messages": 2, "requests": 1}
+    assert client.get(TOGETHER + "/people/recent", headers=stranger[0]).json() == []
+    seen = client.get(f"{TOGETHER}/conversations/{chat}", headers=guest[0]).json()
+    assert seen["last_read_id"] == 0

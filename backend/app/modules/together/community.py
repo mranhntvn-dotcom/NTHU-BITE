@@ -142,6 +142,7 @@ def present_conversation(db, row, viewer):
         if request is not None and request.status != "accepted"
         else None,
         "table_id": table.id if table else None,
+        "last_read_id": own.last_read_id if own else 0,
         "expires_at": table.scheduled_at + TABLE_CHAT_GRACE if table else None,
         "last_message": {
             "text": last.text,
@@ -195,6 +196,81 @@ def conversations(
         .limit(50)
     )
     return [present_conversation(db, row, user.id) for row in rows if can_message(db, user.id, row)]
+
+
+@router.get("/conversations/unread")
+def unread_total(db=Depends(get_db), user=Depends(current_user)):
+    """Unread messages across chats and pending incoming requests, for the Chat badge."""
+    if expire_table_chats(db):
+        db.commit()
+    total = requests = 0
+    rows = db.scalars(
+        select(Conversation)
+        .join(Member, Member.conversation_id == Conversation.id)
+        .where(Member.user_id == user.id, Member.left_at.is_(None), Conversation.status == "active")
+    )
+    for row in rows:
+        if not can_message(db, user.id, row):
+            continue
+        own = db.get(Member, (row.id, user.id))
+        total += db.scalar(
+            select(func.count())
+            .select_from(Message)
+            .where(
+                Message.conversation_id == row.id,
+                Message.id > own.last_read_id,
+                Message.sender_id != user.id,
+                unblocked_expression(user.id, Message.sender_id),
+            )
+        ) or 0
+        request = db.get(MessageRequest, row.id)
+        if request is not None and request.status == "pending" and request.recipient_id == user.id:
+            requests += 1
+    return {"messages": total, "requests": requests}
+
+
+@router.get("/people/recent")
+def recent_tablemates(
+    days: int = Query(14, ge=1, le=60), db=Depends(get_db), user=Depends(current_user)
+):
+    """People who sat at a table with you recently (or will today), newest table first.
+
+    Both people were members of the same table, so nothing new is revealed; blocks hide them.
+    """
+    now = int(time.time())
+    mine = select(Member.conversation_id).where(Member.user_id == user.id)
+    parties = db.scalars(
+        select(Party)
+        .where(
+            Party.conversation_id.in_(mine),
+            Party.status == "open",
+            Party.scheduled_at >= now - days * 86400,
+            Party.scheduled_at <= now + 86400,
+        )
+        .order_by(Party.scheduled_at.desc())
+    )
+    seen, people = set(), []
+    for party in parties:
+        others = db.scalars(
+            select(Member.user_id).where(
+                Member.conversation_id == party.conversation_id, Member.user_id != user.id
+            )
+        )
+        for other in others:
+            if other in seen or blocked(db, user.id, other):
+                continue
+            seen.add(other)
+            people.append(
+                {
+                    "user_id": other,
+                    "display_name": account_name(db, other),
+                    "avatar_path": visible_avatar_path(db, user.id, other),
+                    "friend": are_friends(db, user.id, other),
+                    "table_title": party.title,
+                    "scheduled_at": party.scheduled_at,
+                }
+            )
+    return people[:30]
 
 
 class DirectInput(BaseModel):

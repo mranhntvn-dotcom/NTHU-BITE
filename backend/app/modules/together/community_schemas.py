@@ -87,6 +87,7 @@ class ConversationResponse(BaseModel):
     id: str
     request: RequestState | None = None
     table_id: str | None = None
+    last_read_id: int = 0
     expires_at: int | None = None
     last_message: LastMessage | None = None
     swipe_match_id: str | None = None
