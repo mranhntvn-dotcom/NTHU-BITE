@@ -12,9 +12,7 @@
   `docs/ROADMAP.md` points to it. `docs/ownership.json` is unchanged; reassigning the
   withdrawn member's areas is a separate leader change.
 - `apps/client/e2e/table-profile-acceptance.mjs` now follows the redesigned Table and Feed:
-  - two "Open a table" buttons on the empty state, so the test uses the first;
   - venue chips drop the `[DEMO]` prefix;
-  - the Table tab refetches on focus, so there is no Refresh button;
   - ticket and next-meal labels now include place and time;
   - the 3D lobby loads on demand ("Show the 3D lobby");
   - "Past" replaces "Past and cancelled" and "For you" replaces "Community".
@@ -34,16 +32,22 @@ A plain `expo export` targets `localhost:8000`, so every register step times out
 
 ## Checks actually run
 
-- `e2e/table-profile-acceptance.mjs`: **3/3 PASS** (Chromium, 390 px).
+- `e2e/table-profile-acceptance.mjs`: **3/3 PASS** (Chromium, 390 px; empty state also at 320 px).
 - `e2e/avatar-lobby.mjs`: **fails** at step 1. It expects avatar v2 (`bite_avatar_v2`,
   `nthu_hoodie`), which the in-progress avatar v3 replaced. Not changed. It should be
   rewritten when avatar v3 lands.
 - `e2e/club.mjs`: **fails** at Discover ("Local catalog search"). It covers every tab,
   including the removed dating flow. Not changed. Proposal: rewrite it as the single demo-journey
   e2e after the real catalog import.
-- Other e2e files, `make test` and the typecheck were not run (no app code changed).
+- Other e2e files and `make test` were not run.
 
-## Product notes found while testing
+## UI fixes (second step, same day)
 
-- On a phone, the Table empty state shows two "Open a table" buttons.
-- The Table list has no manual refresh; it reloads only on tab focus.
+`apps/client/src/components/TableLobby.tsx` (Together screen, shared UI; the Together owner should review):
+- The empty state no longer repeats "Open a table". Its text points to the header button
+  ("Tap + to open one" on phones, "Open one above" on desktop).
+- New "Refresh tables" icon button in the header. It reloads the list and the next-meal pass.
+  The e2e now clicks it, and it checks the empty Table screen at 320 px for overflow.
+
+After both steps: `table-profile-acceptance.mjs` **3/3 PASS**; `tsc --noEmit` clean; eslint on
+`TableLobby.tsx` reports the same 3 warnings it had before the change.

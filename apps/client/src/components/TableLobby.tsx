@@ -9,7 +9,7 @@ import { BiteIcon } from './BiteIcon';
 import { NotificationBell } from './NotificationBell';
 import { ChatButton } from '../chat/ChatButton';
 import { brutal, colors, palette, typography } from './tokens';
-import { BiteButton, BiteChip, BiteError, BiteInput, BiteLoadingState, BiteSheet, Screen, layout } from './ui';
+import { BiteButton, BiteChip, BiteError, BiteInput, BiteLoadingState, BiteSheet, IconButton, Screen, layout } from './ui';
 import { toast } from './Toast';
 import { CreateTableSheet } from '../table/CreateTableSheet';
 import { FilterSheet, noFilters } from '../table/FilterSheet';
@@ -81,8 +81,7 @@ export function TableLobby() {
       <Bibi small mood="curious" />
       <View style={{ flex: 1, gap: 8 }}>
         <Text style={layout.heading}>{scope === 'mine' ? history ? 'No past tables yet' : 'Your next meal starts here' : 'No open tables here yet'}</Text>
-        <Text style={layout.small}>Open one and classmates can take a seat.</Text>
-        <View style={{ alignSelf: 'flex-start' }}><BiteButton title="Open a table" variant="primary" onPress={() => setCreateOpen(true)} /></View>
+        <Text style={layout.small}>{desktop ? 'Open one above' : 'Tap + to open one'} and classmates can take a seat.</Text>
       </View>
     </View>}
     {groups.map(group => <View key={group.label} style={{ gap: 10 }}>
@@ -105,6 +104,7 @@ export function TableLobby() {
     <View style={[layout.between, { gap: 12 }]}>
       <Text accessibilityRole="header" style={{ fontFamily: typography.displayBold, fontSize: desktop ? 44 : 32, color: colors.text }}>Table</Text>
       <View style={layout.row}>
+        <IconButton title="Refresh tables" name="refresh-outline" disabled={page.loading} onPress={refresh} />
         <ChatButton />
         <NotificationBell />
         <BiteButton title={desktop ? 'Join with code' : 'Code'} onPress={() => { setCodeError(''); setCodeOpen(true); }} />

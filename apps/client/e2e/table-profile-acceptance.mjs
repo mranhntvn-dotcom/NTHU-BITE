@@ -50,8 +50,11 @@ try {
   const host = await register('acceptance_host'), guest = await register('acceptance_guest'), outsider = await register('acceptance_outsider');
   const title = 'T'.repeat(60), name = 'N'.repeat(60), bio = 'A'.repeat(240), note = 'Meet at the entrance. '.repeat(12).slice(0, 240);
   await tab(host.page, 'Table');
+  await expect(host.page.getByText('Tap + to open one and classmates can take a seat.', { exact: true })).toBeVisible();
+  await host.page.setViewportSize({ width: 320, height: 720 }); await noOverflow(host.page); await capture(host.page, 'table-empty-320');
+  await host.page.setViewportSize({ width: 390, height: 844 });
   const venues = await call(host, 'GET', '/food/canteens');
-  await button(host.page, 'Open a table').first().click();
+  await button(host.page, 'Open a table').click();
   await button(sheet(host.page), venues[0].name.replace(/^\[DEMO\]\s*/, '')).click();
   await button(sheet(host.page), 'Tomorrow').click(); await button(sheet(host.page), 'lunch 12:30').click();
   await button(sheet(host.page), 'Fewer people').click(); await button(sheet(host.page), 'Fewer people').click();
@@ -87,7 +90,7 @@ try {
   await button(sheet(host.page), 'Close').click();
   record('Lost create response retains the draft and retry key, recovers the committed table without duplication');
 
-  await tab(guest.page, 'Table'); // the Table tab refetches on focus
+  await tab(guest.page, 'Table'); await button(guest.page, 'Refresh tables').click();
   await ticket(guest.page, title).click();
   await button(sheet(guest.page), 'Join this table').focus(); await guest.page.keyboard.press('Enter');
   await button(sheet(guest.page), 'Confirm join').click();
