@@ -314,3 +314,28 @@ def test_provider_cannot_weaken_quantified_protein(client, headers, menu, monkey
     provider(client, monkeypatch, generated(min_protein_g=1))
     response = ask(client, headers, "at least 30g protein").json()
     assert [dish["id"] for dish in response["dishes"]] == [3]
+
+
+@pytest.mark.parametrize(
+    ("prompt", "names"),
+    [
+        ("chicken rice", ["Chicken rice"]),
+        ("I want egg noodles", ["Egg noodles"]),
+        ("cheap rice please", ["Rice bowl", "Chicken rice"]),
+        ("something with chicken under 120", ["Chicken rice"]),
+        ("beef noodles", []),
+    ],
+)
+def test_local_reads_plain_words_as_a_name_search(client, headers, menu, prompt, names):
+    """Ordinary words narrow by dish/canteen name instead of blocking the whole request."""
+    response = ask(client, headers, prompt).json()
+    assert [dish["name"] for dish in response["dishes"]] == names
+    assert response["intent"]["unsupported_constraints"] == []
+
+
+def test_blank_provider_settings_mean_local_only(monkeypatch):
+    monkeypatch.setenv("BIBI_ENABLED", "true")
+    monkeypatch.setenv("BIBI_API_KEY", "")
+    monkeypatch.setenv("BIBI_MODEL", "")
+    settings = bibi.BibiSettings(_env_file=None)
+    assert settings.api_key is None and settings.model is None

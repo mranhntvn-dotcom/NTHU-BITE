@@ -6,7 +6,7 @@ import { useAuth } from '../auth/AuthProvider';
 import { Bibi } from './Bibi';
 import { DishCard } from './DishCard';
 import { colors } from './tokens';
-import { BiteButton, BiteEmptyState, BiteError, BiteInput, BiteLoadingState, layout } from './ui';
+import { BiteButton, BiteEmptyState, BiteError, BiteInput, BiteLoadingState, Reveal, layout } from './ui';
 
 export function BibiSearch() {
   const { api } = useAuth();
@@ -56,16 +56,19 @@ export function BibiSearch() {
         onPress={() => { void search('Surprise me under 100 TWD'); }} />
     </View>
     {busy && <BiteLoadingState />}
-    {error && <BiteError message={error} retry={() => { void search(requestPrompt.current); }} />}
-    {result && <View style={{ gap: 12 }} accessibilityLiveRegion="polite">
+    {error && <Reveal><BiteError message={error} retry={() => { void search(requestPrompt.current); }} /></Reveal>}
+    {result && <Reveal trigger={result} style={{ gap: 12 }}><View style={{ gap: 12 }} accessibilityLiveRegion="polite">
       <View style={layout.between}>
         <Text style={layout.heading}>{result.total} matching {result.total === 1 ? 'dish' : 'dishes'}</Text>
         <Text style={layout.small}>{result.provider === 'gemini' ? 'Gemini-assisted · catalog results' : 'Local catalog search'}</Text>
       </View>
       {result.warnings.map((warning, index) => <Text key={index} style={layout.small}>{warning}</Text>)}
-      {result.dishes.length === 0 && <BiteEmptyState title="Let’s try another request"
-        message="Use a diet, rice/noodles/soup, a TWD budget or a specific protein minimum. Only catalog facts can be checked." />}
+      {result.dishes.length === 0 && <>
+        <BiteEmptyState title={result.intent.query ? `Nothing called “${result.intent.query}” on the menu` : 'Let’s try another request'}
+          message="Try a dish name, a diet, rice/noodles/soup or a TWD budget. Bibi only suggests dishes that are really in the catalog." />
+        <View style={{ alignSelf: 'flex-start' }}><BiteButton title="Show me what’s on the menu" onPress={() => { void search('Surprise me'); }} /></View>
+      </>}
       {result.dishes.map(dish => <DishCard key={dish.id} dish={dish} compact />)}
-    </View>}
+    </View></Reveal>}
   </View>;
 }

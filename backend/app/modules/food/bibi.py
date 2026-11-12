@@ -8,7 +8,7 @@ from typing import Literal
 
 import httpx
 from fastapi import APIRouter, Depends, HTTPException
-from pydantic import BaseModel, ConfigDict, Field, SecretStr, ValidationError
+from pydantic import BaseModel, ConfigDict, Field, SecretStr, ValidationError, field_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
@@ -28,6 +28,12 @@ class BibiSettings(BaseSettings):
     api_key: SecretStr | None = None
     # Operator selects an available model; no implicit billing or legacy model assumption.
     model: str | None = Field(default=None, pattern=r"^gemini-[a-z0-9.-]{1,80}$")
+
+    @field_validator("api_key", "model", mode="before")
+    @classmethod
+    def blank_is_unset(cls, value):
+        # An empty line copied from .env.example means "not configured", not a crash.
+        return None if isinstance(value, str) and not value.strip() else value
 
 
 @lru_cache
@@ -92,6 +98,17 @@ PROTEIN_NUMBER = re.compile(
 )
 
 
+# Conversational words that carry no catalog meaning ("cheap" is the default cheapest-first order).
+FILLER = (
+    "random", "anything", "something", "food", "foods", "meal", "meals", "dish", "dishes",
+    "a", "an", "the", "please", "for", "with", "and", "to", "eat", "some", "like", "want",
+    "today", "tonight", "lunch", "dinner", "breakfast", "really", "good", "nice", "tasty",
+    "delicious", "hungry", "craving", "crave", "feel", "feeling", "i", "me", "my", "in", "of",
+    "on", "at", "is", "it", "have", "get", "find", "what", "can", "could", "would", "should",
+    "recommend", "suggest", "cheap", "cheapest", "affordable", "bowl", "plate", "any",
+)
+
+
 def invalid_numeric_constraint(prompt: str) -> bool:
     for match in BUDGET_NUMBER.finditer(prompt):
         raw = match[2]
@@ -142,19 +159,19 @@ def local_intent(prompt: str) -> BibiIntent:
         unsupported.append("unrecognized")
     order = "random" if re.search(r"\b(random|surprise me)\b", remaining) else "price_asc"
     remaining = re.sub(r"\b(surprise me|i want|i would like|show me|find me)\b", " ", remaining)
-    remaining = re.sub(
-        r"\b(random|anything|something|food|meal|meals|a|an|the|please|for|with|and|to|eat)\b",
-        " ",
-        remaining,
-    )
-    if remaining.strip(" .,!?\t\n"):
+    remaining = re.sub(r"\b(" + "|".join(FILLER) + r")\b", " ", remaining)
+    # Leftover plain words ("beef", "curry", a canteen name) become a name search that
+    # every word must match; anything the parser cannot read safely stays unrecognized.
+    words = re.findall(r"[a-z][a-z'-]*", remaining)
+    if re.sub(r"[a-z'\- .,!?\t\n]", "", remaining) or len(words) > 4:
         unsupported.append("unrecognized")
+        words = []
     return BibiIntent(
         diet=diet,
         max_price_twd=min(prices) if prices else None,
         min_protein_g=max(proteins) if proteins else None,
         tag=tags[0] if len(set(tags)) == 1 else None,
-        query="",
+        query=" ".join(words)[:100],
         order=order,
         unsupported_constraints=list(dict.fromkeys(unsupported)),
     )
@@ -247,6 +264,9 @@ def constrained_intent(model: BibiIntent, local: BibiIntent) -> BibiIntent:
         model.tag = local.tag
     if local.order == "random":
         model.order = "random"
+    # Words the user typed narrow the search; a model may rephrase them but never drop them.
+    if local.query and not model.query:
+        model.query = local.query
     if (
         local.unsupported_constraints
         and not model.unsupported_constraints

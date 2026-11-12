@@ -20,12 +20,13 @@ def dish_query(
     tag: str | None = None,
 ):
     query = select(Dish).join(Canteen).where(Dish.available.is_(True))
-    if q.strip():
+    # Every word must appear in the dish name, description or canteen name.
+    for word in q.split():
         query = query.where(
             or_(
-                Dish.name.contains(q.strip(), autoescape=True),
-                Dish.description.contains(q.strip(), autoescape=True),
-                Canteen.name.contains(q.strip(), autoescape=True),
+                Dish.name.contains(word, autoescape=True),
+                Dish.description.contains(word, autoescape=True),
+                Canteen.name.contains(word, autoescape=True),
             )
         )
     if canteen_id is not None:
