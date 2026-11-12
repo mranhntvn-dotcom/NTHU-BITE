@@ -15,7 +15,7 @@ and source together; dated reports do not establish today's completion status.
    [architecture](../ARCHITECTURE.md): agreed policy versus OPEN/future work.
 5. [API](API.md), [schema](SCHEMA.md), [OpenAPI](openapi.json): current contracts;
    source expects0016. This says nothing about a saved database's actual revision.
-6. [Design system](../DESIGN_SYSTEM.md) and [Club prototype](../design/prototypes/bite-directions/README.md):
+6. [Design system](../DESIGN_SYSTEM.md):
    the selected composition and its current implementation direction.
 
 ## Current work and acceptance

@@ -50,7 +50,7 @@ manual fallback and denied-font fallback. Earlier expanded interactions complete
 but an uncaught denied-font error failed the final assertion. BiteIcon handles
 font loading errors now. Latest complete rerun was denied on health/registration
 requests by sandbox ERR_NETWORK_ACCESS_DENIED and remains unverified. Failed logs
-are in docs/checkpoints/MVP-WEB.json; no assertion was removed to manufacture a pass.
+are in git history: docs/checkpoints/MVP-WEB.json; no assertion was removed to manufacture a pass.
 
 ## Human device rehearsal still required
 

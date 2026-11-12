@@ -45,7 +45,7 @@ A canteen row identical to one already in the database (same ID and fields, e.g.
 from docs/data/nthu-venues.json) is reused, so several catalogs can share one venue.
 
 Surveyed menu CSVs (the Fengyun.csv column layout) and nutrition CSVs:
-python -m app.modules.food.import_menu catalog ../Fengyun.csv --canteen-id 1003 --id-offset 3000 --source "..." --out data/fengyun_food_catalog.json
+python -m app.modules.food.import_menu catalog ../data-intake/fengyun/Fengyun.csv --canteen-id 1003 --id-offset 3000 --source "..." --out data/fengyun_food_catalog.json
 python -m app.modules.food.import_menu nutrition ../data-intake/nutrition/fengyun.csv --id-column id --id-offset 3000
 
 Stall floors and opening hours live next to each shop in docs/data/nthu-venues.json and are

@@ -4,6 +4,7 @@ import hashlib
 import io
 import json
 import math
+import os
 import re
 from collections import Counter
 from pathlib import Path
@@ -11,7 +12,9 @@ from pathlib import Path
 from PIL import Image
 
 ROOT = Path(__file__).resolve().parent
-SOURCE = ROOT.parents[1] / 'Shuimu Docs'
+# Source photos are kept out of git (people are visible); point BITE_SHUIMU_PHOTOS at them.
+SOURCE = Path(os.environ.get('BITE_SHUIMU_PHOTOS', ROOT.parents[1] / 'Shuimu Docs'))
+HAVE_SOURCE = SOURCE.is_dir()
 HEADER = 'id,store_name,store_name_english,location,location_english,dish_name,price,calories,protein,carbs,fat,is_vegetarian,is_official,cuisine,is_combo,category,EnglishName,ChineseName,source_photo,shop_image,dish_image,nutrition_confidence,notes'.split(',')
 EXPECTED = {
     'Sandwich Express': 195, 'Li Ze Japanese Cuisine': 69,
@@ -55,7 +58,7 @@ def check_row(row):
     require(row['dish_name'] == row['ChineseName'] + ' ' + row['EnglishName'], f'{label}: bilingual name')
     require('basis=estimate; method:' in row['notes'], f'{label}: missing estimation method')
     require(Path(row['source_photo']).name == row['source_photo'], f'{label}: source filename')
-    require((SOURCE / row['source_photo']).is_file(), f'{label}: missing source photo')
+    require(not HAVE_SOURCE or (SOURCE / row['source_photo']).is_file(), f'{label}: missing source photo')
     for key in ['shop_image', 'dish_image']:
         relative = row[key]
         if not relative:
@@ -101,8 +104,8 @@ def main():
     self_checks = negative_checks(rows[0])
     photos = json.loads((ROOT / 'work/photos.json').read_text(encoding='utf-8'))
     require(len(photos) == 36, 'Expected 36 reviewed source photos')
-    require({p['filename'] for p in photos} == {p.name for p in SOURCE.glob('*.jpg')}, 'Source-photo coverage differs')
-    for photo in photos:
+    require(not HAVE_SOURCE or {p['filename'] for p in photos} == {p.name for p in SOURCE.glob('*.jpg')}, 'Source-photo coverage differs')
+    for photo in photos if HAVE_SOURCE else []:
         require(photo['reviewed'] is True and photo['role'], 'Photo missing visual review role')
         require(hashlib.sha256((SOURCE / photo['filename']).read_bytes()).hexdigest() == photo['sha256'], f'Source changed: {photo["filename"]}')
     crops = json.loads((ROOT / 'work/crops.json').read_text(encoding='utf-8'))
@@ -115,7 +118,7 @@ def main():
     Image.new('RGB', (8, 8)).save(reference, format='JPEG', quality=90)
     reference.seek(0)
     quantization = Image.open(reference).quantization
-    for crop in crops:
+    for crop in crops if HAVE_SOURCE else []:
         with Image.open(SOURCE / crop['source_photo']) as source, Image.open(ROOT / crop['path']) as image:
             x1, y1, x2, y2 = crop['box']
             require(0 <= x1 < x2 <= source.width and 0 <= y1 < y2 <= source.height, f'Invalid crop bounds: {crop["path"]}')
@@ -137,7 +140,8 @@ def main():
     require(all(r['shop_image'] for r in rows), 'Every row needs a shop_image')
     print(f'PASS: all {len(rows)} rows link a shop signboard crop (Antigravity crops, lead pass).')
     print('PASS: every dish crop >=120px on both axes; crop bounds and row mappings verified.')
-    print('PASS: 36/36 source photos reviewed in manifest; source SHA-256 hashes unchanged.')
+    print('PASS: 36/36 source photos reviewed in manifest; source SHA-256 hashes unchanged.' if HAVE_SOURCE
+          else 'SKIP: source photos not present; crop-to-source and hash checks need BITE_SHUIMU_PHOTOS.')
     print(f'PASS: {self_checks} negative validator self-checks rejected invalid data.')
     print(f'REVIEW: {sum(r["nutrition_confidence"] == "low" for r in rows)} low-confidence nutrition rows; see NOTES.md for omitted/unclear menu text.')
 

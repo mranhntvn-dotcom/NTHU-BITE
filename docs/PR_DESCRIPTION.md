@@ -16,7 +16,7 @@ decoded/re-encoded, size/pixel-bounded and privately authorized. Server clock an
 SQLite write serialization prevent unilateral/duplicate credit and enforce
 Taiwan-day/month streak rules. GPS coordinates stay transient and are swept.
 
-Validation: see docs/VERIFICATION.md and docs/checkpoints/MVP-COMPLETION.json.
+Validation: see docs/VERIFICATION.md and git history: docs/checkpoints/MVP-COMPLETION.json.
 Core Edge workflows passed with three synthetic accounts and disposable real API.
 Later expanded browser attempts hit ERR_NETWORK_ACCESS_DENIED; Windows asyncio
 socket creation failed intermittently then passed on rerun. These attempts are

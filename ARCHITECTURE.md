@@ -129,4 +129,4 @@ SQLite session/transaction and streak policy. REST polling is sufficient for
 local chat and matching; no Redis, Celery, paid AI, API key or cloud dependency
 is introduced. Feature screens reuse the existing client transport, auth state,
 UI primitives, private photos and five-tab navigation, adding an authenticated
-chat route. See docs/archive/reports/IMPLEMENTATION_REPORT-2026-10-18.md for runtime evidence and limitations.
+chat route. Runtime evidence for that round is in git history (docs/archive/, removed 2026-11-12).

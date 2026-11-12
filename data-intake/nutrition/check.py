@@ -175,7 +175,7 @@ def main():
     catalog_path = os.path.join(repo_root, 'backend', 'data', 'campus_food_catalog.json')
     
     fengyun_path = os.path.join(base_dir, 'fengyun.csv')
-    fy_source_path = os.path.join(repo_root, 'Fengyun.csv')
+    fy_source_path = os.path.join(repo_root, 'data-intake', 'fengyun', 'Fengyun.csv')
     
     xcb_count, xcb_low = check_xiaochibu(xiaochibu_path, catalog_path)
     fy_count, fy_off, fy_est, fy_disc, fy_low = check_fengyun(fengyun_path, fy_source_path)

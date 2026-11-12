@@ -4,7 +4,7 @@
 
 **Goal:** Restore the selected Club prototype's composition with richer colors and purposeful motion, connect real product workflows, and remove proven redundant material.
 **Architecture:** Existing Expo/React Native app and FastAPI modular monolith. Platform-specific GSAP web motion, native Reanimated fallback; existing authenticated API and private-data rules preserved.
-**Spec:** Current direct user correction and design/prototypes/bite-directions/variants/club.js. This supersedes the prior simplified Club translation and its web-prototype-only GSAP restriction.
+**Spec:** Current direct user correction and design/prototypes/bite-directions/variants/club.js (removed from the repo on 2026-11-12; still in git history). This supersedes the prior simplified Club translation and its web-prototype-only GSAP restriction.
 
 ## Global constraints
 

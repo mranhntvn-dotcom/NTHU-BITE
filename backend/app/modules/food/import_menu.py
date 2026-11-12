@@ -1,6 +1,6 @@
 """Turn a surveyed menu CSV (Fengyun.csv column layout) into a catalog, and import nutrition CSVs.
 
-  python -m app.modules.food.import_menu catalog ../Fengyun.csv --canteen-id 1003 \
+  python -m app.modules.food.import_menu catalog ../data-intake/fengyun/Fengyun.csv --canteen-id 1003 \
       --id-offset 3000 --source "NTHU Fengyun menu survey 2026-11" \
       --out data/fengyun_food_catalog.json
   python -m app.modules.food.import_menu nutrition ../data-intake/nutrition/fengyun.csv \

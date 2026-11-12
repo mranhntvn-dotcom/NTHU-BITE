@@ -97,7 +97,7 @@ Preserve all pre-existing staged/unstaged work and prior checkpoint evidence.
 
 Previous task: MVP-COMPLETION, directly assigned by the user on feature/mvp-completion.
 Read AGENTS.md, root DECISIONS.md/ARCHITECTURE.md/PRODUCT_SCOPE.md/DESIGN_SYSTEM.md,
-docs/PROGRESS.md, docs/checkpoints/MVP-COMPLETION.json and
+docs/PROGRESS.md, git history: docs/checkpoints/MVP-COMPLETION.json and
 docs/handoffs/MVP-COMPLETION.md. Root planning files are at the repository root;
 old docs/DECISIONS.md and docs/ARCHITECTURE.md references are stale.
 

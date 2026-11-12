@@ -1,7 +1,7 @@
 import csv
 
 # Load Fengyun.csv
-with open('Fengyun.csv', mode='r', encoding='utf-8') as f:
+with open('data-intake/fengyun/Fengyun.csv', mode='r', encoding='utf-8') as f:
     fy_rows = list(csv.DictReader(f))
 
 assert len(fy_rows) == 286

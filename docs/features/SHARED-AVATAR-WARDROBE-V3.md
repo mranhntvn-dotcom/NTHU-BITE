@@ -1,6 +1,6 @@
 # SHARED-AVATAR-WARDROBE-V3: more clothing, hair and accessories on the shared body
 
-**Status:** Approved by the leader on 2026-11-09 with full autonomy ("tôi cho bạn toàn bộ quyền quyết định"). The reference sheets are `design/references/avatar/outfits.webp` and `phukien.webp`, both team-supplied. The art is original procedural Python, not copied from the sheets.
+**Status:** Approved by the leader on 2026-11-09 with full autonomy ("tôi cho bạn toàn bộ quyền quyết định"). The reference sheets are `design/references/avatar/outfits.webp` and `phukien.webp`, both team-supplied (removed from the repo on 2026-11-12; still in git history). The art is original procedural Python, not copied from the sheets.
 **Builds on:** [SHARED-AVATAR-V2](SHARED-AVATAR-V2.md) and the shared unisex body from [SHARED-AVATAR-UNISEX](../handoffs/SHARED-AVATAR-UNISEX.md).
 
 Every list below is **append-only**: existing ids, meshes and order never change. Mesh names are the GLB contract. The client shows a mesh by name and tints materials by name.

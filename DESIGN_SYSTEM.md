@@ -42,7 +42,7 @@ and reduced-motion handling. Do not animate the 3D scene continuously.
 The leader corrects the simplified translation: preserve the actual Club prototype
 composition, use richer colors, add GSAP and make feature microflows coherent.
 This supersedes the earlier cobalt/white adaptation and GSAP-prototype-only rule.
-Reference: `design/prototypes/bite-directions/variants/club.js` and its Club CSS.
+Reference: the original Club prototype (`design/prototypes/bite-directions/`) (removed from the repo on 2026-11-12; still in git history).
 
 Use warm paper #FAF9F4, forest ink #183D31, deep forest actions #194E3C,
 rich amber #F2B632 and terracotta #C65332. The explicit return to original Club

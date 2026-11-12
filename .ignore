@@ -1,10 +1,7 @@
 # Search-only ignore list (ripgrep, Claude Code Grep, Codex). Not a git ignore.
 # Keeps agent searches small. Override with: rg --no-ignore-dot PATTERN
 docs/openapi.json
-docs/checkpoints/
 docs/checkpoints.json
-docs/archive/
-docs/proposal/
 docs/meetings/*.docx
 **/package-lock.json
 apps/client/src/avatar/icons.generated.ts
@@ -20,7 +17,5 @@ apps/client/src/avatar/icons.generated.ts
 *.pptx
 *.zip
 Refs/
-design/references/
-design/prototypes/
 artifacts/
 .agents/

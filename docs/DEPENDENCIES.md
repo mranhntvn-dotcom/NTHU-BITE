@@ -44,7 +44,7 @@ Fresh environments run backend pip install -r requirements.txt, or the launcher
 -Setup flow. Launcher preflight now checks qrcode as well as existing packages.
 Physical QR scanning is not tested; use a phone QR reader and paste the code.
 
-Diagnosed 2026-10-10; evidence: docs/checkpoints/dependency-diagnosis.json.
+Diagnosed 2026-10-10; evidence: git history: docs/checkpoints/dependency-diagnosis.json.
 
 - Python 3.13.15 and Node 24.20.0 are installed. backend/.venv exists.
 - PowerShell's execution policy blocks npm.ps1; use npm.cmd and npx.cmd.
