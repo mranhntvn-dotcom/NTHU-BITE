@@ -29,7 +29,7 @@ Migration **0019** (forward-only, `v0019_tables_feed.py`):
 
 ## Actual tests and results
 
-- `pytest` (full, after merge): 582 passed, 1 failed. The failure was `test_connections_migration`, which expected the old `posts` row shape. That test is fixed and its file passes (3/3). The full suite was **not** re-run after that fix.
+- `pytest` (full, after merge and fixes): 583 passed.
 - New tests: `test_friend_requests.py` (6), `test_table_privacy.py` (3), `test_lunch_board.py` (4): all pass.
 - `npx tsc --noEmit`: pass.
 - `npm test`: 121/121 (needs the repo-root `.venv`).
