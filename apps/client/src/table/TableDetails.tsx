@@ -1,12 +1,12 @@
-import { useCallback, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { useRouter } from 'expo-router';
-import { Text, View } from 'react-native';
+import { Pressable, Text, View } from 'react-native';
 import type { MealParty, PartyAction, TableLobbyState } from '../api/parties';
 import { useAuth } from '../auth/AuthProvider';
 import { useResource } from '../hooks/useResource';
 import { BiteAvatar } from '../components/BiteAvatar';
 import { BiteIcon } from '../components/BiteIcon';
-import { colors, typography } from '../components/tokens';
+import { brutal, colors, typography } from '../components/tokens';
 import { BiteButton, BiteError, BiteLoadingState, BiteSheet, layout } from '../components/ui';
 import { toast } from '../components/Toast';
 import { LobbyStage } from './LobbyStage';
@@ -44,13 +44,20 @@ function SeatList({ lobby }: { lobby: TableLobbyState }) {
   </View>;
 }
 
-export function TableDetails({ partyId, onClose, onChanged }: {
+/**
+ * A table's lobby. As a sheet on phones; `inline` renders the same content as the desktop side
+ * panel. `startWith` opens straight on a confirmation (Join from a ticket).
+ */
+export function TableDetails({ partyId, onClose, onChanged, inline = false, startWith }: {
   partyId: string | null; onClose: () => void; onChanged: (message: string, action: PartyAction) => void;
+  inline?: boolean; startWith?: { action: PartyAction; key: number } | null;
 }) {
   const { api } = useAuth(); const router = useRouter();
   const [revision, setRevision] = useState(0);
   const [confirmation, setConfirmation] = useState<PartyAction | null>(null);
   const [busy, setBusy] = useState(false); const [error, setError] = useState('');
+  const [tab, setTab] = useState<'seats' | 'invite'>('seats'); const [show3d, setShow3d] = useState(false);
+  useEffect(() => { setTab('seats'); setShow3d(false); setError(''); setConfirmation(startWith?.action ?? null); }, [partyId, startWith]);
   const details = useResource(useCallback((signal: AbortSignal) => partyId ? api.partyDetails(partyId, signal) : Promise.resolve(null), [api, partyId]), { revision, retainData: true });
   const party = details.data?.id === partyId ? details.data : null;
   const lobby = useResource(useCallback((signal: AbortSignal) => partyId && party?.joined ? api.partyLobby(partyId, signal) : Promise.resolve(null), [api, partyId, party?.joined]), { revision });
@@ -92,33 +99,61 @@ export function TableDetails({ partyId, onClose, onChanged }: {
       </View>
     </>);
 
-  return <BiteSheet title={party?.joined ? 'Table lobby' : 'Table details'} visible={partyId !== null} onClose={close}
-    scrollKey={partyId ?? ''} footer={footer}>
+  const seated = lobby.data?.seats.flatMap(seat => seat.member ? [seat.member.user_id] : []) ?? [];
+  const body = <>
     {details.loading && !party && <BiteLoadingState />}
     {details.error && <BiteError message={details.error} retry={details.reload} />}
     {party && <>
       <View style={{ gap: 4 }}>
-        <Text style={[layout.heading, { fontSize: 28, lineHeight: 33 }]}>{party.title}</Text>
-        <Text style={layout.subtitle}>{party.canteen_name} · {dayAndTime(party.scheduled_at)}{party.status === 'open' ? ' · ' + relativeTime(party.scheduled_at) : ''}</Text>
+        <Text style={{ fontFamily: typography.displayBold, fontSize: 24, lineHeight: 29, color: colors.text }}>{party.title}</Text>
+        <Text style={layout.subtitle}>{party.canteen_name} · {dayAndTime(party.scheduled_at)}{party.status === 'open' ? ' · ' + relativeTime(party.scheduled_at) : ''}{party.visibility === 'private' ? ' · private' : ''}</Text>
       </View>
+      {party.invited && !party.joined && <Text style={[layout.small, { color: colors.terracotta, fontFamily: typography.bodyBold }]}>You were invited to this {party.visibility === 'private' ? 'private ' : ''}table.</Text>}
+      {!!party.note && <Text style={layout.subtitle}>{party.note}</Text>}
       {party.joined ? <>
-        {lobby.data && <LobbyStage lobby={lobby.data} />}
+        {show3d && lobby.data ? <LobbyStage lobby={lobby.data} /> : <Pressable accessibilityRole="button" accessibilityLabel="Show the 3D lobby"
+          onPress={() => setShow3d(true)} disabled={!lobby.data}
+          style={({ pressed }) => ({ height: 64, borderRadius: 12, borderWidth: 2, borderColor: colors.ink, backgroundColor: pressed ? '#EADBC4' : '#F3EBDD',
+            flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 14 })}>
+          <Text style={{ fontFamily: typography.monoBold, fontSize: 12, color: '#1E7A55' }}>LOBBY · {seated.length}/{party.capacity}</Text>
+          <Text style={{ fontFamily: typography.bodyBold, fontSize: 13, color: '#1B1B1B' }}>View 3D table →</Text>
+        </Pressable>}
+        <View accessibilityRole="tablist" style={{ flexDirection: 'row', gap: 4, borderBottomWidth: 2, borderColor: colors.ink }}>
+          {([['seats', 'Seats'], ['invite', 'Invite']] as const).map(([id, label]) => <Pressable key={id} accessibilityRole="tab"
+            accessibilityState={{ selected: tab === id }} onPress={() => setTab(id)}
+            style={{ minHeight: 44, paddingHorizontal: 12, justifyContent: 'center', borderBottomWidth: 3, borderColor: tab === id ? colors.primary : 'transparent' }}>
+            <Text style={{ fontFamily: tab === id ? typography.bodyBold : typography.body, fontSize: 14, color: colors.text }}>{label}</Text>
+          </Pressable>)}
+          <Pressable accessibilityRole="button" onPress={() => chat(party)} style={{ minHeight: 44, paddingHorizontal: 12, justifyContent: 'center' }}>
+            <Text style={{ fontFamily: typography.body, fontSize: 14, color: colors.link }}>Chat →</Text>
+          </Pressable>
+        </View>
         {lobby.loading && !lobby.data && <BiteLoadingState />}
         {lobby.error && <BiteError message={lobby.error} retry={lobby.reload} />}
-        {lobby.data && <SeatList lobby={lobby.data} />}
-        {party.status === 'open' && <>
+        {tab === 'seats' ? lobby.data && <SeatList lobby={lobby.data} /> : party.status === 'open' ? <>
           <RoomCode party={party} />
-          <InviteFriends party={party} seated={lobby.data?.seats.flatMap(s => s.member ? [s.member.user_id] : []) ?? []}
-            onInvited={() => setRevision(v => v + 1)} />
-        </>}
+          <InviteFriends party={party} seated={seated} onInvited={() => setRevision(v => v + 1)} />
+        </> : <Text style={layout.small}>Invitations are closed for this table.</Text>}
       </> : <View style={[layout.between, { paddingVertical: 4 }]}>
         <SeatRow party={party} size={34} />
         <Text style={layout.small}>Host · {party.own ? 'you' : party.host_name}</Text>
       </View>}
-      {party.invited && !party.joined && <Text style={[layout.small, { color: colors.terracotta, fontFamily: typography.bodyBold }]}>You were invited to this {party.visibility === 'private' ? 'private ' : ''}table.</Text>}
-      {!!party.note && <Text style={layout.subtitle}>{party.note}</Text>}
-
       {party.status === 'open' && !party.joined && <Text style={{ fontFamily: typography.body, fontSize: 12, color: colors.secondary }}>Members see each other&apos;s name and avatar in the lobby.</Text>}
     </>}
+  </>;
+
+  if (inline) return <View testID="table-panel" style={{ ...brutal.slab(5, colors.surface), borderRadius: 16, overflow: 'hidden' }}>
+    {partyId === null ? <View style={{ padding: 22, gap: 8 }}>
+      <Text style={{ fontFamily: typography.monoBold, fontSize: 12, letterSpacing: 2, color: colors.text }}>TABLE LOBBY</Text>
+      <Text style={layout.subtitle}>Pick a ticket to see who is sitting there, the room code and invitations.</Text>
+    </View> : <>
+      <View style={{ padding: 18, gap: 14 }}>{body}</View>
+      {footer && <View style={{ borderTopWidth: 2, borderColor: colors.ink, padding: 16, gap: 10, backgroundColor: colors.background }}>{footer}</View>}
+    </>}
+  </View>;
+
+  return <BiteSheet title={party?.joined ? 'Table lobby' : 'Table details'} visible={partyId !== null} onClose={close}
+    scrollKey={partyId ?? ''} footer={footer}>
+    {body}
   </BiteSheet>;
 }

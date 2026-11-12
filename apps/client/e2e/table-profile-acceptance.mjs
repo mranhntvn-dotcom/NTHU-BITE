@@ -50,10 +50,9 @@ try {
   await tab(host.page, 'Table');
   const venues = await call(host, 'GET', '/food/canteens');
   await button(host.page, 'Open a table').click();
-  await button(sheet(host.page), venues[0].name).click(); await button(sheet(host.page), 'Continue').click();
-  await button(sheet(host.page), 'Tomorrow').click(); await button(sheet(host.page), '12:30').click();
-  await button(sheet(host.page), 'Continue').click();
-  await button(sheet(host.page), '2').click();
+  await button(sheet(host.page), venues[0].name).click();
+  await button(sheet(host.page), 'Tomorrow').click(); await button(sheet(host.page), 'lunch 12:30').click();
+  await button(sheet(host.page), 'Fewer people').click(); await button(sheet(host.page), 'Fewer people').click();
   await input(sheet(host.page), 'Table name (optional)').fill(title);
   await input(sheet(host.page), 'Note (optional)').fill(note);
   // Let the real server commit, then lose its response. Retry must recover that row.

@@ -94,9 +94,8 @@ try {
   // Table: create, join, 3D lobby with both avatars.
   await tab(host.page, 'Table');
   await button(host.page, 'Open a table').click();
-  await button(sheet(host.page), venues[0].name).click(); await button(sheet(host.page), 'Continue').click();
-  await button(sheet(host.page), 'Tomorrow').click(); await button(sheet(host.page), '12:30').click();
-  await button(sheet(host.page), 'Continue').click(); await input(sheet(host.page), 'Table name (optional)').fill('Avatar lunch');
+  await button(sheet(host.page), venues[0].name).click();
+  await button(sheet(host.page), 'Tomorrow').click(); await button(sheet(host.page), 'lunch 12:30').click(); await input(sheet(host.page), 'Table name (optional)').fill('Avatar lunch');
   await button(sheet(host.page), 'Open table').click();
   await expect(sheet(host.page).getByText('Avatar lunch', { exact: true })).toBeVisible();
   await expect(sheet(host.page).getByTestId('table-lobby-stage')).toBeVisible();
