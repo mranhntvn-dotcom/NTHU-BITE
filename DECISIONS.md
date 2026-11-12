@@ -1,5 +1,29 @@
 # Decision Register
 
+## Web feedback round: boxes, Feed, Table privacy, friends, dating and banner — 2026-11-12
+
+Direct leader decision in a Claude Code conversation (no GitHub Issue). Coordinated
+High-impact change across Social, Together and shared code:
+- **Friend = mutual follow.** This supersedes "Follow does not become friendship" in
+  [Friend, Follow and Social audiences — 2026-10-11](#friend-follow-and-social-audiences--2026-10-11).
+  Accepting a friend request makes both people follow each other; a follow-back
+  creates the friendship; unfollowing or unfriending ends it, and unfriending also removes
+  both follows. **Existing mutual-follow pairs are converted to friends now** (forward-only
+  migration). The leader accepts that their Friends-audience posts become visible to each other.
+  Block keeps its stronger rules.
+- **Table privacy.** A table is Public (listed in Explore) or Private (hidden; joined by
+  invitation or by its room code). The host can invite friends. People at the same table can
+  follow or add each other from the table.
+- **Feed = "Lunch Board".** For you / Friends tabs replace the four scope buttons, and the user's own
+  posts move to Profile. A "Right now" strip shows open tables; posts read as receipts and link to their
+  next step (plan the dish, join the table). Cursor paging and a "new posts" pill. Audience rules stay.
+- **Dating is removed.** The `/match` swipe/meal-date UI is removed; its write endpoints
+  return 410 like the old queue; existing data stays as history (no destructive migration).
+- **Profile banner is removed.** UI removed; `PUT /club/banner` returns 410; DB columns stay;
+  stored banner files are no longer served. This supersedes the 2026-11-08 banner decisions.
+- Opened boxes (sheets/panels) must bring the result of an action into view and confirm it;
+  the Discover dish box uses the Receipt style.
+
 ## Progression system, Night Market theme and Planner redesign — 2026-11-12
 
 Direct leader decision in a Claude Code conversation (no GitHub Issue). Approves
