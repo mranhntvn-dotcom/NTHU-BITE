@@ -1,3 +1,5 @@
+> Superseded by the [2026-11-12 leader decision](../../DECISIONS.md#web-feedback-round-boxes-feed-table-privacy-friends-dating-and-banner--2026-11-12): this feature is removed; existing data is preserved.
+
 # Full-page Profile, responsive rail and uploaded banner — 2026-11-08
 
 The leader directly requests a Profile flush with the top and full page rather

@@ -12,7 +12,6 @@ import { BiteAvatar } from '../src/components/BiteAvatar';
 import { ProfileLink } from '../src/components/ProfileLink';
 import { BitePhoto } from '../src/components/BitePhoto';
 import { ConnectionsPanel } from '../src/components/ConnectionsPanel';
-import { MatchMoment } from '../src/components/MatchMoment';
 import { OurTable } from '../src/components/OurTable';
 import type { MealStartingPoint } from '../src/components/OurTable';
 import { MealPlanner } from '../src/components/MealPlanner';
@@ -39,7 +38,6 @@ export default function ChatScreen() {
   const [bibiOpen, setBibiOpen] = useState(false);
   const dating = Boolean(conversation?.swipe_match_id);
   const suggestions = !dating && (state.user?.preferences?.bibi_suggestions ?? true);
-  const [moment, setMoment] = useState(false);
   const [tableOpen, setTableOpen] = useState(false);
   const [initialMeal, setInitialMeal] = useState<MealStartingPoint>();
   const [secretDish, setSecretDish] = useState<number>();
@@ -57,7 +55,7 @@ export default function ChatScreen() {
   const generation = useRef(0);
   const clearConversation = useCallback(() => {
     setConversation(null); setPerson(null); setPage(null); setMeals([]); setActivities([]);
-    setMoment(false); setBibiOpen(false); setTableOpen(false); setPlanning(false);
+    setBibiOpen(false); setTableOpen(false); setPlanning(false);
     setMembersOpen(false); setInviteOpen(false); setShareOpen(false); setConfirm(null);
     setText(''); setAnswer(''); pending.current = null;
   }, []);
@@ -68,12 +66,12 @@ export default function ChatScreen() {
     const current = ++generation.current;
     try {
       const chat = await api.conversation(id);
-      const [messages, plans, prompts, introduction] = await Promise.all([
+      const [messages, plans, prompts] = await Promise.all([
         api.messages(id, before), api.mealEvents(id),
-        chat.swipe_match_id ? Promise.resolve([]) : api.bibiActivities(id), api.matchMoment(id),
+        chat.swipe_match_id ? Promise.resolve([]) : api.bibiActivities(id),
       ]);
       if (current !== generation.current) return;
-      setConversation(chat); setPage(messages); setMeals(plans); setActivities(prompts); setMoment(introduction.show); setLoadError('');
+      setConversation(chat); setPage(messages); setMeals(plans); setActivities(prompts); setLoadError('');
       const other = chat.kind === 'direct' ? chat.members.find(m => m.user_id !== state.user?.id) : null;
       if (other) {
         const nextPerson = await api.connectionPerson(other.user_id);
@@ -130,21 +128,13 @@ export default function ChatScreen() {
         {conversation && <>
           <View style={layout.row}>
             {conversation.kind === 'group' && <BiteButton title="Our table" onPress={() => setTableOpen(true)} />}
-            <BiteButton title={dating ? "Plan a meal date" : "Invite to a meal"} variant="primary" disabled={busy} onPress={() => { setPrevious(undefined); setInitialMeal(undefined); setPlanning(true); }} />
+            {!dating && <BiteButton title="Invite to a meal" variant="primary" disabled={busy} onPress={() => { setPrevious(undefined); setInitialMeal(undefined); setPlanning(true); }} />}
             <BiteButton title="Members" onPress={() => { setMembersOpen(true); if (conversation.kind === 'group' && (ownRole === 'owner' || ownRole === 'admin')) { void perform(async () => setGroupRequests(await api.managedGroupInvitations(id))); } }} />
             {person && <BiteButton title={person.requested ? 'Cancel follow request' : person.follow_state} disabled={busy || person.follow_state === 'Friends' || person.following}
               onPress={() => { void perform(() => person.requested ? api.unfollow(person.user_id) : api.follow(person.user_id)); }} />}
             {person?.friend_status === 'incoming' && <BiteButton title="Accept follow request" disabled={busy} onPress={() => { void perform(() => api.acceptFriend(person.user_id)); }} />}
           </View>
           <ScrollView style={{ flex: 1 }} contentContainerStyle={{ gap: 14, paddingBottom: 16 }} keyboardShouldPersistTaps="handled">
-            {conversation.matching_card && <View style={[layout.card, { backgroundColor: '#F2F8F1' }]}>
-              <Text style={layout.heading}>{conversation.matching_card.display_name}, {conversation.matching_card.age}</Text>
-              {conversation.matching_card.photo_path && <View style={{ width: 120 }}><BitePhoto path={conversation.matching_card.photo_path} label="Their chosen matching photo" square /></View>}
-              <Text style={layout.subtitle}>{conversation.matching_card.bio}</Text>
-              {!dating && <Text style={layout.small}>Bibi: {conversation.common[0] ?? "A new table and a new food story. Say hello whenever you feel ready."}</Text>}
-              {conversation.common.map(c => <Text key={c} style={layout.small}>{c}</Text>)}
-              <Text style={layout.small}>A match opens this chat. Social privacy stays separate. Two approved follows make you friends.</Text>
-            </View>}
             {page?.next_cursor && <BiteButton title="Earlier messages" onPress={() => setBefore(page.next_cursor ?? undefined)} />}
             {before && <BiteButton title="Latest messages" onPress={() => setBefore(undefined)} />}
             {page?.items.length === 0 && <Text style={layout.small}>{suggestions ? 'Say hello, or let Bibi offer a gentle first question.' : 'Your conversation starts here.'}</Text>}
@@ -153,7 +143,7 @@ export default function ChatScreen() {
               <Text selectable style={{ fontSize: 16, lineHeight: 23, color: colors.text }}>{m.text}</Text>
               {(m.kind === 'dish' || m.kind === 'shop') && <Text style={layout.small}>Shared from Discover · {m.kind === 'dish' ? 'Dish' : 'Shop'}</Text>}
             </View>)}
-            {meals.map(meal => <View key={meal.id} style={layout.card}>
+            {!dating && meals.map(meal => <View key={meal.id} style={layout.card}>
               <Text style={layout.heading}>{meal.status === 'unavailable' ? 'Meal unavailable' : (meal.shop_name ?? meal.canteen_name) + ' · ' + meal.status}</Text>
               {meal.scheduled_at && <Text style={layout.small}>{new Date(meal.scheduled_at * 1000).toLocaleString('en-GB', { timeZone: meal.timezone ?? 'Asia/Taipei' })} · {meal.timezone}</Text>}
               <Text style={layout.subtitle}>{meal.note}</Text>
@@ -224,11 +214,10 @@ export default function ChatScreen() {
         </>}
       </View>
     </KeyboardAvoidingView>
-    {conversation && <MatchMoment conversation={conversation} visible={moment} busy={busy} error={error} onClose={() => { if (!busy) { void perform(async () => { await api.seenMatchMoment(id); setMoment(false); }); } }} />}
     <BiteSheet title="Our table" visible={tableOpen && conversation?.kind === 'group'} onClose={() => setTableOpen(false)}>
       {tableOpen && conversation?.kind === 'group' && <OurTable id={id} canEdit={ownRole === 'owner' || ownRole === 'admin'} onPlan={start => { setInitialMeal(start); setPrevious(undefined); setTableOpen(false); setPlanning(true); }} />}
     </BiteSheet>
-    <BiteSheet title={previous ? 'Suggest a changed plan' : dating ? 'Plan a meal date' : 'Invite to a meal'} visible={planning} onClose={() => setPlanning(false)}>
+    <BiteSheet title={previous ? 'Suggest a changed plan' : 'Invite to a meal'} visible={planning} onClose={() => setPlanning(false)}>
       {planning && <MealPlanner conversationId={id} previous={previous} initial={initialMeal} onSaved={() => { setPlanning(false); void refresh(); }} />}
     </BiteSheet>
     <BiteSheet title="Share from Discover" visible={shareOpen} onClose={() => setShareOpen(false)}>
@@ -245,10 +234,6 @@ export default function ChatScreen() {
           <Text style={[layout.heading, { flex: 1 }]}>{m.display_name} · {m.role}</Text></ProfileLink>
         {m.user_id !== state.user?.id && <>
           {!dating && <BiteButton title="End connection & hide" disabled={busy} onPress={() => setConfirm({ text: 'Both follows, direct chat and future shared meals will close. Your pair streak ends. You will leave all shared groups, transferring ownership when possible. You can later search to request reconnection. Information already read or saved cannot be recalled.', action: async () => { await api.endConnection(m.user_id); setMembersOpen(false); router.replace('/together'); } })} />}
-          {dating && <>
-            <BiteButton title="Unmatch" disabled={busy} variant="destructive" onPress={() => setConfirm({ text: 'Unmatch? This closes your dating chat and cancels upcoming meal dates. You will no longer appear in each other’s dating discovery. Your Social follows stay as they are.', action: async () => { await api.unmatch(conversation.swipe_match_id!); clearConversation(); router.replace('/together'); } })} />
-            <BiteButton title="Block this person" disabled={busy} onPress={() => setConfirm({ text: 'Block this person across matching and Social? Existing block rules will close connections and shared access.', action: async () => { await api.block(m.user_id); clearConversation(); router.replace('/together'); } })} />
-          </>}
           {conversation.kind === 'group' && (ownRole === 'owner' || ownRole === 'admin') && m.role !== 'owner' && <BiteButton title="Remove from group" disabled={busy} onPress={() => setConfirm({ text: 'Remove this member from the group?', action: () => api.removeGroupMember(id, m.user_id) })} />}
           {conversation.kind === 'group' && ownRole === 'owner' && <>
             <BiteButton title="Transfer ownership" disabled={busy} onPress={() => setConfirm({ text: 'Make this member the group owner?', action: () => api.groupRole(id, m.user_id, 'owner') })} />

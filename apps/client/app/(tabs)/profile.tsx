@@ -2,13 +2,9 @@ import { useCallback, useMemo, useRef, useState } from 'react';
 import { useFocusEffect, useLocalSearchParams, useRouter } from 'expo-router';
 import { Platform, Pressable, ScrollView, Text, View, useWindowDimensions } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { emptyBanner } from '../../src/api/presentation';
-import type { ProfileBanner } from '../../src/api/presentation';
 import type { ConnectionGroup } from '../../src/api/types';
 import { normalizeAppearance } from '../../src/api/character';
 import type { Appearance } from '../../src/api/character';
-import { BANNER_RATIO, BannerSurface } from '../../src/profile/BannerSurface';
-import { BannerEditor } from '../../src/profile/BannerEditor';
 import {
   AchievementsBento, AvatarTile, BentoRow, BuddyTile, MealsTile, MostEatenTile, SocialTotalsBento, SpendTile, StreakTile,
   WeekCaloriesTile,
@@ -34,7 +30,6 @@ import { colors, typography } from '../../src/components/tokens';
 import { BiteButton, BiteError, BiteInput, BiteLoadingState, BiteSheet, IconButton, layout } from '../../src/components/ui';
 
 const PROFILE_WIDTH = 1200;
-const BANNER_MIN = 90; const BANNER_MAX = 260;
 type Section = 'posts' | 'tables' | 'locker' | 'private';
 type PrivateView = 'meals' | 'activity';
 function today() { return new Date(Date.now() + 8 * 3600000).toISOString().slice(0, 10); }
@@ -78,16 +73,9 @@ export default function ProfileScreen() {
   const params = useLocalSearchParams<{ studio?: string }>();
   const studioOpen = studio || params.studio === '1';
   const totals = useResource(useCallback((signal: AbortSignal) => api.profileTotals(signal), [api]), { revision });
-  const [banner, setBanner] = useState<ProfileBanner>(emptyBanner);
-  const bannerResource = useResource(useCallback(async (signal: AbortSignal) => { const result = await api.profileBanner(signal); if (!signal.aborted) setBanner(result); return result; }, [api]), { revision });
-  const [options, setOptions] = useState(false); const [bannerEditing, setBannerEditing] = useState(false);
-  const [bannerPaused, setBannerPaused] = useState(false); const [bannerVisible, setBannerVisible] = useState(true);
-  // A 4:1 crop of the full content width, bounded to 90–260px with or without media.
-  const bannerHeight = Math.round(Math.min(BANNER_MAX, Math.max(BANNER_MIN, (viewport.width - rail) / BANNER_RATIO)));
+  const [options, setOptions] = useState(false);
   const photoSize = compact ? 84 : 108;
   const heroTop = Math.max(inset.top, 12) + 56; // clear of the options button
-  // The photo straddles the banner edge; the 3D stage ends immediately above the tabs.
-  const identityOffset = Math.max(0, bannerHeight - heroTop - photoSize * 0.55);
   const [connectionsGroup, setConnectionsGroup] = useState<ConnectionGroup>('friends'); const [connections, setConnections] = useState(false);
   const [editing, setEditing] = useState(false); const [name, setName] = useState(''); const [bio, setBio] = useState('');
   const [error, setError] = useState(''); const [notice, setNotice] = useState('');
@@ -104,18 +92,14 @@ export default function ProfileScreen() {
   const socialBento = <SocialTotalsBento totals={totals.data} onOpen={key => { setConnectionsGroup(key); setConnections(true); }} />;
 
   return <View style={layout.screen}>
-    <ScrollView contentContainerStyle={{ paddingBottom: Math.max(inset.bottom, 32) }} keyboardShouldPersistTaps="handled" contentInsetAdjustmentBehavior="never" scrollEventThrottle={100}
-      onScroll={event => { const visible = event.nativeEvent.contentOffset.y < bannerHeight; setBannerVisible(previous => previous === visible ? previous : visible); }}>
+    <ScrollView contentContainerStyle={{ paddingBottom: Math.max(inset.bottom, 32) }} keyboardShouldPersistTaps="handled" contentInsetAdjustmentBehavior="never">
       <View testID="profile-member-space" style={{ backgroundColor: colors.background }}>
-        <View style={{ position: 'absolute', top: 0, left: 0, right: 0 }}>
-          <BannerSurface value={banner} height={bannerHeight} paused={bannerPaused || !bannerVisible || bannerEditing} />
-        </View>
         <View style={{ position: 'absolute', right: 20, top: Math.max(inset.top, 12), zIndex: 2 }}>
           {preview ? <ClubAction title="Exit preview" onPress={() => setPreview(false)} /> : <IconButton title="Profile options" name="ellipsis-horizontal" onPress={() => setOptions(true)} />}
         </View>
         <View style={{ width: '100%', maxWidth: PROFILE_WIDTH, alignSelf: 'center', paddingHorizontal: 24 }}>
           <View testID="profile-hero" style={{ paddingTop: heroTop, gap: 14 }}>
-            <View testID="profile-identity" style={{ flexDirection: 'row', alignItems: 'flex-end', gap: 14, paddingTop: identityOffset, minWidth: 0 }}>
+            <View testID="profile-identity" style={{ flexDirection: 'row', alignItems: 'flex-end', gap: 14, minWidth: 0 }}>
               <BiteAvatar name={state.user?.display_name ?? 'You'} path={state.user?.avatar_path} size={photoSize} ring />
               <View style={{ flex: 1, minWidth: 0, gap: 2, paddingBottom: 4 }}>
                 <Text accessibilityRole="header" numberOfLines={2} style={{ fontFamily: typography.displayBold, color: colors.text, fontSize: compact ? 24 : 34, lineHeight: compact ? 28 : 39 }}>{state.user?.display_name}</Text>
@@ -150,7 +134,6 @@ export default function ProfileScreen() {
           {preview && <Text style={[layout.small, { paddingBottom: 8 }]}>Profile preview · Private sections are hidden. Visitors follow your account permissions.</Text>}
           {notice !== '' && !preview && <Text accessibilityLiveRegion="polite" style={[layout.small, { paddingBottom: 8, color: colors.primary }]}>{notice}</Text>}
           {totals.error && !preview && <BiteError message={totals.error} retry={totals.reload} />}
-          {bannerResource.error && <BiteError message={bannerResource.error} retry={bannerResource.reload} />}
           <MotionView triggerKey={shown} style={{ paddingVertical: 20, gap: 20 }}>
             {shown === 'posts' && <>
               {!preview && <FoodPassport revision={revision} embedded />}
@@ -197,12 +180,9 @@ export default function ProfileScreen() {
       </View>
     </ScrollView>
     {appearance && <AvatarStudio value={appearance} visible={studioOpen} onClose={() => { setStudio(false); if (params.studio) router.setParams({ studio: undefined }); }} onSaved={a => { setAppearance(a); setNotice('Avatar saved.'); }} />}
-    <BannerEditor value={banner} visible={bannerEditing} onClose={() => setBannerEditing(false)} onSaved={b => { setBanner(b); setNotice('Banner saved.'); }} />
     <BiteSheet title="Profile options" visible={options} onClose={() => setOptions(false)}>
       <ClubMenuRow title="Edit profile" description="Name, bio and photo" icon="create-outline" onPress={() => { setOptions(false); setName(state.user?.display_name ?? ''); setBio(state.user?.bio ?? ''); setError(''); setEditing(true); }} />
       <ClubMenuRow title="Customize avatar" description="Body, hair, outfit and NTHU collection" icon="shirt-outline" onPress={() => { setOptions(false); setStudio(true); }} />
-      <ClubMenuRow title="Change banner" description="Photo, GIF or short video" icon="image-outline" onPress={() => { setOptions(false); setBannerEditing(true); }} />
-      {banner.kind === 'video' && <ClubMenuRow title={bannerPaused ? 'Resume live banner' : 'Pause live banner'} icon={bannerPaused ? 'play-outline' : 'pause-outline'} onPress={() => { setOptions(false); setBannerPaused(v => !v); }} />}
       <ClubMenuRow title="Preview my profile" description="See what visitors see" icon="eye-outline" onPress={() => { setOptions(false); setPreview(true); }} />
       <ClubMenuRow title="Friends and follows" icon="people-outline" onPress={() => { setOptions(false); setConnectionsGroup('friends'); setConnections(true); }} />
       <View style={layout.divider} />

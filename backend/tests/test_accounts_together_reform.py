@@ -1,7 +1,6 @@
 """End-to-end authorization and state transitions for the approved reform."""
 
 import time
-from concurrent.futures import ThreadPoolExecutor
 from types import SimpleNamespace
 
 import pytest
@@ -16,7 +15,6 @@ from app.modules.together.community_models import (
     CreditLedger,
     MatchConnection,
     MatchQueue,
-    MatchSlot,
 )
 from app.modules.together.matching import mutual_filters, similarity
 
@@ -58,47 +56,6 @@ def direct(client, a, b):
     r = client.post(T + "/conversations/direct", headers=a[0], json={"user_id": b[1]})
     assert r.status_code == 200, r.text
     return r.json()["id"]
-
-
-def setup(client, person, **changes):
-    body = {
-        "age": 22,
-        "gender": "woman",
-        "preferred_gender": "any",
-        "min_age": 18,
-        "max_age": 40,
-        "preferences": {"canteen_ids": [CANTEEN_ID]},
-        "bio": "Food explorer",
-    }
-    body.update(changes)
-    r = client.put(T + "/matching/profile", headers=person[0], json=body)
-    assert r.status_code == 200, r.text
-    return r.json()
-
-
-def enable_discovery(client, person, **settings):
-    r = client.put(T + "/matching/discovery", headers=person[0],
-                   json={"enabled": True, **settings})
-    assert r.status_code == 200, r.text
-    return r.json()
-
-
-def like(client, first, second, key=None):
-    r = client.post(T + "/matching/swipes", headers=first[0], json={
-        "target_id": second[1], "decision": "like",
-        "client_key": key or "like-" + second[1],
-    })
-    assert r.status_code == 200, r.text
-    return r.json()
-
-
-def match_pair(client, first, second):
-    for person in (first, second):
-        enable_discovery(client, person)
-    assert like(client, first, second)["status"] == "saved"
-    result = like(client, second, first)
-    assert result["status"] == "matched"
-    return result
 
 
 def test_directed_follows_private_requests_counts_and_privacy(client, world, session_factory):
@@ -200,24 +157,13 @@ def test_bio_profile_policy_public_private_and_directed_hide(client, world):
     assert shell.json()["can_reconnect"]
 
 
-def test_mutual_match_chat_bibi_meal_streak_and_friend_promotion(
+def test_friend_chat_bibi_meal_and_streak(
     client, world, session_factory, monkeypatch
 ):
     a, b, outsider, _ = world
-    setup(client, a, photo_base64=sample_photo())
-    setup(client, b)
-    client.put(S + "/privacy", headers=a[0], json={"is_private": True})
-    match = match_pair(client, a, b)
-    assert match["status"] == "matched"
-    cid = match["conversation_id"]
+    friend(client, a, b)
+    cid = direct(client, a, b)
     path = T + "/conversations/" + cid
-    with session_factory() as db:
-        assert not are_friends(db, a[1], b[1])
-        assert db.scalar(select(func.count()).select_from(Follow)) == 0
-    card = client.get(path, headers=b[0]).json()["matching_card"]
-    assert "birth_date" not in card and "preferred_gender" not in card and card["age"] == 22
-    assert client.get(API + card["photo_path"], headers=b[0]).status_code == 200
-    assert client.get(API + card["photo_path"], headers=outsider[0]).status_code == 404
     message = {"client_key": "unique-message-1", "text": "Hello 🍜"}
     sent = client.post(path + "/messages", headers=a[0], json=message)
     assert sent.status_code == 200, sent.text
@@ -270,10 +216,6 @@ def test_mutual_match_chat_bibi_meal_streak_and_friend_promotion(
     assert client.get(T + "/streaks", headers=a[0]).json()[0]["count"] == 1
     with session_factory() as db:
         assert db.scalar(select(func.count()).select_from(CreditLedger)) == 1
-    friend(client, a, b)
-    with session_factory() as db:
-        assert db.get(MatchSlot, a[1]) is None and db.get(MatchSlot, b[1]) is None
-        assert db.scalar(select(MatchConnection)).status == "friends"
     assert direct(client, a, b) == cid
 
 
@@ -396,26 +338,8 @@ def test_mutual_filters_and_normalized_ranking():
     assert similarity({}, {}) == 0
 
 
-def test_mutual_swipe_retries_and_friends_exclusion(client, world, session_factory):
-    a, b, c, d = world
-    for person in world:
-        setup(client, person)
-        enable_discovery(client, person)
-    friend(client, a, b)
-    cards = client.get(T + "/matching/candidates", headers=a[0]).json()["items"]
-    assert b[1] not in {card["user_id"] for card in cards}
-    like(client, c, d)
-    with ThreadPoolExecutor(max_workers=4) as pool:
-        results = list(pool.map(lambda _: like(client, d, c), range(4)))
-    assert all(r["status"] == "matched" for r in results)
-    with session_factory() as db:
-        assert db.scalar(select(func.count()).select_from(MatchConnection)) == 1
-        assert db.scalar(select(func.count()).select_from(MatchSlot)) == 0
-
-
 def test_retired_queue_cannot_automatically_match(client, world, session_factory):
     for person in world:
-        setup(client, person)
         r = client.post(T + "/matching/queue", headers=person[0],
                         json={"share_matching_card": True})
         assert r.status_code == 410
@@ -649,40 +573,6 @@ def test_one_way_follow_and_common_group_do_not_allow_dm(client, world):
         n["target_id"] != cid
         for n in client.get(API + "/notifications", headers=b[0]).json()["items"]
     )
-
-
-def test_distinct_workers_can_create_multiple_mutual_matches(client, world, session_factory):
-    a, b, c, _ = world
-    for person in (a, b, c):
-        setup(client, person)
-        enable_discovery(client, person)
-    like(client, c, a)
-    like(client, c, b)
-    with ThreadPoolExecutor(max_workers=2) as pool:
-        results = list(pool.map(lambda person: like(client, person, c), (a, b)))
-    assert [r["status"] for r in results] == ["matched", "matched"]
-    with session_factory() as db:
-        assert db.scalar(select(func.count()).select_from(MatchSlot)) == 0
-        assert db.scalar(select(func.count()).select_from(MatchConnection)) == 2
-
-
-def test_matching_never_relaxes_age_gender_or_restrictions(client, world):
-    a, b, *_ = world
-    setup(client, a, preferred_gender="man")
-    setup(client, b, gender="woman")
-    enable_discovery(client, a)
-    enable_discovery(client, b)
-    def empty():
-        assert client.get(T + "/matching/candidates", headers=a[0]).json()["items"] == []
-        assert client.post(T + "/matching/swipes", headers=a[0], json={
-            "target_id": b[1], "decision": "like", "client_key": "invalid-eligibility",
-        }).status_code == 404
-    empty()
-    setup(client, b, gender="man", min_age=30)
-    empty()
-    setup(client, b, gender="man", min_age=18)
-    client.post(S + "/restrictions/" + b[1], headers=a[0])
-    empty()
 
 
 def test_canonical_dish_taxonomy_supports_ranking_without_name_comparison():

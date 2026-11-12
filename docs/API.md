@@ -108,31 +108,23 @@ dependency overrides with an object exposing `model_version`, `threshold` and
 meal logging change is part of this endpoint. See the
 [feature contract](features/SHARED-BITE-VISION.md).
 
-## Profile presentation — current additive contract, 2026-11-08
+## Profile presentation — banner retired, 2026-11-12
 
 All routes require the existing bearer session and are relative to `/api/v1`.
-The original database is not upgraded implicitly. Current source expects **0018**.
+The [leader decision](../DECISIONS.md#web-feedback-round-boxes-feed-table-privacy-friends-dating-and-banner--2026-11-12)
+removes banners while preserving their database rows and local files. No migration.
 
-| Endpoint | Request / response and access |
+| Endpoint | Response and access |
 | --- | --- |
-| GET /club/profile-summary | Own following/followers/likes totals, derived from active canonical follows and actual received post likes. Block/restriction exclusions match Social. No target-user parameter or invented counters. |
-| GET /club/banner | Own kind none/image/video, nullable media_path/poster_path/duration_ms, revision and integer focus_y (0–100, default 50). Absence defaults none, revision 0, focus_y 50. Focus 0 aligns the media top; 100 aligns its bottom. |
-| PUT /club/banner | data_base64 up to a banner-only 10,000,000-byte decoded bound (14,000,000-byte request bound on this exact path; all other uploads keep 5 MB / 7 MB); strict nonnegative revision and optional strict focus_y 0–100 (default 50); no actor/URL/MIME trust. JPEG/PNG sanitized locally; GIF/MP4/WebM normalized to H.264 MP4 plus JPEG poster. Source audio/metadata removed. Up to 15s, 4K source, 360 GIF frames and bounded pixel/CPU budgets; 6 changes/min/account and two normalization jobs per process. Validation 422, contention/rate 429, stale revision 409. 45s client timeout for this upload only. |
-| DELETE /club/banner?revision=N | Owner from session, compare revision, remove files and keep a none tombstone with incremented revision. Old URLs no longer resolve. |
-| PATCH /club/banner/focus | Body `{focus_y, revision}`; required strict integers, focus_y 0–100 and revision >=0. Changes only the signed-in owner's existing banner focus and increments revision; files and versioned URLs remain intact. Stale revision returns 409 before absence checks; no banner at the current revision returns 404. Invalid input returns 422. |
-| GET /club/profiles/{uuid}/banner | Banner descriptor only under existing profile permissions; unavailable/private/blocked returns 404. |
-| GET /club/banners/{uuid}/{media\|poster} | Versioned protected JPEG or MP4 bytes; no filesystem keys exposed. Existing profile access applies on every request; no-store and nosniff headers. Replaced/removed versions return 404. |
+| GET /club/profile-summary | Own following/followers/likes totals from canonical Social data, with existing block/restriction exclusions. |
+| GET/PUT/DELETE /club/banner | 410, `Profile banners have been removed.` |
+| PATCH /club/banner/focus | 410; never updates stored focus or revision. |
+| GET /club/profiles/{id}/banner | 410; no banner descriptor is exposed. |
+| GET /club/banners/{version}/{asset} | 410; stored files are never served. |
 
-PUT also accepts optional strict integer `focus_y` (0–100, default 50); non-integers
-are rejected. All banner descriptors, including permitted Person readers, expose
-the saved focus. Removal resets focus to 50. Migration **0017** adds a non-null
-integer `profile_banners.focus_y` with server default 50 and CHECK 0–100.
-Rendering uses a 4:1 crop and the saved vertical position. The editor supports
-vertical dragging and accessible Move up / Move down controls in steps of 10;
-selecting a new file resets its preview focus to 50. Focus-only saves use PATCH.
-Selection/preview never publishes automatically. Rendering uses a muted loop,
-pauses offscreen/background, and falls back to the poster for reduced motion or
-playback failure. Own totals do not introduce new public analytics endpoints.
+Retired banner writes do not require their old body/query fields. The global
+7,000,000-byte request limit still applies before route handling; oversized writes
+return 413. The former banner-only 10 MB upload / 14 MB request exception is removed.
 
 ## Club — current additive contract, 2026-11-08
 
@@ -246,60 +238,30 @@ and Publish selection; there is no gallery bypass or automatic cross-post.
 
 
 
-## Swipe dating and shared-meal dates — 2026-10-29
+## Dating retired — 2026-11-12
 
-Schema **0012** adds explicit dating discovery and reciprocal swipes under the
-[approved replacement contract](features/TOGETHER-SWIPE-MATCHING.md). All routes
-below require the current bearer session and are relative to `/api/v1`.
+The [leader decision](../DECISIONS.md#web-feedback-round-boxes-feed-table-privacy-friends-dating-and-banner--2026-11-12)
+removes dating UI and retires its writes. Routes require a bearer session and are
+relative to `/api/v1`. Existing profiles, consent, swipes, matches, messages and
+meal records remain stored; no migration or automatic cancellation occurs.
 
-| Endpoint | Request and behavior |
+| Endpoint | Behavior |
 | --- | --- |
-| GET /together/matching/discovery | Own enabled, meal_slots, budget, intent and consented_at; absent consent defaults hidden |
-| PUT /together/matching/discovery | Strict enabled boolean; optional meal_slots 0–20 (Mon breakfast through Sun dinner), TWD budget [min,max] 0–10000, intent open/long_term/casual; requires an adult matching profile to enable |
-| GET /together/matching/candidates | Optional opaque cursor and limit 1–20 (default 10); returns items, next_cursor, ranking_version; requires enabled discovery (409 otherwise) |
-| POST /together/matching/swipes | target_id UUID, decision like/pass, client_key 8–64 chars; saved or matched plus nullable conversation_id; target is not the actor |
-| GET /together/matching/matches | Optional opaque cursor and limit 1–50 (default 20); items are authorized swipe-origin conversations, with next_cursor |
-| POST /together/matching/matches/{connection_id}/unmatch | Participant-only, repeat-safe closure; returns saved, null conversation_id; cancels pending/confirmed dates without changing Social follows/groups |
-| POST /together/matching/queue | Retired: 410; never creates automatic matches |
+| PUT /together/matching/discovery | 410, `Dating has been removed.` |
+| POST /together/matching/swipes | 410; never records a decision or creates a match. |
+| POST /together/matching/matches/{id}/unmatch | 410; history stays intact. |
+| PUT /together/matching/profile | 410; no profile/photo replacement. |
+| POST/DELETE /together/matching/queue | 410; neither enqueues nor deletes queue history. |
+| GET /together/matching/{discovery,candidates,matches,profile,queue} | Existing authorized reads retained. |
+| GET /together/matching/catalog | Retained for table/friend chat and meal planning. |
 
-Profile/catalog routes remain available. Saving a profile does not opt into dating.
-Discovery settings are private; candidates expose matching card fields and genuine
-shared-food explanations, never incoming Likes, private filters, budgets, schedules
-or birth dates. Eligible opted-in viewers may read the matching-specific photo
-before a match, separately from avatar/Social permissions. Pausing revokes pre-match
-photo access; current matching participants keep authorized reads. After Unmatch,
-matching photos stay denied even if a new separate Social conversation exists.
+Retired matching writes ignore obsolete input bodies. Matching photos and
+historical conversations keep their existing access controls. POST meal proposal,
+RSVP (accept/decline/cancel), and attendance routes under
+`/together/conversations/{id}/meals` return 410 for authorized swipe-origin dating
+conversations. Outsiders still receive 404. GET meal history remains authorized;
+table and friend meal writes retain their existing validation and behavior.
 
-Candidate cursors reference a viewer-owned snapshot, valid for 15 minutes; invalid
-syntax is 422, expired/other-viewer snapshots 410. A fresh request without a cursor
-replaces that viewer's prior deck. Current eligibility and decisions are rechecked
-on each page, swipe and photo read. Match cursors are opaque ordering tokens.
-
-One-sided Likes do not create memberships, chats or notifications. Reciprocal
-Likes atomically create one swipe pair, match, conversation, two members and one
-notification per participant under SQLite BEGIN IMMEDIATE. There is no new global
-per-user match slot. A repeated decision returns its current saved/matched state;
-changing a saved decision or reusing its request key for another target/action
-returns 409. Unavailable targets/unauthorized matches return neutral 404 errors.
-Blocking/restricting invalidates outstanding decisions; old Likes do not resurrect
-connections after reconnection. Existing queue GET/DELETE remain legacy read/cleanup.
-
-Conversation responses add nullable `swipe_match_id`, the connection ID used for
-Unmatch. New dating views show only swipe-origin matches; existing authorized
-legacy records remain stored and are not converted to new consent.
-
-Meal dates reuse POST/GET `/together/conversations/{id}/meals`, proposal
-`previous_id` revisions, RSVP accept/decline/cancel and per-user attendance. Both
-participants must accept a changed plan, and completion requires both to confirm
-actual attendance after its time. The existing 24-hour attendance window,
-idempotency, immutable revisions and credit caps remain in force. Unmatched and
-unrelated accounts cannot read or mutate those dates. This is self-attested
-attendance, not GPS proof. Dating chat hides Bibi, groups and old streak controls.
-
-The ranking version is `meal-reciprocal-v1`: bounded-IDF food vectors, reciprocal
-coverage with sparse-evidence shrinkage, optional time/budget/intent compatibility,
-and diversity reranking. Details/weights and limitations are in the approved
-contract; scores are not exposed as romantic compatibility percentages.
 
 ## Account and Together refinement - 2026-10-18
 
@@ -366,9 +328,9 @@ responses, including binary photos, use `Cache-Control: no-store`.
 | GET /social/reconnections | Limited incoming reconnection invitations, no profile/DM access |
 | POST /social/reconnections/{id} | Owner-only reconnection request; repeat pending is idempotent |
 | POST /social/reconnections/{id}/{accept,decline,cancel} | Recipient accept/decline, sender cancel; revalidate all restrictions |
-| GET/PUT /together/matching/profile | Own saved card and private age/gender criteria |
+| GET/PUT /together/matching/profile | Authorized historical read; PUT retired with 410 |
 | GET /together/matching/catalog | Existing catalog IDs and food tags; no candidate directory |
-| GET/POST/DELETE /together/matching/queue | Status/join/cancel; explicit share_matching_card consent; 30-minute expiry |
+| GET/POST/DELETE /together/matching/queue | Historical status read; POST/DELETE retired with 410 |
 | GET /together/matching/photos/{id}/image | Owner or currently authorized matching/direct-chat participant only |
 | GET /together/conversations | Current accessible chats, 50 per page |
 | POST /together/conversations/direct | Friends only; reuse current chat, never reopen hidden closed chats |

@@ -1,3 +1,5 @@
+> Superseded by the [2026-11-12 leader decision](../../DECISIONS.md#web-feedback-round-boxes-feed-table-privacy-friends-dating-and-banner--2026-11-12): this feature is removed; existing data is preserved.
+
 # Together replacement: dating through shared meals
 
 Date: 2026-10-29. Direct user assignment; no GitHub Issue supplied.

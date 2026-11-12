@@ -1,20 +1,18 @@
 from fastapi.responses import JSONResponse
 
-from app.core.image_policy import BANNER_PATH, BANNER_REQUEST_BYTES, MAX_IMAGE_REQUEST_BYTES
+from app.core.image_policy import MAX_IMAGE_REQUEST_BYTES
 
 
 class BodyLimitMiddleware:
     """Bound JSON/base64 and chunk bookkeeping before framework parsing."""
 
-    def __init__(self, app, maximum=MAX_IMAGE_REQUEST_BYTES, overrides=None):
+    def __init__(self, app, maximum=MAX_IMAGE_REQUEST_BYTES):
         self.app, self.maximum = app, maximum
-        # Exact-path budgets; only the banner upload accepts larger originals.
-        self.overrides = {BANNER_PATH: BANNER_REQUEST_BYTES} if overrides is None else overrides
 
     async def __call__(self, scope, receive, send):
         if scope["type"] != "http" or scope["method"] not in {"POST", "PATCH", "PUT"}:
             return await self.app(scope, receive, send)
-        maximum = self.overrides.get(scope.get("path", ""), self.maximum)
+        maximum = self.maximum
         body = bytearray()
         while True:
             message = await receive()

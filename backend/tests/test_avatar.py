@@ -187,26 +187,23 @@ def test_avatar_reader_gets_current_version_and_null_after_removal(
 def test_active_match_does_not_grant_private_avatar_access(
     client, headers, account, photo, reader, session_factory,
 ):
-    from v2_support import CANTEEN_ID, seed_canteen
+    from test_swipe_matching import historical_match
 
-    seed_canteen(session_factory)
+    from app.core.media import save_image
+    from app.modules.together.community_models import MatchingProfile
+
     path = upload(client, headers, photo)
     other, _ = reader
     owner = account["user"]["id"]
-    body = {"age": 22, "gender": "woman", "preferred_gender": "any",
-            "preferences": {"canteen_ids": [CANTEEN_ID]}, "photo_base64": photo}
-    for auth in (headers, other):
-        assert client.put("/api/v1/together/matching/profile", headers=auth,
-                          json=body).status_code == 200
-    for auth in (headers, other):
-        assert client.put("/api/v1/together/matching/discovery", headers=auth,
-                          json={"enabled": True}).status_code == 200
-    for auth, target in ((headers, reader[1]), (other, owner)):
-        matched = client.post("/api/v1/together/matching/swipes", headers=auth,
-                              json={"target_id": target, "decision": "like",
-                                    "client_key": "avatar-mutual-like"})
-    assert matched.json()["status"] == "matched"
-    conversation = "/api/v1/together/conversations/" + matched.json()["conversation_id"]
+    cid, _ = historical_match(session_factory, (headers, owner), reader)
+    with session_factory() as db:
+        db.add(MatchingProfile(user_id=owner, age=22, gender="woman", preferred_gender="any",
+                               min_age=18, max_age=40, bio="Historical profile",
+                               preferences={key: [] for key in ("canteen_ids", "shop_ids",
+                                                               "dish_ids", "tags", "dietary")},
+                               photo_key=save_image(photo), updated_at=1))
+        db.commit()
+    conversation = "/api/v1/together/conversations/" + cid
     data = client.get(conversation, headers=other).json()
     assert next(m for m in data["members"] if m["user_id"] == owner)["avatar_path"] == path
     client.put("/api/v1/social/privacy", headers=headers, json={"is_private": True})

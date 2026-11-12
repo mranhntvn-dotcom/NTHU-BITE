@@ -1,15 +1,13 @@
-"""Matching profile/catalog and private photos; automatic queue writes are retired."""
+"""Historical matching profiles, catalog and private photos; dating writes are retired."""
 
 import time
 from datetime import date, datetime
 
 from fastapi import APIRouter, Depends, HTTPException
-from pydantic import BaseModel, ConfigDict, Field, model_validator
-from sqlalchemy import delete, select
+from sqlalchemy import select
 
 from app.core.database import get_db
-from app.core.image_policy import MAX_IMAGE_BASE64_CHARS
-from app.core.media import delete_image, media_path, save_image
+from app.core.media import media_path
 from app.core.security import current_user
 from app.modules.auth.interface import account_by_id, account_name
 from app.modules.food.interface import matching_catalog
@@ -35,56 +33,6 @@ QUEUE_SECONDS = 1800
 
 def lock(db):
     db.connection().exec_driver_sql("BEGIN IMMEDIATE")
-
-
-class Preferences(BaseModel):
-    model_config = ConfigDict(extra="forbid")
-    canteen_ids: list[int] = Field(default_factory=list, max_length=30)
-    shop_ids: list[int] = Field(default_factory=list, max_length=50)
-    dish_ids: list[int] = Field(default_factory=list, max_length=50)
-    tags: list[str] = Field(default_factory=list, max_length=30)
-    dietary: list[str] = Field(default_factory=list, max_length=10)
-
-
-class MatchingInput(BaseModel):
-    model_config = ConfigDict(extra="forbid")
-    birth_date: date | None = None
-    age: int = Field(ge=18, le=100)
-    gender: str = Field(min_length=1, max_length=32)
-    preferred_gender: str = Field(default="any", min_length=1, max_length=32)
-    min_age: int = Field(default=18, ge=18, le=100)
-    max_age: int = Field(default=100, ge=18, le=100)
-    bio: str = Field(default="", max_length=240)
-    photo_base64: str | None = Field(default=None, max_length=MAX_IMAGE_BASE64_CHARS)
-    preferences: Preferences
-
-    @model_validator(mode="after")
-    def validate_preferences(self):
-        self.gender = self.gender.strip().lower()
-        self.preferred_gender = self.preferred_gender.strip().lower()
-        if not self.gender or not self.preferred_gender or self.min_age > self.max_age:
-            raise ValueError("Check gender and age range")
-        if self.birth_date:
-            today = datetime.now(TAIPEI).date()
-            self.age = (
-                today.year
-                - self.birth_date.year
-                - ((today.month, today.day) < (self.birth_date.month, self.birth_date.day))
-            )
-            if not 18 <= self.age <= 100:
-                raise ValueError("Matching is available for adults aged 18-100")
-        if not any(
-            (
-                self.preferences.canteen_ids,
-                self.preferences.shop_ids,
-                self.preferences.dish_ids,
-                self.preferences.tags,
-            )
-        ):
-            raise ValueError("Choose at least one food preference")
-        if any(len(v) > 60 for v in self.preferences.dietary):
-            raise ValueError("Keep dietary requirements short")
-        return self
 
 
 def age_of(profile):
@@ -200,42 +148,8 @@ def own_profile(db=Depends(get_db), user=Depends(current_user)):
 
 
 @router.put("/matching/profile", response_model=MatchingProfileResponse)
-def save_profile(data: MatchingInput, db=Depends(get_db), user=Depends(current_user)):
-    lock(db)
-    values = matching_catalog(db)
-    for key, source in (("canteen_ids", "canteens"), ("shop_ids", "shops"), ("dish_ids", "dishes")):
-        if not set(getattr(data.preferences, key)) <= {r["id"] for r in values[source]}:
-            raise HTTPException(422, "Choose available catalog preferences")
-    tags = {tag for dish in values["dishes"] for tag in dish["tags"]}
-    if not set(data.preferences.tags) <= tags:
-        raise HTTPException(422, "Choose available food tags")
-    row = db.get(MatchingProfile, user.id)
-    if row is None:
-        row = MatchingProfile(user_id=user.id)
-        db.add(row)
-    old_photo = row.photo_key
-    if data.photo_base64:
-        row.photo_key = save_image(data.photo_base64)
-    for key in ("age", "gender", "preferred_gender", "min_age", "max_age", "bio"):
-        setattr(row, key, getattr(data, key))
-    row.birth_date = data.birth_date.isoformat() if data.birth_date else None
-    row.preferences, row.updated_at = data.preferences.model_dump(), int(time.time())
-    db.execute(delete(MatchQueue).where(MatchQueue.user_id == user.id))
-    try:
-        db.commit()
-    except Exception:
-        db.rollback()
-        if data.photo_base64:
-            delete_image(row.photo_key)
-        raise
-    if data.photo_base64 and old_photo:
-        delete_image(old_photo)
-    return own_profile(db, user)
-
-
-class QueueConsent(BaseModel):
-    model_config = ConfigDict(extra="forbid")
-    share_matching_card: bool
+def save_profile(user=Depends(current_user)):
+    raise HTTPException(410, "Dating has been removed.")
 
 
 def queue_state(db, user_id):
@@ -262,18 +176,13 @@ def queue_status(db=Depends(get_db), user=Depends(current_user)):
 
 
 @router.delete("/matching/queue", response_model=QueueResponse)
-def cancel_queue(db=Depends(get_db), user=Depends(current_user)):
-    lock(db)
-    db.execute(delete(MatchQueue).where(MatchQueue.user_id == user.id))
-    db.commit()
-    return queue_state(db, user.id)
+def cancel_queue(user=Depends(current_user)):
+    raise HTTPException(410, "Dating has been removed.")
 
 
 @router.post("/matching/queue", response_model=QueueResponse)
-def join_queue(data: QueueConsent, db=Depends(get_db), user=Depends(current_user)):
-    raise HTTPException(
-        410, "Automatic matching has retired. Enable discovery and use Like or Pass"
-    )
+def join_queue(user=Depends(current_user)):
+    raise HTTPException(410, "Dating has been removed.")
 
 
 @router.get("/matching/photos/{identifier}/image")

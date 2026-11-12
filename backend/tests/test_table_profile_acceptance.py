@@ -199,10 +199,6 @@ def profile_assets(client, headers, account, tmp_path, monkeypatch):
     photo = base64.b64encode(output.getvalue()).decode()
     avatar = client.post("/api/v1/auth/me/avatar", headers=headers, json={"image_base64": photo})
     assert avatar.status_code == 200, avatar.text
-    banner = client.put(
-        "/api/v1/club/banner", headers=headers, json={"data_base64": photo, "revision": 0}
-    )
-    assert banner.status_code == 200, banner.text
     character = client.put(
         "/api/v1/club/avatar", headers=headers,
         json={"palette": "forest", "pose": "Wave", "revision": 0},
@@ -211,9 +207,6 @@ def profile_assets(client, headers, account, tmp_path, monkeypatch):
     identifier = account["user"]["id"]
     return [
         "/api/v1" + avatar.json()["avatar_path"],
-        "/api/v1" + banner.json()["media_path"],
-        "/api/v1" + banner.json()["poster_path"],
-        "/api/v1/club/profiles/" + identifier + "/banner",
         "/api/v1/club/avatars/" + identifier,
     ]
 
