@@ -45,3 +45,5 @@ Thumbs.db
 .venv-audio/
 promo-video/.thumbnails/
 promo-video/.hyperframes/
+.cache/run/
+.local/
