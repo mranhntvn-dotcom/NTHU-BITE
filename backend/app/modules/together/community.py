@@ -7,7 +7,7 @@ from typing import Literal
 
 from fastapi import APIRouter, Depends, HTTPException, Query
 from pydantic import BaseModel, ConfigDict, Field, field_validator
-from sqlalchemy import func, select
+from sqlalchemy import delete, func, select
 
 from app.core.database import get_db
 from app.core.image_policy import MAX_IMAGE_BASE64_CHARS
@@ -16,7 +16,13 @@ from app.core.security import current_user
 from app.modules.auth.interface import account_name, visible_avatar_path
 from app.modules.food.interface import matching_catalog
 from app.modules.notifications.interface import emit
-from app.modules.social.interface import are_friends, blocked, pair_key, unblocked_expression
+from app.modules.social.interface import (
+    are_friends,
+    blocked,
+    can_discover,
+    pair_key,
+    unblocked_expression,
+)
 from app.modules.together.community_models import (
     Activity,
     ActivityAnswer,
@@ -27,6 +33,7 @@ from app.modules.together.community_models import (
     MatchConnection,
     Member,
     Message,
+    MessageRequest,
     SwipePair,
 )
 from app.modules.together.community_schemas import (
@@ -46,8 +53,45 @@ from app.modules.together.policy import continuity
 router = APIRouter(prefix="/together", tags=["conversations"])
 
 
+TABLE_CHAT_GRACE = 7200  # a table chat lives until check-in closes, two hours after the meal
+
+
+def expire_table_chats(db):
+    """Delete the messages of table chats whose meal ended (or was cancelled) and close them.
+
+    Runs lazily before chat reads and writes, so no scheduler is needed. Returns True when it
+    changed anything; the caller's transaction commits it.
+    """
+    now = int(time.time())
+    rows = db.execute(
+        select(Conversation, Party)
+        .join(Party, Party.conversation_id == Conversation.id)
+        .where(
+            Conversation.status == "active",
+            (Party.status == "cancelled") | (Party.scheduled_at < now - TABLE_CHAT_GRACE),
+        )
+    ).all()
+    for conversation, _party in rows:
+        activities = select(Activity.id).where(Activity.conversation_id == conversation.id)
+        db.execute(delete(ActivityAnswer).where(ActivityAnswer.activity_id.in_(activities)))
+        db.execute(delete(Activity).where(Activity.conversation_id == conversation.id))
+        db.execute(delete(Message).where(Message.conversation_id == conversation.id))
+        conversation.status = "closed"
+    if rows:
+        db.flush()
+    return bool(rows)
+
+
+def table_for(db, conversation_id):
+    return db.scalar(select(Party).where(Party.conversation_id == conversation_id))
+
+
 def require_conversation(db, identifier, viewer):
+    if expire_table_chats(db):
+        db.commit()
     row = db.get(Conversation, identifier)
+    if row is not None and row.status == "closed" and table_for(db, identifier) is not None:
+        raise HTTPException(410, "This table chat closed after the meal")
     if not can_message(db, viewer, row):
         raise HTTPException(404, "Conversation unavailable")
     return row
@@ -85,7 +129,28 @@ def present_conversation(db, row, viewer):
         if photo and not blocked(db, viewer, photo.owner_id)
         else None
     )
+    request = db.get(MessageRequest, row.id)
+    table = table_for(db, row.id)
+    last = db.scalar(
+        select(Message)
+        .where(Message.conversation_id == row.id, unblocked_expression(viewer, Message.sender_id))
+        .order_by(Message.id.desc())
+        .limit(1)
+    )
     return {
+        "request": {"status": request.status, "from_me": request.requester_id == viewer}
+        if request is not None and request.status != "accepted"
+        else None,
+        "table_id": table.id if table else None,
+        "expires_at": table.scheduled_at + TABLE_CHAT_GRACE if table else None,
+        "last_message": {
+            "text": last.text,
+            "kind": last.kind,
+            "mine": last.sender_id == viewer,
+            "created_at": last.created_at,
+        }
+        if last
+        else None,
         "id": row.id,
         "swipe_match_id": match.id if match and db.get(
             SwipePair, (match.first_id, match.second_id)
@@ -119,6 +184,8 @@ def present_conversation(db, row, viewer):
 def conversations(
     db=Depends(get_db), user=Depends(current_user), offset: int = Query(0, ge=0, le=100000)
 ):
+    if expire_table_chats(db):
+        db.commit()
     rows = db.scalars(
         select(Conversation)
         .join(Member, Member.conversation_id == Conversation.id)
@@ -139,13 +206,27 @@ class DirectInput(BaseModel):
 def direct(data: DirectInput, db=Depends(get_db), user=Depends(current_user)):
     lock(db)
     target, now = str(data.user_id), int(time.time())
-    if not are_friends(db, user.id, target):
+    if target == user.id:
+        raise HTTPException(422, "Choose another person")
+    friends = are_friends(db, user.id, target)
+    # Anyone discoverable may ask; blocks and hidden accounts look the same as a missing person.
+    if not friends and (blocked(db, user.id, target) or not can_discover(db, user.id, target)):
         raise HTTPException(404, "Connection unavailable")
     row = db.scalar(
         select(Conversation)
         .where(Conversation.pair_key == pair_key(user.id, target), Conversation.status == "active")
         .order_by(Conversation.created_at.desc())
     )
+    if row is None and not friends:
+        declined = db.scalar(
+            select(MessageRequest.conversation_id).where(
+                MessageRequest.requester_id == user.id,
+                MessageRequest.recipient_id == target,
+                MessageRequest.status == "declined",
+            )
+        )
+        if declined:
+            raise HTTPException(409, "Your earlier message request was declined")
     if row is None:
         row = Conversation(
             id=str(uuid.uuid4()),
@@ -160,8 +241,41 @@ def direct(data: DirectInput, db=Depends(get_db), user=Depends(current_user)):
         db.flush()
         for identifier in (user.id, target):
             db.add(Member(conversation_id=row.id, user_id=identifier, role="member", joined_at=now))
+        if not friends:
+            db.add(MessageRequest(conversation_id=row.id, requester_id=user.id,
+                                  recipient_id=target, status="pending", created_at=now))
+    elif not can_message(db, user.id, row):
+        raise HTTPException(404, "Connection unavailable")
     db.commit()
     return present_conversation(db, row, user.id)
+
+
+@router.post("/conversations/{identifier}/request/{action}", response_model=ConversationResponse)
+def answer_request(
+    identifier: str,
+    action: Literal["accept", "decline"],
+    db=Depends(get_db),
+    user=Depends(current_user),
+):
+    """Only the recipient answers. Declining deletes the request's messages and closes it."""
+    lock(db)
+    row = require_conversation(db, identifier, user.id)
+    request = db.get(MessageRequest, identifier)
+    if request is None or request.recipient_id != user.id or request.status != "pending":
+        raise HTTPException(404, "Request unavailable")
+    if action == "accept":
+        request.status = "accepted"
+        emit(db, request.requester_id, user.id, "message_accepted", "conversation", identifier)
+        db.commit()
+        return present_conversation(db, row, user.id)
+    request.status = "declined"
+    db.execute(delete(Message).where(Message.conversation_id == identifier))
+    row.status = "closed"
+    db.commit()
+    return {
+        **present_conversation(db, row, user.id),
+        "request": {"status": "declined", "from_me": False},
+    }
 
 
 @router.get("/conversations/{identifier}", response_model=ConversationResponse)
@@ -234,6 +348,26 @@ def messages(
 def send(identifier: str, data: SendInput, db=Depends(get_db), user=Depends(current_user)):
     lock(db)
     require_conversation(db, identifier, user.id)
+    request = db.get(MessageRequest, identifier)
+    first_request = False
+    if request is not None and request.status == "pending":
+        if request.recipient_id == user.id:
+            request.status = "accepted"  # replying accepts the request
+        else:
+            sent = db.scalar(
+                select(func.count()).select_from(Message).where(
+                    Message.conversation_id == identifier, Message.sender_id == user.id
+                )
+            )
+            if sent and not db.scalar(
+                select(Message.id).where(
+                    Message.conversation_id == identifier,
+                    Message.sender_id == user.id,
+                    Message.client_key == data.client_key,
+                )
+            ):
+                raise HTTPException(409, "Wait until they accept your message request")
+            first_request = not sent
     text = data.text
     if data.kind == "text":
         if not text or data.reference_id is not None:
@@ -278,7 +412,8 @@ def send(identifier: str, data: SendInput, db=Depends(get_db), user=Depends(curr
     db.add(row)
     db.flush()
     for member in members(db, identifier):
-        emit(db, member.user_id, user.id, "message", "conversation", identifier)
+        emit(db, member.user_id, user.id, "message_request" if first_request else "message",
+             "conversation", identifier)
     db.commit()
     return present_message(db, row, user.id)
 

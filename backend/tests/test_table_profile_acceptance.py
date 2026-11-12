@@ -161,9 +161,10 @@ def test_attendance_boundaries_are_server_controlled(
         assert db.scalar(select(func.count()).select_from(PartyAttendance)) == (status == 200)
 
 
-def test_cancel_preserves_member_chat_and_history_but_stops_new_actions(
+def test_cancel_deletes_member_chat_keeps_history_and_stops_new_actions(
     client, headers, table_payload
 ):
+    """2026-11-12: a cancelled table's chat is deleted at once; its history entry stays."""
     table = create_table(client, headers, table_payload)
     _, guest = register(client, "cancel_guest")
     _, outsider = register(client, "cancel_outsider")
@@ -174,14 +175,14 @@ def test_cancel_preserves_member_chat_and_history_but_stops_new_actions(
     assert client.post(url + "/join", headers=outsider).status_code == 409
     assert client.post(url + "/check-in", headers=guest).status_code == 409
     chat = "/api/v1/together/conversations/" + table["conversation_id"]
-    assert client.get(chat, headers=guest).status_code == 200
-    assert client.get(chat, headers=outsider).status_code == 404
+    assert client.get(chat, headers=guest).status_code == 410
+    assert client.get(chat, headers=outsider).status_code == 410
     history = client.get(
         "/api/v1/together/parties?scope=mine&state=history", headers=guest
     ).json()
     assert [item["id"] for item in history["items"]] == [table["id"]]
     assert client.post(url + "/leave", headers=guest).status_code == 200
-    assert client.get(chat, headers=guest).status_code == 404
+    assert client.get(chat, headers=guest).status_code == 410
 
 
 @pytest.mark.parametrize("day", ["0001-01-01", "9999-12-31"])

@@ -182,7 +182,12 @@ def end_pair(db, first, second):
 
 
 def can_message(db, viewer, conversation):
-    from app.modules.together.community_models import MatchConnection, Member, SwipePair
+    from app.modules.together.community_models import (
+        MatchConnection,
+        Member,
+        MessageRequest,
+        SwipePair,
+    )
 
     if conversation is None or conversation.status != "active":
         return False
@@ -206,6 +211,9 @@ def can_message(db, viewer, conversation):
         match = db.get(MatchConnection, pair.connection_id)
         if match.conversation_id == conversation.id:
             return False
+    request = db.get(MessageRequest, conversation.id)
+    if request is not None and request.status in ("pending", "accepted"):
+        return True
     return (
         are_friends(db, first, second)
         or db.scalar(

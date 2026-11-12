@@ -1,4 +1,4 @@
-"""Table privacy (visibility, room codes, friend invites); post verdicts and photo source."""
+"""Table privacy and invites, post verdicts and photo source, direct message requests."""
 
 import secrets
 
@@ -50,6 +50,21 @@ def upgrade():
         batch.create_check_constraint(
             "ck_post_photo_source", "photo_source IS NULL OR photo_source IN ('camera','upload')"
         )
+    op.create_table(
+        "message_requests",
+        sa.Column(
+            "conversation_id", sa.String(36), sa.ForeignKey("conversations.id"), primary_key=True
+        ),
+        sa.Column("requester_id", sa.String(36), sa.ForeignKey("users.id"), nullable=False),
+        sa.Column("recipient_id", sa.String(36), sa.ForeignKey("users.id"), nullable=False),
+        sa.Column("status", sa.String(10), nullable=False),
+        sa.Column("created_at", sa.Integer(), nullable=False),
+        sa.CheckConstraint(
+            "status IN ('pending','accepted','declined')", name="ck_message_request_status"
+        ),
+    )
+    op.create_index("ix_message_requests_requester_id", "message_requests", ["requester_id"])
+    op.create_index("ix_message_requests_recipient_id", "message_requests", ["recipient_id"])
 
 
 def downgrade():

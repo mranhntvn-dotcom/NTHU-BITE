@@ -71,8 +71,24 @@ class GroupStreakResponse(BaseModel):
     last_credit_at: int | None
 
 
+class RequestState(BaseModel):
+    status: Literal["pending", "accepted", "declined"]
+    from_me: bool
+
+
+class LastMessage(BaseModel):
+    text: str
+    kind: str
+    mine: bool
+    created_at: int
+
+
 class ConversationResponse(BaseModel):
     id: str
+    request: RequestState | None = None
+    table_id: str | None = None
+    expires_at: int | None = None
+    last_message: LastMessage | None = None
     swipe_match_id: str | None = None
     photo_path: str | None = None
     kind: Literal["direct", "group"]

@@ -137,6 +137,18 @@ class Message(Base):
     )
 
 
+class MessageRequest(Base):
+    """A direct chat started by someone who is not a friend: one message until the other accepts."""
+
+    __tablename__ = "message_requests"
+    conversation_id: Mapped[str] = mapped_column(ForeignKey("conversations.id"), primary_key=True)
+    requester_id: Mapped[str] = mapped_column(ForeignKey("users.id"), index=True)
+    recipient_id: Mapped[str] = mapped_column(ForeignKey("users.id"), index=True)
+    status: Mapped[str] = mapped_column(String(10), default="pending")
+    created_at: Mapped[int] = mapped_column(Integer)
+    __table_args__ = (CheckConstraint("status IN ('pending','accepted','declined')"),)
+
+
 class GroupInvitation(Base):
     __tablename__ = "group_invitations"
     conversation_id: Mapped[str] = mapped_column(ForeignKey("conversations.id"), primary_key=True)

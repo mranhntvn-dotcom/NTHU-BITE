@@ -541,12 +541,12 @@ def test_hide_cancels_pending_meals_activities_and_hides_legacy_history(
 
 
 def test_one_way_follow_and_common_group_do_not_allow_dm(client, world):
+    """2026-11-12: a non-friend chat is a message request, not an open DM."""
     a, b, c, _ = world
     follow(client, a, b)
-    assert (
-        client.post(T + "/conversations/direct", headers=a[0], json={"user_id": b[1]}).status_code
-        == 404
-    )
+    asked = client.post(T + "/conversations/direct", headers=a[0], json={"user_id": b[1]})
+    assert asked.status_code == 200
+    assert asked.json()["request"] == {"status": "pending", "from_me": True}
     friend(client, c, a)
     friend(client, c, b)
     group = client.post(
@@ -556,10 +556,8 @@ def test_one_way_follow_and_common_group_do_not_allow_dm(client, world):
     ).json()
     for person in (a, b):
         client.post(T + f"/groups/{group['id']}/invitations/accept", headers=person[0])
-    assert (
-        client.post(T + "/conversations/direct", headers=a[0], json={"user_id": b[1]}).status_code
-        == 404
-    )
+    again = client.post(T + "/conversations/direct", headers=a[0], json={"user_id": b[1]})
+    assert again.json()["request"] == {"status": "pending", "from_me": True}
     follow(client, b, a)
     cid = direct(client, a, b)
     client.post(
@@ -568,11 +566,11 @@ def test_one_way_follow_and_common_group_do_not_allow_dm(client, world):
         json={"text": "Hello", "client_key": "lost-dm-1"},
     )
     client.delete(S + "/follows/" + b[1], headers=a[0])
+    # The chat began as a request, so b can still read it and answer the request.
+    seen = client.get(T + f"/conversations/{cid}", headers=b[0]).json()
+    assert seen["request"] == {"status": "pending", "from_me": False}
+    assert client.post(T + f"/conversations/{cid}/request/decline", headers=b[0]).status_code == 200
     assert client.get(T + f"/conversations/{cid}/messages", headers=b[0]).status_code == 404
-    assert all(
-        n["target_id"] != cid
-        for n in client.get(API + "/notifications", headers=b[0]).json()["items"]
-    )
 
 
 def test_canonical_dish_taxonomy_supports_ranking_without_name_comparison():

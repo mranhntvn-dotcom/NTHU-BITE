@@ -26,6 +26,12 @@ High-impact change across Social, Together and shared code:
 - **Post photos may come from the device library** (follow-up the same day). This relaxes the
   camera-only rule for Feed posts only. Uploads are labeled "From library", carry no capture ticket,
   and never count as meal proof, photo XP or verified progression. Together meal photos stay camera-only.
+- **Chat** (same day): a table's group chat is permanently deleted (messages and Bibi activities) two
+  hours after the meal time, when check-in closes, or at once when the table is cancelled. Afterwards
+  it answers 410. **Anyone may start a direct chat** with a discoverable person. A non-friend's chat
+  is a message request: one message until the recipient accepts, which can be done by replying.
+  Declining deletes it and blocks that requester from asking again. Friends chat directly, and blocks
+  always win. This supersedes friends-only direct chat.
 
 ## Progression system, Night Market theme and Planner redesign — 2026-11-12
 
