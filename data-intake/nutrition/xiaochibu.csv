@@ -1,0 +1,163 @@
+dish_id,name,price_twd,kcal,protein_g,carb_g,fat_g,basis,confidence,method
+1,[Haofu Curry] Original Curry,75,540,10.0,96.0,12.0,estimate,high,250g rice + 150g vegetable black curry sauce
+2,[Haofu Curry] Beef Curry,95,680,28.0,97.0,20.0,estimate,high,250g rice + 80g stewed beef + vegetable curry sauce
+3,[Haofu Curry] Pork Curry,85,660,25.0,97.0,19.0,estimate,high,250g rice + 80g pork slices + vegetable curry sauce
+4,[Haofu Curry] Fish Fillet Curry,85,710,24.0,104.0,22.0,estimate,high,250g rice + 90g breaded fried fish fillet + curry sauce
+5,[Haofu Curry] Taiwanese Fried Chicken Curry,90,780,28.0,105.0,27.0,estimate,high,250g rice + 100g Taiwanese fried chicken + curry sauce
+6,[Haofu Curry] Boneless Chicken Thigh Curry,90,740,34.0,97.0,24.0,estimate,high,250g rice + 120g seared boneless chicken thigh + curry sauce
+7,[Haofu Curry] Boneless Chicken Cutlet Curry,90,790,32.0,106.0,26.5,estimate,high,250g rice + 120g crispy boneless chicken cutlet + curry sauce
+8,[Haofu Curry] Japanese Golden Pork Cutlet Curry,90,810,30.0,108.0,28.5,estimate,high,250g rice + 120g Japanese golden pork cutlet + curry sauce
+9,[Haofu Curry] Surf & Turf Curry (Fish + Chicken),120,890,38.0,110.0,33.0,estimate,high,250g rice + 60g fried fish + 80g fried chicken + curry sauce
+10,[Haofu Curry] Satay Beef Rice Bowl,90,640,26.0,82.0,23.0,estimate,high,250g rice + 80g satay beef slices + stir-fried greens
+11,[Haofu Curry] Braised Pork Rice Bowl,90,690,24.0,80.0,30.5,estimate,high,250g rice + 90g braised pork belly + pickled greens + egg
+12,[Haofu Curry] Kung Pao Chicken Rice Bowl,90,670,30.0,81.0,25.0,estimate,high,250g rice + 100g kung pao diced chicken + peanuts + chili
+13,[Haofu Curry] Three-Cup Chicken Rice Bowl,90,680,32.0,80.0,26.0,estimate,high,250g rice + 110g three-cup basil chicken + ginger sauce
+14,[Haofu Curry] Seared Beef Belly Rice Bowl,95,710,26.0,82.0,31.0,estimate,high,250g rice + 100g seared beef belly slices + onion sauce
+15,[Ichi-Ban] Honey Glazed BBQ Pork Rice,85,690,30.0,88.0,24.0,estimate,high,250g rice + 3 bento sides + 100g honey glazed BBQ pork
+16,[Ichi-Ban] Rosemary Oil Chicken Leg Rice,95,780,42.0,82.0,31.0,estimate,high,250g rice + 3 bento sides + 180g roasted rosemary chicken leg
+17,[Ichi-Ban] Honey Glazed Sausage Rice,75,680,20.0,86.0,28.0,estimate,high,250g rice + 3 bento sides + 80g honey glazed sweet pork sausages
+18,[Ichi-Ban] BBQ Pork Sausage Rice,85,720,28.0,86.0,29.0,estimate,high,250g rice + 3 bento sides + 50g BBQ pork + 50g sausage
+19,[Ichi-Ban] Oil Chicken BBQ Pork Rice,90,730,36.0,85.0,27.5,estimate,high,250g rice + 3 bento sides + 60g scallion oil chicken + 60g BBQ pork
+20,[Ichi-Ban] Oil Chicken Sausage Rice,85,730,31.0,85.0,30.0,estimate,high,250g rice + 3 bento sides + 60g oil chicken + 50g sausage
+21,[Ichi-Ban] Crispy Chicken Rice Bowl,85,750,30.0,92.0,29.0,estimate,high,250g rice + 3 bento sides + 100g crispy fried chicken bites
+22,[Ichi-Ban] Fried Pork Rib Rice,80,720,31.0,87.0,27.0,estimate,high,250g rice + 3 bento sides + 110g traditional fried pork rib
+23,[Ichi-Ban] Grilled Pork Chop Rice,85,650,34.0,82.0,20.0,estimate,high,250g rice + 3 bento sides + 110g marinated grilled pork chop
+24,[Ichi-Ban] Japanese Pork Katsu Rice,80,770,32.0,93.0,29.5,estimate,high,250g rice + 3 bento sides + 120g panko breaded fried pork katsu
+25,[Ichi-Ban] Tender Chicken Cutlet Rice,85,780,36.0,91.0,29.5,estimate,high,250g rice + 3 bento sides + 130g crispy chicken cutlet
+26,[Ichi-Ban] Kara leg steak Rice,80,790,35.0,90.0,32.0,estimate,high,250g rice + 3 bento sides + 120g fried kara chicken leg steak
+27,[Ichi-Ban] Pan-fried Thigh Rice,85,710,37.0,82.0,26.0,estimate,high,250g rice + 3 bento sides + 130g pan-fried boneless chicken thigh
+28,[Ichi-Ban] Fried Chicken Leg Rice,95,860,44.0,90.0,36.0,estimate,high,250g rice + 3 bento sides + 200g deep fried whole chicken leg
+29,[Ichi-Ban] Ice Pad Thai with Chicken Thigh,95,660,32.0,72.0,26.5,estimate,medium,200g chilled noodles + 100g chicken thigh + sesame peanut dressing
+30,[Ichi-Ban] Kabayaki Tilapia Bowl,90,630,28.0,84.0,19.5,estimate,high,250g rice + 3 bento sides + 120g kabayaki glazed tilapia fillet
+31,[Ichi-Ban] Vegetable Rice,55,480,14.0,82.0,10.5,estimate,high,250g rice + 4 assorted vegetable side dishes + braised tofu
+32,[Han Cheng Cuisine] Ginseng Stewed Chicken Leg Rice,90,690,40.0,81.0,22.5,estimate,high,250g rice + 3 sides + 180g ginseng herbal broth stewed chicken leg
+33,[Han Cheng Cuisine] Turmeric Oil Chicken Leg Rice,90,720,41.0,82.0,25.0,estimate,high,250g rice + 3 sides + 180g turmeric oil poached chicken leg
+34,[Han Cheng Cuisine] Braised Small Chicken Drumsticks Rice,75,640,32.0,81.0,20.5,estimate,high,250g rice + 3 sides + 2 braised small chicken drumsticks (~120g)
+35,[Han Cheng Cuisine] Boneless Pepper Chicken Thigh Rice,90,760,35.0,89.0,29.0,estimate,high,250g rice + 3 sides + 130g pepper seasoned boneless fried chicken thigh
+36,[Han Cheng Cuisine] Thai Style Boneless Chicken Thigh Rice,90,780,35.0,95.0,28.5,estimate,high,250g rice + 3 sides + 130g fried chicken thigh + Thai sweet chili sauce
+37,[Han Cheng Cuisine] Hainan Turmeric Chicken Leg Rice,90,710,39.0,81.0,24.5,estimate,high,250g rice + 3 sides + 180g Hainan turmeric steamed chicken leg
+38,[Han Cheng Cuisine] Double Sauce Crispy Egg Boneless Chicken Thigh Rice,100,860,41.0,94.0,35.0,estimate,high,250g rice + 3 sides + crispy fried egg + 130g chicken thigh + dual sauces
+39,[Han Cheng Cuisine] Thai Style Boneless Grilled Chicken Thigh Rice,100,720,37.0,88.0,23.5,estimate,high,250g rice + 3 sides + 130g Thai grilled chicken thigh + sweet chili sauce
+40,[Han Cheng Cuisine] Honey Glazed Grilled Chicken Leg Rice,100,750,42.0,88.0,25.0,estimate,high,250g rice + 3 sides + 180g honey glazed grilled chicken leg
+41,[Han Cheng Cuisine] Red Curry Chicken Rice,90,740,28.0,88.0,30.0,estimate,high,250g rice + 3 sides + 100g chicken in Thai coconut red curry sauce
+42,[Han Cheng Cuisine] Rendang Chicken Rice,90,730,30.0,86.0,28.5,estimate,high,250g rice + 3 sides + 100g chicken in Indonesian spiced rendang sauce
+43,[Han Cheng Cuisine] Braised Chicken with Potatoes Rice,80,670,28.0,90.0,21.5,estimate,high,250g rice + 3 sides + 100g braised chicken with potatoes
+44,[Han Cheng Cuisine] Korean Sauce Grilled Pork Rice,85,690,29.0,86.0,24.5,estimate,high,250g rice + 3 sides + 100g Korean gochujang sauce grilled pork
+45,[Han Cheng Cuisine] Sauce Grilled Pork Bibimbap,100,740,32.0,96.0,24.5,estimate,high,250g rice + pork slices + seasoned bean sprouts + spinach + fried egg + gochujang
+46,[Han Cheng Cuisine] Braised Pepper Stewed Pork Rice,90,710,30.0,83.0,27.5,estimate,high,250g rice + 3 sides + 110g braised black pepper stewed pork
+47,[Han Cheng Cuisine] Indonesian Rendang Pork Rice,90,750,29.0,85.0,31.5,estimate,high,250g rice + 3 sides + 100g Indonesian coconut spiced rendang pork
+48,[Han Cheng Cuisine] Hawaiian Pork Chop Rice,85,680,31.0,89.0,21.0,estimate,high,250g rice + 3 sides + 110g grilled pork chop + sweet pineapple sauce
+49,[Han Cheng Cuisine] Honey Glazed BBQ Pork Rice,85,690,30.0,88.0,23.5,estimate,high,250g rice + 3 sides + 100g honey glazed BBQ char siu pork
+50,[Han Cheng Cuisine] Korean Style BBQ Pork Rice,90,700,30.0,86.0,25.5,estimate,high,250g rice + 3 sides + 100g Korean style BBQ sliced pork
+51,[Han Cheng Cuisine] Brown Sugar Stewed Pork Rice,80,720,28.0,89.0,27.5,estimate,high,250g rice + 3 sides + 100g brown sugar soy braised pork belly
+52,[Han Cheng Cuisine] Thai Basil Pork Rice,80,730,30.0,81.0,31.0,estimate,high,250g rice + 100g Thai basil minced pork + fried egg + cucumber
+53,[Han Cheng Cuisine] Thai Style Boneless Chicken Cutlet Rice,80,780,34.0,96.0,28.0,estimate,high,250g rice + 3 sides + 120g fried chicken cutlet + Thai dip sauce
+54,[Han Cheng Cuisine] Hawaiian Boneless Chicken Cutlet Rice,85,790,34.0,98.0,28.0,estimate,high,250g rice + 3 sides + 120g fried chicken cutlet + sweet pineapple glaze
+55,[Han Cheng Cuisine] Pepper Boneless Chicken Cutlet Rice,80,780,35.0,93.0,28.5,estimate,high,250g rice + 3 sides + 120g fried chicken cutlet + cracked pepper seasoning
+56,[Han Cheng Cuisine] Hawaiian Boneless Chicken Thigh Rice,90,740,35.0,90.0,25.5,estimate,high,250g rice + 3 sides + 130g seared chicken thigh + pineapple glaze
+57,[Han Cheng Cuisine] Hawaiian Chicken Dices Rice,90,680,30.0,88.0,22.0,estimate,high,250g rice + 3 sides + 100g stir-fried chicken dices with bell pepper and pineapple
+58,[Han Cheng Cuisine] Basil Green Chicken Tender Rice,90,690,34.0,84.0,23.5,estimate,high,250g rice + 3 sides + 120g basil green curry chicken tenders
+59,[Han Cheng Cuisine] Thai Style Pork Chop Rice,80,680,31.0,88.0,21.5,estimate,high,250g rice + 3 sides + 110g grilled pork chop + Thai sweet chili sauce
+60,[Han Cheng Cuisine] Indonesian Fried Rice with Egg + Shrimp + BBQ Pork,100,760,32.0,94.0,27.5,estimate,high,300g Indonesian Nasi Goreng fried rice + fried egg + 40g shrimp + 40g BBQ pork
+61,[Han Cheng Cuisine] Indonesian Rendang Beef Rice,120,730,34.0,84.0,27.0,estimate,high,250g rice + 3 sides + 100g slow-cooked Indonesian rendang beef shank
+62,[Han Cheng Cuisine] Indonesian Braised Beef with Potatoes Rice,120,710,31.0,88.0,24.5,estimate,high,250g rice + 3 sides + 100g Indonesian spiced beef and potato stew
+63,[Han Cheng Cuisine] Indonesian Egg Fried Rice,65,620,16.0,89.0,21.0,estimate,high,300g Indonesian egg fried rice + shallots + scallions
+64,[Han Cheng Cuisine] Cheese Fried Rice,90,720,22.0,90.0,29.5,estimate,high,300g egg fried rice topped with 40g melted shredded mozzarella/cheddar
+65,[Han Cheng Cuisine] Indonesian Egg Fried Rice + Fish Fillet,90,820,30.0,102.0,31.5,estimate,high,300g egg fried rice + 90g breaded fried white fish fillet
+66,[Han Cheng Cuisine] Vegetable Rice (4 Side Dishes),55,480,14.0,82.0,10.5,estimate,high,250g rice + 4 assorted vegetable side dishes + braised tofu
+67,[Su Beef Noodles] Braised Beef Noodle Soup,90,610,32.0,68.0,22.0,estimate,high,200g noodles + 80g braised beef shank + braised beef broth
+68,[Su Beef Noodles] Braised Beef Noodle Soup with Tendon&Meat,130,640,38.0,68.0,21.5,estimate,high,200g noodles + 50g beef shank + 50g braised beef tendon + broth
+69,"[Su Beef Noodles] Braised Beef Noodle Soup with Meat,Tripe&Tendon",150,680,44.0,68.0,23.5,estimate,high,200g noodles + 40g shank + 40g tendon + 40g tripe + broth
+70,[Su Beef Noodles] Braised Beef Flavor Noodle Soup,70,410,12.0,66.0,10.0,estimate,high,200g noodles in braised beef broth without meat + greens
+71,[Su Beef Noodles] Braised Beef Flavor Soup with 10 dumplings,95,540,24.0,54.0,24.5,estimate,high,10 pork dumplings (~450g) served in braised beef broth
+72,[Su Beef Noodles] Sichuan Spicy Beef Noodle Soup,100,660,32.0,68.0,28.0,estimate,high,200g noodles + 80g beef shank + Sichuan chili oil spiced broth
+73,[Su Beef Noodles] Sichuan Spicy Beef Noodle Soup with Tendon&Meat,130,690,38.0,68.0,27.5,estimate,high,200g noodles + 50g shank + 50g tendon + Sichuan spicy broth
+74,"[Su Beef Noodles] Sichuan Spicy Beef Noodle Soup with Meat,Tripe&Tendon",150,730,44.0,68.0,29.5,estimate,high,200g noodles + 40g shank + 40g tendon + 40g tripe + Sichuan spicy broth
+75,[Su Beef Noodles] Sichuan Spicy Beef Flavor Soup with 10 dumplings,105,590,24.0,54.0,30.0,estimate,high,10 pork dumplings served in Sichuan spicy beef broth
+76,[Su Beef Noodles] Mala Beef Noodle Soup,100,680,32.0,68.0,30.5,estimate,high,200g noodles + 80g beef shank + numbing mala chili oil broth
+77,[Su Beef Noodles] Mala Beef Noodle Soup with Tendon&Meat,130,710,38.0,68.0,30.0,estimate,high,200g noodles + 50g shank + 50g tendon + mala chili broth
+78,"[Su Beef Noodles] Mala Beef Noodle Soup with Meat,Tripe&Tendon",150,750,44.0,68.0,32.0,estimate,high,200g noodles + 40g shank + 40g tendon + 40g tripe + mala broth
+79,[Su Beef Noodles] Mala Beef Flavor Soup with 10 dumplings,105,610,24.0,54.0,32.5,estimate,high,10 pork dumplings served in mala chili beef broth
+80,[Su Beef Noodles] Braised Beef Soup (with meat),80,320,26.0,8.0,20.0,estimate,high,450ml braised beef soup with 100g braised beef shank (no noodles)
+81,[Su Beef Noodles] Braised Beef Soup (without meat),50,120,5.0,6.0,8.0,estimate,high,450ml clear braised beef broth with scallions and greens (no meat)
+82,[Bao So Hard] Fresh Meat,35,270,10.0,37.0,8.5,estimate,high,110g steamed bao with pork and scallion filling
+83,[Bao So Hard] Spicy Fresh Meat,35,275,10.0,37.0,9.0,estimate,high,110g steamed bao with spicy chili pork filling
+84,[Bao So Hard] Chicken Cheese,35,280,12.0,36.0,9.5,estimate,high,110g steamed bao with chicken and cheddar cheese filling
+85,[Bao So Hard] Mushroom Vegetables,35,195,5.5,37.0,2.5,estimate,high,110g steamed bao with shiitake mushrooms and cabbage filling
+86,[Bao So Hard] Bamboo Shoots,35,190,5.0,37.0,2.0,estimate,high,110g steamed bao with seasoned bamboo shoots filling
+87,[Bao So Hard] Sesame,35,270,6.5,43.0,7.5,estimate,high,95g steamed sweet bao with sweet black sesame paste filling
+88,[Bao So Hard] Raw Chocolate,35,265,6.0,44.0,6.5,estimate,high,95g steamed sweet bao with molten dark chocolate filling
+89,[Bao So Hard] Dajia Mashed Taro,30,240,5.5,46.0,3.5,estimate,high,95g steamed sweet bao with Dajia sweet mashed taro filling
+90,[Bao So Hard] Custard Buns,35,250,5.5,42.0,6.5,estimate,high,95g steamed sweet bao with creamy egg custard filling
+91,[Bao So Hard] Brown Sugar,25,235,6.5,49.0,1.0,estimate,high,100g steamed brown sugar mantou without filling
+92,[Bao So Hard] Cheese Flavor,35,255,8.0,45.0,4.5,estimate,high,100g steamed cheese swirl mantou roll
+93,[Bao So Hard] Soy Milk,30,185,12.5,24.0,4.0,estimate,high,500ml traditional sweetened whole soybean milk
+94,[Bao So Hard] Soy Milk with Black Tea,30,160,8.0,26.0,2.5,estimate,high,500ml blend of sweet soy milk and brewed black tea
+95,[Bao So Hard] Black Soy Milk,30,190,13.0,24.5,4.0,estimate,high,500ml sweetened black bean soy milk
+96,[Bao So Hard] Sugar-free Soymilk,30,125,13.5,6.0,4.5,estimate,high,500ml unsweetened pure soybean milk
+97,[Bao So Hard] Rice Milk,30,260,4.0,51.0,4.5,estimate,high,500ml traditional toasted peanut and brown rice milk
+98,[Bao So Hard] Black Tea,25,140,0.0,35.0,0.0,estimate,high,500ml traditional sweetened black tea (standard 7% sugar)
+99,[Bistro] Chicken Leg Burger with Fried Egg + Hash Brown + Milk Tea,90,680,25.0,78.0,30.0,estimate,high,Pork burger (380 kcal) + fried egg (110 kcal) + hash brown (150 kcal) + 300ml milk tea (140 kcal)
+100,[Bistro] Pork Chop Burger with Fried Egg + Hash Brown + Milk Tea,80,640,22.0,78.0,26.5,estimate,high,Tuna burger (360 kcal) + egg + hash brown + milk tea
+101,[Bistro] Pork Burger with Fried Egg + Hash Brown + Milk Tea,80,670,24.0,80.0,28.0,estimate,high,Lemon chicken burger (390 kcal) + egg + hash brown + milk tea
+102,[Bistro] Chicken Burger with Fried Egg + Hash Brown + Milk Tea,75,660,23.0,78.0,28.0,estimate,high,Pork patty burger (380 kcal) + egg + hash brown + milk tea
+103,[Bistro] Tuna and Fried Egg Sandwich + Milk Tea,65,710,24.0,83.0,31.0,estimate,high,Fried chicken burger (430 kcal) + egg + hash brown + milk tea
+104,[Bistro] Bacon Ham Cheese Sandwich + Milk Tea,60,650,21.0,77.0,28.5,estimate,high,Bacon burger (370 kcal) + egg + hash brown + milk tea
+105,[Bistro] Deluxe Sandwich + Milk Tea,75,610,20.0,77.0,24.0,estimate,high,Ham burger (330 kcal) + egg + hash brown + milk tea
+106,[Bistro] Fruit and Vegetable Sandwich + Milk Tea,70,580,17.0,68.0,26.5,estimate,high,Egg omelet (260 kcal) + 2 turnip cakes (210 kcal) + milk tea (140 kcal)
+107,[Bistro] Corn Omelet + Chicken Nuggets + Milk Tea,80,630,20.0,66.0,31.0,estimate,high,Sweet corn omelet (300 kcal) + 4 chicken nuggets (180 kcal) + milk tea (140 kcal)
+108,[Bistro] Turnip Cake with Fried Egg + Milk Tea,65,520,14.0,62.0,23.5,estimate,high,2 turnip cakes with fried egg (320 kcal) + milk tea (140 kcal)
+109,[Bistro] Teppanyaki Noodle with Fried Egg + Milk Tea,65,650,18.0,86.0,25.5,estimate,high,Teppanyaki noodles (430 kcal) + fried egg (110 kcal) + milk tea (140 kcal)
+110,[Bistro] Pork Chop Teppanyaki Noodle with Fried Egg + Milk Tea,85,770,30.0,88.0,32.0,estimate,high,Teppanyaki noodles (430 kcal) + pork chop (120 kcal) + fried egg (110 kcal) + milk tea
+111,[Bistro] German Sausage Submarine + Egg + Milk Tea,69,680,24.0,76.0,30.5,estimate,high,German sausage sub (420 kcal) + fried egg (110 kcal) + milk tea (140 kcal)
+112,[Bistro] Bacon Peanut Chicken Leg Burger + Egg + Milk Tea,69,790,34.0,75.0,39.0,estimate,high,Chicken leg burger with bacon and peanut butter (540 kcal) + fried egg (110 kcal) + milk tea
+113,[Bistro] Tuna Burger,30,360,16.0,38.0,15.0,estimate,high,Burger bun + tuna mayonnaise salad + cucumber + lettuce
+114,[Bistro] Bacon Burger,30,370,14.0,37.0,18.0,estimate,high,Burger bun + grilled smoked bacon strips + lettuce + mayo
+115,[Bistro] Pork Burger,35,380,16.0,38.0,17.0,estimate,high,Burger bun + seasoned pork patty + cucumber + sweet mayo
+116,[Bistro] Fried Chicken Burger,35,430,17.0,43.0,20.0,estimate,high,Burger bun + breaded fried chicken patty + lettuce + mayo
+117,[Bistro] Pork Chop Burger,40,400,21.0,38.0,17.5,estimate,high,Burger bun + marinated grilled pork loin chop + lettuce + mayo
+118,[Bistro] Lemon Chicken Burger,40,390,18.0,40.0,17.0,estimate,high,Burger bun + lemon marinated grilled chicken breast + lettuce
+119,[Bistro] Thick-cut Spicy Chicken Thigh Burger,45,510,24.0,44.0,25.5,estimate,high,Burger bun + thick spicy fried chicken thigh cutlet + lettuce
+120,[Bistro] Crispy Chicken Thigh Burger,50,530,24.0,45.0,27.5,estimate,high,Burger bun + large crispy fried chicken thigh fillet + mayo
+121,[Bistro] Ham Toast,20,230,9.0,29.0,8.5,estimate,high,2 slices toasted white bread + sliced ham + light butter spread
+122,[Bistro] Pork Floss Toast,20,260,11.0,31.0,9.5,estimate,high,2 slices toast + savory pork floss (肉鬆) + mayo spread
+123,[Bistro] Tuna Toast,25,280,15.0,29.0,11.0,estimate,high,2 slices toast + tuna mayonnaise spread + black pepper
+124,[Bistro] Bacon Toast,30,290,11.0,28.0,14.5,estimate,high,2 slices toast + crispy grilled bacon strips + mayo
+125,[Bistro] Fried Chicken Toast,30,350,16.0,35.0,15.5,estimate,high,2 slices toast + crispy fried chicken fillet + lettuce + mayo
+126,[Bistro] Pork Chop Toast,40,320,19.0,29.0,13.5,estimate,high,2 slices toast + grilled marinated pork chop + cucumber
+127,[Bistro] Lemon Chicken Toast,40,310,17.0,31.0,12.5,estimate,high,2 slices toast + lemon marinated chicken breast fillet
+128,[Bistro] Thick-cut Spicy Chicken Thigh Toast,45,430,22.0,35.0,21.5,estimate,high,2 slices toast + thick spicy fried chicken thigh fillet
+129,[Bistro] Crispy Chicken Thigh Toast,50,450,22.0,36.0,23.5,estimate,high,2 slices toast + extra crispy fried chicken thigh fillet + mayo
+130,[Bistro] Deluxe Sandwich,60,490,26.0,42.0,23.5,estimate,high,3-slice deluxe club sandwich + grilled pork chop + ham + fried egg + cheese
+131,[Bistro] Fruit and Vegetable Sandwich,55,280,9.0,41.0,8.5,estimate,high,Club sandwich with lettuce + tomato + sliced apple + cucumber + egg
+132,[Bistro] Thin Slice Toast (Chocolate/Peanut/Strawberry/Butter Custard/Garlic/Vanilla),15,180,4.5,28.0,5.5,estimate,medium,Thin toast slice with sweet spread (chocolate/peanut/strawberry/custard/garlic/vanilla avg)
+133,[Bistro] Thick Slice Toast (Chocolate/Peanut/Strawberry/Butter Custard/Garlic/Vanilla),25,290,6.5,46.0,8.5,estimate,medium,Thick toast slice with sweet spread (chocolate/peanut/strawberry/custard/garlic/vanilla avg)
+134,[Bistro] German Sausage Submarine,55,420,16.0,46.0,18.0,estimate,high,Soft submarine roll + grilled German sausage + mustard + relish
+135,[Bistro] Tuna Cheese Submarine,55,430,22.0,45.0,17.5,estimate,high,Soft submarine roll + tuna mayonnaise + cheddar cheese slice
+136,[Bistro] Lemon Chicken Submarine,55,410,20.0,47.0,15.0,estimate,high,Soft submarine roll + lemon chicken strips + lettuce + mayo
+137,[Bistro] Bacon Ham Cheese Submarine,55,440,19.0,45.0,20.0,estimate,high,Soft submarine roll + bacon + ham + cheddar cheese slice
+138,[Bistro] Chinese Omelet,25,260,10.0,26.0,12.5,estimate,high,Taiwanese egg crepe roll (蛋餅) with 1 egg and scallions
+139,[Bistro] Chinese Omelet (Ham/Pork Floss/Sweet Corn),35,310,13.0,29.0,15.0,estimate,medium,Taiwanese egg crepe roll with filling (ham / pork floss / sweet corn avg)
+140,[Bistro] Chinese Omelet (Bacon/Cheese/Hotdog),40,340,14.0,27.0,19.0,estimate,medium,Taiwanese egg crepe roll with savory filling (bacon / cheese / hotdog avg)
+141,[Bistro] Chinese Omelet (Tuna),40,330,17.0,27.0,16.0,estimate,high,Taiwanese egg crepe roll with tuna fish filling
+142,[Bistro] Chinese Omelet (Hash Brown),45,380,11.0,41.0,18.5,estimate,high,Taiwanese egg crepe roll wrapped around crispy hash brown patty
+143,[Bistro] Chinese Omelet (Pork Chop),45,360,20.0,27.0,18.0,estimate,high,Taiwanese egg crepe roll filled with grilled marinated pork chop
+144,[Bistro] Turnip Cake,30,210,4.0,34.0,6.5,estimate,high,2 pan-fried Taiwanese turnip radish cakes (蘿蔔糕)
+145,[Bistro] Chicken Nuggets (6 pcs),35,270,13.0,16.0,16.5,estimate,high,6 deep-fried crispy chicken nuggets (~120g)
+146,[Bistro] Hash Brown,20,150,1.5,16.0,9.0,estimate,high,1 deep-fried potato hash brown patty (~60g)
+147,[Bistro] Hot Dogs (3 pcs),20,180,7.0,5.0,14.5,estimate,high,3 pan-fried Taiwanese breakfast mini hotdogs (~60g)
+148,[Bistro] Fried Egg,15,110,6.5,0.5,9.0,estimate,high,1 pan-fried egg cooked with oil (荷包蛋)
+149,[Bistro] German Sausage,30,160,7.5,2.0,13.5,estimate,high,1 pan-grilled smoked German pork sausage link (~65g)
+150,[Bistro] Lemon Chicken Strips (4 pcs),40,220,16.0,14.0,10.5,estimate,high,4 baked/fried seasoned lemon chicken strips (~100g)
+151,[Bistro] Teppanyaki Noodle (Italian/Black Pepper),40,430,11.0,68.0,12.5,estimate,medium,180g teppanyaki noodles with sauce (Italian tomato / black pepper sauce avg)
+152,[Bistro] Lemon Chicken Salad Roll,55,320,18.0,38.0,10.5,estimate,high,Flour tortilla salad roll + lemon chicken strips + lettuce + tomato
+153,[Bistro] German Sausage Salad Roll,55,350,14.0,37.0,15.5,estimate,high,Flour tortilla salad roll + German sausage + greens + dressing
+154,[Bistro] Bacon Ham Cheese Salad Roll,55,360,16.0,36.0,16.5,estimate,high,Flour tortilla salad roll + bacon + ham + cheddar cheese + lettuce
+155,[Bistro] Black Tea / Green Tea,20,130,0.0,32.5,0.0,estimate,medium,500ml sweetened campus black tea / green tea (~6.5% sugar)
+156,[Bistro] Milk Tea / Sweet Milk Tea,25,240,1.5,41.0,7.5,estimate,medium,500ml Taiwanese breakfast milk tea (black tea + creamer + sugar)
+157,[Bistro] Lemon Flavored Drink,25,150,0.0,37.5,0.0,estimate,high,500ml sweet lemon flavored iced fruit drink (~7.5% sugar)
+158,[Bistro] Tear-N-Eat Scallion Pancake,30,320,7.0,43.0,13.0,estimate,high,"Pan-fried flaky scallion pancake (蔥抓餅 plain, ~110g)"
+159,[Bistro] Tear-N-Eat Scallion Pancake with Egg,45,410,13.5,44.0,19.5,estimate,high,Pan-fried flaky scallion pancake with whole egg
+160,[Bistro] Scallion Pancake Set A (Pancake with Egg + Ham + Black Tea),65,580,17.5,78.0,21.0,estimate,high,Scallion pancake with egg (410 kcal) + ham (40 kcal) + black tea (130 kcal)
+161,[Bistro] Scallion Pancake Set B (Pancake with Egg + Tuna + Black Tea),70,600,22.0,77.0,22.5,estimate,high,Scallion pancake with egg (410 kcal) + tuna (60 kcal) + black tea (130 kcal)
+162,[Bistro] Scallion Pancake Set C (Pancake with Egg + Pork Chop + Black Tea),75,640,25.0,78.0,24.5,estimate,high,Scallion pancake with egg (410 kcal) + pork chop (100 kcal) + black tea (130 kcal)

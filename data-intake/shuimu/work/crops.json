@@ -1,0 +1,401 @@
+[
+  {
+    "path": "images/dishes/sandwich-express/16-handmade-beef-burger.jpg",
+    "kind": "dish",
+    "source_photo": "21420dd84d02cd5c941333.jpg",
+    "box": [
+      110,
+      465,
+      366,
+      712
+    ],
+    "size": [
+      256,
+      247
+    ],
+    "row_ids": [
+      16
+    ],
+    "quality": 90
+  },
+  {
+    "path": "images/dishes/han-zhan/215-bibimbap.jpg",
+    "kind": "dish",
+    "source_photo": "c8985a301aea9ab4c3fb3.jpg",
+    "box": [
+      85,
+      478,
+      399,
+      703
+    ],
+    "size": [
+      314,
+      225
+    ],
+    "row_ids": [
+      215
+    ],
+    "quality": 90
+  },
+  {
+    "path": "images/dishes/four-seas/585-beef-broth-dry-noodles.jpg",
+    "kind": "dish",
+    "source_photo": "8aa0163256e8d6b68ff918.jpg",
+    "box": [
+      53,
+      277,
+      282,
+      471
+    ],
+    "size": [
+      229,
+      194
+    ],
+    "row_ids": [
+      585
+    ],
+    "quality": 90
+  },
+  {
+    "path": "images/dishes/four-seas/592-large-pork-wontons.jpg",
+    "kind": "dish",
+    "source_photo": "8aa0163256e8d6b68ff918.jpg",
+    "box": [
+      338,
+      275,
+      580,
+      468
+    ],
+    "size": [
+      242,
+      193
+    ],
+    "row_ids": [
+      592
+    ],
+    "quality": 90
+  },
+  {
+    "path": "images/dishes/four-seas/599-corn-soup.jpg",
+    "kind": "dish",
+    "source_photo": "8aa0163256e8d6b68ff918.jpg",
+    "box": [
+      641,
+      254,
+      856,
+      453
+    ],
+    "size": [
+      215,
+      199
+    ],
+    "row_ids": [
+      599
+    ],
+    "quality": 90
+  },
+  {
+    "path": "images/dishes/four-seas/607-sichuan-pepper-noodles.jpg",
+    "kind": "dish",
+    "source_photo": "a5d96b412b9babc5f28a19.jpg",
+    "box": [
+      667,
+      343,
+      953,
+      535
+    ],
+    "size": [
+      286,
+      192
+    ],
+    "row_ids": [
+      607
+    ],
+    "quality": 90
+  },
+  {
+    "path": "images/dishes/four-seas/612-mushroom-chicken-leg-soup.jpg",
+    "kind": "dish",
+    "source_photo": "a5d96b412b9babc5f28a19.jpg",
+    "box": [
+      989,
+      343,
+      1280,
+      528
+    ],
+    "size": [
+      291,
+      185
+    ],
+    "row_ids": [
+      612
+    ],
+    "quality": 90
+  },
+  {
+    "path": "images/dishes/four-seas/575-signature-potstickers.jpg",
+    "kind": "dish",
+    "source_photo": "a5d96b412b9babc5f28a19.jpg",
+    "box": [
+      0,
+      341,
+      307,
+      532
+    ],
+    "size": [
+      307,
+      191
+    ],
+    "row_ids": [
+      575
+    ],
+    "quality": 90
+  },
+  {
+    "path": "images/dishes/four-seas/579-cabbage-dumplings.jpg",
+    "kind": "dish",
+    "source_photo": "a5d96b412b9babc5f28a19.jpg",
+    "box": [
+      342,
+      335,
+      644,
+      534
+    ],
+    "size": [
+      302,
+      199
+    ],
+    "row_ids": [
+      579
+    ],
+    "quality": 90
+  },
+  {
+    "path": "images/dishes/xiang-ling/293-pork-rice-vegetables-ball-soup.jpg",
+    "kind": "dish",
+    "source_photo": "7057b3d3f30973572a1830.jpg",
+    "box": [
+      610,
+      382,
+      883,
+      590
+    ],
+    "size": [
+      273,
+      208
+    ],
+    "row_ids": [
+      293
+    ],
+    "quality": 90
+  },
+  {
+    "path": "images/dishes/xiang-ling/290-beef-noodles-vegetables.jpg",
+    "kind": "dish",
+    "source_photo": "7057b3d3f30973572a1830.jpg",
+    "box": [
+      32,
+      382,
+      298,
+      590
+    ],
+    "size": [
+      266,
+      208
+    ],
+    "row_ids": [
+      290
+    ],
+    "quality": 90
+  },
+  {
+    "path": "images/dishes/xiang-ling/298-wonton-soup-pork-rice.jpg",
+    "kind": "dish",
+    "source_photo": "7057b3d3f30973572a1830.jpg",
+    "box": [
+      606,
+      663,
+      884,
+      850
+    ],
+    "size": [
+      278,
+      187
+    ],
+    "row_ids": [
+      298
+    ],
+    "quality": 90
+  },
+  {
+    "path": "images/dishes/xiang-ling/297-wonton-soup-dry-noodles.jpg",
+    "kind": "dish",
+    "source_photo": "7057b3d3f30973572a1830.jpg",
+    "box": [
+      327,
+      657,
+      598,
+      854
+    ],
+    "size": [
+      271,
+      197
+    ],
+    "row_ids": [
+      297
+    ],
+    "quality": 90
+  },
+  {
+    "path": "images/dishes/ginzeng/363-chicken-fried-rice.jpg",
+    "kind": "dish",
+    "source_photo": "8b3c6aa62a7caa22f36d27.jpg",
+    "box": [
+      30,
+      328,
+      335,
+      466
+    ],
+    "size": [
+      305,
+      138
+    ],
+    "row_ids": [
+      363
+    ],
+    "quality": 90
+  },
+  {
+    "path": "images/dishes/ginzeng/364-beef-fried-rice.jpg",
+    "kind": "dish",
+    "source_photo": "8b3c6aa62a7caa22f36d27.jpg",
+    "box": [
+      342,
+      328,
+      640,
+      466
+    ],
+    "size": [
+      298,
+      138
+    ],
+    "row_ids": [
+      364
+    ],
+    "quality": 90
+  },
+  {
+    "path": "images/dishes/ginzeng/365-prawn-fried-rice.jpg",
+    "kind": "dish",
+    "source_photo": "8b3c6aa62a7caa22f36d27.jpg",
+    "box": [
+      645,
+      328,
+      945,
+      466
+    ],
+    "size": [
+      300,
+      138
+    ],
+    "row_ids": [
+      365
+    ],
+    "quality": 90
+  },
+  {
+    "path": "images/dishes/ginzeng/366-char-siu-fried-rice.jpg",
+    "kind": "dish",
+    "source_photo": "8b3c6aa62a7caa22f36d27.jpg",
+    "box": [
+      955,
+      328,
+      1255,
+      466
+    ],
+    "size": [
+      300,
+      138
+    ],
+    "row_ids": [
+      366
+    ],
+    "quality": 90
+  },
+  {
+    "path": "images/dishes/ginzeng/367-singapore-fried-rice.jpg",
+    "kind": "dish",
+    "source_photo": "8b3c6aa62a7caa22f36d27.jpg",
+    "box": [
+      30,
+      582,
+      335,
+      720
+    ],
+    "size": [
+      305,
+      138
+    ],
+    "row_ids": [
+      367
+    ],
+    "quality": 90
+  },
+  {
+    "path": "images/dishes/ginzeng/368-yung-chow-fried-rice.jpg",
+    "kind": "dish",
+    "source_photo": "8b3c6aa62a7caa22f36d27.jpg",
+    "box": [
+      342,
+      582,
+      640,
+      720
+    ],
+    "size": [
+      298,
+      138
+    ],
+    "row_ids": [
+      368
+    ],
+    "quality": 90
+  },
+  {
+    "path": "images/dishes/ginzeng/369-chicken-pineapple-fried-rice.jpg",
+    "kind": "dish",
+    "source_photo": "8b3c6aa62a7caa22f36d27.jpg",
+    "box": [
+      645,
+      582,
+      945,
+      720
+    ],
+    "size": [
+      300,
+      138
+    ],
+    "row_ids": [
+      369
+    ],
+    "quality": 90
+  },
+  {
+    "path": "images/dishes/ginzeng/370-vegetarian-fried-rice.jpg",
+    "kind": "dish",
+    "source_photo": "8b3c6aa62a7caa22f36d27.jpg",
+    "box": [
+      955,
+      582,
+      1255,
+      720
+    ],
+    "size": [
+      300,
+      138
+    ],
+    "row_ids": [
+      370
+    ],
+    "quality": 90
+  }
+]

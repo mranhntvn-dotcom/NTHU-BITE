@@ -1,7 +1,8 @@
 import { useState } from 'react';
 import { useRouter } from 'expo-router';
-import { Pressable, Text, View, useWindowDimensions } from 'react-native';
+import { Image, Pressable, Text, View, useWindowDimensions } from 'react-native';
 import type { Dish } from '../api/types.ts';
+import { shopPhotoForDish } from '../catalogPhotos';
 import { MotionView } from '../motion/MotionView';
 import { DishArt } from './DishArt';
 import { brutal, colors, palette, typography } from './tokens';
@@ -59,6 +60,7 @@ export function DishSheet({ dish, visible, onClose }: { dish: Dish; visible: boo
     router.push({ pathname: '/planner', params: { selectedDishId: String(dish.id),
       dishName: dish.name, canteenId: String(dish.canteen_id), action } });
   }
+  const storefront = shopPhotoForDish(dish.name);
   const nutrients = [
     { label: 'Energy', value: dish.kcal, unit: 'kcal' },
     { label: 'Protein', value: dish.protein_g, unit: 'g' },
@@ -74,6 +76,8 @@ export function DishSheet({ dish, visible, onClose }: { dish: Dish; visible: boo
           <BiteButton title="Post about it" onPress={post} />
         </View>
       </>}>
+      {storefront && <Image source={storefront} resizeMode="cover" accessibilityLabel={'Storefront of ' + (/^\[([^\]]+)\]/.exec(name)?.[1] ?? 'the shop')}
+        style={{ width: '100%', height: 150, borderRadius: 10, borderWidth: 2, borderColor: colors.ink }} />}
       <Text style={{ fontFamily: typography.mono, color: colors.secondary, fontSize: 12 }}>{dish.canteen.area} · {dish.diet}{dish.tags.length ? ' · ' + dish.tags.join(' · ') : ''}</Text>
       <ReceiptRule />
       <ReceiptLine name={name} sub={dish.description || undefined} amount={'NT$ ' + dish.price_twd} />

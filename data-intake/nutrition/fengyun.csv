@@ -1,0 +1,287 @@
+id,store_name_english,EnglishName,price,kcal,protein_g,carb_g,fat_g,basis,confidence,method
+1,You Ji Fast Food,Tenderloin Rice,80,565,35.0,75.0,14.0,official,high,official kcal (565); estimated macros: 250g rice + 100g pork tenderloin + veg
+2,You Ji Fast Food,Soy Sauce Chicken Drumstick Rice,95,557,38.0,74.0,12.0,official,high,official kcal (557); estimated macros: 250g rice + 120g soy chicken drumstick + veg
+3,You Ji Fast Food,Salad Sauce Chicken Chop Rice,85,710,32.0,80.0,29.0,official,high,official kcal (710); estimated macros: 250g rice + 120g chicken chop + salad mayo
+4,You Ji Fast Food,Salad Sauce Chicken Thigh Rice,110,820,37.0,86.0,34.0,estimate,high,250g rice + 3 sides + 130g fried chicken thigh + sweet salad mayonnaise
+5,You Ji Fast Food,Salad Sauce Boneless Chicken Chop Rice,110,770,34.0,88.0,30.5,estimate,high,250g rice + 3 sides + 120g boneless fried chicken chop + salad mayonnaise
+6,You Ji Fast Food,Sweet and Sour Chicken Rice,110,730,32.0,92.0,26.0,official,high,official kcal (730); estimated macros: 250g rice + 120g sweet & sour chicken cutlet
+7,You Ji Fast Food,Crispy Chicken Thigh Pieces Rice,75,730,34.0,84.0,28.0,estimate,high,250g rice + 3 sides + 110g crispy fried chicken thigh pieces
+8,You Ji Fast Food,Crispy Chicken Chop Rice,75,701,35.0,82.0,26.0,official,high,official kcal (701); estimated macros: 250g rice + 120g crispy fried chicken chop
+9,You Ji Fast Food,Garlic Boneless Chicken Chop Rice,95,710,35.0,83.0,26.5,official,high,official kcal (710); estimated macros: 250g rice + 120g garlic boneless chicken chop
+10,You Ji Fast Food,Garlic Boneless Chicken Thigh Rice,100,800,38.0,84.0,34.5,official,high,official kcal (800); estimated macros: 250g rice + 130g garlic boneless chicken thigh
+11,You Ji Fast Food,Soy Sauce Fried Chicken Chop Rice,120,756,36.0,88.0,29.0,official,high,official kcal (756); estimated macros: 250g rice + 120g soy sauce fried chicken chop
+12,You Ji Fast Food,Soy Sauce Fried Chicken Thigh Rice,120,810,38.0,88.0,32.5,estimate,high,250g rice + 3 sides + 130g fried chicken thigh + soy glaze
+13,You Ji Fast Food,Scallion Stir-Fried Chicken Rice,95,350,22.0,50.0,7.0,official,medium,official kcal (350); estimated macros: small portion 180g rice + 80g scallion chicken
+14,You Ji Fast Food,Scallion Stir-Fried Pork Rice,95,350,20.0,50.0,8.0,official,medium,official kcal (350); estimated macros: small portion 180g rice + 80g scallion pork
+15,You Ji Fast Food,Scallion Cumin Stir-Fried Chicken Rice,110,580,32.0,78.0,15.5,estimate,high,250g rice + 3 sides + 100g cumin scallion stir-fried chicken
+16,You Ji Fast Food,Scallion Cumin Stir-Fried Pork Rice,110,600,28.0,78.0,18.5,estimate,high,250g rice + 3 sides + 100g cumin scallion stir-fried pork
+17,You Ji Fast Food,Cumin Chicken Skewers Rice,95,310,20.0,45.0,5.5,official,medium,official kcal (310); estimated macros: small portion 160g rice + 2 cumin chicken skewers
+18,You Ji Fast Food,Egg Over Rice,75,490,16.0,76.0,13.0,estimate,high,250g rice + 2 eggs scrambled with soy-dashi sauce + scallions
+19,You Ji Fast Food,Egg Over Rice with Chicken,110,380,22.0,52.0,9.0,official,medium,official kcal (380); estimated macros: small portion 180g rice + scrambled egg + diced chicken
+20,You Ji Fast Food,Egg Over Rice with Pork,110,380,20.0,52.0,10.0,official,medium,official kcal (380); estimated macros: small portion 180g rice + scrambled egg + sliced pork
+21,You Ji Fast Food,Egg Over Rice with Chicken Chop,110,380,21.0,51.0,10.0,official,medium,official kcal (380); estimated macros: small portion 180g rice + scrambled egg + chicken chop pieces
+22,You Ji Fast Food,Bibimbap with Chicken,110,580,30.0,82.0,14.5,official,high,official kcal (580); estimated macros: 250g rice + chicken slices + seasoned veg + gochujang
+23,You Ji Fast Food,Bibimbap with Pork,110,580,28.0,82.0,15.5,official,high,official kcal (580); estimated macros: 250g rice + pork slices + seasoned veg + gochujang
+24,Tong Shi Corner,Rosemary Chicken Multigrain Rice Box,130,510,38.0,66.0,9.5,estimate,high,200g multigrain rice + 120g rosemary chicken breast + steamed veg + half egg
+25,Tong Shi Corner,Sesame Sauce Chicken Multigrain Rice Box,130,570,39.0,70.0,15.0,estimate,high,200g multigrain rice + 120g chicken breast + roasted sesame sauce + veg
+26,Tong Shi Corner,Japanese Sauce Chicken Multigrain Rice Box,130,520,38.0,69.0,9.5,estimate,high,200g multigrain rice + 120g chicken breast + light Japanese soy sauce + veg
+27,Tong Shi Corner,Kimchi Chicken Multigrain Rice Box,140,515,39.0,67.0,9.5,estimate,high,200g multigrain rice + 120g chicken breast + Korean kimchi + veg
+28,Tong Shi Corner,Sichuan Mala Chicken Multigrain Rice Box,140,550,38.0,66.0,14.5,estimate,high,200g multigrain rice + 120g chicken breast + Sichuan mala chili sauce + veg
+29,Tong Shi Corner,Hakka Kumquat Sauce Chicken Multigrain Rice Box,145,530,38.0,74.0,9.5,estimate,high,200g multigrain rice + 120g chicken breast + sweet-tart Hakka kumquat sauce + veg
+30,Tong Shi Corner,Sesame Sauce Vegetarian Multigrain Rice Box,110,480,20.0,72.0,12.5,estimate,high,200g multigrain rice + braised tofu + edamame + roasted sesame sauce + veg
+31,Tong Shi Corner,Japanese Sauce Vegetarian Multigrain Rice Box,110,430,19.0,71.0,7.5,estimate,high,200g multigrain rice + braised tofu + edamame + light soy sauce + veg
+32,Tong Shi Corner,Hakka Kumquat Sauce Vegetarian Multigrain Rice Box,125,440,19.0,75.0,7.0,estimate,high,200g multigrain rice + braised tofu + edamame + Hakka kumquat sauce + veg
+33,Tong Shi Corner,Sesame Sauce Shredded Chicken Konjac Noodle Box,145,260,26.0,12.0,12.0,estimate,high,180g low-calorie konjac noodles + 100g shredded chicken breast + sesame dressing
+34,Tong Shi Corner,Kimchi Shredded Chicken Konjac Noodle Box,155,180,25.0,9.0,4.5,estimate,high,180g low-calorie konjac noodles + 100g shredded chicken + kimchi + greens
+35,Tong Shi Corner,Sichuan Mala Shredded Chicken Konjac Noodle Box,155,230,25.0,8.0,10.0,estimate,high,180g low-calorie konjac noodles + 100g shredded chicken + mala chili oil + greens
+36,Tong Shi Corner,Sesame Sauce Vegetarian Konjac Noodle Box,125,220,12.0,14.0,12.5,estimate,high,180g low-calorie konjac noodles + tofu + edamame + sesame dressing + greens
+37,Tong Shi Corner,Japanese Sauce Vegetarian Konjac Noodle Box,125,140,11.0,13.0,4.0,estimate,high,180g low-calorie konjac noodles + tofu + edamame + Japanese soy dressing
+38,Tong Shi Corner,Classic Earl Grey Spread Bagel,65,160,11.0,18.0,4.0,estimate,high,180g low-calorie konjac noodles + tofu + edamame + kumquat dressing
+39,Tong Shi Corner,Original Butter Custard Spread Bagel,60,240,26.0,14.0,8.0,estimate,high,Mixed fresh salad greens + 100g chicken breast + half boiled egg + soy dressing
+40,Tong Shi Corner,Matcha Butter Custard Spread Bagel,60,310,27.0,16.0,15.0,estimate,high,Mixed fresh salad greens + 100g chicken breast + half boiled egg + sesame dressing
+41,Tong Shi Corner,Earl Grey & Butter Custard Duo Spread Bagel,65,160,10.0,17.0,5.0,estimate,high,Mixed salad greens + silken tofu cubes + edamame + Japanese soy dressing
+42,Tong Shi Corner,Multigrain Sesame Floss Spread Bagel,60,230,11.0,19.0,12.0,estimate,high,Mixed salad greens + silken tofu cubes + edamame + sesame dressing
+43,Love Curry,Curry Rice,70,530,9.0,96.0,11.5,estimate,high,"250g rice + 150g Japanese vegetable curry sauce (potatoes, carrots, onions)"
+44,Love Curry,Chicken Curry Rice,95,680,28.0,97.0,20.0,estimate,high,250g rice + 100g tender simmered chicken + curry sauce
+45,Love Curry,Marinated Pork Curry Rice,90,670,25.0,97.0,20.0,estimate,high,250g rice + 90g sliced marinated pork + curry sauce
+46,Love Curry,Marinated Beef Curry Rice,95,690,27.0,97.0,21.5,estimate,high,250g rice + 90g sliced marinated beef + curry sauce
+47,Love Curry,Fried Pork Loin Curry Rice,90,780,31.0,106.0,26.5,estimate,high,250g rice + 110g breaded fried pork loin + curry sauce
+48,Love Curry,Fried Chicken Curry Rice,95,800,33.0,106.0,27.5,estimate,high,250g rice + 120g crispy fried chicken cutlet + curry sauce
+49,Love Curry,Fried Pork Curry Rice,90,810,30.0,107.0,28.5,estimate,high,250g rice + 120g crispy fried pork katsu + curry sauce
+50,Love Curry,Fried Fish Curry Rice,90,720,24.0,105.0,22.5,estimate,high,250g rice + 100g breaded fried white fish fillet + curry sauce
+51,Love Curry,MaPo Tofu Curry Rice,105,660,21.0,99.0,20.0,estimate,high,250g rice + 120g mapo tofu with minced pork + curry sauce
+52,Love Curry,Mixed Meat Curry Rice,120,880,38.0,108.0,32.5,estimate,high,250g rice + 60g fried fish + 80g fried chicken + curry sauce
+53,Love Curry,Three Meat Curry Rice,140,920,45.0,102.0,34.0,estimate,high,250g rice + pork slices + beef slices + chicken + curry sauce
+54,Love Curry,Chicken Omelet Curry Rice,115,770,34.0,98.0,26.0,estimate,high,250g rice + tender chicken curry + tornado soft scrambled egg (2 eggs)
+55,Love Curry,Fried Pork Loin Omelet Curry Rice,110,870,37.0,107.0,32.5,estimate,high,250g rice + 110g fried pork loin + 2-egg omelet + curry sauce
+56,Love Curry,Mixed Meat Omelet Curry Rice,140,970,44.0,109.0,38.5,estimate,high,250g rice + fried fish + fried chicken + 2-egg omelet + curry sauce
+57,Love Curry,Mixed Rice Bowl (Fried Cutlet + Donburi),130,820,36.0,92.0,32.5,estimate,high,250g rice + 110g fried cutlet + simmered egg and onion donburi sauce
+58,Love Curry,Beef & Cheese Rice Bowl,95,720,30.0,84.0,28.5,estimate,high,250g rice + 90g gyudon sliced beef + onions + melted cheddar cheese slice
+59,Love Curry,Pork & Cheese Rice Bowl,95,700,28.0,84.0,27.5,estimate,high,250g rice + 90g butadon sliced pork + onions + melted cheddar cheese slice
+60,Love Curry,Chicken & Cheese Rice Bowl,95,680,32.0,83.0,23.5,estimate,high,250g rice + 100g oyakodon chicken + egg + onions + melted cheese slice
+61,Love Curry,MaPo Tofu Rice Bowl,90,580,18.0,84.0,18.5,estimate,high,250g rice + spicy mapo tofu with minced pork + scallions
+62,Parson Pasta,Vegetable Spaghetti with Garlic Sauce,,325.45,11.84,67.36,1.82,official,high,official canteen nutrition table
+63,Parson Pasta,Bacon Spaghetti with Garlic Sauce,,415.5,13.68,64.61,11.69,official,high,official canteen nutrition table
+64,Parson Pasta,German Sausage Spaghetti with Garlic Sauce,,409.5,17.03,65.46,9.19,official,high,official canteen nutrition table
+65,Parson Pasta,Chicken Spaghetti with Garlic Sauce,,426.5,33.73,64.46,3.59,official,high,official canteen nutrition table
+66,Parson Pasta,Clam Spaghetti with Garlic Sauce,,419.5,29.93,67.61,3.19,official,high,official canteen nutrition table
+67,Parson Pasta,Fish Spaghetti with Garlic Sauce,,344.5,18.43,63.86,1.99,official,high,official canteen nutrition table
+68,Parson Pasta,Vegetable Risotto with Garlic Sauce,,380.45,9.53,81.76,1.18,official,high,official canteen nutrition table
+69,Parson Pasta,Bacon Risotto with Garlic Sauce,,470.5,11.37,79.01,11.05,official,high,official canteen nutrition table
+70,Parson Pasta,German Sausage Risotto with Garlic Sauce,,464.5,14.72,79.86,8.55,official,high,official canteen nutrition table
+71,Parson Pasta,Chicken Risotto with Garlic Sauce,,481.5,31.42,78.86,2.95,official,high,official canteen nutrition table
+72,Parson Pasta,Clam Risotto with Garlic Sauce,,474.5,27.62,82.01,2.55,official,high,official canteen nutrition table
+73,Parson Pasta,Fish Risotto with Garlic Sauce,,399.5,16.12,78.26,1.35,official,high,official canteen nutrition table
+74,Parson Pasta,Vegetable Penne with Garlic Sauce,,304.45,12.64,62.16,1.5,official,high,official canteen nutrition table
+75,Parson Pasta,Bacon Penne with Garlic Sauce,,394.5,14.48,59.41,11.37,official,high,official canteen nutrition table
+76,Parson Pasta,German Sausage Penne with Garlic Sauce,,388.5,17.83,60.26,8.87,official,high,official canteen nutrition table
+77,Parson Pasta,Chicken Penne with Garlic Sauce,,405.5,34.53,59.26,3.27,official,high,official canteen nutrition table
+78,Parson Pasta,Clam Penne with Garlic Sauce,,398.5,30.73,62.41,2.87,official,high,official canteen nutrition table
+79,Parson Pasta,Fish Penne with Garlic Sauce,,323.5,19.23,58.66,1.67,official,high,official canteen nutrition table
+80,Parson Pasta,Vegetable Spaghetti with Cream Sauce,,421.55,12.84,68.66,11.53,official,high,official canteen nutrition table
+81,Parson Pasta,Bacon Spaghetti with Cream Sauce,,511.6,14.68,65.91,21.4,official,high,official canteen nutrition table
+82,Parson Pasta,German Sausage Spaghetti with Cream Sauce,,505.6,18.03,66.76,18.9,official,high,official canteen nutrition table
+83,Parson Pasta,Chicken Spaghetti with Cream Sauce,,522.6,34.73,65.76,13.3,official,high,official canteen nutrition table
+84,Parson Pasta,Clam Spaghetti with Cream Sauce,,515.6,30.93,68.91,12.9,official,high,official canteen nutrition table
+85,Parson Pasta,Fish Spaghetti with Cream Sauce,,440.6,19.43,65.16,11.7,official,high,official canteen nutrition table
+86,Parson Pasta,Vegetable Risotto with Cream Sauce,,476.55,10.53,83.06,10.89,official,high,official canteen nutrition table
+87,Parson Pasta,Bacon Risotto with Cream Sauce,,566.6,12.37,80.31,20.76,official,high,official canteen nutrition table
+88,Parson Pasta,German Sausage Risotto with Cream Sauce,,560.6,15.72,81.16,18.26,official,high,official canteen nutrition table
+89,Parson Pasta,Chicken Risotto with Cream Sauce,,577.6,32.42,80.16,12.66,official,high,official canteen nutrition table
+90,Parson Pasta,Clam Risotto with Cream Sauce,,570.6,28.62,83.31,12.26,official,high,official canteen nutrition table
+91,Parson Pasta,Fish Risotto with Cream Sauce,,495.6,17.12,79.56,11.06,official,high,official canteen nutrition table
+92,Parson Pasta,Vegetable Penne with Cream Sauce,,400.55,13.64,63.46,11.21,official,high,official canteen nutrition table
+93,Parson Pasta,Bacon Penne with Cream Sauce,,490.6,15.48,60.71,21.08,official,high,official canteen nutrition table
+94,Parson Pasta,German Sausage Penne with Cream Sauce,,484.6,18.83,61.56,18.58,official,high,official canteen nutrition table
+95,Parson Pasta,Chicken Penne with Cream Sauce,,501.6,35.53,60.56,12.98,official,high,official canteen nutrition table
+96,Parson Pasta,Clam Penne with Cream Sauce,,494.6,31.73,63.71,12.58,official,high,official canteen nutrition table
+97,Parson Pasta,Fish Penne with Cream Sauce,,419.6,20.23,59.96,11.38,official,high,official canteen nutrition table
+98,Parson Pasta,Vegetable Spaghetti with Tomato Sauce,,356.75,13.74,72.16,2.23,official,high,official canteen nutrition table
+99,Parson Pasta,Bacon Spaghetti with Tomato Sauce,,446.8,15.58,69.41,11.78,official,high,official canteen nutrition table
+100,Parson Pasta,German Sausage Spaghetti with Tomato Sauce,,440.8,18.93,70.26,9.28,official,high,official canteen nutrition table
+101,Parson Pasta,Chicken Spaghetti with Tomato Sauce,,457.8,35.63,69.26,3.68,official,high,official canteen nutrition table
+102,Parson Pasta,Clam Spaghetti with Tomato Sauce,,450.8,31.83,72.41,3.28,official,high,official canteen nutrition table
+103,Parson Pasta,Fish Spaghetti with Tomato Sauce,,375.8,20.33,68.66,2.08,official,high,official canteen nutrition table
+104,Parson Pasta,Vegetable Risotto with Tomato Sauce,,418.35,11.43,86.56,1.59,official,high,official canteen nutrition table
+105,Parson Pasta,Bacon Risotto with Tomato Sauce,,501.8,13.27,83.81,11.46,official,high,official canteen nutrition table
+106,Parson Pasta,German Sausage Risotto with Tomato Sauce,,495.8,16.62,84.66,8.96,official,high,official canteen nutrition table
+107,Parson Pasta,Chicken Risotto with Tomato Sauce,,512.8,33.32,83.66,3.36,official,high,official canteen nutrition table
+108,Parson Pasta,Clam Risotto with Tomato Sauce,,505.8,29.52,86.81,2.96,official,high,official canteen nutrition table
+109,Parson Pasta,Fish Risotto with Tomato Sauce,,430.8,18.02,83.06,1.76,official,high,official canteen nutrition table
+110,Parson Pasta,Vegetable Penne with Tomato Sauce,,335.75,14.54,66.96,1.91,official,high,official canteen nutrition table
+111,Parson Pasta,Bacon Penne with Tomato Sauce,,425.8,16.38,64.21,12.1,official,high,official canteen nutrition table
+112,Parson Pasta,German Sausage Penne with Tomato Sauce,,419.8,19.73,65.06,9.6,official,high,official canteen nutrition table
+113,Parson Pasta,Chicken Penne with Tomato Sauce,,436.8,36.43,64.06,4.0,official,high,official canteen nutrition table
+114,Parson Pasta,Clam Penne with Tomato Sauce,,429.8,32.63,67.21,3.6,official,high,official canteen nutrition table
+115,Parson Pasta,Fish Penne with Tomato Sauce,,354.8,21.13,63.46,2.4,official,high,official canteen nutrition table
+116,Parson Pasta,Vegetable Spaghetti with Pesto Sauce,,444.25,13.31,70.02,12.33,official,high,official canteen nutrition table
+117,Parson Pasta,Bacon Spaghetti with Pesto Sauce,,534.3,15.15,67.27,22.2,official,high,official canteen nutrition table
+118,Parson Pasta,German Sausage Spaghetti with Pesto Sauce,,528.3,18.5,68.12,19.7,official,high,official canteen nutrition table
+119,Parson Pasta,Chicken Spaghetti with Pesto Sauce,,545.3,35.2,67.12,14.1,official,high,official canteen nutrition table
+120,Parson Pasta,Clam Spaghetti with Pesto Sauce,,538.3,31.4,70.27,13.7,official,high,official canteen nutrition table
+121,Parson Pasta,Fish Spaghetti with Pesto Sauce,,463.3,19.9,66.52,12.5,official,high,official canteen nutrition table
+122,Parson Pasta,Vegetable Risotto with Pesto Sauce,,499.25,11.0,84.42,11.69,official,high,official canteen nutrition table
+123,Parson Pasta,Bacon Risotto with Pesto Sauce,,589.3,12.84,81.67,21.56,official,high,official canteen nutrition table
+124,Parson Pasta,German Sausage Risotto with Pesto Sauce,,583.3,16.19,82.52,19.06,official,high,official canteen nutrition table
+125,Parson Pasta,Chicken Risotto with Pesto Sauce,,600.3,32.89,81.52,13.46,official,high,official canteen nutrition table
+126,Parson Pasta,Clam Risotto with Pesto Sauce,,593.3,29.09,84.67,13.06,official,high,official canteen nutrition table
+127,Parson Pasta,Fish Risotto with Pesto Sauce,,518.3,17.59,80.92,11.86,official,high,official canteen nutrition table
+128,Parson Pasta,Vegetable Penne with Pesto Sauce,,423.25,14.11,64.82,12.01,official,high,official canteen nutrition table
+129,Parson Pasta,Bacon Penne with Pesto Sauce,,513.3,15.95,62.07,21.88,official,high,official canteen nutrition table
+130,Parson Pasta,German Sausage Penne with Pesto Sauce,,507.3,19.3,62.92,19.38,official,high,official canteen nutrition table
+131,Parson Pasta,Chicken Penne with Pesto Sauce,,524.3,36.0,61.92,13.78,official,high,official canteen nutrition table
+132,Parson Pasta,Clam Penne with Pesto Sauce,,517.3,32.2,65.07,13.38,official,high,official canteen nutrition table
+133,Parson Pasta,Fish Penne with Pesto Sauce,,442.3,20.7,61.32,12.18,official,high,official canteen nutrition table
+134,Zhen Yu Pin Congee & Noodle,Creamy Crab Meat Congee,90,320,12.0,51.0,7.0,estimate,high,500ml rice congee + imitation crab meat + egg ribbon + sweet corn + light cream
+135,Zhen Yu Pin Congee & Noodle,Fresh Beef Congee,90,360,20.0,47.0,9.5,estimate,high,500ml rice congee + 70g tender sliced beef + egg + ginger
+136,Zhen Yu Pin Congee & Noodle,Signature Congee,90,370,22.0,48.0,9.5,estimate,high,"500ml rice congee + mixed seafood (shrimp, squid) + lean pork + egg"
+137,Zhen Yu Pin Congee & Noodle,Abalone Congee,90,340,18.0,48.0,7.5,estimate,high,500ml rice congee + sliced abalone + seafood bits + egg
+138,Zhen Yu Pin Congee & Noodle,Fish Slices Congee,90,310,19.0,46.0,5.0,estimate,high,500ml rice congee + 80g fresh white fish slices + ginger + scallions
+139,Zhen Yu Pin Congee & Noodle,Cantonese Congee,80,380,18.0,50.0,11.5,estimate,high,500ml rice congee + minced pork + squid + century egg + youtiao croutons
+140,Zhen Yu Pin Congee & Noodle,Seafood Congee,80,320,20.0,47.0,5.5,estimate,high,500ml rice congee + peeled shrimp + squid + clams + fish slices
+141,Zhen Yu Pin Congee & Noodle,Squid and Lean Pork Congee,80,330,21.0,47.0,6.0,estimate,high,500ml rice congee + sliced squid + 50g lean pork strips + egg
+142,Zhen Yu Pin Congee & Noodle,Shrimp and Lean Pork Congee,80,330,21.0,47.0,6.0,estimate,high,500ml rice congee + peeled shrimp + 50g lean pork strips + egg
+143,Zhen Yu Pin Congee & Noodle,Whitebait and Lean Pork Congee,80,320,20.0,47.0,5.5,estimate,high,500ml rice congee + whitebait fish + 50g lean pork strips + egg
+144,Zhen Yu Pin Congee & Noodle,Pork Liver and Lean Pork Congee,80,350,24.0,47.0,6.5,estimate,high,500ml rice congee + 60g fresh pork liver + lean pork + ginger
+145,Zhen Yu Pin Congee & Noodle,Preserved Egg and Lean Pork Congee,80,360,18.0,48.0,10.0,estimate,high,500ml classic congee + 1 whole century egg (皮蛋) + lean pork strips
+146,Zhen Yu Pin Congee & Noodle,Sweet Corn and Lean Pork Congee,80,340,16.0,54.0,6.0,estimate,high,500ml rice congee + sweet corn kernels + lean pork strips + egg
+147,Zhen Yu Pin Congee & Noodle,Mushroom and Lean Pork Congee,80,330,17.0,49.0,6.0,estimate,high,500ml rice congee + sliced shiitake mushrooms + lean pork strips + egg
+148,Zhen Yu Pin Congee & Noodle,Vegetable and Lean Pork Congee,80,320,17.0,47.0,6.0,estimate,high,500ml rice congee + mixed green vegetables + lean pork strips + egg
+149,Zhen Yu Pin Congee & Noodle,Beef Pot-au-feu Noodle Soup,90,540,25.0,58.0,22.5,estimate,high,60g fried yi-mian noodles + 70g beef slices + poached egg + fishcake + broth
+150,Zhen Yu Pin Congee & Noodle,Seafood Pot-au-feu Noodle Soup,90,490,22.0,58.0,18.0,estimate,high,60g fried yi-mian noodles + shrimp + squid + clams + poached egg + broth
+151,Zhen Yu Pin Congee & Noodle,Pork Pot-au-feu Noodle Soup,90,520,23.0,58.0,21.0,estimate,high,60g fried yi-mian noodles + 70g pork slices + poached egg + fishcake + broth
+152,Zhen Yu Pin Congee & Noodle,Kimchi Pot-au-feu Noodle Soup,90,520,23.0,60.0,20.0,estimate,high,60g fried yi-mian noodles + pork slices + kimchi + egg + spicy broth
+153,Zhen Yu Pin Congee & Noodle,Pork Liver Pot-au-feu Noodle Soup,90,510,26.0,58.0,18.5,estimate,high,60g fried yi-mian noodles + 60g pork liver + poached egg + greens + broth
+154,Zhen Yu Pin Congee & Noodle,Shacha / Garlic Fried Beef Noodles,85,670,27.0,76.0,27.5,estimate,medium,200g yellow noodles stir-fried with beef slices + cabbage + shacha/garlic sauce avg
+155,Zhen Yu Pin Congee & Noodle,Shacha / Garlic Fried Pork Noodles,85,650,25.0,76.0,26.5,estimate,medium,200g yellow noodles stir-fried with pork slices + cabbage + shacha/garlic sauce avg
+156,Zhen Yu Pin Congee & Noodle,Shacha / Garlic Fried Pork Liver Noodles,85,620,28.0,76.0,22.0,estimate,medium,200g yellow noodles stir-fried with pork liver + cabbage + shacha/garlic sauce avg
+157,Manikaba,yimian with stewed egg,,575,26,93,11,official,high,official canteen nutrition table
+158,Manikaba,yimian soup with stewed egg,,575,26,93,11,official,high,official canteen nutrition table
+159,Manikaba,Q noodle with stewed egg,,580,27,91,12,official,high,official canteen nutrition table
+160,Manikaba,Q noodle soup with stewed egg,,580,27,91,12,official,high,official canteen nutrition table
+161,Manikaba,wonton yimian,,617,23,102,13,official,high,official canteen nutrition table
+162,Manikaba,wonton yimian soup,,617,23,102,13,official,high,official canteen nutrition table
+163,Manikaba,wonton Q noodle,,622,24,100,14,official,high,official canteen nutrition table
+164,Manikaba,wonton Q noodle soup,,622,24,100,14,official,high,official canteen nutrition table
+165,Manikaba,pork yimian,,602,35,93,10,official,high,official canteen nutrition table
+166,Manikaba,pork yimian soup,,602,35,93,10,official,high,official canteen nutrition table
+167,Manikaba,pork Q noodle,,607,36,91,11,official,high,official canteen nutrition table
+168,Manikaba,pork Q noodle soup,,607,36,91,11,official,high,official canteen nutrition table
+169,Manikaba,braised pork rice with stewed egg,,522,26,73,14,official,high,official canteen nutrition table
+170,Manikaba,traditional braised pork ribs rice,,635,45,80,15,official,high,official canteen nutrition table
+171,Manikaba,rice,,288,2,70,0,official,high,official canteen nutrition table
+172,Manikaba,braised tofu,,138,27,3,2,official,high,official canteen nutrition table
+173,Manikaba,bean sprouts,,72,6,3,4,official,high,official canteen nutrition table
+174,Manikaba,red oil wontons,,267,21,30,7,official,high,official canteen nutrition table
+175,Manikaba,sesame paste wontons,,266,22,31,6,official,high,official canteen nutrition table
+176,Manikaba,wonton soup,,222,21,30,2,official,high,official canteen nutrition table
+177,Manikaba,egg soup,,74,12,2,2,official,high,official canteen nutrition table
+178,Miss Charcoal Grill,Charcoal Grilled Chicken Cutlet Bento,95,870,50,101,24,official,high,official canteen nutrition table
+179,Miss Charcoal Grill,Charcoal Grilled Chicken Leg Bento,110,906,76.1,105.7,26.4,official,high,official canteen nutrition table
+180,Miss Charcoal Grill,Charcoal Grilled Pork Rib Bento,90,755,54,105.2,20.2,official,high,official canteen nutrition table
+181,Miss Charcoal Grill,Grilled Chicken Tender Bento,100,730,48.0,101.0,13.5,estimate,high,250g rice + 3 bento sides + 140g charcoal grilled chicken tenders
+182,Miss Charcoal Grill,Grilled Pork Belly Bento,95,860,34.0,101.0,34.5,estimate,high,250g rice + 3 bento sides + 120g charcoal grilled pork belly strips
+183,Miss Charcoal Grill,Grilled Traditional Handmade Sausage Bento,90,820,30.0,103.0,30.5,estimate,high,250g rice + 3 bento sides + 2 grilled pork sausages (110g)
+184,Miss Charcoal Grill,Grilled Mackerel Bento,95,780,38.0,101.0,23.5,estimate,high,250g rice + 3 bento sides + 120g grilled salted mackerel half fillet
+185,Miss Charcoal Grill,Shredded Chicken Rice,,653,55,101,6.7,official,high,official canteen nutrition table
+186,Braised Ruyi Fang,Pork Neck Rice,80,690,30.0,82.0,26.5,estimate,high,250g rice + 3 bento sides + 100g seared pork neck slices
+187,Braised Ruyi Fang,Grilled Scallion Pork Rice,90,670,28.0,83.0,24.0,estimate,high,250g rice + 3 bento sides + 100g scallion braised sliced pork
+188,Braised Ruyi Fang,Basil Chili Pork Rice,90,710,29.0,82.0,29.0,estimate,high,250g rice + 3 bento sides + 100g spicy Thai basil minced pork
+189,Braised Ruyi Fang,Shacha Onion Pork Rice,90,700,28.0,84.0,27.5,estimate,high,250g rice + 3 bento sides + 100g shacha onion stir-fried pork
+190,Braised Ruyi Fang,Braised Pork Rice,100,680,31.0,83.0,23.5,estimate,high,250g rice + 3 bento sides + 100g red yeast braised lean pork (紅糟赤肉)
+191,Braised Ruyi Fang,Milkfish over Rice,75,650,29.0,82.0,21.5,estimate,high,250g rice + 3 bento sides + 100g soy braised milkfish belly
+192,Braised Ruyi Fang,Sauteed Salmon Rice,100,680,31.0,81.0,24.5,estimate,high,250g rice + 3 bento sides + 100g pan-sauteed salmon fillet
+193,Braised Ruyi Fang,Teriyaki Salmon Rice,100,700,31.0,86.0,24.5,estimate,high,250g rice + 3 bento sides + 100g salmon fillet with teriyaki glaze
+194,Braised Ruyi Fang,Garlic Grilled Salmon Rice,100,690,31.0,82.0,25.5,estimate,high,250g rice + 3 bento sides + 100g garlic butter grilled salmon fillet
+195,Braised Ruyi Fang,Signature Rice (Pork / Chicken / Duck),130,830,42.0,83.0,35.0,estimate,high,"250g rice + 3 bento sides + trio combo (pork, chicken, roasted duck 140g)"
+196,Braised Ruyi Fang,Braised Chicken Thigh Rice,95,740,41.0,82.0,26.5,estimate,high,250g rice + 3 bento sides + 180g soy braised whole chicken leg
+197,Braised Ruyi Fang,Hainanese Chicken Thigh Rice,95,730,40.0,82.0,25.5,estimate,high,250g rice + 3 bento sides + 180g poached chicken leg + ginger dip
+198,Braised Ruyi Fang,Chicken Thigh with Chili Sauce Rice,95,810,38.0,91.0,31.5,estimate,high,250g rice + 3 bento sides + 140g crispy chicken thigh + chili sauce
+199,Braised Ruyi Fang,Roasted Chicken Thigh Rice,95,750,42.0,83.0,26.0,estimate,high,250g rice + 3 bento sides + 180g oven-roasted chicken thigh
+200,Braised Ruyi Fang,Lemon Chicken Rice,95,690,34.0,87.0,21.5,estimate,high,250g rice + 3 bento sides + 120g tender chicken fillet in lemon glaze
+201,Braised Ruyi Fang,Sweet and Sour Chicken Fillet Rice,85,720,30.0,94.0,23.5,estimate,high,250g rice + 3 bento sides + 120g crispy chicken fillet in sweet & sour sauce
+202,Braised Ruyi Fang,Onion Chicken Rice,100,660,32.0,83.0,21.0,estimate,high,250g rice + 3 bento sides + 110g onion stir-fried chicken dices
+203,Braised Ruyi Fang,New Orleans Chicken Thigh Rice,90,740,37.0,83.0,27.5,estimate,high,250g rice + 3 bento sides + 130g spiced grilled chicken thigh
+204,Braised Ruyi Fang,Oil-Poached Chicken Breast Rice,90,640,38.0,81.0,18.0,estimate,high,250g rice + 3 bento sides + 120g tender chicken breast with scallion oil
+205,Braised Ruyi Fang,Thai Hot & Sour Chicken Chop Rice,90,810,36.0,96.0,29.5,estimate,high,250g rice + 3 bento sides + 130g fried chicken chop + Thai sweet sour sauce
+206,Braised Ruyi Fang,Crispy Chicken Cutlet with Rice,100,820,37.0,94.0,31.0,estimate,high,250g rice + 3 bento sides + 140g large crispy breaded chicken cutlet
+207,Braised Ruyi Fang,Grilled Scallion Beef Rice,100,680,28.0,83.0,24.5,estimate,high,250g rice + 3 bento sides + 90g scallion braised sliced beef
+208,Braised Ruyi Fang,Shacha Onion Beef Rice,100,710,28.0,84.0,28.0,estimate,high,250g rice + 3 bento sides + 90g shacha onion stir-fried beef
+209,Braised Ruyi Fang,Beef Chow Mein / Pho,100,660,26.0,78.0,26.5,estimate,medium,200g stir-fried noodles / flat rice noodles + 70g beef + greens + oil
+210,Braised Ruyi Fang,Milkfish Noodle / Pho,70,450,26.0,64.0,8.5,estimate,medium,200g noodles / flat rice noodles + 80g milkfish in clear broth
+211,Braised Ruyi Fang,Beef Pho,100,470,25.0,66.0,10.5,estimate,high,200g flat rice noodles + 70g tender beef slices + Vietnamese spiced broth
+212,Braised Ruyi Fang,Pork Pho,90,460,23.0,66.0,10.5,estimate,high,200g flat rice noodles + 70g sliced pork + savory spiced broth
+213,Braised Ruyi Fang,Hot Pot Noodles with Beef,90,530,24.0,57.0,22.0,estimate,high,60g fried yi-mian noodles + 60g beef + poached egg + fishcake + broth
+214,Braised Ruyi Fang,Hot Pot Noodles with Pork,90,510,22.0,57.0,21.0,estimate,high,60g fried yi-mian noodles + 60g pork + poached egg + fishcake + broth
+215,Braised Ruyi Fang,Hot Pot Noodles with Egg,60,440,14.0,56.0,17.5,estimate,high,60g fried yi-mian noodles + 2 poached eggs + greens + broth
+216,MN Tea Time & Tea Lounge,Barley tea,25,195,0.0,49.0,0.0,estimate,high,500ml brewed black tea + standard sugar (~9.8%)
+217,MN Tea Time & Tea Lounge,Classic old time black tea(sugar half),25,195,0.0,49.0,0.0,estimate,high,500ml brewed jasmine green tea + standard sugar
+218,MN Tea Time & Tea Lounge,Earl grey tea,30,195,0.0,49.0,0.0,estimate,high,500ml brewed Paochong oolong tea + standard sugar
+219,MN Tea Time & Tea Lounge,Ceylon black tea,30,195,0.0,49.0,0.0,estimate,high,500ml brewed Jin Xuan tea + standard sugar
+220,MN Tea Time & Tea Lounge,Jasmine green tea,30,195,0.0,49.0,0.0,estimate,high,500ml brewed Tieguanyin oolong tea + standard sugar
+221,MN Tea Time & Tea Lounge,Mountain Green tea,30,195,0.0,49.0,0.0,estimate,high,500ml dark roasted oolong tea + standard sugar
+222,MN Tea Time & Tea Lounge,Oolong tea,30,195,0.0,49.0,0.0,estimate,high,500ml Four Seasons Spring tea + standard sugar
+223,MN Tea Time & Tea Lounge,sweetened white gourd drink,30,180,0.0,45.0,0.0,estimate,high,500ml traditional sweetened winter melon tea
+224,MN Tea Time & Tea Lounge,white gourd herbal tea,40,170,0.0,42.5,0.0,estimate,high,500ml winter melon tea blended with herbal mesona tea
+225,MN Tea Time & Tea Lounge,white gourd Paochong tea,40,160,0.0,40.0,0.0,estimate,high,500ml winter melon tea blended with Paochong oolong tea
+226,MN Tea Time & Tea Lounge,white gourd lemon,45,190,0.0,47.5,0.0,estimate,high,500ml winter melon tea with freshly squeezed lemon juice
+227,MN Tea Time & Tea Lounge,aiyu jelly white gourd lemon,50,220,0.5,54.0,0.0,estimate,high,500ml winter melon lemon drink with 60g aiyu jelly and basil seeds
+228,MN Tea Time & Tea Lounge,Black tea Milk Cap,50,310,3.0,45.0,12.5,estimate,high,500ml black tea topped with salted cream cheese milk foam layer (~60ml)
+229,MN Tea Time & Tea Lounge,Herbal tea,40,160,0.0,40.0,0.0,estimate,high,500ml sweetened Taiwanese mesona herbal tea (仙草甘茶)
+230,MN Tea Time & Tea Lounge,Plum Jasmine Green tea,50,210,0.0,52.5,0.0,estimate,high,500ml jasmine green tea with green plum syrup and preserved plum
+231,MN Tea Time & Tea Lounge,Honey Green tea,40,200,0.0,50.0,0.0,estimate,high,500ml jasmine green tea sweetened with 35g pure honey
+232,MN Tea Time & Tea Lounge,Honey lemon water,50,210,0.0,52.5,0.0,estimate,high,500ml water with fresh lemon juice and 40g pure honey
+233,MN Tea Time & Tea Lounge,Honey Aloe Vera lemon water,55,240,0.5,59.5,0.0,estimate,high,500ml honey lemon drink with 50g diced aloe vera pulp
+234,MN Tea Time & Tea Lounge,Passion fruit coconut jelly&pearl green tea,60,360,1.0,88.0,0.5,estimate,high,500ml passion fruit green tea with boba pearls (40g) and coconut jelly (40g)
+235,MN Tea Time & Tea Lounge,Orange Green tea,50,210,1.0,51.0,0.0,estimate,high,500ml jasmine green tea with fresh orange juice
+236,MN Tea Time & Tea Lounge,Pink Grapefruit Green/Black tea,50,210,1.0,51.0,0.0,estimate,medium,500ml green or black tea with pink grapefruit juice and pulp avg
+237,MN Tea Time & Tea Lounge,Passion fruit Green/Black tea,55,220,1.0,53.5,0.0,estimate,medium,500ml green or black tea with fresh passion fruit pulp avg
+238,MN Tea Time & Tea Lounge,Lemon Green /Black tea,50,200,0.0,50.0,0.0,estimate,medium,500ml green or black tea with freshly squeezed lemon juice avg
+239,MN Tea Time & Tea Lounge,Aiyu jelly Lemon water,50,210,0.5,52.0,0.0,estimate,high,500ml iced lemon water with 70g soft aiyu jelly
+240,MN Tea Time & Tea Lounge,Ming's Fruit green tea,,230,1.0,56.0,0.0,estimate,high,"500ml green tea with seasonal fresh fruit slices (orange, apple, passion fruit)"
+241,MN Tea Time & Tea Lounge,Orange Passion fruit Green tea,60,225,1.0,55.0,0.0,estimate,high,500ml green tea with fresh orange and passion fruit juice
+242,MN Tea Time & Tea Lounge,Yakult Green tea,45,240,2.5,56.5,0.0,estimate,high,500ml green tea with 2 bottles (200ml) of Yakult cultured milk
+243,MN Tea Time & Tea Lounge,Yakult Lemon/Pink Grapefruit juice/Passion fruit juice,50,250,2.5,59.0,0.0,estimate,medium,500ml Yakult with fruit juice (lemon / grapefruit / passion fruit avg)
+244,MN Tea Time & Tea Lounge,Calpis Passion fruit juice/orange juice/ Pink Grape juice,50,230,1.5,55.0,0.0,estimate,medium,500ml Calpis drink with fruit juice (passion fruit / orange / grapefruit avg)
+245,MN Tea Time & Tea Lounge,Calpis green tea,45,210,1.5,50.0,0.0,estimate,high,500ml jasmine green tea with Calpis fermented milk concentrate
+246,MN Tea Time & Tea Lounge,Yakult Aloe Vera Grape juice,60,260,2.0,62.5,0.0,estimate,high,500ml Yakult grape juice drink with 50g aloe vera pulp
+247,MN Tea Time & Tea Lounge,Milk tea,45,360,2.0,56.0,13.5,estimate,high,500ml royal black milk tea made with non-dairy creamer and standard sugar
+248,MN Tea Time & Tea Lounge,Boba/Pearl milk tea,50,480,2.5,84.0,14.0,estimate,high,500ml creamer milk tea with 70g brown sugar tapioca boba pearls
+249,MN Tea Time & Tea Lounge,Coconut jelly & Pearl milk tea,50,490,2.5,87.0,14.0,estimate,high,500ml creamer milk tea with 40g boba pearls and 40g coconut jelly
+250,MN Tea Time & Tea Lounge,Pudding & Pearl milk tea,50,540,4.5,94.0,15.5,estimate,high,500ml creamer milk tea with 1 whole egg pudding (100g) and 40g boba pearls
+251,MN Tea Time & Tea Lounge,Chocolate milk tea (sweetness level is fixed),55,410,3.5,68.0,13.5,estimate,high,500ml chocolate flavored creamer milk tea with fixed sweetness
+252,MN Tea Time & Tea Lounge,Pure Chocolate drink (sweetness level is fixed),55,390,4.0,64.0,12.5,estimate,high,500ml rich Dutch cocoa chocolate drink with fixed sweetness
+253,MN Tea Time & Tea Lounge,Sugarcane Paochong tea,50,210,0.5,51.5,0.0,estimate,high,500ml fresh white sugarcane juice blended with Paochong tea
+254,MN Tea Time & Tea Lounge,Sugarcane lemon,50,220,0.5,54.0,0.0,estimate,high,500ml fresh white sugarcane juice with freshly squeezed lemon juice
+255,MN Tea Time & Tea Lounge,Sugarcane passion fruit juice,55,230,0.5,56.5,0.0,estimate,high,500ml fresh sugarcane juice with fresh passion fruit juice
+256,MN Tea Time & Tea Lounge,Sugarcane orange juice,50,225,1.0,54.5,0.0,estimate,high,500ml fresh sugarcane juice with freshly squeezed orange juice
+257,MN Tea Time & Tea Lounge,Sugarcane milk,55,270,5.5,47.0,6.0,estimate,high,500ml fresh sugarcane juice with 150ml whole fresh milk
+258,MN Tea Time & Tea Lounge,Fresh milk Black tea,50,260,6.0,44.0,6.5,estimate,high,500ml brewed black tea with 150ml whole fresh cow milk and cane sugar
+259,MN Tea Time & Tea Lounge,White gourd Fresh milk,55,250,5.0,43.0,6.0,estimate,high,500ml winter melon tea with 150ml whole fresh cow milk
+260,MN Tea Time & Tea Lounge,Chocolate Fresh milk,60,320,7.5,52.0,8.0,estimate,high,500ml cocoa drink made with whole fresh cow milk with fixed sweetness
+261,MN Tea Time & Tea Lounge,Herbal jelly Fresh milk,55,260,6.0,44.0,6.0,estimate,high,500ml fresh milk drink with 80g tender grass jelly cubes (仙草凍)
+262,MN Tea Time & Tea Lounge,Boba Fresh milk Black tea,60,390,6.5,74.0,7.0,estimate,high,500ml fresh milk black tea latte with 70g tapioca boba pearls
+263,Moni Burritos,Beef rice,,604,34,75,30,official,high,official canteen nutrition table
+264,Moni Burritos,Cheese beef rice,,761,37,79,33,official,high,official canteen nutrition table
+265,Moni Burritos,Beef and chicken rice,,892,59,83,36,official,high,official canteen nutrition table
+266,Moni Burritos,Double beef rice,,923,68,75,39,official,high,official canteen nutrition table
+267,Moni Burritos,Curry beef rice,,748,37,78,32,official,high,official canteen nutrition table
+268,Moni Burritos,Fried chicken curry rice,,875,32,99,36,official,high,official canteen nutrition table
+269,Moni Burritos,Sausage curry rice,,682,28,75,30,official,high,official canteen nutrition table
+270,Moni Burritos,Fish curry rice,,720,27,81,32,official,high,official canteen nutrition table
+271,Moni Burritos,Vegetable curry rice,,567,15,75,23,official,high,official canteen nutrition table
+272,Moni Burritos,Curry rice with beef and chicken,,902,59,99,30,official,high,official canteen nutrition table
+273,Moni Burritos,"Curry rice with beef,chicken and sausage",,1091,82,103,39,official,high,official canteen nutrition table
+274,Moni Burritos,Meat sauce rice,,684,26,82,28,official,high,official canteen nutrition table
+275,Moni Burritos,Pork stew with potato rice,,691,28,75,31,official,high,official canteen nutrition table
+276,Moni Burritos,Fried chicken burritos,,571,32,59,23,official,high,official canteen nutrition table
+277,Moni Burritos,Beef burritos,,541,34,54,21,official,high,official canteen nutrition table
+278,Moni Burritos,Sausage burritos,,524,29,57,20,official,high,official canteen nutrition table
+279,Moni Burritos,Fried chicken quesadillos,,585,32,58,25,official,high,official canteen nutrition table
+280,Moni Burritos,Beef quesadillos,,559,34,54,23,official,high,official canteen nutrition table
+281,Moni Burritos,Sausage quesadillos,,546,31,56,22,official,high,official canteen nutrition table
+282,Moni Burritos,Black tea,,80,0,20,0,official,high,official canteen nutrition table
+283,Moni Burritos,Coca Cola,,104,0,26,0,official,high,official canteen nutrition table
+284,Moni Burritos,Milk tea,,127,2,23,3,official,high,official canteen nutrition table
+285,Moni Burritos,French fries,,477,6,93,9,official,high,official canteen nutrition table
+286,Moni Burritos,Sweet potato fries,,465,7,89,9,official,high,official canteen nutrition table

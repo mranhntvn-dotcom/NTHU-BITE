@@ -1,6 +1,7 @@
 import { useCallback, useState } from 'react';
-import { Text, View } from 'react-native';
+import { Image, Text, View } from 'react-native';
 import { useAuth } from '../auth/AuthProvider';
+import { SHOP_PHOTOS } from '../catalogPhotos';
 import { useResource } from '../hooks/useResource';
 import { BiteButton, BiteError, BiteInput, BiteLoadingState, layout } from './ui';
 
@@ -37,8 +38,12 @@ export function ShopPicker({ canteenId, selected, onSelect, disabled = false }: 
   return <View style={{ gap: 8 }}>
     {shops.loading && <BiteLoadingState />}
     {shops.error && <BiteError message={shops.error} retry={shops.reload} />}
-    {shops.data?.map(shop => <BiteButton key={shop.id} title={shop.name} selected={shop.id === selected}
-      disabled={disabled} onPress={() => onSelect(shop.id)} />)}
+    {shops.data?.map(shop => <View key={shop.id} style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
+      {SHOP_PHOTOS[shop.id] && <Image source={SHOP_PHOTOS[shop.id]} accessible={false} resizeMode="cover"
+        style={{ width: 72, height: 48, borderRadius: 8 }} />}
+      <View style={{ flex: 1 }}><BiteButton title={shop.name} selected={shop.id === selected}
+        disabled={disabled} onPress={() => onSelect(shop.id)} /></View>
+    </View>)}
     {shops.data?.length === 0 && <Text style={layout.small}>No shops listed for this canteen yet. You can leave this empty.</Text>}
   </View>;
 }

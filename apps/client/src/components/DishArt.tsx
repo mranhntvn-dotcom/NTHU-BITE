@@ -1,5 +1,6 @@
 import { Image, View } from 'react-native';
 import type { ImageSourcePropType } from 'react-native';
+import { DISH_PHOTOS } from '../catalogPhotos';
 import { DISH_CATEGORIES, dishCategory, type DishCategory } from '../dishCategory';
 import { brutal, colors } from './tokens';
 
@@ -40,6 +41,7 @@ export function DishArt({ dish, size, photo }: {
   size: number | '100%'; photo?: ImageSourcePropType | null;
 }) {
   const category = dishCategory(dish);
+  photo = photo ?? (dish.id === undefined ? undefined : DISH_PHOTOS[dish.id]);
   const square = size === '100%' ? { width: '100%' as const, aspectRatio: 16 / 9 } : { width: size, height: size };
   return <View accessible={false} importantForAccessibility="no-hide-descendants"
     style={{ ...square, borderRadius: brutal.radius.tile, borderWidth: brutal.thinOutline,

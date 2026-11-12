@@ -106,6 +106,14 @@ def import_catalog(path: Path, data):
         ):
             raise ValueError("This importer requires a known schema revision 0001..0019")
         for row in canteens:
+            # A venue already configured with identical fields may be shared by several catalogs.
+            existing = db.execute(
+                "SELECT name, area, description, source, is_demo FROM canteens WHERE id = ?",
+                (row["id"],),
+            ).fetchone()
+            if existing == (row["name"].strip(), row["area"].strip(), row["description"].strip(),
+                            row["source"].strip(), int(row["is_demo"])):
+                continue
             db.execute(
                 "INSERT INTO canteens (id, name, area, description, source, is_demo) "
                 "VALUES (?, ?, ?, ?, ?, ?)",

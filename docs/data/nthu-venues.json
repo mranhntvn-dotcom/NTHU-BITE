@@ -1,16 +1,263 @@
 {
   "canteens": [
-    {"id": 1001, "name": "Xiao Chi Bu · 小吃部", "area": "NTHU main campus", "description": "Campus snack court, including McDonald's. Building GPS anchor; not an individual counter.", "source": "https://oga.site.nthu.edu.tw/p/406-1524-252538,r10325.php?Lang=en", "is_demo": false},
-    {"id": 1002, "name": "Shuimu · 水木餐廳", "area": "NTHU main campus", "description": "Shuimu dining area / FamilyMart meeting point. Building GPS anchor; verify on site before assessed use.", "source": "https://oga.site.nthu.edu.tw/p/406-1524-252538,r10325.php?Lang=en", "is_demo": false},
-    {"id": 1003, "name": "Fengyun · 風雲樓", "area": "NTHU main campus", "description": "Fengyun building dining area. Building GPS anchor; verify on site before assessed use.", "source": "https://oga.site.nthu.edu.tw/p/406-1524-252538,r10325.php?Lang=en", "is_demo": false}
+    {
+      "id": 1001,
+      "name": "Xiao Chi Bu · 小吃部",
+      "area": "NTHU main campus",
+      "description": "Campus snack court, including McDonald's. Building GPS anchor; not an individual counter.",
+      "source": "https://oga.site.nthu.edu.tw/p/406-1524-252538,r10325.php?Lang=en",
+      "is_demo": false
+    },
+    {
+      "id": 1002,
+      "name": "Shuimu · 水木餐廳",
+      "area": "NTHU main campus",
+      "description": "Shuimu dining area / FamilyMart meeting point. Building GPS anchor; verify on site before assessed use.",
+      "source": "https://oga.site.nthu.edu.tw/p/406-1524-252538,r10325.php?Lang=en",
+      "is_demo": false
+    },
+    {
+      "id": 1003,
+      "name": "Fengyun · 風雲樓",
+      "area": "NTHU main campus",
+      "description": "Fengyun building dining area. Building GPS anchor; verify on site before assessed use.",
+      "source": "https://oga.site.nthu.edu.tw/p/406-1524-252538,r10325.php?Lang=en",
+      "is_demo": false
+    }
   ],
   "locations": [
-    {"canteen_id": 1001, "latitude": 24.7931395, "longitude": 120.9931042, "radius_m": 100, "source": "https://goo.gl/maps/nsCnxDtBtgrFT4Vq8 | NTHU OGA dining map; Google place !3d/!4d, resolved 2026-10-15. Building anchor; field verification pending."},
-    {"canteen_id": 1002, "latitude": 24.7921988, "longitude": 120.9943571, "radius_m": 100, "source": "https://goo.gl/maps/6H5vBBmfezozYtbf7 | NTHU OGA dining map; Google place !3d/!4d, resolved 2026-10-15. Building anchor; field verification pending."},
-    {"canteen_id": 1003, "latitude": 24.7922363, "longitude": 120.9949011, "radius_m": 100, "source": "https://goo.gl/maps/VH1F6e3MXzc6GPW99 | NTHU OGA dining map; Google place !3d/!4d, resolved 2026-10-15. Building anchor; field verification pending."}
+    {
+      "canteen_id": 1001,
+      "latitude": 24.7931395,
+      "longitude": 120.9931042,
+      "radius_m": 100,
+      "source": "https://goo.gl/maps/nsCnxDtBtgrFT4Vq8 | NTHU OGA dining map; Google place !3d/!4d, resolved 2026-10-15. Building anchor; field verification pending."
+    },
+    {
+      "canteen_id": 1002,
+      "latitude": 24.7921988,
+      "longitude": 120.9943571,
+      "radius_m": 100,
+      "source": "https://goo.gl/maps/6H5vBBmfezozYtbf7 | NTHU OGA dining map; Google place !3d/!4d, resolved 2026-10-15. Building anchor; field verification pending."
+    },
+    {
+      "canteen_id": 1003,
+      "latitude": 24.7922363,
+      "longitude": 120.9949011,
+      "radius_m": 100,
+      "source": "https://goo.gl/maps/VH1F6e3MXzc6GPW99 | NTHU OGA dining map; Google place !3d/!4d, resolved 2026-10-15. Building anchor; field verification pending."
+    }
   ],
   "shops": [
-    {"id": 1001, "canteen_id": 1001, "name": "McDonald's", "source": "https://yushan.site.nthu.edu.tw/p/412-1518-17642.php?Lang=zh-tw", "is_demo": false},
-    {"id": 1002, "canteen_id": 1002, "name": "FamilyMart Shuimu", "source": "Leader-provided venue name, 2026-10-15; parent dining area: https://oga.site.nthu.edu.tw/p/406-1524-252538,r10325.php?Lang=en", "is_demo": false}
+    {
+      "id": 1001,
+      "canteen_id": 1001,
+      "name": "McDonald's",
+      "source": "https://yushan.site.nthu.edu.tw/p/412-1518-17642.php?Lang=zh-tw",
+      "is_demo": false
+    },
+    {
+      "id": 1002,
+      "canteen_id": 1002,
+      "name": "FamilyMart Shuimu",
+      "source": "Leader-provided venue name, 2026-10-15; parent dining area: https://oga.site.nthu.edu.tw/p/406-1524-252538,r10325.php?Lang=en",
+      "is_demo": false
+    },
+    {
+      "id": 1101,
+      "canteen_id": 1001,
+      "name": "Haofu Curry",
+      "source": "NTHU campus food survey (backend/data/campus_food_catalog.json), 2026-11",
+      "is_demo": false
+    },
+    {
+      "id": 1102,
+      "canteen_id": 1001,
+      "name": "Ichi-Ban",
+      "source": "NTHU campus food survey (backend/data/campus_food_catalog.json), 2026-11",
+      "is_demo": false
+    },
+    {
+      "id": 1103,
+      "canteen_id": 1001,
+      "name": "Han Cheng Cuisine",
+      "source": "NTHU campus food survey (backend/data/campus_food_catalog.json), 2026-11",
+      "is_demo": false
+    },
+    {
+      "id": 1104,
+      "canteen_id": 1001,
+      "name": "Su Beef Noodles",
+      "source": "NTHU campus food survey (backend/data/campus_food_catalog.json), 2026-11",
+      "is_demo": false
+    },
+    {
+      "id": 1105,
+      "canteen_id": 1001,
+      "name": "Bao So Hard",
+      "source": "NTHU campus food survey (backend/data/campus_food_catalog.json), 2026-11",
+      "is_demo": false
+    },
+    {
+      "id": 1106,
+      "canteen_id": 1001,
+      "name": "Bistro",
+      "source": "NTHU campus food survey (backend/data/campus_food_catalog.json), 2026-11",
+      "is_demo": false
+    },
+    {
+      "id": 2101,
+      "canteen_id": 1002,
+      "name": "Sandwich Express",
+      "source": "Shuimu menu and storefront photos (data-intake/shuimu), 2026-11",
+      "is_demo": false
+    },
+    {
+      "id": 2102,
+      "canteen_id": 1002,
+      "name": "Li Ze Japanese Cuisine · 利澤和食",
+      "source": "Shuimu menu and storefront photos (data-intake/shuimu), 2026-11",
+      "is_demo": false
+    },
+    {
+      "id": 2103,
+      "canteen_id": 1002,
+      "name": "Han Zhan Hot Pot · 韓棧鍋物",
+      "source": "Shuimu menu and storefront photos (data-intake/shuimu), 2026-11",
+      "is_demo": false
+    },
+    {
+      "id": 2104,
+      "canteen_id": 1002,
+      "name": "Yi Chuan Xiang · 奕川香",
+      "source": "Shuimu menu and storefront photos (data-intake/shuimu), 2026-11",
+      "is_demo": false
+    },
+    {
+      "id": 2105,
+      "canteen_id": 1002,
+      "name": "Xiang Ling · 翔羚",
+      "source": "Shuimu menu and storefront photos (data-intake/shuimu), 2026-11",
+      "is_demo": false
+    },
+    {
+      "id": 2106,
+      "canteen_id": 1002,
+      "name": "Rong Cheng Wu Wontons · 蓉城吳抄手",
+      "source": "Shuimu menu and storefront photos (data-intake/shuimu), 2026-11",
+      "is_demo": false
+    },
+    {
+      "id": 2107,
+      "canteen_id": 1002,
+      "name": "Lian Hao · 聯豪",
+      "source": "Shuimu menu and storefront photos (data-intake/shuimu), 2026-11",
+      "is_demo": false
+    },
+    {
+      "id": 2108,
+      "canteen_id": 1002,
+      "name": "Ginzeng",
+      "source": "Shuimu menu and storefront photos (data-intake/shuimu), 2026-11",
+      "is_demo": false
+    },
+    {
+      "id": 2109,
+      "canteen_id": 1002,
+      "name": "Cho Sen · 丘森",
+      "source": "Shuimu menu and storefront photos (data-intake/shuimu), 2026-11",
+      "is_demo": false
+    },
+    {
+      "id": 2110,
+      "canteen_id": 1002,
+      "name": "Fan Bing Bing Handmade Desserts · 飯冰冰手作甜品",
+      "source": "Shuimu menu and storefront photos (data-intake/shuimu), 2026-11",
+      "is_demo": false
+    },
+    {
+      "id": 2111,
+      "canteen_id": 1002,
+      "name": "A Hua Soup-Braised Food · A華加湯滷味",
+      "source": "Shuimu menu and storefront photos (data-intake/shuimu), 2026-11",
+      "is_demo": false
+    },
+    {
+      "id": 2112,
+      "canteen_id": 1002,
+      "name": "Four Seas Dragon · 四海遊龍",
+      "source": "Shuimu menu and storefront photos (data-intake/shuimu), 2026-11",
+      "is_demo": false
+    },
+    {
+      "id": 3101,
+      "canteen_id": 1003,
+      "name": "You Ji Fast Food · 友記快餐館",
+      "source": "NTHU Fengyun menu survey (Fengyun.csv), 2026-11",
+      "is_demo": false
+    },
+    {
+      "id": 3102,
+      "canteen_id": 1003,
+      "name": "Tong Shi Corner · 同食角落",
+      "source": "NTHU Fengyun menu survey (Fengyun.csv), 2026-11",
+      "is_demo": false
+    },
+    {
+      "id": 3103,
+      "canteen_id": 1003,
+      "name": "Love Curry · 喜番咖哩",
+      "source": "NTHU Fengyun menu survey (Fengyun.csv), 2026-11",
+      "is_demo": false
+    },
+    {
+      "id": 3104,
+      "canteen_id": 1003,
+      "name": "Parson Pasta · 帕森義大利麵",
+      "source": "NTHU Fengyun menu survey (Fengyun.csv), 2026-11",
+      "is_demo": false
+    },
+    {
+      "id": 3105,
+      "canteen_id": 1003,
+      "name": "Zhen Yu Pin Congee & Noodle · 珍御品粥麵館",
+      "source": "NTHU Fengyun menu survey (Fengyun.csv), 2026-11",
+      "is_demo": false
+    },
+    {
+      "id": 3106,
+      "canteen_id": 1003,
+      "name": "Manikaba · 瑪尼卡巴",
+      "source": "NTHU Fengyun menu survey (Fengyun.csv), 2026-11",
+      "is_demo": false
+    },
+    {
+      "id": 3107,
+      "canteen_id": 1003,
+      "name": "Miss Charcoal Grill · 碳烤小姐",
+      "source": "NTHU Fengyun menu survey (Fengyun.csv), 2026-11",
+      "is_demo": false
+    },
+    {
+      "id": 3108,
+      "canteen_id": 1003,
+      "name": "Braised Ruyi Fang · 紅燒如意坊",
+      "source": "NTHU Fengyun menu survey (Fengyun.csv), 2026-11",
+      "is_demo": false
+    },
+    {
+      "id": 3109,
+      "canteen_id": 1003,
+      "name": "MN Tea Time & Tea Lounge · 茗釀茶品",
+      "source": "NTHU Fengyun menu survey (Fengyun.csv), 2026-11",
+      "is_demo": false
+    },
+    {
+      "id": 3110,
+      "canteen_id": 1003,
+      "name": "Moni Burritos · 莫尼捲餅",
+      "source": "NTHU Fengyun menu survey (Fengyun.csv), 2026-11",
+      "is_demo": false
+    }
   ]
 }

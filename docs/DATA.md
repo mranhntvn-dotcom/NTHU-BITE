@@ -41,6 +41,16 @@ python -m app.modules.food.import_catalog path/to/your-catalog.json --database d
 Imports insert only. Existing ID collisions abort and roll back the entire
 transaction; nothing is overwritten. There is no unauthenticated catalog write API.
 Menu/price update policy is OPEN and is not silently implemented.
+A canteen row identical to one already in the database (same ID and fields, e.g. a venue
+from docs/data/nthu-venues.json) is reused, so several catalogs can share one venue.
+
+Surveyed menu CSVs (the Fengyun.csv column layout) and nutrition CSVs:
+python -m app.modules.food.import_menu catalog ../Fengyun.csv --canteen-id 1003 --id-offset 3000 --source "..." --out data/fengyun_food_catalog.json
+python -m app.modules.food.import_menu nutrition ../data-intake/nutrition/fengyun.csv --id-column id --id-offset 3000
+
+Dish ID ranges: Xiao Chi Bu 1-999, Shuimu 2001-2999, Fengyun 3001-3999 (offset + CSV id).
+Rows without a price are skipped and listed. Nutrition is upserted into dish_nutritions;
+rows not marked official (basis=official or is_official=TRUE) are stored as estimates.
 
 ## Offline database initialization
 
