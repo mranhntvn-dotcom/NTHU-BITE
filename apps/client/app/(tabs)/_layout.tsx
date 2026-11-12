@@ -12,6 +12,7 @@ export default function TabLayout() {
     <Tabs.Screen name="planner" options={{ title: 'Planner' }} />
     <Tabs.Screen name="social" options={{ title: 'Feed' }} />
     <Tabs.Screen name="together" options={{ title: 'Table' }} />
+    <Tabs.Screen name="inbox" options={{ title: 'Chat' }} />
     <Tabs.Screen name="profile" options={{ title: 'Profile' }} />
   </Tabs>;
 }

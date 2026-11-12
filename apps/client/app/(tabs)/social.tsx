@@ -5,6 +5,7 @@ import type { Audience, BoardTab, ConnectionGroup, Post } from '../../src/api/ty
 import { useAuth } from '../../src/auth/AuthProvider';
 import { ConnectionsPanel } from '../../src/components/ConnectionsPanel';
 import { NotificationBell } from '../../src/components/NotificationBell';
+import { ChatButton } from '../../src/chat/ChatButton';
 import { PostCard } from '../../src/components/PostCard';
 import { PostComposer } from '../../src/components/PostComposer';
 import { PhotoBooth } from '../../src/components/PhotoBooth';
@@ -88,7 +89,7 @@ export default function SocialScreen() {
       <PageHeader title="Feed" subtitle="What campus is eating today."
         action={<View style={layout.row}>
         <NotificationBell />
-        <IconButton title="Inbox" name="chatbubbles-outline" onPress={() => router.push('/inbox')} />
+        <ChatButton />
         <View><IconButton title="Connections" name="people-outline" onPress={() => setConnections(true)} />
           <UnreadBadge count={notifications.summary.incoming} /></View>
       </View>} />

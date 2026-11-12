@@ -10,19 +10,21 @@ import { BiteWordmark, isFocusVisible } from './ui';
 import { NotificationBell } from './NotificationBell';
 import { useNotifications } from '../notifications/NotificationProvider';
 import { UnreadBadge } from './UnreadBadge';
+import { useChatUnread } from '../chat/unread';
 
 export const CLUB_RAIL_WIDTH = 220;
 export const CLUB_RAIL_BREAKPOINT = 1000;
 const icons = {
   index: ['compass-outline', 'compass'], planner: ['calendar-outline', 'calendar'],
   social: ['chatbubbles-outline', 'chatbubbles'], together: ['restaurant-outline', 'restaurant'],
-  profile: ['person-circle-outline', 'person-circle'],
+  profile: ['person-circle-outline', 'person-circle'], inbox: ['chatbubble-ellipses-outline', 'chatbubble-ellipses'],
 } as const;
 
 export function BiteTabBar({ state, descriptors, emitter, navigateToTab }: BottomTabBarProps) {
   const { width } = useWindowDimensions(); const inset = useSafeAreaInsets();
   const { state: auth } = useAuth(); const { summary } = useNotifications();
   const [focusedRoute, setFocusedRoute] = useState<string | null>(null);
+  const chat = useChatUnread();
   const desktop = Platform.OS === 'web' && width >= CLUB_RAIL_BREAKPOINT;
   return <View testID={desktop ? 'club-sidebar' : 'club-bottom-bar'} style={desktop ? {
     width: CLUB_RAIL_WIDTH, height: '100%', backgroundColor: colors.background,
@@ -33,10 +35,13 @@ export function BiteTabBar({ state, descriptors, emitter, navigateToTab }: Botto
     <View style={[{ flexDirection: desktop ? 'column' : 'row', gap: desktop ? 8 : 4, padding: desktop ? 0 : 6 },
       !desktop && { ...brutal.slab(4), borderRadius: brutal.radius.dock }]}>
       {state.routes.map((route, index) => {
+        // Chat lives in the desktop rail; phones reach it from the chat bubble in each header.
+        if (route.name === 'inbox' && !desktop) return null;
         const focused = state.index === index;
         const title = descriptors[route.key].options.title ?? route.name;
         const icon = icons[route.name as keyof typeof icons] ?? icons.index;
-        const unread = route.name === 'social' ? summary.social : route.name === 'together' ? summary.together : 0;
+        const unread = route.name === 'social' ? summary.social : route.name === 'together' ? summary.together
+          : route.name === 'inbox' ? chat.messages + chat.requests : 0;
         return <Pressable key={route.key} accessibilityRole="tab"
           accessibilityLabel={title + (unread ? ', ' + unread + ' unread' : '')}
           {...(Platform.OS === 'web' ? { 'aria-selected': focused } : {})}

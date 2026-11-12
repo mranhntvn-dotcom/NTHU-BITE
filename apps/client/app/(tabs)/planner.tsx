@@ -18,6 +18,7 @@ import {
   BiteSheet, IconButton, PageHeader, Screen, layout,
 } from '../../src/components/ui';
 import { toast } from '../../src/components/Toast';
+import { ChatButton } from '../../src/chat/ChatButton';
 import { useResource } from '../../src/hooks/useResource';
 import { wholeTwd } from '../../src/validation.ts';
 
@@ -343,7 +344,7 @@ export default function PlannerScreen() {
   return (
     <Screen>
       <PageHeader title="Planner" subtitle="Plan the day like a receipt. Stay inside your budget."
-        action={<BiteButton variant="primary" title="Build a plan" onPress={openBuilder} />} />
+        action={<View style={layout.row}><ChatButton /><BiteButton variant="primary" title="Build a plan" onPress={openBuilder} /></View>} />
 
       <WeekStrip days={weekDays} summaries={summaryMap} disabled={savingSchedule} monthLabel={monthLabel}
         onSelect={date => { if (!mutationBusy.current) setSelectedDate(date); }}

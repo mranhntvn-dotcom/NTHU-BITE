@@ -66,6 +66,18 @@
     and non-friend chats are message requests (`message_requests` table in 0019).
   - Two older tests were changed to the superseding decisions.
 
+- **Chat round 2 (approved canvas https://claude.ai/artifact/FA6J6rKD7BmrgZvLkE6RSJ):**
+  - Chat is a tab route (`app/(tabs)/inbox.tsx`). It shows in the desktop rail with an unread count;
+    phones reach it from a chat bubble with a badge in the Discover, Planner, Feed and Table headers
+    (one shared 20 s poll of `GET /together/conversations/unread`).
+  - Desktop is two-pane: the `ChatView` component is embedded beside the list, and `/chat` redirects
+    there on wide web.
+  - Search, All / Requests / Tables / Unread filters, a "Today at your tables" row
+    (`GET /together/people/recent`), and a New message sheet (recent tablemates, friends, people you
+    follow, username search).
+  - A "New messages" divider from `last_read_id`.
+  - Reactions, sharing a table into a chat, and "Keep chatting as a group" are not built yet.
+
 ## API / schema impact
 
 Migration **0019** (forward-only, `v0019_tables_feed.py`):

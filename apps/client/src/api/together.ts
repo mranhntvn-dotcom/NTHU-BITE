@@ -18,7 +18,7 @@ export type Conversation = {
   /** A non-friend's chat: one message until the recipient accepts. */
   request?: { status: 'pending' | 'accepted' | 'declined'; from_me: boolean } | null;
   /** Table chats are deleted at expires_at (two hours after the meal). */
-  table_id?: string | null; expires_at?: number | null;
+  table_id?: string | null; expires_at?: number | null; last_read_id?: number;
   last_message?: { text: string; kind: string; mine: boolean; created_at: number } | null;
 };
 export type ChatMessage = {

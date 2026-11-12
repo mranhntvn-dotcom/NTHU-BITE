@@ -14,6 +14,7 @@ import {
   BiteButton, BiteChip, BiteEmptyState, BiteError, BiteInput, BiteLoadingState, Reveal, Screen, layout,
 } from '../../src/components/ui';
 import { toast } from '../../src/components/Toast';
+import { ChatButton } from '../../src/chat/ChatButton';
 import { useResource } from '../../src/hooks/useResource';
 import { wholeTwd } from '../../src/validation.ts';
 
@@ -156,7 +157,7 @@ export default function DiscoverScreen() {
         <Text accessibilityRole="header" style={{ fontFamily: typography.displayBold, color: colors.text,
           fontSize: desktop ? 44 : 30, lineHeight: desktop ? 48 : 34 }}>{window.greeting}{name ? `, ${name}` : ''}?</Text>
       </View>
-      <QuestChip />
+      <View style={layout.row}><ChatButton /><QuestChip /></View>
     </View>
     <BibiSearch />
     <View style={{ flexDirection: desktop ? 'row' : 'column', gap: desktop ? 28 : 22, alignItems: 'flex-start' }}>

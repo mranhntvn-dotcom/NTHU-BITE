@@ -7,8 +7,9 @@ import { useResource } from '../hooks/useResource';
 import { Bibi } from './Bibi';
 import { BiteIcon } from './BiteIcon';
 import { NotificationBell } from './NotificationBell';
+import { ChatButton } from '../chat/ChatButton';
 import { brutal, colors, palette, typography } from './tokens';
-import { BiteButton, BiteChip, BiteError, BiteInput, BiteLoadingState, BiteSheet, IconButton, Screen, layout } from './ui';
+import { BiteButton, BiteChip, BiteError, BiteInput, BiteLoadingState, BiteSheet, Screen, layout } from './ui';
 import { toast } from './Toast';
 import { CreateTableSheet } from '../table/CreateTableSheet';
 import { FilterSheet, noFilters } from '../table/FilterSheet';
@@ -104,7 +105,7 @@ export function TableLobby() {
     <View style={[layout.between, { gap: 12 }]}>
       <Text accessibilityRole="header" style={{ fontFamily: typography.displayBold, fontSize: desktop ? 44 : 32, color: colors.text }}>Table</Text>
       <View style={layout.row}>
-        <IconButton title="Inbox" name="chatbubbles-outline" onPress={() => router.push('/inbox')} />
+        <ChatButton />
         <NotificationBell />
         <BiteButton title={desktop ? 'Join with code' : 'Code'} onPress={() => { setCodeError(''); setCodeOpen(true); }} />
         {desktop ? <BiteButton title="Open a table" variant="primary" onPress={() => setCreateOpen(true)} />
