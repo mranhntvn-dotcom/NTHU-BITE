@@ -1,9 +1,10 @@
 import { useEffect, useRef, useState } from 'react';
-import { Pressable, Text, TextInput, View, useWindowDimensions, type TextInputInstance } from 'react-native';
+import { AccessibilityInfo, Pressable, Text, TextInput, View, useWindowDimensions, type TextInputInstance } from 'react-native';
 import { useLocalSearchParams } from 'expo-router';
 import type { BibiSearchResult } from '../api/bibi';
 import type { Dish } from '../api/types';
 import { useAuth } from '../auth/AuthProvider';
+import { MotionView } from '../motion/MotionView';
 import { Bibi } from './Bibi';
 import { BiteIcon } from './BiteIcon';
 import { DishArt } from './DishArt';
@@ -13,6 +14,24 @@ import { BiteError, Reveal } from './ui';
 
 const IDEAS = ['Noodles under 100', 'Something vegetarian', 'Comfort food', 'Surprise me'];
 const plain = (name: string) => name.replace(/^\[DEMO\]\s*/, '');
+/** Bibi "thinks" at least this long so an instant local answer still feels considered. */
+const THINK_MS = 750;
+const wait = (ms: number) => new Promise(resolve => setTimeout(resolve, ms));
+
+/** Typing dots; a static ellipsis when the user prefers reduced motion. */
+function Thinking() {
+  const [dots, setDots] = useState(1);
+  useEffect(() => {
+    let timer: ReturnType<typeof setInterval> | undefined;
+    void AccessibilityInfo.isReduceMotionEnabled().then(reduced => {
+      if (!reduced) timer = setInterval(() => setDots(value => value % 3 + 1), 320);
+      else setDots(3);
+    });
+    return () => clearInterval(timer);
+  }, []);
+  return <Text accessibilityLabel="Bibi is checking the menu" style={{ fontFamily: typography.mono, color: colors.secondary }}>
+    Bibi is checking the menu{'.'.repeat(dots)}<Text style={{ opacity: 0 }}>{'.'.repeat(3 - dots)}</Text></Text>;
+}
 
 /** What Bibi understood, said back in plain words so the user can trust the filter. */
 function understood(result: BibiSearchResult) {
@@ -66,7 +85,7 @@ export function BibiSearch() {
     current.current = controller;
     setAsked(text); setPrompt(''); setBusy(true); setError(null); setResult(null);
     try {
-      const response = await api.bibiSearch(text, controller.signal);
+      const [response] = await Promise.all([api.bibiSearch(text, controller.signal), wait(THINK_MS)]);
       if (!controller.signal.aborted) setResult(response);
     } catch (reason) {
       if (!controller.signal.aborted) setError(reason instanceof Error ? reason.message : 'Could not search the menu.');
@@ -117,7 +136,7 @@ export function BibiSearch() {
       {!!asked && <View style={bubble(true)}>
         <Text style={{ fontFamily: typography.body, fontSize: 15, color: colors.paper }}>{asked}</Text>
       </View>}
-      {busy && <View style={bubble(false)}><Text style={{ fontFamily: typography.mono, color: colors.secondary }}>Bibi is checking the menu…</Text></View>}
+      {busy && <MotionView variant="dialog" style={bubble(false)}><Thinking /></MotionView>}
       {error && <Reveal><BiteError message={error} retry={() => { void search(asked); }} /></Reveal>}
       {result && <Reveal style={{ gap: 10 }}>
         <View style={[bubble(false), { gap: 6 }]} accessibilityLiveRegion="polite">
@@ -128,10 +147,10 @@ export function BibiSearch() {
           </View>
         </View>
         {result.dishes.length > 0 && <View style={{ backgroundColor: colors.surface, borderWidth: 2, borderColor: colors.ink, borderStyle: 'dashed', borderRadius: 12, paddingVertical: 4 }}>
-          {result.dishes.map((dish, index) => <View key={dish.id}>
+          {result.dishes.map((dish, index) => <MotionView key={dish.id} delay={0.15 + index * 0.07}>
             {index > 0 && <View style={{ borderTopWidth: 1, borderColor: colors.border, marginHorizontal: 8 }} />}
             <DishLine dish={dish} onOpen={() => setOpen(dish)} />
-          </View>)}
+          </MotionView>)}
         </View>}
         <Text style={{ fontFamily: typography.mono, fontSize: 11, lineHeight: 16, color: colors.secondary }}>
           {result.provider === 'gemini' ? 'Understood with Gemini · ' : ''}Only real catalog dishes.{result.dishes.some(d => d.is_demo) ? ' Demo entries are illustrative.' : ''}</Text>

@@ -7,14 +7,14 @@ import type { MotionViewProps } from './MotionView';
 gsap.registerPlugin(useGSAP);
 
 /** Scoped timelines revert on interruption, navigation and reduced-motion changes. */
-export function MotionView({ children, style, variant = 'reveal', triggerKey, active = true }: MotionViewProps) {
+export function MotionView({ children, style, variant = 'reveal', triggerKey, active = true, delay = 0 }: MotionViewProps) {
   const root = useRef<HostInstance & HTMLElement>(null);
   useGSAP(() => {
     if (!active || !root.current) return;
     const node = root.current;
     const media = gsap.matchMedia();
     media.add('(prefers-reduced-motion: no-preference)', () => {
-      const timeline = gsap.timeline({ defaults: { ease: 'power3.out', overwrite: 'auto' } });
+      const timeline = gsap.timeline({ delay, defaults: { ease: 'power3.out', overwrite: 'auto' } });
       if (variant === 'hero') {
         const parts = node.querySelectorAll('[data-testid^="club-hero-"]');
         timeline.from(node, { opacity: 0, y: 14, duration: 0.45 });
@@ -37,6 +37,6 @@ export function MotionView({ children, style, variant = 'reveal', triggerKey, ac
       };
     });
     return () => media.revert();
-  }, { scope: root, dependencies: [active, triggerKey, variant], revertOnUpdate: true });
+  }, { scope: root, dependencies: [active, triggerKey, variant, delay], revertOnUpdate: true });
   return <View ref={root} style={style} testID={'motion-' + variant}>{children}</View>;
 }

@@ -1,6 +1,6 @@
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { Pressable, ScrollView, Text, View, useWindowDimensions } from 'react-native';
+import { ActivityIndicator, Pressable, ScrollView, Text, View, useWindowDimensions } from 'react-native';
 import type { Diet, DishFilters, PreferenceTag, SortOption } from '../../src/api/types.ts';
 import { useAuth } from '../../src/auth/AuthProvider';
 import { DiscoverTables, PassportCard } from '../../src/components/DiscoverTables';
@@ -80,7 +80,8 @@ export default function DiscoverScreen() {
   const loadDishes = useCallback((signal: AbortSignal) =>
     api.dishes({ ...filters, offset, limit: 20 }, signal), [api, filters, offset]);
   const canteens = useResource(loadCanteens);
-  const dishes = useResource(loadDishes);
+  // Keep the current grid while a new filter loads, with a short floor so the swap reads as a transition.
+  const dishes = useResource(loadDishes, { retainData: true, minDelayMs: 450 });
   // After the user applies filters, confirm the new count and bring the results into view.
   const applied = useRef(false); const [shown, setShown] = useState(0);
   useEffect(() => {
@@ -215,22 +216,26 @@ export default function DiscoverScreen() {
         </MotionView></Reveal>}
         <Reveal trigger={shown} />
         {filterError && <Reveal><BiteError message={filterError} /></Reveal>}
-        {dishes.loading && <BiteLoadingState />}
+        {dishes.loading && !dishes.data && <MenuSkeleton columns={desktop || width >= 650 ? 3 : 2} />}
         {dishes.error && <BiteError message={dishes.error} retry={dishes.reload} />}
         {!desktop && <RightNow />}
         {dishes.data && <>
           <View style={layout.between}>
             <Text accessibilityRole="header" style={{ fontFamily: typography.displayBold, fontSize: desktop ? 30 : 24, color: colors.text }}>Today’s menu</Text>
-            <Text style={{ fontFamily: typography.mono, fontSize: 12, color: colors.text }}>
-              {dishes.data.total} {dishes.data.total === 1 ? 'DISH' : 'DISHES'} · {(sortOptions.find(o => o.value === (filters.sort_by ?? 'id'))?.label ?? 'Default').toUpperCase()}</Text>
+            {dishes.loading ? <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }} accessibilityLiveRegion="polite">
+              <ActivityIndicator size="small" color={colors.primary} />
+              <Text style={{ fontFamily: typography.mono, fontSize: 12, color: colors.text }}>FINDING DISHES…</Text>
+            </View> : <Text style={{ fontFamily: typography.mono, fontSize: 12, color: colors.text }}>
+              {dishes.data.total} {dishes.data.total === 1 ? 'DISH' : 'DISHES'} · {(sortOptions.find(o => o.value === (filters.sort_by ?? 'id'))?.label ?? 'Default').toUpperCase()}</Text>}
             {!!Object.values(filters).filter(value => value !== undefined && value !== '' && value !== 'any' && value !== 'id').length &&
               <BiteButton title="Reset menu" onPress={reset} />}
           </View>
           {dishes.data.items.some(dish => dish.is_demo) && <Text style={layout.small}>DEMO menu · invented dishes and prices.</Text>}
-          <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 16 }}>
-            {dishes.data.items.map(dish => <View key={dish.id} style={{
+          <View pointerEvents={dishes.loading ? 'none' : 'auto'} accessibilityState={{ busy: dishes.loading }}
+            style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 16, opacity: dishes.loading ? 0.4 : 1 }}>
+            {dishes.data.items.map((dish, index) => <View key={dish.id} style={{
               width: desktop ? '31.5%' : width >= 650 ? '31%' : '47.5%', minWidth: 0,
-            }}><DishCard dish={dish} /></View>)}
+            }}><DishCard dish={dish} enterKey={dishes.version} enterDelay={Math.min(index, 11) * 0.04} /></View>)}
           </View>
           {dishes.data.items.length === 0 && <BiteEmptyState title="No dishes to show"
             message={canteens.data?.length === 0 ? 'Your local catalog is empty. Import a supplied or labeled demo catalog to get started.' :
@@ -254,4 +259,14 @@ export default function DiscoverScreen() {
       </View>}
     </View>
   </Screen>;
+}
+
+/** Placeholder cards in the menu grid's shape, shown only before the first result arrives. */
+function MenuSkeleton({ columns }: { columns: number }) {
+  return <View accessibilityLabel="Loading dishes" accessibilityRole="progressbar"
+    style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 16 }}>
+    {Array.from({ length: columns * 2 }, (_, index) => <View key={index} style={{
+      width: columns === 3 ? '31%' : '47.5%', height: 210, borderRadius: 16, borderWidth: 2,
+      borderColor: colors.border, backgroundColor: colors.neutral, opacity: 0.5 + (index % 3) * 0.12 }} />)}
+  </View>;
 }

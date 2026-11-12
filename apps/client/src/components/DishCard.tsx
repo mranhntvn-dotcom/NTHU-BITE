@@ -12,7 +12,9 @@ import { BiteButton, BiteSheet, layout } from './ui';
 const TONES = ['coral', 'mint', 'pink', 'amber', 'cream'] as const;
 
 /** Menu tile: a colored band with the dish art, then name, canteen and a mono price with a quick Plan. */
-export function DishCard({ dish, compact = false }: { dish: Dish; compact?: boolean }) {
+export function DishCard({ dish, compact = false, enterKey, enterDelay }: {
+  dish: Dish; compact?: boolean; enterKey?: number; enterDelay?: number;
+}) {
   const router = useRouter();
   const [detail, setDetail] = useState(false);
   const name = dish.name.replace(/^\[DEMO\]\s*/, '');
@@ -21,7 +23,7 @@ export function DishCard({ dish, compact = false }: { dish: Dish; compact?: bool
     dishName: dish.name, canteenId: String(dish.canteen_id), action: 'plan' } });
   const tone = palette[TONES[dish.id % TONES.length]];
   const narrow = useWindowDimensions().width < 650;
-  return <MotionView variant="card" style={{ ...brutal.slab(compact ? 3 : 4), borderRadius: 16, overflow: 'hidden',
+  return <MotionView variant="card" triggerKey={enterKey} delay={enterDelay} style={{ ...brutal.slab(compact ? 3 : 4), borderRadius: 16, overflow: 'hidden',
     height: compact ? undefined : '100%' }}>
     <Pressable accessibilityRole="button" accessibilityLabel={`View ${name}, NT$ ${dish.price_twd}, ${canteen}`} onPress={() => setDetail(true)}
       style={({ pressed }) => ({ flex: 1, opacity: pressed ? 0.88 : 1 })}>
