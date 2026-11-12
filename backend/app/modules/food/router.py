@@ -10,7 +10,7 @@ from app.core.schemas import ErrorResponse
 from app.core.security import current_user
 from app.modules.auth.models import User
 from app.modules.food.models import DailyPlan, Dish
-from app.modules.food.planner import MAX_CANDIDATES, Candidate, recommend
+from app.modules.food.planner import Candidate, recommend
 from app.modules.food.repository import dish_query, list_canteens, list_dishes
 from app.modules.food.schemas import (
     CanteenResponse,
@@ -27,6 +27,7 @@ from app.modules.food.schemas import (
     SortOption,
     Tag,
 )
+from app.modules.food.taste import build_profile, field_of, reasons, vendor_of
 
 router = APIRouter(
     prefix="/food", tags=["food"], dependencies=[Depends(current_user)],
@@ -74,13 +75,14 @@ def dishes(
 
 
 @router.post("/planner", response_model=PlannerResponse)
-def planner(data: PlannerRequest, db: Session = Depends(get_db)):
+def planner(
+    data: PlannerRequest, user: User = Depends(current_user), db: Session = Depends(get_db),
+):
     query = dish_query(
         canteen_id=data.canteen_id, diet=data.diet, max_price_twd=data.budget_twd,
-    ).order_by(Dish.id).limit(MAX_CANDIDATES + 1)
+    ).order_by(Dish.id)
     candidates = list(db.scalars(query).unique())
-    if len(candidates) > MAX_CANDIDATES:
-        raise HTTPException(422, "Too many eligible dishes; narrow the canteen or dietary filter")
+    taste = build_profile(db, user.id)
     try:
         plans = recommend(
             [
@@ -94,6 +96,9 @@ def planner(data: PlannerRequest, db: Session = Depends(get_db)):
                     d.protein_g,
                     d.carb_g,
                     d.fat_g,
+                    field_of(d.description, "Category"),
+                    vendor_of(d.name),
+                    taste.affinity(d),
                 )
                 for d in candidates
             ],
@@ -109,6 +114,11 @@ def planner(data: PlannerRequest, db: Session = Depends(get_db)):
     indexed = {dish.id: dish for dish in candidates}
 
     def plan_explanation(plan):
+        why = reasons([indexed[i] for i in plan.dish_ids], taste)
+        base = mode_explanation(plan)
+        return base + (" Why: " + "; ".join(why[:3]) + "." if why else "")
+
+    def mode_explanation(plan):
         if plan.mode == "survival":
             eff = round((plan.total_kcal or 0) / max(plan.total_twd, 1), 1)
             return (
@@ -131,9 +141,12 @@ def planner(data: PlannerRequest, db: Session = Depends(get_db)):
         elif plan.mode == "budget":
             return f"Cost saver: NT$ {plan.total_twd} total for {data.meals} meal(s)."
         return (
-            f"{data.meals} distinct meal(s) within your total budget; "
-            f"{plan.preference_matches} preferred tag match(es). "
-            "Diet labels describe catalog entries, not allergy guarantees."
+            f"{data.meals} distinct meal(s) within your total budget"
+            + (f"; {plan.preference_matches} preferred tag match(es)"
+               if data.preferred_tags else "")
+            + (f"; {plan.total_kcal} kcal, {plan.total_protein_g} g protein"
+               if plan.total_kcal else "")
+            + ". Diet labels describe catalog entries, not allergy guarantees."
         )
 
     options = [

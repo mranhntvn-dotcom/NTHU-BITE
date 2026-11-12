@@ -1,10 +1,28 @@
-"""Exact budget-constrained selection of distinct dishes, without external libraries."""
+"""Budget-constrained meal planning: smart shortlist + exact selection, no external libraries.
+
+Each eligible dish gets a relevance score (nutrition fit per meal, protein, value per NT$ and the
+user's taste affinity from app.modules.food.taste). Large catalogs are shortlisted by that score,
+then an exact dynamic program picks distinct dishes within the budget.
+"""
+import math
 from dataclasses import dataclass
 
 DIETS = frozenset({"any", "vegetarian", "vegan"})
 DISH_DIETS = frozenset({"omnivore", "vegetarian", "vegan"})
 PREFERENCE_TAGS = frozenset({"rice", "noodles", "soup", "light", "comfort"})
-MAX_CANDIDATES = 300
+MAX_CANDIDATES = 300  # shortlist size fed to the exact search
+CHEAP_RESERVE = 60  # cheapest dishes always kept so a tight budget still finds a plan
+NON_MEAL = frozenset({"drink", "drinks", "addon", "dessert", "snack"})  # not a meal alone
+DEFAULT_MEAL_KCAL = 650
+VENDOR_REPEAT_PENALTY = 0.3
+# Weights of (calorie fit, protein, kcal per NT$, taste affinity) per planner mode.
+WEIGHTS = {
+    "balanced": (0.35, 0.25, 0.10, 0.30),
+    "budget": (0.20, 0.10, 0.40, 0.30),
+    "nutrition": (0.20, 0.50, 0.05, 0.25),
+    "calories": (0.60, 0.15, 0.05, 0.20),
+    "survival": (0.10, 0.15, 0.60, 0.15),
+}
 
 
 MODES = frozenset({"balanced", "budget", "nutrition", "calories", "survival"})
@@ -21,6 +39,9 @@ class Candidate:
     protein_g: float | None = None
     carb_g: float | None = None
     fat_g: float | None = None
+    category: str | None = None
+    vendor: str | None = None
+    affinity: float = 0.0
 
 
 @dataclass(frozen=True)
@@ -45,6 +66,29 @@ def matches_diet(dish_diet: str, requested: str) -> bool:
     )
 
 
+def relevance(candidate: Candidate, mode: str, meal_kcal: float) -> float:
+    """0..~1.3 score; unknown nutrition is neutral (0.5) so it neither wins nor loses."""
+    fit_w, protein_w, value_w, taste_w = WEIGHTS[mode]
+    kcal, protein = candidate.kcal, candidate.protein_g
+    fit = 0.5 if kcal is None else math.exp(-(((kcal - meal_kcal) / (0.35 * meal_kcal)) ** 2))
+    protein_score = 0.5 if protein is None else min(protein / 35.0, 1.0)
+    value = 0.5 if kcal is None else min(kcal / candidate.price_twd / 10.0, 1.0)
+    return fit_w * fit + protein_w * protein_score + value_w * value + taste_w * candidate.affinity
+
+
+def shortlist(eligible: list[Candidate], scores: dict[int, float]) -> list[Candidate]:
+    """Best-scored dishes plus the cheapest reserve, at most MAX_CANDIDATES, deterministic."""
+    if len(eligible) <= MAX_CANDIDATES:
+        return eligible
+    ranked = sorted(eligible, key=lambda c: (-scores[c.id], c.id))
+    keep = {c.id for c in ranked[: MAX_CANDIDATES - CHEAP_RESERVE]}
+    for c in sorted(eligible, key=lambda c: (c.price_twd, c.id)):
+        if len(keep) >= MAX_CANDIDATES:
+            break
+        keep.add(c.id)
+    return [c for c in eligible if c.id in keep]
+
+
 def recommend(
     candidates: list[Candidate],
     budget_twd: int,
@@ -63,6 +107,8 @@ def recommend(
     - nutrition: Maximize protein content within budget, then preference tags and cost.
     - calories: Minimize difference to target kcal within budget, then tags and cost.
     - survival: Maximize calorie-per-TWD efficiency within tight student budget.
+
+    Every mode uses the smart score (tag matches + relevance) as its first tie-breaker.
     """
     if type(budget_twd) is not int or not 1 <= budget_twd <= 3000:
         raise ValueError("Total budget must be a whole TWD amount from 1 to 3000")
@@ -95,58 +141,65 @@ def recommend(
             candidate.available
             and candidate.price_twd <= budget_twd
             and matches_diet(candidate.diet, diet)
+            and (candidate.category or "").lower() not in NON_MEAL
         ):
             eligible.append(candidate)
-    if len(eligible) > MAX_CANDIDATES:
-        raise ValueError("Too many eligible dishes; narrow the canteen or dietary filter")
     if len(eligible) < meals:
         return []
 
+    default_target_kcal = target_kcal if target_kcal is not None else DEFAULT_MEAL_KCAL * meals
+    meal_kcal = default_target_kcal / meals
+    smart = {
+        c.id: len(preferences.intersection(c.tags)) + relevance(c, mode, meal_kcal)
+        for c in eligible
+    }
+    eligible = shortlist(eligible, smart)
     cand_map = {c.id: c for c in eligible}
-    default_target_kcal = target_kcal if target_kcal is not None else 650 * meals
 
-    def state_score(score: int, path: tuple[int, ...]) -> tuple:
-        if mode == "balanced":
-            return (score,)
-        elif mode == "budget":
-            return (score,)
-        elif mode == "nutrition":
+    def state_score(value: float, path: tuple[int, ...]) -> tuple:
+        value = round(value, 6)
+        if mode == "nutrition":
             prot = sum(cand_map[i].protein_g or 0.0 for i in path)
-            return (round(prot, 1), score)
+            return (round(prot, 1), value)
         elif mode == "calories":
             tot_kcal = sum(cand_map[i].kcal or 0 for i in path)
-            return (-abs(tot_kcal - default_target_kcal), score)
+            return (-abs(tot_kcal - default_target_kcal), value)
         elif mode == "survival":
             tot_kcal = sum(cand_map[i].kcal or 0 for i in path)
             cost = sum(cand_map[i].price_twd for i in path)
-            eff = tot_kcal / max(cost, 1)
-            return (eff, score)
-        return (score,)
+            return (tot_kcal / max(cost, 1), value)
+        return (value,)
 
-    states: list[dict[int, tuple[int, tuple[int, ...]]]] = [
+    # Per meal count: total cost -> (smart value, tag matches, dish ids); exact over the shortlist.
+    states: list[dict[int, tuple[float, int, tuple[int, ...]]]] = [
         {} for _ in range(meals + 1)
     ]
-    states[0][0] = (0, ())
+    states[0][0] = (0.0, 0, ())
     for candidate in sorted(eligible, key=lambda dish: dish.id):
         match_score = len(preferences.intersection(candidate.tags))
         for count in range(meals, 0, -1):
-            for cost, (score, path) in list(states[count - 1].items()):
+            for cost, (value, matches, path) in list(states[count - 1].items()):
                 new_cost = cost + candidate.price_twd
                 if new_cost > budget_twd:
                     continue
+                gain = smart[candidate.id]
+                if candidate.vendor and any(cand_map[i].vendor == candidate.vendor for i in path):
+                    gain -= VENDOR_REPEAT_PENALTY  # variety across the day's meals
                 new_path = path + (candidate.id,)
-                new_state = (score + match_score, new_path)
+                new_state = (value + gain, matches + match_score, new_path)
                 old = states[count].get(new_cost)
                 if old is None:
                     states[count][new_cost] = new_state
                 else:
-                    new_val = state_score(new_state[0], new_state[1])
-                    old_val = state_score(old[0], old[1])
-                    if new_val > old_val or (new_val == old_val and new_path < old[1]):
+                    new_val = state_score(new_state[0], new_path)
+                    old_val = state_score(old[0], old[2])
+                    if new_val > old_val or (new_val == old_val and new_path < old[2]):
                         states[count][new_cost] = new_state
 
     plans = []
-    for cost, (score, path) in states[meals].items():
+    smart_total = {}
+    for cost, (value, score, path) in states[meals].items():
+        smart_total[path] = round(value, 6)
         dishes = [cand_map[i] for i in path]
         has_kcal = any(d.kcal is not None for d in dishes)
         tot_kcal = sum(d.kcal for d in dishes if d.kcal is not None) if has_kcal else None
@@ -180,14 +233,14 @@ def recommend(
         )
 
     if mode == "balanced":
-        plans.sort(key=lambda p: (-p.preference_matches, p.total_twd, p.dish_ids))
+        plans.sort(key=lambda p: (-smart_total[p.dish_ids], p.total_twd, p.dish_ids))
     elif mode == "budget":
-        plans.sort(key=lambda p: (p.total_twd, -p.preference_matches, p.dish_ids))
+        plans.sort(key=lambda p: (p.total_twd, -smart_total[p.dish_ids], p.dish_ids))
     elif mode == "nutrition":
         plans.sort(
             key=lambda p: (
                 -(p.total_protein_g or 0.0),
-                -p.preference_matches,
+                -smart_total[p.dish_ids],
                 p.total_twd,
                 p.dish_ids,
             )
@@ -197,14 +250,19 @@ def recommend(
         plans.sort(
             key=lambda p: (
                 abs((p.total_kcal or target) - target),
-                -p.preference_matches,
+                -smart_total[p.dish_ids],
                 p.total_twd,
                 p.dish_ids,
             )
         )
     elif mode == "survival":
         plans.sort(
-            key=lambda p: (-((p.total_kcal or 1) / max(p.total_twd, 1)), p.total_twd, p.dish_ids)
+            key=lambda p: (
+                -((p.total_kcal or 1) / max(p.total_twd, 1)),
+                -smart_total[p.dish_ids],
+                p.total_twd,
+                p.dish_ids,
+            )
         )
 
     return plans[:limit]

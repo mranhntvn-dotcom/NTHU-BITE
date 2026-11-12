@@ -1,5 +1,6 @@
 import itertools
 import random
+import time
 import unittest
 
 from app.modules.food.planner import Candidate, matches_diet, recommend
@@ -82,9 +83,32 @@ class PlannerTests(unittest.TestCase):
             with self.subTest(dishes=dishes), self.assertRaises(ValueError):
                 recommend(dishes, 100)
 
-    def test_candidate_bound_is_explicit(self):
-        with self.assertRaisesRegex(ValueError, "Too many"):
-            recommend([Candidate(i, 1, "vegan") for i in range(1, 302)], 100)
+    def test_large_catalog_is_shortlisted_not_refused(self):
+        dishes = [Candidate(i, 20 + i % 200, "vegan", kcal=300 + i % 700, protein_g=10 + i % 40)
+                  for i in range(1, 1201)]
+        start = time.perf_counter()
+        plans = recommend(dishes, 300, meals=3)
+        self.assertLess(time.perf_counter() - start, 5)
+        self.assertEqual(len(plans), 3)
+        self.assertTrue(all(p.total_twd <= 300 and len(set(p.dish_ids)) == 3 for p in plans))
+
+    def test_tight_budget_still_planned_from_cheap_reserve(self):
+        dishes = [Candidate(i, 200, "vegan", kcal=650, protein_g=40) for i in range(1, 900)]
+        dishes.append(Candidate(5000, 30, "vegan", kcal=200, protein_g=2))
+        self.assertEqual(recommend(dishes, 40)[0].dish_ids, (5000,))
+
+    def test_drinks_and_addons_are_not_meals(self):
+        dishes = [Candidate(1, 30, "vegan", category="drinks", kcal=900),
+                  Candidate(2, 35, "vegan", category="addon", kcal=900),
+                  Candidate(3, 80, "vegan", category="rice", kcal=600)]
+        self.assertEqual([p.dish_ids for p in recommend(dishes, 200)], [(3,)])
+
+    def test_taste_affinity_and_variety_steer_balanced_plans(self):
+        dishes = [Candidate(1, 80, "omnivore", kcal=650, protein_g=30, vendor="A"),
+                  Candidate(2, 80, "omnivore", kcal=650, protein_g=30, vendor="A"),
+                  Candidate(3, 80, "omnivore", kcal=650, protein_g=30, vendor="B", affinity=1.0)]
+        self.assertEqual(recommend(dishes, 80)[0].dish_ids, (3,))
+        self.assertEqual(recommend(dishes, 160, meals=2)[0].dish_ids, (1, 3))
 
     def test_maximum_budget_and_meal_bounds(self):
         dishes = [Candidate(i, 1000, "vegan") for i in range(1, 4)]

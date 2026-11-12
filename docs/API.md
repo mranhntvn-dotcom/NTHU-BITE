@@ -494,9 +494,15 @@ Canteens are a small local catalog without pagination.
 
 Planner: budget whole integer 1..3000 TWD, meals 1..3, diet any/vegetarian/vegan.
 Tags: rice/noodles/soup/light/comfort, at most 5. Hard diet/budget/availability
-filters; 300 eligible-dish cap returns explicit 422 requiring narrower filters.
+filters. Drinks, add-ons, desserts and snacks (catalog `Category:`) are not planned as meals.
+Any catalog size: each dish gets a relevance score (calorie fit per meal, protein, kcal per NT$,
+and the signed-in user's taste affinity from their own meal logs, favorites and want-to-try
+stalls; dishes eaten in the last two days are penalised). Above 300 eligible dishes the best 240
+plus the 60 cheapest are shortlisted, then the exact budget search runs. A repeated stall within
+one plan is lightly penalised. `explanation` ends with "Why: ..." reasons when any apply.
+No request or response field changed.
 Supports multi-objective optimization via `mode`:
-- `balanced` (default): maximizes tag matches, then minimizes cost.
+- `balanced` (default): maximizes tag matches plus relevance, then minimizes cost.
 - `budget`: minimizes cost first.
 - `nutrition`: maximizes protein per TWD.
 - `calories`: minimizes deviation from `target_calories` (500..5000 kcal).
