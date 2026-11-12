@@ -6,7 +6,7 @@ Claude Code works in parallel on Feed, Table privacy, friends and sheets in anot
 task is **deletion only**: smallest correct diff, no new features, no refactors.
 
 Work on your current branch `agent/codex-task` in `/media/karl-kulus/Data/BITE-codex`.
-Before starting: `git merge --ff-only sprint/2026-11-12` (or report why it fails). Commit when done; do not push.
+Before starting: `git merge --ff-only agent/claude-task` (or report why it fails). Commit when done; do not push.
 
 ## Part A: profile banner (UI + retire API)
 - Client: remove the banner from Profile and person pages: `apps/client/app/(tabs)/profile.tsx`,
