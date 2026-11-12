@@ -154,7 +154,9 @@ Appearance v3 contract below supersedes v1/v2 and the example-palette response s
 | POST /club/outfits/decode | Authenticated body {code}; returns {outfit}. Invalid, tampered, unknown-version/index or oversized code returns 422 with message "This outfit code is not valid." Uses the standard error envelope. Decoding does not save or apply an outfit. |
 | GET /together/parties/time-options | Seven Taiwan-local calendar days including today, with English labels; half-hour lunch (10:00–15:30) and dinner (16:00–22:30) slots. Optional date YYYY-MM-DD selects one advertised day, default today; selected-date slots are strictly future and within the existing seven-day POST window. Past/outside dates return 422. |
 | GET /together/parties/{uuid}/lobby | Current members only, otherwise 404; existing require_party visibility/block/restriction rules apply. Returns party_id/title/canteen_name/scheduled_at/capacity/status/attendance_state and exactly capacity indexed seats. Host at 0; others by joined_at then user_id; empty member:null. Member fields: user_id/display_name/avatar_path/host/me/checked_in/appearance. All appearances redact height_cm, including self; private-profile attendees' 3D appearances remain visible to eligible fellow members. |
-| POST /together/parties | title 1–60, note max240, strict canteen_id, scheduled_at server-relative now through seven days, capacity 2–5 including host, client_key 8–64. Retry-safe create, differing payload 409, canonical group conversation. |
+| POST /together/parties | title 1–60, note max240, strict canteen_id, scheduled_at server-relative now through seven days, capacity 2–5 including host, client_key 8–64. Retry-safe create, differing payload 409, canonical group conversation. 2026-11-12: optional `visibility` public (default)/private; every table gets a unique 6-character `room_code`, returned to members only. Private tables are listed and readable only for members and invitees. PartyResponse adds `visibility`, `invited`, `room_code`. |
+| POST /together/parties/join-by-code | `{code}` 6 letters/digits, case-insensitive. Joins any open table (public or private) with a free seat; blocks/restrictions still return 404, full 409. Returns the party with `room_code`. (2026-11-12) |
+| POST /together/parties/{uuid}/invites | `{user_ids}` 1–5. Active members only (404 otherwise). Every invitee must be a current friend (403). Skips seated/already-invited people; emits `table_invite` (target_type `party`). An invite makes a private table visible to that person. (2026-11-12) |
 | POST /together/parties/{uuid}/{action} | join/leave/cancel/check-in; membership/capacity/time enforced atomically. Join closes 30min after start; attendance allowed -30min to +2h and is self-declared. Only host cancels; host cannot leave/transfer via generic group routes. |
 
 Party responses add `members_preview: [{display_name, avatar_path}]`, at most
@@ -323,7 +325,10 @@ responses, including binary photos, use `Cache-Control: no-store`.
 | GET /social/counts | Counts derived from active, accessible follows |
 | PUT /social/privacy | is_private; approve_pending=true required for private-to-public consent |
 | POST /social/friends | Existing friend-code entry now creates only the caller's directed follow |
-| DELETE /social/friends/{id} | Compatibility alias for unfollow, not reciprocal deletion |
+| DELETE /social/friends/{id} | **2026-11-12:** unfriend removes both follows and any pending friend request (superseded the unfollow alias) |
+| POST /social/friends/{id}/request | 2026-11-12. Add friend: follows the target (pending for a private account) and records a friend request; the recipient's `POST /social/friends/{id}/accept` makes both follow each other. Friend = mutual active follows. Self 422. |
+| GET /social/feed | 2026-11-12 Lunch Board. `tab` for_you/friends, `before` cursor (`created_at:id`, invalid → 422), `limit` 1–50. Same audience rules as /posts, newest first. Returns `{items, next_cursor}`. |
+| GET /social/feed/pulse | `tab`, `since` (unix seconds). `{count}` of newer readable posts by others in that tab, capped at 99. |
 | POST /social/restrictions/{id} | End connection, close DMs, cancel future plans and leave shared groups |
 | GET /social/reconnections | Limited incoming reconnection invitations, no profile/DM access |
 | POST /social/reconnections/{id} | Owner-only reconnection request; repeat pending is idempotent |

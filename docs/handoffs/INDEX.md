@@ -5,6 +5,7 @@ add its line here. Older entries are evidence from their date, not current statu
 
 ## Active (Nov 2026)
 
+- [SHARED-WEB-FEEDBACK-2026-11-12](SHARED-WEB-FEEDBACK-2026-11-12.md): pinned sheet actions and toasts, receipt dish box, Lunch Board feed, private tables with room codes, friend = mutual follow.
 - [SHARED-REMOVE-BANNER-DATING](SHARED-REMOVE-BANNER-DATING.md): remove profile banner/dating UI, retire writes and banner reads with 410; preserve history.
 
 - [SHARED-PROGRESSION-TESTS](SHARED-PROGRESSION-TESTS.md): progression route contracts, anti-cheat rules, privacy leak tests, Day and Night Market contrast tests.
