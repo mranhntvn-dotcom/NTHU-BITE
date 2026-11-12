@@ -23,6 +23,9 @@ High-impact change across Social, Together and shared code:
   stored banner files are no longer served. This supersedes the 2026-11-08 banner decisions.
 - Opened boxes (sheets/panels) must bring the result of an action into view and confirm it;
   the Discover dish box uses the Receipt style.
+- **Post photos may come from the device library** (follow-up the same day). This relaxes the
+  camera-only rule for Feed posts only. Uploads are labeled "From library", carry no capture ticket,
+  and never count as meal proof, photo XP or verified progression. Together meal photos stay camera-only.
 
 ## Progression system, Night Market theme and Planner redesign — 2026-11-12
 

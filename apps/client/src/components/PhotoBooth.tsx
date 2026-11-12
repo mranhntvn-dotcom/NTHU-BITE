@@ -7,7 +7,7 @@ import { CameraCapture } from './CameraCapture';
 import type { CameraPhoto } from './CameraCapture';
 import { MotionView } from '../motion/MotionView';
 import { colors, typography } from './tokens';
-import { BiteButton, BiteError, BiteInput, layout } from './ui';
+import { BiteButton, BiteError, BiteInput, Reveal, layout } from './ui';
 
 /** Camera captures stay on the device until the owner selects a frame and publishes. */
 export function PhotoBooth({ onPublished }: { onPublished: () => void }) {
@@ -29,7 +29,8 @@ export function PhotoBooth({ onPublished }: { onPublished: () => void }) {
     pending.current = true; setBusy(true); setError(null);
     try {
       await publisher.publish({ purpose: 'blog', caption: caption.trim(), visibility: audience,
-        image_base64: frame.base64, capture_ticket: frame.ticket });
+        image_base64: frame.base64, photo_source: frame.source,
+        ...(frame.source === 'camera' ? { capture_ticket: frame.ticket } : {}) });
       setUnresolved(false); setFrames([]); onPublished();
     } catch (reason) {
       setUnresolved(publisher.pendingAttempt() !== null);
@@ -46,7 +47,7 @@ export function PhotoBooth({ onPublished }: { onPublished: () => void }) {
   return <View style={{ gap: 16 }}>
     <View style={{ backgroundColor: colors.accent, borderRadius: 20, padding: 20, gap: 8 }}>
       <Text style={{ fontFamily: typography.displayBold, fontSize: 28, lineHeight: 33, color: colors.onAccent }}>One frame. Your story.</Text>
-      <Text style={[layout.subtitle, { color: colors.onAccent }]}>Take up to four fresh photos, then choose one for your meal story. Nothing is posted until you publish.</Text>
+      <Text style={[layout.subtitle, { color: colors.onAccent }]}>Take up to four photos or pick them from your library, then choose one. Nothing is posted until you publish.</Text>
     </View>
     <Text style={layout.small}>{frames.length === 0 ? 'Start with your camera' : `${frames.length}/4 frames captured · Frame ${selected + 1} selected`}</Text>
     {frames.length > 0 && <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 12 }}>
@@ -58,16 +59,16 @@ export function PhotoBooth({ onPublished }: { onPublished: () => void }) {
         })}>
         <Image source={{ uri: photo.uri }} accessibilityLabel={'Photo ' + (index + 1) + ' preview'}
           style={{ width: '100%', aspectRatio: 4 / 5 }} />
-        <Text style={layout.small}>{selected === index ? 'Selected · ' : ''}Frame {index + 1}</Text>
+        <Text style={layout.small}>{selected === index ? 'Selected · ' : ''}Frame {index + 1}{photo.source === 'upload' ? ' · library' : ''}</Text>
       </Pressable>)}
     </View>}
     <View style={layout.row}>
-      {frames.length < 4 && <BiteButton title={frames.length ? 'Take another frame' : 'Open the camera'}
+      {frames.length < 4 && <BiteButton title={frames.length ? 'Add another frame' : 'Add a photo'}
         disabled={busy || unresolved} onPress={() => setCamera(true)} variant={frames.length ? 'secondary' : 'primary'} />}
       {frames.length > 0 && <BiteButton title="Start over" disabled={busy || unresolved}
         onPress={() => { setFrames([]); setSelected(0); setError(null); }} />}
     </View>
-    {frame && <MotionView variant="reveal" style={{ gap: 16 }}>
+    {frame && <Reveal trigger={frames.length}><MotionView variant="reveal" style={{ gap: 16 }}>
       <BiteInput label="Your meal story" value={caption} onChangeText={setCaption}
         multiline maxLength={1000} editable={!busy && !unresolved} placeholder="What’s on your table?" />
       <Text style={layout.heading}>Who can see this frame?</Text>
@@ -76,13 +77,13 @@ export function PhotoBooth({ onPublished }: { onPublished: () => void }) {
           <BiteButton key={value} title={label} selected={audience === value} disabled={busy || unresolved}
             onPress={() => setAudience(value)} />)}
       </View>
-      <Text style={layout.small}>Only the selected frame is published to BITE. Other frames stay in this preview. Fresh captures expire after 10 minutes.</Text>
+      <Text style={layout.small}>Only the selected frame is published to BITE. Other frames stay in this preview. Fresh captures expire after 10 minutes; library photos do not count as meal proof.</Text>
       {unresolved && <Text accessibilityLiveRegion="polite" style={layout.subtitle}>
         The publish result is uncertain; this frame may already be in your feed. Retry to recover the same post with its original story and audience ({audience === 'public' ? 'Community' : audience === 'friends' ? 'Friends' : 'Only me'}). Editing is paused until the result is confirmed. If you close this preview, check your feed before publishing another frame.
       </Text>}
-      {error && <BiteError message={error} />}
+      {error && <Reveal><BiteError message={error} /></Reveal>}
       <BiteButton title={busy ? 'Publishing frame…' : unresolved ? 'Retry publishing same frame' : 'Publish selected frame'} variant="primary"
         disabled={busy || !caption.trim()} onPress={() => { void publish(); }} />
-    </MotionView>}
+    </MotionView></Reveal>}
   </View>;
 }

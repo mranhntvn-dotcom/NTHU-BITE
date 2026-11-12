@@ -49,7 +49,7 @@ export function PostCard({ post, onChanged, onOptions, onComments }: {
         <BiteAvatar name={post.author_name} size={36} path={post.owner_id === state.user?.id ? state.user.avatar_path : post.author_avatar_path} />
         <View style={{ flex: 1 }}><Text style={{ color: colors.text, fontFamily: typography.bodyBold, fontSize: 15 }}>{post.author_name}</Text>
           <Text style={{ fontFamily: typography.mono, fontSize: 11, letterSpacing: 1, color: colors.secondary }}>
-            {KIND[post.purpose]} · {day(post.created_at)} {clock(post.created_at)} · {audience}</Text>
+            {KIND[post.purpose]} · {day(post.created_at)} {clock(post.created_at)} · {audience}{post.photo_source === 'upload' ? ' · FROM LIBRARY' : ''}</Text>
         </View>
       </ProfileLink>
       {unread > 0 && <Pressable accessibilityRole="button" accessibilityLabel="View unread post activity"
@@ -72,7 +72,7 @@ export function PostCard({ post, onChanged, onOptions, onComments }: {
       <ReceiptRule />
     </View>}
     {post.image_path && <BitePhoto path={post.image_path} label={post.caption}
-      aspect={post.purpose === 'legacy' ? undefined : 4 / 3} />}
+      aspect={post.purpose === 'legacy' ? undefined : 4 / 5} />}
     <View style={{ paddingHorizontal: 16, gap: 12 }}>
       <Text style={{ color: colors.text, fontFamily: post.purpose === 'question' || post.purpose === 'poll' ? typography.displayBold : typography.body,
         fontSize: post.purpose === 'question' || post.purpose === 'poll' ? 25 : 16,

@@ -1,4 +1,4 @@
-"""Table privacy (visibility, room codes, friend invites) and post verdicts for the Lunch Board."""
+"""Table privacy (visibility, room codes, friend invites); post verdicts and photo source."""
 
 import secrets
 
@@ -44,6 +44,11 @@ def upgrade():
         batch.add_column(sa.Column("verdict", sa.String(8), nullable=True))
         batch.create_check_constraint(
             "ck_post_verdict", "verdict IS NULL OR verdict IN ('worth_it','okay','skip')"
+        )
+        # Library uploads are allowed for posts but never count as fresh meal proof.
+        batch.add_column(sa.Column("photo_source", sa.String(8), nullable=True))
+        batch.create_check_constraint(
+            "ck_post_photo_source", "photo_source IS NULL OR photo_source IN ('camera','upload')"
         )
 
 

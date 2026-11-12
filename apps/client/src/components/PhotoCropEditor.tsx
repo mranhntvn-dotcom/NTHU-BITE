@@ -19,8 +19,9 @@ export function PhotoCropEditor({ source, aspect, circular = false, onSave, onCa
   source: CropSource; aspect: number; circular?: boolean;
   onSave: (photo: CroppedPhoto) => Promise<void>; onCancel: () => void;
 }) {
-  const { width } = useWindowDimensions();
-  const frameWidth = Math.min(340, width - 64);
+  const { width, height } = useWindowDimensions();
+  // Keep the frame and its Use this photo button on one screen, even on short windows.
+  const frameWidth = Math.min(340, width - 64, height * 0.42 * aspect);
   const frameHeight = frameWidth / aspect;
   const [rotation, setRotation] = useState(0);
   const [busy, setBusy] = useState(false);

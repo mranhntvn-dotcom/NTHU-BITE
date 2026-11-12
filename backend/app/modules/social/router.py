@@ -125,6 +125,7 @@ def present(db, post, viewer):
         verdict=post.verdict,
         dish_name=dish[0] if dish else None,
         dish_price_twd=dish[1] if dish else None,
+        photo_source=post.photo_source,
     )
 
 
@@ -252,7 +253,8 @@ def create(data: PostInput, db=Depends(get_db), user=Depends(current_user)):
     post = Post(id=str(uuid.uuid4()), owner_id=user.id, caption=data.caption,
                 media_key=key, dish_id=data.dish_id, canteen_id=data.canteen_id,
                 visibility=data.visibility, created_at=int(time.time()),
-                purpose=data.purpose, shop_id=data.shop_id, verdict=data.verdict)
+                purpose=data.purpose, shop_id=data.shop_id, verdict=data.verdict,
+                photo_source=data.photo_source if data.image_base64 else None)
     db.add(post)
     if ticket:
         ticket.target_id = post.id

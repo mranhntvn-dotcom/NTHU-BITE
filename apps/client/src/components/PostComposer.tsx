@@ -35,7 +35,8 @@ export function PostComposer({ reference, onCreated }: {
         canteen_id: canteen, shop_id: shop, verdict: purpose !== 'poll' && canteen !== undefined ? verdict : undefined,
         dish_id: canteen === reference?.canteen_id ? reference?.dish_id : undefined,
         ...(purpose === 'poll' ? { poll_options: options } : {
-          image_base64: photo?.base64, capture_ticket: photo?.ticket,
+          image_base64: photo?.base64, photo_source: photo?.source,
+          capture_ticket: photo?.source === 'camera' ? photo.ticket : undefined,
         }) });
       await notifications.refresh(); onCreated();
     } catch (reason) { setError(reason instanceof Error ? reason.message : 'Could not publish your post.'); }
@@ -60,7 +61,7 @@ export function PostComposer({ reference, onCreated }: {
     </> : <>
       {photo && <Image source={{ uri: photo.uri }} accessibilityLabel="Your captured meal photo"
         style={{ width: '100%', aspectRatio: 4 / 5, borderRadius: 12 }} />}
-      <BiteButton title={photo ? 'Retake photo' : purpose === 'question' ? 'Take a photo (optional)' : 'Take meal photo'}
+      <BiteButton title={photo ? 'Change photo' : purpose === 'question' ? 'Add a photo (optional)' : 'Add meal photo'}
         disabled={busy} onPress={() => setCamera(true)} />
       {purpose === 'question' && photo && <BiteButton title="Remove photo" disabled={busy}
         onPress={() => setPhotos(v => ({ ...v, question: undefined }))} />}

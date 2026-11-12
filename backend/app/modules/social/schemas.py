@@ -29,6 +29,7 @@ class PostInput(PhotoInput):
     canteen_id: int | None = Field(default=None, ge=1, le=2**63 - 1, strict=True)
     shop_id: int | None = Field(default=None, ge=1, le=2**63 - 1, strict=True)
     verdict: Verdict | None = None
+    photo_source: Literal["camera", "upload"] = "camera"
 
     @model_validator(mode="after")
     def content(self):
@@ -36,8 +37,11 @@ class PostInput(PhotoInput):
         if not self.caption:
             raise ValueError("Write your question or meal story")
         if self.purpose == "blog" and not self.image_base64:
-            raise ValueError("A meal blog needs a new camera photo")
-        if bool(self.image_base64) != bool(self.capture_ticket):
+            raise ValueError("A meal blog needs a photo")
+        if self.photo_source == "upload":
+            if not self.image_base64 or self.capture_ticket:
+                raise ValueError("An uploaded post needs one photo and no camera ticket")
+        elif bool(self.image_base64) != bool(self.capture_ticket):
             raise ValueError("Photos require an in-app camera ticket")
         options = [value.strip() for value in self.poll_options]
         if self.purpose == "poll":
@@ -116,6 +120,7 @@ class PostResponse(BaseModel):
     verdict: Verdict | None = None
     dish_name: str | None = None
     dish_price_twd: int | None = None
+    photo_source: Literal["camera", "upload"] | None = None
 
 
 class FeedPage(BaseModel):

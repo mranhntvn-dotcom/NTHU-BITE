@@ -18,6 +18,21 @@
 - **Lunch Board feed:** For you / Friends tabs, cursor paging, a new-posts pill (45 s pulse), Snap your tray / Ask the campus, and a Right now strip of open tables and invitations that opens the table. Posts read as receipts: dish line, price, a verdict stamp, then Plan this dish. The Profile Posts tab still holds the user's own posts.
 - **Fix:** login refused every server after progression (it checked schema `0017`); now `0019`.
 
+## Follow-up the same day (second feedback round)
+
+- **Bibi:** the local parser refused a whole request over ordinary words, so "chicken rice" or
+  "beef noodles" got no results. Leftover plain words now become a name search where every word
+  must match. Safety refusals are unchanged. The Gemini answer may not drop the user's words.
+  Blank `BIBI_*` settings mean local-only (they used to cause a 500). `.env.example` documents the
+  optional Gemini variables. The local catalog has only 6 demo dishes, so many requests honestly
+  return nothing. The empty state offers "what's on the menu".
+- **Planner:** in Build a plan, the options show first and the sheet scrolls to them. Print is
+  pinned in the footer, and saves confirm with a toast.
+- **Photos:** the Feed displayed 4:5 captures at 4:3, which cut off the top and bottom of every
+  photo; it now shows 4:5. Posts may use a library photo (decision above). The camera box fits one
+  screen: a shutter over the viewfinder, a library button, and a crop frame capped by window height.
+  Migration 0019 also adds `posts.photo_source`.
+
 ## API / schema impact
 
 Migration **0019** (forward-only, `v0019_tables_feed.py`):

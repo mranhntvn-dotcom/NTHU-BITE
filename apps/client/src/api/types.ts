@@ -85,7 +85,7 @@ export type FriendCode = { code: string; qr_path: string };
 export type PostPurpose = 'blog' | 'question' | 'poll';
 export type PostInput = {
   purpose: PostPurpose; caption: string; image_base64?: string; capture_ticket?: string;
-  dish_id?: number; canteen_id?: number; shop_id?: number; visibility?: Audience; poll_options?: string[]; verdict?: Verdict;
+  dish_id?: number; canteen_id?: number; shop_id?: number; visibility?: Audience; poll_options?: string[]; verdict?: Verdict; photo_source?: 'camera' | 'upload';
 };
 export type Poll = {
   options: { id: string; label: string; votes: number | null }[];
@@ -101,6 +101,7 @@ export type Post = {
   shop_name: string | null; liked: boolean; likes_count: number; comments_count: number; poll: Poll | null;
   /** Lunch Board receipt: the referenced dish and the author's stamp. */
   verdict?: Verdict | null; dish_name?: string | null; dish_price_twd?: number | null;
+  photo_source?: 'camera' | 'upload' | null;
 };
 export type Verdict = 'worth_it' | 'okay' | 'skip';
 export type BoardTab = 'for_you' | 'friends';

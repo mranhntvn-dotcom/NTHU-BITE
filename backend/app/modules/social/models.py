@@ -19,6 +19,8 @@ class Post(Base):
     shop_id: Mapped[int | None] = mapped_column(ForeignKey("food_shops.id"))
     # Lunch Board receipt stamp for a dish or canteen post: worth_it, okay or skip.
     verdict: Mapped[str | None] = mapped_column(String(8))
+    # camera (fresh in-app capture with a ticket) or upload (device library, no rewards).
+    photo_source: Mapped[str | None] = mapped_column(String(8))
 
 
 class PostLike(Base):

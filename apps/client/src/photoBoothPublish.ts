@@ -3,7 +3,7 @@ import type { Audience } from './api/types.ts';
 
 export type PhotoBoothPayload = {
   purpose: 'blog'; caption: string; visibility: Audience;
-  image_base64: string; capture_ticket: string;
+  image_base64: string; capture_ticket?: string; photo_source: 'camera' | 'upload';
 };
 
 /** A capture ticket deduplicates on the server, so ambiguous retries must keep its original consent. */

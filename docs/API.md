@@ -328,6 +328,7 @@ responses, including binary photos, use `Cache-Control: no-store`.
 | DELETE /social/friends/{id} | **2026-11-12:** unfriend removes both follows and any pending friend request (superseded the unfollow alias) |
 | POST /social/friends/{id}/request | 2026-11-12. Add friend: follows the target (pending for a private account) and records a friend request; the recipient's `POST /social/friends/{id}/accept` makes both follow each other. Friend = mutual active follows. Self 422. |
 | GET /social/feed | 2026-11-12 Lunch Board. `tab` for_you/friends, `before` cursor (`created_at:id`, invalid → 422), `limit` 1–50. Same audience rules as /posts, newest first. Returns `{items, next_cursor}`. |
+| POST /social/posts (photo_source) | 2026-11-12: optional `photo_source` camera (default, needs `capture_ticket`) or upload (needs `image_base64`, forbids a ticket). Uploads are re-encoded and stripped of metadata like every photo, are labeled in `PostResponse.photo_source`, and are never meal proof. |
 | GET /social/feed/pulse | `tab`, `since` (unix seconds). `{count}` of newer readable posts by others in that tab, capped at 99. |
 | POST /social/restrictions/{id} | End connection, close DMs, cancel future plans and leave shared groups |
 | GET /social/reconnections | Limited incoming reconnection invitations, no profile/DM access |

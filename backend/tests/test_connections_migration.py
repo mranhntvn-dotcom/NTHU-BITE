@@ -80,6 +80,7 @@ def test_v4_posts_and_pair_history_preserved_and_default_private(tmp_path):
             "legacy",
             None,
             None,  # verdict (0019)
+            None,  # photo_source (0019)
         )
         assert connection.execute(text("PRAGMA foreign_key_check")).fetchall() == []
         assert connection.scalar(text("SELECT COUNT(*) FROM friendships")) == 0
