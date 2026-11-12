@@ -1,8 +1,6 @@
 import { Redirect, useFocusEffect, useLocalSearchParams, useRouter } from 'expo-router';
 import { useCallback, useState } from 'react';
 import { AppState, Text, View } from 'react-native';
-import { emptyBanner } from '../src/api/presentation';
-import { BannerSurface } from '../src/profile/BannerSurface';
 import { CharacterStage } from '../src/avatar/CharacterStage';
 import { ApiError } from '../src/api/client';
 import { useAuth } from '../src/auth/AuthProvider';
@@ -36,7 +34,6 @@ export default function PersonScreen() {
   }, [api, identifier, ownProfile]), { revision });
   const character = useResource(useCallback((signal: AbortSignal) => person.data?.can_view_content ? api.personCharacter(identifier, signal) : Promise.resolve(null), [api, identifier, person.data?.can_view_content]), { revision });
   const progress = useResource(useCallback((signal: AbortSignal) => identifier && !ownProfile ? api.publicProgress(identifier, signal).catch(() => null) : Promise.resolve(null), [api, identifier, ownProfile]), { revision });
-  const banner = useResource(useCallback((signal: AbortSignal) => person.data?.can_view_content ? api.personBanner(identifier, signal) : Promise.resolve(emptyBanner), [api, identifier, person.data?.can_view_content]), { revision });
   useFocusEffect(useCallback(() => {
     setRevision(value => value + 1);
     const subscription = AppState.addEventListener('change', next => {
@@ -57,7 +54,6 @@ export default function PersonScreen() {
     {person.loading && <BiteLoadingState />}
     {person.error && <BiteError message={person.error} retry={person.reload} />}
     {!person.loading && profile && <>
-      {profile.can_view_content && banner.data && banner.data.kind !== 'none' && <BannerSurface value={banner.data} />}
       <View style={[layout.row, { flexWrap: 'nowrap', gap: 20 }]}>
         <BiteAvatar name={profile.display_name} path={profile.avatar_path} size={88} ring />
         <View style={{ flex: 1, gap: 6 }}>

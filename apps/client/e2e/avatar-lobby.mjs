@@ -123,9 +123,6 @@ try {
   record('Joining reveals the 3D lobby with host seat first; outsiders get 404');
 
   await button(sheet(guest.page), 'Close').click();
-  await button(guest.page, 'Find a meal buddy').click(); await expect(guest.page).toHaveURL(/\/match/);
-  await button(guest.page, 'Back to Table').click(); await expect(button(guest.page, 'Open a table')).toBeVisible();
-  record('Meal buddy matching lives on its own /match route');
   assert.deepEqual(errors, []); record('No page errors');
 
   const degraded = await register('avatarfallback', true);

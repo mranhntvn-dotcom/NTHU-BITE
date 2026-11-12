@@ -1,19 +1,17 @@
-"""Dating consent, reciprocal transitions and meal-date authorization regressions."""
+"""Dating writes retire while historical data and ranking remain intact."""
 
-import time
 from collections import Counter
-from concurrent.futures import ThreadPoolExecutor
-from types import SimpleNamespace
+from uuid import uuid4
 
 import pytest
 import test_accounts_together_reform as reform
 from sqlalchemy import func, select
-from v2_support import CANTEEN_ID, sample_photo
 
-from app.modules.social.models import Follow, Restriction
 from app.modules.together.community_models import (
     Conversation,
-    Meal,
+    MatchConnection,
+    MatchQueue,
+    Member,
     Swipe,
     SwipePair,
 )
@@ -27,255 +25,75 @@ from app.modules.together.ranking import (
 
 world = reform.world
 T = reform.T
-API = reform.API
 
 
-def ready(client, person, **settings):
-    reform.setup(client, person, photo_base64=sample_photo())
-    reform.enable_discovery(client, person, **settings)
+def historical_match(session_factory, first, second):
+    """Seed an existing dating chat without calling retired writes."""
+    cid, mid = str(uuid4()), str(uuid4())
+    a, b = sorted((first[1], second[1]))
+    with session_factory() as db:
+        db.add(Conversation(id=cid, kind="direct", owner_id=a, pair_key=a + ":" + b,
+                            status="active", created_at=1))
+        db.flush()
+        db.add(MatchConnection(id=mid, first_id=a, second_id=b, conversation_id=cid,
+                               status="active", common=[], created_at=1))
+        db.flush()
+        db.add(SwipePair(first_id=a, second_id=b, connection_id=mid))
+        for uid in (a, b):
+            db.add(Member(conversation_id=cid, user_id=uid, role="member", joined_at=1))
+        db.commit()
+    return cid, mid
 
 
-def cards(client, person, **params):
-    r = client.get(T + "/matching/candidates", headers=person[0], params=params)
-    assert r.status_code == 200, r.text
-    return r.json()
-
-
-def test_new_profiles_do_not_imply_discovery_or_photo_consent(client, world):
-    a, b, outsider, _ = world
-    photo = reform.setup(client, a, photo_base64=sample_photo())["photo_path"]
-    ready(client, b)
-    assert client.get(T + "/matching/discovery", headers=a[0]).json()["enabled"] is False
-    assert cards(client, b)["items"] == []
-    assert client.get(API + photo, headers=b[0]).status_code == 404
-    reform.enable_discovery(client, a)
-    found = cards(client, b)["items"][0]
-    assert found["user_id"] == a[1]
-    assert not {"birth_date", "gender", "preferred_gender", "budget", "meal_slots"} & found.keys()
-    assert client.get(API + photo, headers=b[0]).status_code == 200
-    assert client.get(API + photo, headers=outsider[0]).status_code == 404
-    assert (
-        client.put(T + "/matching/discovery", headers=a[0], json={"enabled": False}).status_code
-        == 200
-    )
-    assert client.get(API + photo, headers=b[0]).status_code == 404
-    assert cards(client, b)["items"] == []
-
-
-def test_like_is_private_pass_is_final_and_cursor_is_viewer_bound(client, world):
-    a, b, c, d = world
-    for person in world:
-        ready(client, person)
-    first = cards(client, a, limit=1)
-    again = cards(client, a, cursor=first["next_cursor"], limit=1)
-    assert first["items"][0]["user_id"] != again["items"][0]["user_id"]
-    assert (
-        client.get(
-            T + "/matching/candidates",
-            headers=b[0],
-            params={
-                "cursor": first["next_cursor"],
-            },
-        ).status_code
-        == 410
-    )
-    assert client.get(T + "/matching/candidates?cursor=broken", headers=a[0]).status_code == 422
-    result = reform.like(client, a, b)
-    assert result == {"status": "saved", "conversation_id": None}
-    assert client.get(T + "/matching/matches", headers=b[0]).json()["items"] == []
-    assert client.get(T + "/conversations", headers=b[0]).json() == []
-    assert not any(
-        item["kind"] == "match"
-        for item in client.get(
-            API + "/notifications",
-            headers=b[0],
-        ).json()["items"]
-    )
-    body = {"target_id": c[1], "decision": "pass", "client_key": "pass-one-profile"}
-    assert client.post(T + "/matching/swipes", headers=a[0], json=body).status_code == 200
-    assert (
-        client.post(
-            T + "/matching/swipes",
-            headers=a[0],
-            json={
-                **body,
-                "decision": "like",
-            },
-        ).status_code
-        == 409
-    )
-    assert (
-        client.post(
-            T + "/matching/swipes",
-            headers=a[0],
-            json={
-                **body,
-                "target_id": d[1],
-            },
-        ).status_code
-        == 409
-    )
-    assert {item["user_id"] for item in cards(client, a)["items"]} == {d[1]}
-
-
-def test_opposite_simultaneous_likes_create_one_match_and_two_notifications(
-    client,
-    world,
-    session_factory,
-):
+@pytest.mark.parametrize("method,path", [
+    ("PUT", "/discovery"), ("POST", "/swipes"), ("POST", "/matches/{mid}/unmatch"),
+    ("PUT", "/profile"), ("POST", "/queue"), ("DELETE", "/queue"),
+])
+def test_retired_dating_writes_preserve_history(client, world, session_factory, method, path):
     a, b, *_ = world
-    ready(client, a)
-    ready(client, b)
-    with ThreadPoolExecutor(max_workers=2) as pool:
-        results = list(pool.map(lambda pair: reform.like(client, *pair), [(a, b), (b, a)]))
-    assert sorted(result["status"] for result in results) == ["matched", "saved"]
-    cid = next(result["conversation_id"] for result in results if result["status"] == "matched")
-    assert reform.like(client, a, b)["conversation_id"] == cid
+    cid, mid = historical_match(session_factory, a, b)
     with session_factory() as db:
-        assert db.scalar(select(func.count()).select_from(SwipePair)) == 1
-        assert db.scalar(select(func.count()).select_from(Conversation)) == 1
-        assert db.scalar(select(func.count()).select_from(Swipe)) == 2
-        assert db.scalar(select(func.count()).select_from(Follow)) == 0
-    for person in (a, b):
-        assert len(client.get(API + "/notifications", headers=person[0]).json()["items"]) == 1
+        db.add(MatchQueue(user_id=a[1], joined_at=1, expires_at=2))
+        db.commit()
+    response = client.request(method, T + "/matching" + path.format(mid=mid), headers=a[0])
+    assert response.status_code == 410, response.text
+    with session_factory() as db:
+        assert db.get(Conversation, cid).status == "active"
+        assert db.get(MatchConnection, mid).status == "active"
+        assert db.get(SwipePair, tuple(sorted((a[1], b[1])))).ended_at is None
+        assert db.get(MatchQueue, a[1]) is not None
+        assert db.scalar(select(func.count()).select_from(Swipe)) == 0
 
 
-def test_unmatch_cancels_date_and_denies_old_chat_without_social_side_effects(
-    client,
-    world,
-    session_factory,
-):
+@pytest.mark.parametrize("suffix,body", [
+    ("", {"canteen_id": 701, "scheduled_at": 2000000000, "client_key": "retired-meal"}),
+    ("/{meal}/rsvp/accept", None), ("/{meal}/rsvp/decline", None),
+    ("/{meal}/rsvp/cancel", None), ("/{meal}/attendance", {}),
+])
+def test_retired_meal_dates_preserve_history(client, world, session_factory, suffix, body):
+    from v2_support import CANTEEN_ID
+
+    from app.modules.together.community_models import Attendance, Meal
+
     a, b, outsider, _ = world
-    ready(client, a)
-    ready(client, b)
-    cid = reform.match_pair(client, a, b)["conversation_id"]
-    path = T + "/conversations/" + cid
-    chat = client.get(path, headers=a[0]).json()
-    mid = chat["swipe_match_id"]
-    photo = chat["matching_card"]["photo_path"]
-    plan = {
-        "client_key": "future-meal-date",
-        "canteen_id": CANTEEN_ID,
-        "scheduled_at": int(time.time()) + 3600,
-        "timezone": "Asia/Taipei",
-        "note": "Lunch?",
-    }
-    r = client.post(path + "/meals", headers=a[0], json=plan)
-    assert r.status_code == 200, r.text
-    meal = r.json()
-    reform.friend(client, a, b)
+    cid, _ = historical_match(session_factory, a, b)
+    meal_id = str(uuid4())
     with session_factory() as db:
-        follows = db.scalar(select(func.count()).select_from(Follow))
-    assert (
-        client.post(T + f"/matching/matches/{mid}/unmatch", headers=outsider[0]).status_code == 404
-    )
-    for person in (a, a, b):
-        assert (
-            client.post(T + f"/matching/matches/{mid}/unmatch", headers=person[0]).status_code
-            == 200
-        )
-    for person in (a, b):
-        for suffix in ("", "/messages", "/meals", "/match-moment"):
-            assert client.get(path + suffix, headers=person[0]).status_code == 404
-        assert client.get(T + "/matching/matches", headers=person[0]).json()["items"] == []
-        assert cards(client, person)["items"] == []
-    assert client.get(API + photo, headers=a[0]).status_code == 404
-    assert (
-        client.post(
-            path + "/messages",
-            headers=a[0],
-            json={
-                "text": "No access",
-                "client_key": "closed-message",
-            },
-        ).status_code
-        == 404
-    )
+        db.add(Meal(id=meal_id, conversation_id=cid, creator_id=a[1], client_key="old-date",
+                    status="confirmed", canteen_id=CANTEEN_ID, scheduled_at=2000000000,
+                    timezone="Asia/Taipei", note="Historical date", created_at=1))
+        db.flush()
+        for person in (a, b):
+            db.add(Attendance(meal_id=meal_id, user_id=person[1], rsvp="accepted"))
+        db.commit()
+    path = T + f"/conversations/{cid}/meals" + suffix.format(meal=meal_id)
+    assert client.post(path, headers=a[0], json=body).status_code == 410
+    assert client.post(path, headers=outsider[0], json=body).status_code == 404
+    assert client.get(T + f"/conversations/{cid}/meals", headers=a[0]).status_code == 200
     with session_factory() as db:
-        assert db.get(Meal, meal["id"]).status == "cancelled"
-        assert db.scalar(select(func.count()).select_from(Follow)) == follows
-        assert db.scalar(select(func.count()).select_from(Restriction)) == 0
-    # A deliberate Social conversation uses a new ID, never reopens the dated chat.
-    assert reform.direct(client, a, b) != cid
-    assert client.get(API + photo, headers=a[0]).status_code == 404
-
-
-def test_meal_date_requires_acceptance_and_both_actual_attendances(
-    client,
-    world,
-    monkeypatch,
-    session_factory,
-):
-    a, b, outsider, _ = world
-    ready(client, a)
-    ready(client, b)
-    cid = reform.match_pair(client, a, b)["conversation_id"]
-    path = T + f"/conversations/{cid}/meals"
-    now = int(time.time())
-    r = client.post(
-        path,
-        headers=a[0],
-        json={
-            "client_key": "date-plan-unique",
-            "canteen_id": CANTEEN_ID,
-            "scheduled_at": now + 3600,
-            "timezone": "Asia/Taipei",
-            "note": "Our lunch date",
-        },
-    )
-    assert r.status_code == 200, r.text
-    meal = r.json()
-    assert meal["status"] == "pending"
-    assert client.post(path + f"/{meal['id']}/rsvp/accept", headers=outsider[0]).status_code == 404
-    r = client.post(path + f"/{meal['id']}/rsvp/accept", headers=b[0])
-    assert r.json()["status"] == "confirmed"
-    monkeypatch.setattr("app.modules.together.meals.time", SimpleNamespace(time=lambda: now + 3601))
-    endpoint = path + f"/{meal['id']}/attendance"
-    assert client.post(endpoint, headers=a[0], json={}).json()["status"] != "completed"
-    assert client.post(endpoint, headers=b[0], json={}).json()["status"] == "completed"
-    assert client.post(endpoint, headers=b[0], json={}).json()["status"] == "completed"
-    with session_factory() as db:
-        assert db.get(Meal, meal["id"]).status == "completed"
-
-
-def test_pause_stale_cards_and_restriction_invalidate_pending_like(client, world, session_factory):
-    a, b, *_ = world
-    ready(client, a)
-    ready(client, b)
-    assert cards(client, a)["items"]
-    client.put(T + "/matching/discovery", headers=b[0], json={"enabled": False})
-    assert (
-        client.post(
-            T + "/matching/swipes",
-            headers=a[0],
-            json={
-                "target_id": b[1],
-                "decision": "like",
-                "client_key": "stale-card-like",
-            },
-        ).status_code
-        == 404
-    )
-    reform.enable_discovery(client, b)
-    reform.like(client, a, b)
-    assert client.post(reform.S + "/restrictions/" + b[1], headers=a[0]).status_code == 204
-    with session_factory() as db:
-        assert db.get(Swipe, (a[1], b[1])).invalidated is True
-
-
-@pytest.mark.parametrize(
-    "body",
-    [
-        {"enabled": "true"},
-        {"enabled": True, "budget": [100, 50]},
-        {"enabled": True, "budget": [True, 100]},
-        {"enabled": True, "meal_slots": [21]},
-        {"enabled": True, "intent": "invented"},
-        {"enabled": True, "actor_id": "claimed"},
-    ],
-)
-def test_discovery_validation(client, world, body):
-    assert client.put(T + "/matching/discovery", headers=world[0][0], json=body).status_code == 422
+        assert db.get(Meal, meal_id).status == "confirmed"
+        assert db.get(Attendance, (meal_id, a[1])).confirmed_at is None
+        assert db.scalar(select(func.count()).select_from(Meal)) == 1
 
 
 def test_reciprocal_ranking_symmetry_sparse_confidence_and_selection_stuffing():

@@ -95,6 +95,20 @@ def present_meal(db, meal, viewer):
     }
 
 
+def require_meal_writes(db, identifier, user_id):
+    conversation = require_conversation(db, identifier, user_id)
+    from app.modules.together.community_models import MatchConnection, SwipePair
+
+    dating = db.scalar(
+        select(SwipePair.connection_id).join(MatchConnection).where(
+            MatchConnection.conversation_id == identifier
+        )
+    )
+    if dating:
+        raise HTTPException(410, "Dating meal dates have been removed.")
+    return conversation
+
+
 def require_meal(db, identifier, meal_id, user_id):
     conversation = require_conversation(db, identifier, user_id)
     row = db.get(Meal, meal_id)
@@ -120,7 +134,7 @@ def meals(identifier: str, db=Depends(get_db), user=Depends(current_user)):
 @router.post("/conversations/{identifier}/meals", response_model=MealResponse)
 def propose_meal(identifier: str, data: MealInput, db=Depends(get_db), user=Depends(current_user)):
     lock(db)
-    require_conversation(db, identifier, user.id)
+    require_meal_writes(db, identifier, user.id)
     existing = db.scalar(
         select(Meal).where(
             Meal.conversation_id == identifier,
@@ -215,6 +229,7 @@ def meal_action(
     user=Depends(current_user),
 ):
     lock(db)
+    require_meal_writes(db, identifier, user.id)
     conversation, meal = require_meal(db, identifier, meal_id, user.id)
     own = db.get(Attendance, (meal_id, user.id))
     if own is None:
@@ -315,6 +330,7 @@ def confirm_attendance(
     user=Depends(current_user),
 ):
     lock(db)
+    require_meal_writes(db, identifier, user.id)
     conversation, meal = require_meal(db, identifier, meal_id, user.id)
     now = int(time.time())
     own = db.get(Attendance, (meal_id, user.id))

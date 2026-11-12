@@ -13,8 +13,6 @@ from test_accounts_together_reform import (
     direct,
     follow,
     friend,
-    match_pair,
-    setup,
 )
 from v2_support import CANTEEN_ID
 
@@ -118,11 +116,10 @@ def test_story_shares_only_authenticated_owners_chosen_text_and_deduplicates(
         assert db.scalar(select(Message.text)) == "A little food ritual of mine\nTea after lunch"
 
 
-def test_match_moment_requires_actual_match_and_remembers_receipt(client, world):
+def test_match_moment_requires_actual_match_and_remembers_receipt(client, world, session_factory):
+    from test_swipe_matching import historical_match
     a, b, c, _ = world
-    setup(client, a)
-    setup(client, b)
-    cid = match_pair(client, a, b)["conversation_id"]
+    cid, _ = historical_match(session_factory, a, b)
     path = T + f"/conversations/{cid}/match-moment"
     assert client.get(path, headers=a[0]).json() == {"show": True}
     assert client.post(path, headers=a[0]).json() == {"show": False}

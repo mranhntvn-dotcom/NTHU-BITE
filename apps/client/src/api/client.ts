@@ -6,9 +6,8 @@ import { createProgressApi } from './progress.ts';
 import { createPartiesApi } from './parties.ts';
 import type { AccountPreferences, FoodProfile, GroupTable, MealTicket } from './experiences.ts';
 import type { BibiActivity, ConnectionCounts, Conversation, GroupInvitation, MatchingCatalog,
-  CandidatePage, DiscoverySettings, MatchPage, SwipeResult,
-  MatchingInput, MatchingProfile, MealEvent, MealProposal, MessageInput, MessagePage,
-  QueueState, Reconnection } from './together.ts';
+  MealEvent, MealProposal, MessageInput, MessagePage,
+  Reconnection } from './together.ts';
 import type {
   ConfirmationInput, Memory, PairStreak, PhotoInput, Post, PostInput, TogetherSession,
   Canteen, Credentials, DishFilters, DishPage, ErrorEnvelope, ErrorField,
@@ -105,7 +104,7 @@ export function createApiClient(options: ApiOptions) {
     ...createClubApi(request),
     ...createProgressApi(request),
     ...createCharacterApi(request),
-    ...createPresentationApi(request, (path, init) => request(path, init, true, 'json', 45000), (path, signal) => request<Blob>(path, { signal }, true, 'blob')),
+    ...createPresentationApi(request),
     ...createPartiesApi(request),
     savePreferences: (data: AccountPreferences) => request<AccountPreferences>('/auth/preferences', { method: 'PUT', body: JSON.stringify(data) }),
     foodProfile: (target?: string) => request<FoodProfile | null>(target ? '/social/people/' + encodeURIComponent(target) + '/food-profile' : '/auth/food-profile'),
@@ -113,8 +112,6 @@ export function createApiClient(options: ApiOptions) {
     shareFoodStory: (id: string, prompt_id: string, client_key: string) => request<{ id: number }>('/together/conversations/' + encodeURIComponent(id) + '/food-story', { method: 'POST', body: JSON.stringify({ prompt_id, client_key }) }),
     mealTickets: (target?: string, offset = 0) => request<{ items: MealTicket[]; next_offset: number | null }>('/together/meal-tickets?offset=' + offset + (target ? '&target=' + encodeURIComponent(target) : '')),
     ticketConsent: (id: string, isPublic: boolean) => request<MealTicket>('/together/meal-tickets/' + encodeURIComponent(id) + '/consent', { method: 'PUT', body: JSON.stringify({ public: isPublic }) }),
-    matchMoment: (id: string) => request<{ show: boolean }>('/together/conversations/' + encodeURIComponent(id) + '/match-moment'),
-    seenMatchMoment: (id: string) => request<{ show: boolean }>('/together/conversations/' + encodeURIComponent(id) + '/match-moment', { method: 'POST' }),
     groupTable: (id: string) => request<GroupTable>('/together/groups/' + encodeURIComponent(id) + '/table'),
     saveGroupTable: (id: string, description: string, signature_dish_id: number | null) => request<GroupTable>('/together/groups/' + encodeURIComponent(id) + '/table', { method: 'PUT', body: JSON.stringify({ description, signature_dish_id }) }),
     suggestTable: (id: string, data: { kind: 'dish' | 'shop'; reference_id: number; note: string; client_key: string }) => request<GroupTable>('/together/groups/' + encodeURIComponent(id) + '/table/suggestions', { method: 'POST', body: JSON.stringify(data) }),
@@ -132,17 +129,6 @@ export function createApiClient(options: ApiOptions) {
     resolveReconnection: (id: string, action: 'accept' | 'decline' | 'cancel') => request<{ status: string }>(
       '/social/reconnections/' + encodeURIComponent(id) + '/' + action, { method: 'POST' }),
     matchingCatalog: () => request<MatchingCatalog>('/together/matching/catalog'),
-    discovery: () => request<DiscoverySettings>('/together/matching/discovery'),
-    saveDiscovery: (data: Omit<DiscoverySettings, 'consented_at'>) => request<DiscoverySettings>('/together/matching/discovery', { method: 'PUT', body: JSON.stringify(data) }),
-    candidates: (cursor?: string, signal?: AbortSignal) => request<CandidatePage>('/together/matching/candidates' + (cursor ? '?cursor=' + encodeURIComponent(cursor) : ''), { signal }),
-    swipe: (target_id: string, decision: 'like' | 'pass', client_key: string) => request<SwipeResult>('/together/matching/swipes', { method: 'POST', body: JSON.stringify({ target_id, decision, client_key }) }),
-    matches: (cursor?: string) => request<MatchPage>('/together/matching/matches' + (cursor ? '?cursor=' + encodeURIComponent(cursor) : '')),
-    unmatch: (id: string) => request<SwipeResult>('/together/matching/matches/' + encodeURIComponent(id) + '/unmatch', { method: 'POST' }),
-    matchingProfile: () => request<MatchingProfile | null>('/together/matching/profile'),
-    saveMatchingProfile: (data: MatchingInput) => request<MatchingProfile>('/together/matching/profile', { method: 'PUT', body: JSON.stringify(data) }),
-    queueState: () => request<QueueState>('/together/matching/queue'),
-    joinQueue: () => request<QueueState>('/together/matching/queue', { method: 'POST', body: JSON.stringify({ share_matching_card: true }) }),
-    cancelQueue: () => request<QueueState>('/together/matching/queue', { method: 'DELETE' }),
     conversations: (offset = 0) => request<Conversation[]>('/together/conversations?offset=' + offset),
     conversation: (id: string) => request<Conversation>('/together/conversations/' + encodeURIComponent(id)),
     directConversation: (user_id: string) => request<Conversation>('/together/conversations/direct', { method: 'POST', body: JSON.stringify({ user_id }) }),
