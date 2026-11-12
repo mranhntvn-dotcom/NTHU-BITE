@@ -1,17 +1,19 @@
 import { useFocusEffect, useLocalSearchParams } from 'expo-router';
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { Text, View, useWindowDimensions } from 'react-native';
-import type { Audience, ConnectionGroup, FeedScope, Post } from '../../src/api/types';
+import { Pressable, Text, View, useWindowDimensions } from 'react-native';
+import type { Audience, BoardTab, ConnectionGroup, Post } from '../../src/api/types';
 import { useAuth } from '../../src/auth/AuthProvider';
 import { ConnectionsPanel } from '../../src/components/ConnectionsPanel';
 import { NotificationBell } from '../../src/components/NotificationBell';
 import { PostCard } from '../../src/components/PostCard';
 import { PostComposer } from '../../src/components/PostComposer';
 import { PhotoBooth } from '../../src/components/PhotoBooth';
+import { RightNow } from '../../src/components/RightNow';
+import { toast } from '../../src/components/Toast';
 import { MotionView } from '../../src/motion/MotionView';
-import { colors, typography } from '../../src/components/tokens';
+import { brutal, colors, typography } from '../../src/components/tokens';
 import { UnreadBadge } from '../../src/components/UnreadBadge';
-import { BiteButton, BiteEmptyState, BiteError, BiteSheet, FeedSkeleton, IconButton, PageHeader, Screen, layout } from '../../src/components/ui';
+import { BiteButton, BiteChip, BiteEmptyState, BiteError, BiteSheet, FeedSkeleton, IconButton, PageHeader, Reveal, Screen, layout } from '../../src/components/ui';
 import { useResource } from '../../src/hooks/useResource';
 import { useNotifications } from '../../src/notifications/NotificationProvider';
 
@@ -26,9 +28,11 @@ export default function SocialScreen() {
   const [composer, setComposer] = useState(false);
   const [photobooth, setPhotobooth] = useState(false);
   const [connections, setConnections] = useState(false);
-  const [scope, setScope] = useState<FeedScope>('own');
-  const [offset, setOffset] = useState(0);
+  const [tab, setTab] = useState<BoardTab>('for_you');
+  const [pages, setPages] = useState<string[]>([]);
   const [revision, setRevision] = useState(0);
+  const [fresh, setFresh] = useState(0); const [top, setTop] = useState(0);
+  const newest = useRef(0);
   const [overrides, setOverrides] = useState<Record<string, Post>>({});
   const [reference, setReference] = useState<{ dish_id: number; canteen_id: number; name: string } | null>(null);
   const [managing, setManaging] = useState<Post | null>(null);
@@ -36,9 +40,32 @@ export default function SocialScreen() {
   const [busy, setBusy] = useState(false);
   const pending = useRef(false);
   const [error, setError] = useState<string | null>(null);
-  const load = useCallback((signal: AbortSignal) => api.posts(offset, signal, scope), [api, offset, scope]);
-  const posts = useResource(load, { revision });
-  useFocusEffect(useCallback(() => { setRevision(v => v + 1); setOverrides({}); void refreshNotifications(); }, [refreshNotifications]));
+  // Cursor pages are fetched together so "Load more" keeps earlier posts and a reload keeps the same span.
+  const load = useCallback(async (signal: AbortSignal) => {
+    let cursor: string | undefined; const items: Post[] = []; let next: string | null = null;
+    for (let i = 0; i <= pages.length; i++) {
+      const page = await api.feed(tab, i === 0 ? undefined : cursor, signal);
+      items.push(...page.items); next = page.next_cursor;
+      if (!next) break; cursor = next;
+    }
+    return { items, next };
+  }, [api, tab, pages]);
+  const feed = useResource(load, { revision, retainData: true });
+  const posts = { ...feed, data: feed.data?.items };
+  useEffect(() => { if (feed.data?.items[0]) newest.current = Math.max(newest.current, feed.data.items[0].created_at); }, [feed.data]);
+  const showFresh = () => { setFresh(0); setPages([]); setOverrides({}); setRevision(v => v + 1); setTop(v => v + 1); };
+  useFocusEffect(useCallback(() => {
+    setRevision(v => v + 1); setOverrides({}); void refreshNotifications();
+    // The new-posts pill: ask the server every 45 s while the board is on screen.
+    const timer = setInterval(() => {
+      if (!newest.current) return;
+      api.feedPulse(tab, newest.current).then(r => setFresh(previous => {
+        if (r.count > previous) toast(r.count === 1 ? '1 new post on the board.' : `${r.count} new posts on the board.`);
+        return r.count;
+      }), () => {});
+    }, 45000);
+    return () => clearInterval(timer);
+  }, [refreshNotifications, api, tab]));
   useEffect(() => {
     if (params.dishId && params.canteenId && /^\d+$/.test(params.dishId) && /^\d+$/.test(params.canteenId)) {
       setReference({ dish_id: Number(params.dishId), canteen_id: Number(params.canteenId), name: params.dishName ?? 'Selected dish' });
@@ -52,68 +79,67 @@ export default function SocialScreen() {
     setBusy(true); setError(null);
     try {
       await action(); setManaging(null); setDeleting(false); setOverrides({});
-      posts.reload(); await notifications.refresh();
+      toast('Post updated.'); feed.reload(); await notifications.refresh();
     } catch (reason) { setError(reason instanceof Error ? reason.message : 'Could not update this post.'); }
     finally { pending.current = false; setBusy(false); }
   }
   return <Screen maxWidth={1120}>
     <View style={{ gap: 16 }}>
-      <PageHeader title="The club feed" subtitle="Meals, questions and conversations from your campus."
+      <PageHeader title="Feed" subtitle="What campus is eating today."
         action={<View style={layout.row}>
         <NotificationBell />
         <View><IconButton title="Connections" name="people-outline" onPress={() => setConnections(true)} />
           <UnreadBadge count={notifications.summary.incoming} /></View>
-        <IconButton title="Create post" name="add-circle-outline" onPress={() => setComposer(true)} />
       </View>} />
-      <MotionView variant="hero" style={{ flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center',
-        gap: 24, padding: columns ? 36 : 24, backgroundColor: colors.accent, borderRadius: 28 }}>
-        <View style={{ flex: 1, minWidth: 180, gap: 12 }}>
-          <Text accessibilityRole="header" style={{ color: colors.onAccent, fontFamily: typography.displayBold,
-            fontSize: columns ? 46 : 36, lineHeight: columns ? 49 : 40, letterSpacing: -1.3 }}>A seat on{ '\n' }the bulletin.</Text>
-          <Text style={{ color: colors.onAccent, fontFamily: typography.body, fontSize: 16, lineHeight: 24,
-            maxWidth: 480 }}>A good lunch deserves a story. Share a fresh frame, ask the campus or settle a food debate.</Text>
-        </View>
-        <View style={{ gap: 10 }}>
-          <BiteButton title="Open photobooth" variant="primary" onPress={() => setPhotobooth(true)} />
-          <BiteButton title="Ask a question or poll" onPress={() => setComposer(true)} />
-        </View>
+      <MotionView variant="hero" style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 10, padding: 16, borderRadius: 16, ...brutal.slab(4, colors.surface) }}>
+        <Text style={{ flexBasis: '100%', fontFamily: typography.monoBold, fontSize: 12, letterSpacing: 2, color: colors.secondary }}>PRINT A RECEIPT</Text>
+        <BiteButton title="Snap your tray" variant="primary" onPress={() => setPhotobooth(true)} />
+        <BiteButton title="Ask the campus" onPress={() => setComposer(true)} />
       </MotionView>
-      <View style={layout.row}>{([['own', 'My posts'], ['following', 'Following'], ['friends', 'Friends'], ['community', 'Community']] as const).map(([value, label]) =>
-        <BiteButton key={value} title={label} selected={scope === value} onPress={() => { setScope(value); setOffset(0); setOverrides({}); }} />)}</View>
-      <View style={layout.between}><Text style={layout.small}>{scope === 'own' ? 'Your posts, including stories shared only with you.' : scope === 'following' ? 'Posts from the people you follow, within their chosen audience.' : scope === 'friends' ? 'Posts shared with your friends, within their chosen audience.' : 'Community posts are visible to signed-in BITE accounts.'}</Text>
-        <BiteButton title="Refresh feed" onPress={() => { setOverrides({}); posts.reload(); }} /></View>
+      <RightNow />
+      <View style={layout.between}>
+        <View style={layout.row}>{([['for_you', 'For you'], ['friends', 'Friends']] as const).map(([value, label]) =>
+          <BiteChip key={value} label={label} selected={tab === value} onPress={() => { setTab(value); setPages([]); setOverrides({}); setFresh(0); newest.current = 0; }} />)}</View>
+        <IconButton title="Refresh feed" name="refresh-outline" disabled={feed.loading} onPress={showFresh} />
+      </View>
+      <Text style={layout.small}>{tab === 'friends' ? 'Friends are people who follow each other. Their Friends and Community posts, newest first.' : 'Your friends, the people you follow and the campus community, newest first. Your own posts live on your Profile too.'}</Text>
+      <Reveal trigger={top} />
+      {fresh > 0 && <Pressable accessibilityRole="button" onPress={showFresh}
+        style={{ alignSelf: 'center', paddingHorizontal: 18, paddingVertical: 10, borderRadius: 999, ...brutal.slab(3, colors.ink) }}>
+        <Text style={{ fontFamily: typography.bodyBold, color: colors.paper }}>{fresh === 1 ? '1 new post · Show' : `${fresh} new posts · Show`}</Text>
+      </Pressable>}
       {posts.error && <BiteError message={posts.error} retry={posts.reload} />}
     </View>
-    {posts.loading && <FeedSkeleton />}
+    {posts.loading && !posts.data && <FeedSkeleton />}
     {posts.data?.length === 0 && <View style={{ padding: 16, gap: 12 }}>
-      <BiteEmptyState title={scope === 'own' ? 'Share your next bite' : 'Nothing here yet'}
-        message={scope === 'own' ? 'Ask a question, capture a meal or start a poll.' : scope === 'community' ? 'Be the first to share a meal with the campus community.' : 'Follow people or connect with friends to see their meals.'} />
+      <BiteEmptyState title="Nothing on the board yet"
+        message={tab === 'friends' ? 'Add friends at a table, or follow back the people who follow you.' : 'Be the first to print a receipt for the campus.'} />
       <BiteButton title="Create a post" variant="primary" onPress={() => setComposer(true)} />
     </View>}
     <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 20, alignItems: 'flex-start' }}>
       {posts.data?.map(post => <MotionView key={post.id} variant="card" style={{
-        width: columns ? '48.5%' : '100%', backgroundColor: colors.surface, borderRadius: 24,
-        borderWidth: 1, borderColor: colors.border, overflow: 'hidden', paddingTop: 20 }}>
+        width: columns ? '48.5%' : '100%', ...brutal.slab(4, colors.surface), borderRadius: 8,
+        overflow: 'hidden', paddingTop: 16 }}>
         <PostCard post={overrides[post.id] ?? post}
           onChanged={value => setOverrides(v => ({ ...v, [value.id]: value }))}
           onOptions={() => { setManaging(overrides[post.id] ?? post); setDeleting(false); setError(null); }} />
       </MotionView>)}
     </View>
-    <View style={[layout.row, { paddingHorizontal: 16 }]}>
-      {offset > 0 && <BiteButton title="Previous posts" onPress={() => { setOffset(v => Math.max(0, v - 20)); setOverrides({}); }} />}
-      {posts.data?.length === 20 && <BiteButton title="More posts" onPress={() => { setOffset(v => v + 20); setOverrides({}); }} />}
-    </View>
+    {feed.data?.next && <View style={{ alignItems: 'center' }}>
+      <BiteButton title={feed.loading ? 'Loading…' : 'Load more posts'} disabled={feed.loading}
+        onPress={() => { if (feed.data?.next) setPages(v => [...v, feed.data!.next!]); }} />
+    </View>}
     <BiteSheet title="Connections" visible={connections} onClose={() => setConnections(false)}>
       {connections && <ConnectionsPanel initialGroup={params.connections} focusUserId={params.personId} notificationId={params.notificationId} onOpenProfile={() => setConnections(false)} />}
     </BiteSheet>
     <BiteSheet title="Create a post" visible={composer} onClose={() => setComposer(false)}>
       {composer && <PostComposer reference={reference} onCreated={() => {
-        setComposer(false); setReference(null); setOffset(0); setScope('own'); setOverrides({}); posts.reload();
+        setComposer(false); setReference(null); toast('Posted to the board.'); showFresh();
       }} />}
     </BiteSheet>
     <BiteSheet title="The BITE photobooth" visible={photobooth} onClose={() => setPhotobooth(false)}>
       {photobooth && <PhotoBooth onPublished={() => {
-        setPhotobooth(false); setOffset(0); setScope('own'); setOverrides({}); posts.reload();
+        setPhotobooth(false); toast('Your receipt is on the board.'); showFresh();
         void refreshNotifications();
       }} />}
     </BiteSheet>

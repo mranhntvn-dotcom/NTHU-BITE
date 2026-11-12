@@ -1,12 +1,12 @@
 import { useRef, useState } from 'react';
 import { Image, Text, View } from 'react-native';
-import type { Audience, PostPurpose } from '../api/types';
+import type { Audience, PostPurpose, Verdict } from '../api/types';
 import { useAuth } from '../auth/AuthProvider';
 import { useNotifications } from '../notifications/NotificationProvider';
 import { CameraCapture } from './CameraCapture';
 import type { CameraPhoto } from './CameraCapture';
 import { ShopPicker, VenuePicker } from './VenuePicker';
-import { BiteButton, BiteError, BiteInput, layout } from './ui';
+import { BiteButton, BiteChip, BiteError, BiteInput, Reveal, layout } from './ui';
 
 export function PostComposer({ reference, onCreated }: {
   reference?: { dish_id: number; canteen_id: number; name: string } | null;
@@ -20,6 +20,7 @@ export function PostComposer({ reference, onCreated }: {
   const [canteen, setCanteen] = useState<number | undefined>(reference?.canteen_id);
   const [shop, setShop] = useState<number | undefined>();
   const [options, setOptions] = useState(['', '']);
+  const [verdict, setVerdict] = useState<Verdict | undefined>();
   const [photos, setPhotos] = useState<Partial<Record<PostPurpose, CameraPhoto>>>({});
   const [camera, setCamera] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -31,7 +32,7 @@ export function PostComposer({ reference, onCreated }: {
     busyRef.current = true; setBusy(true); setError(null);
     try {
       await api.createPost({ purpose, caption: caption.trim(), visibility: audience,
-        canteen_id: canteen, shop_id: shop,
+        canteen_id: canteen, shop_id: shop, verdict: purpose !== 'poll' && canteen !== undefined ? verdict : undefined,
         dish_id: canteen === reference?.canteen_id ? reference?.dish_id : undefined,
         ...(purpose === 'poll' ? { poll_options: options } : {
           image_base64: photo?.base64, capture_ticket: photo?.ticket,
@@ -67,11 +68,16 @@ export function PostComposer({ reference, onCreated }: {
     <VenuePicker optional selected={canteen} disabled={busy} onSelect={value => { setCanteen(value); setShop(undefined); }} />
     {canteen !== undefined && <><Text style={layout.subtitle}>Shop (optional)</Text>
       <ShopPicker canteenId={canteen} selected={shop} onSelect={setShop} disabled={busy} /></>}
+    {canteen !== undefined && purpose !== 'poll' && <>
+      <Text style={layout.heading}>Stamp your receipt (optional)</Text>
+      <View style={layout.row}>{([['worth_it', 'Worth it'], ['okay', 'Okay'], ['skip', 'Skip it']] as const).map(([value, label]) =>
+        <BiteChip key={value} label={label} selected={verdict === value} onPress={() => setVerdict(v => v === value ? undefined : value)} />)}</View>
+    </>}
     <Text style={layout.heading}>Who can see this?</Text>
     <View style={layout.row}>{([['private', 'Only me'], ['friends', 'Friends'], ['public', 'Community']] as const).map(([value, label]) =>
       <BiteButton key={value} title={label} selected={audience === value} disabled={busy} onPress={() => setAudience(value)} />)}</View>
     {reference && <Text style={layout.small}>Linked dish: {reference.name}</Text>}
-    {error && <BiteError message={error} />}
+    {error && <Reveal><BiteError message={error} /></Reveal>}
     <BiteButton title={busy ? 'Publishing…' : 'Publish ' + (purpose === 'blog' ? 'meal blog' : purpose)} variant="primary"
       disabled={busy || !caption.trim() || (purpose === 'blog' && !photo) ||
         (purpose === 'poll' && (options.some(v => !v.trim()) || new Set(options.map(v => v.trim().toLowerCase())).size !== options.length))}

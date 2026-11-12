@@ -34,12 +34,22 @@ def migration_config(database):
     return config
 
 
-def snapshot(database, tables):
+def snapshot(database, tables, columns=None):
+    """Rows per table; with `columns`, only those columns, so additive migrations still compare."""
     with closing(sqlite3.connect(database)) as db:
-        return {
-            table: db.execute(f'SELECT * FROM "{table}" ORDER BY rowid').fetchall()
-            for table in tables
-        }
+        result = {}
+        for table in tables:
+            names = (columns or {}).get(table) or tuple(
+                row[1] for row in db.execute(f'PRAGMA table_info("{table}")')
+            )
+            selected = ", ".join(f'"{name}"' for name in names)
+            rows = db.execute(f'SELECT {selected} FROM "{table}" ORDER BY rowid').fetchall()
+            result[table] = (tuple(names), rows)
+        return result
+
+
+def same_columns(before):
+    return {table: names for table, (names, _) in before.items()}
 
 
 def seed_saved_database(database, revision):
@@ -130,7 +140,7 @@ def seed_saved_database(database, revision):
 
 
 def verify_upgraded_database(database, tables, before, revision="0017"):
-    assert snapshot(database, tables) == before
+    assert snapshot(database, tables, same_columns(before)) == before
     with closing(sqlite3.connect(database)) as db:
         assert db.execute("SELECT version_num FROM alembic_version").fetchone() == (revision,)
         assert db.execute("PRAGMA integrity_check").fetchone() == ("ok",)

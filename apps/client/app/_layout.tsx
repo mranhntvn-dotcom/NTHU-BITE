@@ -26,7 +26,6 @@ function Routes() {
       <Stack.Screen name="settings" />
       <Stack.Screen name="progress" />
       <Stack.Screen name="chat" />
-      <Stack.Screen name="match" />
     </Stack.Protected>
     <Stack.Protected guard={state.phase === 'anonymous'}>
       <Stack.Screen name="login" />

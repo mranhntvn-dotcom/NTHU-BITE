@@ -85,7 +85,7 @@ export type FriendCode = { code: string; qr_path: string };
 export type PostPurpose = 'blog' | 'question' | 'poll';
 export type PostInput = {
   purpose: PostPurpose; caption: string; image_base64?: string; capture_ticket?: string;
-  dish_id?: number; canteen_id?: number; shop_id?: number; visibility?: Audience; poll_options?: string[];
+  dish_id?: number; canteen_id?: number; shop_id?: number; visibility?: Audience; poll_options?: string[]; verdict?: Verdict;
 };
 export type Poll = {
   options: { id: string; label: string; votes: number | null }[];
@@ -99,7 +99,12 @@ export type Post = {
   author_avatar_path?: string | null;
   purpose: PostPurpose | 'legacy'; shop_id: number | null; canteen_name: string | null;
   shop_name: string | null; liked: boolean; likes_count: number; comments_count: number; poll: Poll | null;
+  /** Lunch Board receipt: the referenced dish and the author's stamp. */
+  verdict?: Verdict | null; dish_name?: string | null; dish_price_twd?: number | null;
 };
+export type Verdict = 'worth_it' | 'okay' | 'skip';
+export type BoardTab = 'for_you' | 'friends';
+export type FeedPage = { items: Post[]; next_cursor: string | null };
 export type LocationInput = { latitude: number; longitude: number; accuracy: number };
 export type ConfirmationInput = {
   method: 'manual' | 'gps' | 'test'; location?: LocationInput; recover?: boolean;
@@ -128,7 +133,7 @@ export type Memory = {
 };
 
 export type Activity = {
-  id: number; kind: string; actor_name: string; target_type: 'post' | 'session' | 'connection' | 'conversation' | 'group' | 'reconnection';
+  id: number; kind: string; actor_name: string; target_type: 'post' | 'session' | 'connection' | 'conversation' | 'group' | 'reconnection' | 'party';
   target_id: string; detail_id: string | null; group_key: 'social' | 'together';
   created_at: number; read_at: number | null;
 };

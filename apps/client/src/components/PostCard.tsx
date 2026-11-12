@@ -9,9 +9,18 @@ import { ProfileLink } from './ProfileLink';
 import { BiteIcon } from './BiteIcon';
 import { BitePhoto } from './BitePhoto';
 import { UnreadBadge } from './UnreadBadge';
+import { ReceiptLine, ReceiptRule } from './Receipt';
 import { colors, typography } from './tokens';
 import { BiteButton, BiteError, IconButton, layout } from './ui';
 
+const VERDICT = { worth_it: { label: 'WORTH IT', tone: () => colors.primary }, okay: { label: 'OKAY', tone: () => colors.amber },
+  skip: { label: 'SKIP IT', tone: () => colors.tomato } } as const;
+const KIND = { legacy: 'MEMORY', blog: 'RECEIPT', question: 'QUESTION', poll: 'POLL' } as const;
+
+const clock = (at: number) => new Date(at * 1000).toLocaleTimeString('en-US', { timeZone: 'Asia/Taipei', hour: '2-digit', minute: '2-digit', hour12: false });
+const day = (at: number) => new Date(at * 1000).toLocaleDateString('en-US', { timeZone: 'Asia/Taipei', month: 'short', day: 'numeric' });
+
+/** Lunch Board post: a receipt slip whose actions lead to the next step (plan the dish, visit the canteen). */
 export function PostCard({ post, onChanged, onOptions, onComments }: {
   post: Post; onChanged: (value: Post) => void; onOptions?: () => void; onComments?: () => void;
 }) {
@@ -31,14 +40,16 @@ export function PostCard({ post, onChanged, onOptions, onComments }: {
     catch (reason) { setError(reason instanceof Error ? reason.message : 'Could not update this post.'); }
     finally { pending.current = false; setBusy(false); }
   }
+  const verdict = post.verdict ? VERDICT[post.verdict] : null;
+  const audience = post.visibility === 'public' ? 'COMMUNITY' : post.visibility === 'private' ? 'ONLY ME' : 'FRIENDS';
   return <View style={{ gap: 12, paddingBottom: 16 }}>
     <View style={[layout.between, { paddingHorizontal: 16 }]}>
       <ProfileLink userId={post.owner_id} name={post.author_name}
         style={[layout.row, { flex: 1, flexWrap: 'nowrap' }]}>
         <BiteAvatar name={post.author_name} size={36} path={post.owner_id === state.user?.id ? state.user.avatar_path : post.author_avatar_path} />
         <View style={{ flex: 1 }}><Text style={{ color: colors.text, fontFamily: typography.bodyBold, fontSize: 15 }}>{post.author_name}</Text>
-          <Text style={layout.small}>{post.purpose === 'legacy' ? 'Meal memory' : post.purpose === 'blog' ? 'Meal blog' : post.purpose === 'poll' ? 'Poll' : 'Question'} · {post.visibility === 'public' ? 'Community' : post.visibility === 'private' ? 'Only me' : 'Friends'}</Text>
-          {!!post.canteen_name && <Text style={layout.small}>{post.canteen_name}{post.shop_name ? ' · ' + post.shop_name : ''}</Text>}
+          <Text style={{ fontFamily: typography.mono, fontSize: 11, letterSpacing: 1, color: colors.secondary }}>
+            {KIND[post.purpose]} · {day(post.created_at)} {clock(post.created_at)} · {audience}</Text>
         </View>
       </ProfileLink>
       {unread > 0 && <Pressable accessibilityRole="button" accessibilityLabel="View unread post activity"
@@ -46,6 +57,20 @@ export function PostCard({ post, onChanged, onOptions, onComments }: {
         onPress={() => router.push({ pathname: '/post', params: { id: post.id } })}><UnreadBadge count={unread} /></Pressable>}
       {onOptions && <IconButton title="Post options" name="ellipsis-horizontal" onPress={onOptions} />}
     </View>
+    {(post.dish_name || post.canteen_name) && <View style={{ paddingHorizontal: 16, gap: 6 }}>
+      <ReceiptRule />
+      <View style={{ paddingRight: verdict ? 124 : 0 }}>
+        {post.dish_name ? <ReceiptLine name={post.dish_name.replace(/^\[DEMO\]\s*/, '')}
+          sub={[post.canteen_name, post.shop_name].filter(Boolean).join(' · ') || undefined}
+          amount={post.dish_price_twd != null ? 'NT$ ' + post.dish_price_twd : undefined} />
+          : <Text style={{ fontFamily: typography.mono, color: colors.text, fontSize: 13 }}>{post.canteen_name}{post.shop_name ? ' · ' + post.shop_name : ''}</Text>}
+      </View>
+      {verdict && <View accessible accessibilityLabel={'Verdict: ' + verdict.label.toLowerCase()} style={{ position: 'absolute', right: 16, top: 12,
+        borderWidth: 2.5, borderColor: verdict.tone(), borderRadius: 8, paddingHorizontal: 8, paddingVertical: 3, transform: [{ rotate: '-8deg' }] }}>
+        <Text style={{ fontFamily: typography.monoBold, color: verdict.tone(), fontSize: 13, letterSpacing: 2 }}>{verdict.label}</Text>
+      </View>}
+      <ReceiptRule />
+    </View>}
     {post.image_path && <BitePhoto path={post.image_path} label={post.caption}
       aspect={post.purpose === 'legacy' ? undefined : 4 / 3} />}
     <View style={{ paddingHorizontal: 16, gap: 12 }}>
@@ -70,9 +95,11 @@ export function PostCard({ post, onChanged, onOptions, onComments }: {
           <Text style={layout.small}>{post.likes_count}</Text>
         </Pressable>
         <BiteButton title={post.comments_count + ' comments'} onPress={onComments ?? (() => router.push({ pathname: '/post', params: { id: post.id } }))} />
-        {post.canteen_id && <BiteButton title="Browse canteen" onPress={() => router.push({ pathname: '/', params: { canteenId: String(post.canteen_id) } })} />}
+        {post.dish_id != null && post.canteen_id != null ? <BiteButton title="Plan this dish" variant="primary"
+          onPress={() => router.push({ pathname: '/planner', params: { selectedDishId: String(post.dish_id), dishName: post.dish_name ?? '',
+            canteenId: String(post.canteen_id), action: 'plan' } })} />
+          : post.canteen_id != null && <BiteButton title="See this canteen" onPress={() => router.push({ pathname: '/', params: { canteenId: String(post.canteen_id) } })} />}
       </View>
-      <Text style={layout.small}>{new Date(post.created_at * 1000).toLocaleString('en-US', { timeZone: 'Asia/Taipei', month: 'short', day: 'numeric', year: 'numeric', hour: 'numeric', minute: '2-digit' })} · Taiwan time</Text>
       {error && <BiteError message={error} />}
     </View>
   </View>;

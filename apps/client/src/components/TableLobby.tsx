@@ -1,4 +1,4 @@
-import { useFocusEffect } from 'expo-router';
+import { useFocusEffect, useLocalSearchParams } from 'expo-router';
 import { useCallback, useEffect, useState } from 'react';
 import { Pressable, Text, View } from 'react-native';
 import type { MealParty } from '../api/parties';
@@ -28,6 +28,9 @@ export function TableLobby() {
   const [offset, setOffset] = useState(0); const [items, setItems] = useState<MealParty[]>([]);
   const [revision, setRevision] = useState(0);
   const [detailId, setDetailId] = useState<string | null>(null);
+  // The Feed's "Right now" strip links straight into a table's details.
+  const params = useLocalSearchParams<{ tableId?: string }>();
+  useEffect(() => { if (typeof params.tableId === 'string' && params.tableId) setDetailId(params.tableId); }, [params.tableId]);
   const [createOpen, setCreateOpen] = useState(false); const [inbox, setInbox] = useState(false);
   const [codeOpen, setCodeOpen] = useState(false); const [code, setCode] = useState(''); const [codeBusy, setCodeBusy] = useState(false); const [codeError, setCodeError] = useState('');
 

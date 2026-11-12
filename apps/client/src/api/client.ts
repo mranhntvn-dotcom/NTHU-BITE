@@ -12,7 +12,7 @@ import type {
   ConfirmationInput, Memory, PairStreak, PhotoInput, Post, PostInput, TogetherSession,
   Canteen, Credentials, DishFilters, DishPage, ErrorEnvelope, ErrorField,
   PlannerRequest, PlannerResponse, Profile, ProfileUpdate, Registration, SessionResponse,
-  Audience, ConnectionGroup, FeedScope, FriendCode, Person,
+  Audience, BoardTab, ConnectionGroup, FeedPage, FeedScope, FriendCode, Person,
   DailyPlanResponse, DailyPlanSaveRequest, DayScheduleSummary,
   ActivitySummary, ActivityPage, Comment, Shop, PostPurpose,
 } from './types.ts';
@@ -154,6 +154,10 @@ export function createApiClient(options: ApiOptions) {
     mealAttendance: (id: string, meal: string, recover = false) => request<MealEvent>('/together/conversations/' + encodeURIComponent(id) + '/meals/' + encodeURIComponent(meal) + '/attendance', { method: 'POST', body: JSON.stringify({ recover }) }),
     posts: (offset = 0, signal?: AbortSignal, scope: FeedScope = 'own') =>
       request<Post[]>('/social/posts?limit=20&offset=' + offset + '&scope=' + scope, { signal }),
+    feed: (tab: BoardTab, before?: string, signal?: AbortSignal) => request<FeedPage>('/social/feed?limit=20&tab=' + tab +
+      (before ? '&before=' + encodeURIComponent(before) : ''), { signal }),
+    feedPulse: (tab: BoardTab, since: number, signal?: AbortSignal) =>
+      request<{ count: number }>('/social/feed/pulse?tab=' + tab + '&since=' + since, { signal }),
     createPost: (data: PostInput) => request<Post>('/social/posts',
       { method: 'POST', body: JSON.stringify(data) }),
     post: (id: string, signal?: AbortSignal) => request<Post>('/social/posts/' + encodeURIComponent(id), { signal }),

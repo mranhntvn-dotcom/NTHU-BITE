@@ -1,7 +1,8 @@
 import type { Activity } from '../api/types.ts';
 
 const messages: Record<string, string> = {
-  friend_request: 'requested to follow you', friend_accepted: 'approved your follow request',
+  friend_request: 'sent you a request to connect', friend_accepted: 'accepted your friend request. You follow each other now',
+  table_invite: 'invited you to a table',
   reconnection: 'would like to reconnect and follow each other',
   match: 'matched with you', message: 'sent a message', group_invite: 'invited you to a group',
   follow_approved: 'approved your follow request',
@@ -18,6 +19,7 @@ export function activityText(item: Activity) {
 }
 
 export function activityDestination(item: Activity) {
+  if (item.target_type === 'party') return { pathname: '/together' as const, params: { tableId: item.target_id } };
   if (item.target_type === 'reconnection') return { pathname: '/together' as const, params: { section: 'friends' } };
   if (item.target_type === 'conversation') return { pathname: '/chat' as const, params: { id: item.target_id } };
   if (item.target_type === 'group') return { pathname: '/together' as const, params: { section: 'groups' } };
