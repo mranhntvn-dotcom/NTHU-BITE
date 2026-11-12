@@ -1,15 +1,16 @@
-import { useEffect, useState } from 'react';
-import type { PropsWithChildren } from 'react';
+import { createContext, useContext, useEffect, useRef, useState } from 'react';
+import type { PropsWithChildren, ReactNode, RefObject } from 'react';
 import {
   ActivityIndicator, KeyboardAvoidingView, Modal, Platform, Pressable, ScrollView,
   StyleSheet, Text, TextInput, View, useWindowDimensions,
 } from 'react-native';
-import type { TextInputInstance, TextInputProps } from 'react-native';
+import type { ScrollViewInstance, TextInputInstance, TextInputProps, ViewInstance } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import Animated, {
   useAnimatedStyle, useReducedMotion, useSharedValue, withSequence, withTiming,
 } from 'react-native-reanimated';
 import { BiteIcon } from './BiteIcon';
+import { ToastHost } from './Toast';
 import { brutal, colors, motion, onThemeChange, typography } from './tokens';
 import { MotionView } from '../motion/MotionView';
 import { useIsFocused } from 'expo-router';
@@ -54,15 +55,46 @@ export function Screen({ children, wide = false, maxWidth = 760, edgeToEdge = fa
   wide?: boolean; maxWidth?: number; edgeToEdge?: boolean;
 }>) {
   const focused = useIsFocused();
+  const scroll = useRef<ScrollViewInstance>(null); const content = useRef<ViewInstance>(null);
   return <SafeAreaView style={layout.screen} edges={['top', 'left', 'right']}>
     <KeyboardAvoidingView style={layout.screen} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
-      <ScrollView contentContainerStyle={[layout.content, { maxWidth: wide ? 1306 : maxWidth },
+      <ScrollView ref={scroll} contentContainerStyle={[layout.content, { maxWidth: wide ? 1306 : maxWidth },
         edgeToEdge && { paddingHorizontal: 0 }]}
         keyboardShouldPersistTaps="handled" contentInsetAdjustmentBehavior="automatic">
-        <MotionView active={focused} style={{ gap: 28, width: '100%' }}>{children}</MotionView>
+        <ScrollArea.Provider value={{ scroll, content }}>
+          <View ref={content} collapsable={false} style={{ width: '100%' }}>
+            <MotionView active={focused} style={{ gap: 28, width: '100%' }}>{children}</MotionView>
+          </View>
+        </ScrollArea.Provider>
       </ScrollView>
     </KeyboardAvoidingView>
+    {focused && <ToastHost />}
   </SafeAreaView>;
+}
+
+const ScrollArea = createContext<{ scroll: RefObject<ScrollViewInstance | null>; content: RefObject<ViewInstance | null> } | null>(null);
+
+/**
+ * Brings its content into view when it appears (or when `trigger` changes), so the result of an
+ * action such as a confirmation, an error or new results is never hidden below the fold.
+ * Without `trigger` it scrolls on mount; with one, only when the trigger changes.
+ */
+export function Reveal({ children, trigger, style }: PropsWithChildren<{ trigger?: unknown; style?: object }>) {
+  const area = useContext(ScrollArea); const node = useRef<ViewInstance>(null); const reduced = useReducedMotion();
+  const mounted = useRef(false);
+  useEffect(() => {
+    // With a trigger, only later changes scroll: a page that just opened stays where it is.
+    if (trigger !== undefined && !mounted.current) { mounted.current = true; return; }
+    const target = node.current as unknown as { scrollIntoView?: (o: object) => void } | null;
+    if (Platform.OS === 'web' && target?.scrollIntoView) {
+      const frame = requestAnimationFrame(() => target.scrollIntoView?.({ block: 'nearest', behavior: reduced ? 'auto' : 'smooth' }));
+      return () => cancelAnimationFrame(frame);
+    }
+    const parent = area?.content.current;
+    if (!parent || !node.current) return;
+    node.current.measureLayout(parent, (_x: number, y: number) => area?.scroll.current?.scrollTo({ y: Math.max(0, y - 24), animated: !reduced }), () => {});
+  }, [trigger, area, reduced]);
+  return <View ref={node} collapsable={false} style={style}>{children}</View>;
 }
 
 export function BiteWordmark({ compact = false }: { compact?: boolean }) {
@@ -188,21 +220,36 @@ export function BiteCard({ children, tone = 'surface' }: PropsWithChildren<{
   </View>;
 }
 
-/** Native modal provides escape/back dismissal; static transitions honor reduced motion. */
-export function BiteSheet({ title, visible, onClose, children }: PropsWithChildren<{
-  title: string; visible: boolean; onClose: () => void;
+/**
+ * Native modal provides escape/back dismissal; static transitions honor reduced motion.
+ * `footer` stays pinned under the scroll area so the main actions are always visible, and
+ * `scrollKey` returns to the top when the sheet moves to another step or record.
+ */
+export function BiteSheet({ title, visible, onClose, children, footer, scrollKey, receipt = false }: PropsWithChildren<{
+  title: string; visible: boolean; onClose: () => void; footer?: ReactNode; scrollKey?: string | number; receipt?: boolean;
 }>) {
+  const scroll = useRef<ScrollViewInstance>(null); const content = useRef<ViewInstance>(null);
+  useEffect(() => { scroll.current?.scrollTo({ y: 0, animated: false }); }, [scrollKey]);
   return <Modal visible={visible} transparent animationType="none" onRequestClose={onClose}>
     <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined}
       style={{ flex: 1, backgroundColor: 'rgba(27,27,27,0.55)', justifyContent: 'center', padding: 16 }}>
-      <SafeAreaView accessibilityViewIsModal style={{ ...brutal.slab(6, colors.paper), borderRadius: 22,
+      <SafeAreaView accessibilityViewIsModal style={{ ...brutal.slab(6, colors.paper), borderRadius: receipt ? 8 : 22,
         maxHeight: '92%', width: '100%', maxWidth: 600, alignSelf: 'center', overflow: 'hidden' }}>
-        <MotionView variant="dialog" triggerKey={String(visible)} style={{ padding: 24, gap: 12 }}>
-          <PageHeader title={title} action={<IconButton title="Close" name="close-outline" onPress={onClose} />} />
+        <MotionView variant="dialog" triggerKey={String(visible)} style={{ padding: 24, paddingBottom: receipt ? 8 : 24, gap: 12 }}>
+          {receipt ? <View style={layout.between}>
+            <Text accessibilityRole="header" style={{ flex: 1, fontFamily: typography.monoBold, fontSize: 15, letterSpacing: 2,
+              color: colors.text, textTransform: 'uppercase' }}>{title}</Text>
+            <IconButton title="Close" name="close-outline" onPress={onClose} />
+          </View> : <PageHeader title={title} action={<IconButton title="Close" name="close-outline" onPress={onClose} />} />}
         </MotionView>
-        <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={{ padding: 20, paddingTop: 0, gap: 16 }}>
-          {children}
+        <ScrollView ref={scroll} keyboardShouldPersistTaps="handled" contentContainerStyle={{ padding: 20, paddingTop: 0 }}>
+          <ScrollArea.Provider value={{ scroll, content }}>
+            <View ref={content} collapsable={false} style={{ gap: 16 }}>{children}</View>
+          </ScrollArea.Provider>
         </ScrollView>
+        {footer && <View style={{ paddingHorizontal: 20, paddingVertical: 14, gap: 10, borderTopWidth: 2,
+          borderStyle: receipt ? 'dashed' : 'solid', borderColor: colors.ink, backgroundColor: colors.paper }}>{footer}</View>}
+        <ToastHost />
       </SafeAreaView>
     </KeyboardAvoidingView>
   </Modal>;

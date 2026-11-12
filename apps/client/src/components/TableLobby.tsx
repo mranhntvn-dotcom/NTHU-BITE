@@ -1,4 +1,4 @@
-import { useFocusEffect, useRouter } from 'expo-router';
+import { useFocusEffect } from 'expo-router';
 import { useCallback, useEffect, useState } from 'react';
 import { Pressable, Text, View } from 'react-native';
 import type { MealParty } from '../api/parties';
@@ -21,11 +21,11 @@ type Scope = 'explore' | 'mine';
 
 /** Table: Explore open tables, My plans (upcoming/history), one lobby per joined table. */
 export function TableLobby() {
-  const { api } = useAuth(); const router = useRouter();
+  const { api } = useAuth();
   const [scope, setScope] = useState<Scope>('explore'); const [history, setHistory] = useState(false);
   const [filters, setFilters] = useState<Filters>(noFilters); const [filterOpen, setFilterOpen] = useState(false);
   const [offset, setOffset] = useState(0); const [items, setItems] = useState<MealParty[]>([]);
-  const [revision, setRevision] = useState(0); const [notice, setNotice] = useState('');
+  const [revision, setRevision] = useState(0);
   const [detailId, setDetailId] = useState<string | null>(null);
   const [createOpen, setCreateOpen] = useState(false); const [inbox, setInbox] = useState(false);
 
@@ -33,7 +33,6 @@ export function TableLobby() {
     { scope, state: history ? 'history' : 'upcoming', date: filters.date, meal: filters.meal }), [api, filters, offset, scope, history]), { revision, retainData: true });
   const overview = useResource(useCallback((signal: AbortSignal) => api.partyOverview(signal), [api]), { revision, retainData: true });
   useEffect(() => { if (page.data) setItems(previous => offset === 0 ? page.data!.items : [...previous.filter(p => !page.data!.items.some(n => n.id === p.id)), ...page.data!.items]); }, [page.data, offset]);
-  useEffect(() => { if (!notice) return; const timer = setTimeout(() => setNotice(''), 4000); return () => clearTimeout(timer); }, [notice]);
   useFocusEffect(useCallback(() => { setOffset(0); setRevision(v => v + 1); }, []));
   const refresh = () => { setOffset(0); setRevision(v => v + 1); };
   const reset = (next: () => void) => { next(); setOffset(0); setItems([]); };
@@ -43,7 +42,6 @@ export function TableLobby() {
 
   return <Screen maxWidth={1080}>
     <PageHeader title="Table" action={<View style={layout.row}>
-      <IconButton title="Find a meal buddy" name="heart-outline" onPress={() => router.push('/match')} />
       <IconButton title="Inbox" name="chatbubbles-outline" onPress={() => setInbox(true)} />
       <NotificationBell />
     </View>} />
@@ -74,7 +72,6 @@ export function TableLobby() {
           </View>
           <IconButton title="Refresh tables" name="refresh-outline" disabled={page.loading} onPress={refresh} />
         </View>
-        {!!notice && <Text accessibilityLiveRegion="polite" style={[layout.subtitle, { paddingVertical: 8, color: colors.primary }]}>{notice}</Text>}
         {page.loading && items.length === 0 && <BiteLoadingState />}
         {page.error && <BiteError message={page.error} retry={page.reload} />}
         {empty && <BiteEmptyState
@@ -86,15 +83,15 @@ export function TableLobby() {
         <BiteButton title={page.loading ? 'Loading…' : 'Load more tables'} disabled={page.loading} onPress={() => setOffset(page.data!.next_offset!)} />
       </View>}
     </View>
-    <TableDetails partyId={detailId} onClose={() => setDetailId(null)} onChanged={(message, action) => {
-      setNotice(message); refresh();
+    <TableDetails partyId={detailId} onClose={() => setDetailId(null)} onChanged={(_message, action) => {
+      refresh();
       if (action === 'join' && scope !== 'mine') reset(() => { setScope('mine'); setHistory(false); setFilters(noFilters); });
       if (action === 'leave' || action === 'cancel') setDetailId(null);
     }} />
     <FilterSheet visible={filterOpen} history={history} value={filters} onClose={() => setFilterOpen(false)} onChange={f => reset(() => setFilters(f))} />
     <CreateTableSheet visible={createOpen} onClose={() => setCreateOpen(false)} onCreated={party => {
       setCreateOpen(false); reset(() => { setScope('mine'); setHistory(false); setFilters(noFilters); });
-      setRevision(v => v + 1); setDetailId(party.id); setNotice('Your table is open. Classmates can join from Explore.');
+      setRevision(v => v + 1); setDetailId(party.id);
     }} />
     <InboxSheet visible={inbox} onClose={() => setInbox(false)} />
   </Screen>;

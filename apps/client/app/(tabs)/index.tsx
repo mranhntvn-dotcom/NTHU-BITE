@@ -1,5 +1,5 @@
 import { useLocalSearchParams } from 'expo-router';
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { Text, View, useWindowDimensions } from 'react-native';
 import type { Diet, DishFilters, PreferenceTag, SortOption } from '../../src/api/types.ts';
 import { useAuth } from '../../src/auth/AuthProvider';
@@ -11,8 +11,9 @@ import { ClubHero } from '../../src/components/ClubHero';
 import { BibiSearch } from '../../src/components/BibiSearch';
 import { TodayQuests } from '../../src/progress/TodayQuests';
 import {
-  BiteButton, BiteChip, BiteEmptyState, BiteError, BiteInput, BiteLoadingState, IconButton, PageHeader, Screen, layout,
+  BiteButton, BiteChip, BiteEmptyState, BiteError, BiteInput, BiteLoadingState, IconButton, PageHeader, Reveal, Screen, layout,
 } from '../../src/components/ui';
+import { toast } from '../../src/components/Toast';
 import { useResource } from '../../src/hooks/useResource';
 import { wholeTwd } from '../../src/validation.ts';
 
@@ -51,6 +52,13 @@ export default function DiscoverScreen() {
     api.dishes({ ...filters, offset, limit: 20 }, signal), [api, filters, offset]);
   const canteens = useResource(loadCanteens);
   const dishes = useResource(loadDishes);
+  // After the user applies filters, confirm the new count and bring the results into view.
+  const applied = useRef(false); const [shown, setShown] = useState(0);
+  useEffect(() => {
+    if (!applied.current || !dishes.data) return;
+    applied.current = false;
+    toast(dishes.data.total === 1 ? '1 dish matches.' : `${dishes.data.total} dishes match.`);
+  }, [dishes.data]);
 
   useEffect(() => {
     if (typeof params.canteenId === 'string' && /^[1-9][0-9]*$/.test(params.canteenId)) {
@@ -87,6 +95,7 @@ export default function DiscoverScreen() {
       };
       setTag(nextFilters.tag);
       setSortBy(nextFilters.sort_by ?? 'id');
+      applied.current = true; setShown(v => v + 1);
       setFilters(nextFilters);
     } catch (reason) {
       setFilterError(reason instanceof Error ? reason.message : 'Invalid filter.');
@@ -105,7 +114,7 @@ export default function DiscoverScreen() {
   function reset() {
     setSearch(''); setMinPrice(''); setMaxPrice(''); setDiet('any');
     setTag(undefined); setSortBy('id'); setCanteenId(undefined);
-    setFilters({}); setOffset(0); setFilterError(null);
+    applied.current = true; setShown(v => v + 1); setFilters({}); setOffset(0); setFilterError(null);
   }
 
   const desktop = width >= 1040;
@@ -131,7 +140,7 @@ export default function DiscoverScreen() {
               onPress={() => toggleTag(cat.value)} />)}
           </View>
         </MotionView>
-        {showFilters && <MotionView variant="reveal" style={{ gap: 16, padding: 18,
+        {showFilters && <Reveal><MotionView variant="reveal" style={{ gap: 16, padding: 18,
           ...brutal.slab(4), borderRadius: brutal.radius.card }}>
           <BiteInput label="Search dishes or canteens" value={search} onChangeText={setSearch}
             placeholder="Rice, noodles, something comforting…" maxLength={100}
@@ -163,8 +172,9 @@ export default function DiscoverScreen() {
             <BiteButton title="Clear filters" onPress={reset} disabled={dishes.loading} />
           </View>
           {pending && <Text style={layout.small} accessibilityLiveRegion="polite">Apply your changes to update the menu.</Text>}
-        </MotionView>}
-        {filterError && <BiteError message={filterError} />}
+        </MotionView></Reveal>}
+        <Reveal trigger={shown} />
+        {filterError && <Reveal><BiteError message={filterError} /></Reveal>}
         {dishes.loading && <BiteLoadingState />}
         {dishes.error && <BiteError message={dishes.error} retry={dishes.reload} />}
         {dishes.data && <>

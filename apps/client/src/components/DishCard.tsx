@@ -5,6 +5,7 @@ import type { Dish } from '../api/types.ts';
 import { MotionView } from '../motion/MotionView';
 import { DishArt } from './DishArt';
 import { brutal, colors, typography } from './tokens';
+import { ReceiptLine, ReceiptRule } from './Receipt';
 import { BiteButton, BiteSheet, IconButton, layout } from './ui';
 
 export function DishCard({ dish, compact = false }: { dish: Dish; compact?: boolean }) {
@@ -47,28 +48,32 @@ export function DishCard({ dish, compact = false }: { dish: Dish; compact?: bool
       <Text style={[layout.small, { textTransform: 'capitalize' }]}>{dish.tags.slice(0, 2).join(' · ') || dish.diet}</Text>
       <IconButton title="Post about this dish" name="add-circle-outline" onPress={post} />
     </View>}
-    <BiteSheet title={name} visible={detail} onClose={() => setDetail(false)}>
-      <Text style={{ fontFamily: typography.displayBold, color: colors.primary, fontSize: 30 }}>NT$ {dish.price_twd}</Text>
-      <Text style={layout.subtitle}>{dish.canteen.name} · {dish.canteen.area}</Text>
-      {!!dish.description && <Text style={layout.subtitle}>{dish.description}</Text>}
-      <Text style={layout.small}>{dish.diet} · {dish.tags.join(' · ')}</Text>
-      <View style={{ backgroundColor: colors.neutral, borderRadius: 18, padding: 16, gap: 12 }}>
-        <Text style={layout.heading}>Catalog nutrition</Text>
-        <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 14 }}>
-          {nutrients.map(item => <View key={item.label} style={{ width: '43%', gap: 4 }}>
-            <Text style={layout.small}>{item.label}</Text>
-            <Text style={{ fontFamily: typography.bodyBold, color: colors.text, fontSize: 18 }}>
-              {item.value == null ? 'Unavailable' : `${item.value} ${item.unit}`}
-            </Text>
-          </View>)}
+    <BiteSheet receipt title={'BITE · ' + dish.canteen.name.replace(/^\[DEMO\]\s*/, '')} visible={detail} onClose={() => setDetail(false)}
+      footer={<>
+        <BiteButton title="Plan this dish" variant="primary" disabled={!dish.available} onPress={() => planner('plan')} />
+        <View style={layout.row}>
+          <BiteButton title="I ate this · log a meal" disabled={!dish.available} onPress={() => planner('log')} />
+          <BiteButton title="Post about it" onPress={post} />
         </View>
-        <Text style={layout.small}>Known values are catalog estimates. Missing values stay unknown.</Text>
+      </>}>
+      <Text style={{ fontFamily: typography.mono, color: colors.secondary, fontSize: 12 }}>{dish.canteen.area} · {dish.diet}{dish.tags.length ? ' · ' + dish.tags.join(' · ') : ''}</Text>
+      <ReceiptRule />
+      <ReceiptLine name={name} sub={dish.description || undefined} amount={'NT$ ' + dish.price_twd} />
+      <ReceiptRule />
+      <Text style={{ fontFamily: typography.monoBold, color: colors.text, fontSize: 13, letterSpacing: 1.5 }}>NUTRITION · CATALOG ESTIMATE</Text>
+      {nutrients.map(item => <View key={item.label} style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
+        <Text style={{ fontFamily: typography.mono, color: colors.text, fontSize: 14 }}>{item.label.toUpperCase()}</Text>
+        <Text style={{ fontFamily: typography.monoBold, color: item.value == null ? colors.secondary : colors.text, fontSize: 14 }}>
+          {item.value == null ? '—' : `${item.value} ${item.unit}`}</Text>
+      </View>)}
+      <ReceiptRule />
+      <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'baseline' }}>
+        <Text style={{ fontFamily: typography.monoBold, color: colors.text, fontSize: 16, letterSpacing: 1 }}>TOTAL</Text>
+        <Text style={{ fontFamily: typography.monoBold, color: colors.text, fontSize: 22 }}>NT$ {dish.price_twd}</Text>
       </View>
-      <Text selectable style={layout.small}>Catalog source: {dish.source || 'Not provided'}</Text>
-      {dish.is_demo && <Text style={layout.small}>Invented demo dish and price; not a verified campus menu.</Text>}
-      <BiteButton title="Plan this dish" variant="primary" disabled={!dish.available} onPress={() => planner('plan')} />
-      <BiteButton title="I ate this · log a meal" disabled={!dish.available} onPress={() => planner('log')} />
-      <BiteButton title="Post about this dish" onPress={post} />
+      <Text selectable style={{ fontFamily: typography.mono, color: colors.secondary, fontSize: 11 }}>
+        SOURCE: {dish.source || 'not provided'}{dish.is_demo ? ' · DEMO: invented dish and price' : ''}{'\n'}Missing values stay unknown.</Text>
+      {!dish.available && <Text style={{ fontFamily: typography.monoBold, color: colors.error, fontSize: 13 }}>NOT AVAILABLE TODAY</Text>}
     </BiteSheet>
   </MotionView>;
 }

@@ -8,6 +8,7 @@ import { BiteAvatar } from '../components/BiteAvatar';
 import { BiteIcon } from '../components/BiteIcon';
 import { colors, typography } from '../components/tokens';
 import { BiteButton, BiteError, BiteLoadingState, BiteSheet, layout } from '../components/ui';
+import { toast } from '../components/Toast';
 import { LobbyStage } from './LobbyStage';
 import { SeatRow } from './TableCard';
 import { dayAndTime, relativeTime } from './format';
@@ -58,12 +59,39 @@ export function TableDetails({ partyId, onClose, onChanged }: {
     if (busy) return; setBusy(true); setError('');
     try {
       await api.partyAction(p.id, action); setConfirmation(null); setRevision(v => v + 1);
-      onChanged(action === 'join' ? 'Seat reserved. Welcome to the lobby.' : action === 'check-in' ? 'Attendance confirmed.' : action === 'leave' ? 'You left this table.' : 'Table cancelled.', action);
+      const message = action === 'join' ? 'Seat reserved. Welcome to the lobby.' : action === 'check-in' ? 'Attendance confirmed.' : action === 'leave' ? 'You left this table.' : 'Table cancelled.';
+      toast(message); onChanged(message, action);
     } catch (e) { setError(e instanceof Error ? e.message : 'Could not update this table.'); setRevision(v => v + 1); }
     finally { setBusy(false); }
   }
 
-  return <BiteSheet title={party?.joined ? 'Table lobby' : 'Table details'} visible={partyId !== null} onClose={close}>
+  // While confirming, the footer shows only the question so the answer is right under the thumb.
+  const footer = party && (confirmation ? <>
+    <Text style={layout.heading}>{CONFIRM[confirmation].title}</Text>
+    <Text style={layout.small}>{CONFIRM[confirmation].body}</Text>
+    {!!error && <BiteError message={error} />}
+    <View style={layout.row}>
+      <BiteButton title={busy ? 'Updating…' : CONFIRM[confirmation].button} variant={confirmation === 'cancel' || confirmation === 'leave' ? 'destructive' : 'primary'}
+        disabled={busy} onPress={() => { void act(party, confirmation); }} />
+      <BiteButton title="Keep current state" disabled={busy} onPress={() => { setConfirmation(null); setError(''); }} />
+    </View>
+  </> : party.status === 'cancelled' ? <Text style={layout.subtitle}>This table was cancelled.</Text>
+    : !party.joined ? <>
+      {!!error && <BiteError message={error} />}
+      <BiteButton title={party.joinable ? 'Join this table' : party.member_count >= party.capacity ? 'Table is full' : 'Joining unavailable'}
+        variant="primary" disabled={busy || !party.joinable} onPress={() => setConfirmation('join')} />
+    </> : <>
+      {!!error && <BiteError message={error} />}
+      {!!ATTENDANCE[party.attendance_state ?? ''] && <Text style={layout.small}>{ATTENDANCE[party.attendance_state ?? '']}</Text>}
+      <View style={layout.row}>
+        {party.attendance_state === 'open' && <BiteButton title="I'm here — confirm attendance" variant="primary" disabled={busy} onPress={() => setConfirmation('check-in')} />}
+        <BiteButton title="Open table chat" variant={party.attendance_state === 'open' ? 'secondary' : 'primary'} onPress={() => chat(party)} />
+        <BiteButton title={party.own ? 'Cancel table' : 'Leave table'} variant="destructive" disabled={busy} onPress={() => setConfirmation(party.own ? 'cancel' : 'leave')} />
+      </View>
+    </>);
+
+  return <BiteSheet title={party?.joined ? 'Table lobby' : 'Table details'} visible={partyId !== null} onClose={close}
+    scrollKey={partyId ?? ''} footer={footer}>
     {details.loading && !party && <BiteLoadingState />}
     {details.error && <BiteError message={details.error} retry={details.reload} />}
     {party && <>
@@ -82,26 +110,6 @@ export function TableDetails({ partyId, onClose, onChanged }: {
       </View>}
       {!!party.note && <Text style={layout.subtitle}>{party.note}</Text>}
 
-      {party.status === 'cancelled' ? <Text style={layout.subtitle}>This table was cancelled.</Text>
-        : !party.joined ? <BiteButton title={party.joinable ? 'Join this table' : party.member_count >= party.capacity ? 'Table is full' : 'Joining unavailable'} variant="primary" disabled={busy || !party.joinable} onPress={() => setConfirmation('join')} />
-        : <>
-          {party.attendance_state === 'open'
-            ? <BiteButton title="I'm here — confirm attendance" variant="primary" disabled={busy} onPress={() => setConfirmation('check-in')} />
-            : <BiteButton title="Open table chat" variant="primary" onPress={() => chat(party)} />}
-          <Text style={layout.small}>{ATTENDANCE[party.attendance_state ?? ''] ?? ''}</Text>
-          <View style={layout.row}>
-            {party.attendance_state === 'open' && <BiteButton title="Open table chat" onPress={() => chat(party)} />}
-            <BiteButton title={party.own ? 'Cancel table' : 'Leave table'} variant="destructive" disabled={busy} onPress={() => setConfirmation(party.own ? 'cancel' : 'leave')} />
-          </View>
-        </>}
-
-      {confirmation && <View style={layout.card}>
-        <Text style={layout.heading}>{CONFIRM[confirmation].title}</Text>
-        <Text style={layout.small}>{CONFIRM[confirmation].body}</Text>
-        <BiteButton title={busy ? 'Updating…' : CONFIRM[confirmation].button} variant="primary" disabled={busy} onPress={() => { void act(party, confirmation); }} />
-        <BiteButton title="Keep current state" disabled={busy} onPress={() => setConfirmation(null)} />
-      </View>}
-      {!!error && <BiteError message={error} />}
       {party.status === 'open' && !party.joined && <Text style={{ fontFamily: typography.body, fontSize: 12, color: colors.secondary }}>Members see each other&apos;s name and avatar in the lobby.</Text>}
     </>}
   </BiteSheet>;

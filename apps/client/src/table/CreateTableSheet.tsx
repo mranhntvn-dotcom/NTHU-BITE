@@ -7,6 +7,7 @@ import { useResource } from '../hooks/useResource';
 import { parseTaipeiMealTime } from '../mealTime';
 import { VenuePicker } from '../components/VenuePicker';
 import { BiteButton, BiteError, BiteInput, BiteLoadingState, BiteSheet, layout } from '../components/ui';
+import { toast } from '../components/Toast';
 import { dateLabel, localDay } from './format';
 
 const FALLBACK: TimeOptions = {
@@ -38,12 +39,21 @@ export function CreateTableSheet({ visible, onClose, onCreated }: { visible: boo
     try {
       const party = await api.createParty({ ...fields, client_key: retry.current.key });
       retry.current = null; setStep(1); setTitle(''); setNote(''); setVenueId(undefined); setTime(undefined); setDay(undefined);
-      onCreated(party);
+      toast('Your table is open.'); onCreated(party);
     } catch (e) { setError(e instanceof Error ? e.message : 'Could not open your table. Your draft is kept for retry.'); }
     finally { pending.current = false; setBusy(false); }
   }
 
-  return <BiteSheet title={`Open a table · ${step}/3`} visible={visible} onClose={() => { if (!busy) onClose(); }}>
+  return <BiteSheet title={`Open a table · ${step}/3`} visible={visible} onClose={() => { if (!busy) onClose(); }}
+    scrollKey={step} footer={<>
+      {!!error && <BiteError message={error} />}
+      <View style={layout.row}>
+        {step > 1 && <BiteButton title="Back" disabled={busy} onPress={() => { setStep(v => v - 1); setError(''); }} />}
+        {step < 3
+          ? <BiteButton title="Continue" variant="primary" disabled={step === 1 ? venueId === undefined : !future} onPress={() => { setStep(v => v + 1); setError(''); }} />
+          : <BiteButton title={busy ? 'Opening table…' : 'Open table'} variant="primary" disabled={busy || !future} onPress={() => { void create(); }} />}
+      </View>
+    </>}>
     <Text style={layout.small}>{step === 1 ? 'Where should everyone meet?' : step === 2 ? 'When? All times are Taiwan time.' : 'Who is it for?'}</Text>
     {step === 1 && <VenuePicker selected={venueId} onSelect={setVenueId} disabled={busy} />}
     {step === 2 && <>
@@ -66,12 +76,5 @@ export function CreateTableSheet({ visible, onClose, onCreated }: { visible: boo
       <BiteInput label="Note (optional)" value={note} onChangeText={setNote} maxLength={240} editable={!busy} multiline placeholder="Meeting spot or topic" />
       <Text style={layout.subtitle}>{venueName} · {selectedDay ? dateLabel(selectedDay) : ''} · {time} · {capacity} people</Text>
     </>}
-    {!!error && <BiteError message={error} />}
-    <View style={layout.row}>
-      {step > 1 && <BiteButton title="Back" disabled={busy} onPress={() => { setStep(v => v - 1); setError(''); }} />}
-      {step < 3
-        ? <BiteButton title="Continue" variant="primary" disabled={step === 1 ? venueId === undefined : !future} onPress={() => { setStep(v => v + 1); setError(''); }} />
-        : <BiteButton title={busy ? 'Opening table…' : 'Open table'} variant="primary" disabled={busy || !future} onPress={() => { void create(); }} />}
-    </View>
   </BiteSheet>;
 }
