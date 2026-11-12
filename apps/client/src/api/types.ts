@@ -21,7 +21,13 @@ export type Canteen = {
   id: number; name: string; area: string; description: string; source: string; is_demo: boolean;
   gps_enabled: boolean;
 };
-export type Shop = { id: number; canteen_id: number; name: string; source: string; is_demo: boolean };
+export type Shop = {
+  id: number; canteen_id: number; name: string; source: string; is_demo: boolean;
+  /** e.g. "2F"; null for single-level venues. */
+  floor?: string | null;
+  /** Today's hours in Taiwan time ("11:00-14:00, 17:00-20:00" or "Closed today"); null when unknown. */
+  today_hours?: string | null; open_now?: boolean | null; hours_note?: string | null;
+};
 export type Dish = {
   id: number; canteen_id: number; name: string; description: string; price_twd: number;
   diet: 'omnivore' | 'vegetarian' | 'vegan'; tags: string[]; available: boolean;

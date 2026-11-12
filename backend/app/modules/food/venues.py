@@ -5,11 +5,13 @@ import json
 from pathlib import Path
 
 from fastapi import APIRouter, Depends, Query
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import BaseModel, ConfigDict, Field, model_validator
 from sqlalchemy import select
 
 from app.core.database import SessionLocal, get_db
 from app.core.security import current_user
+from app.modules.food.hours import shop_info, status
+from app.modules.food.hours import validate as validate_hours
 from app.modules.food.import_catalog import validate_catalog
 from app.modules.food.interface import venue
 from app.modules.food.models import Canteen, CanteenLocation, Shop
@@ -23,7 +25,9 @@ def shops(
     canteen_id: int = Query(gt=0, le=2**63 - 1), db=Depends(get_db), user=Depends(current_user)
 ):
     venue(db, canteen_id)
-    return list(db.scalars(select(Shop).where(Shop.canteen_id == canteen_id).order_by(Shop.id)))
+    rows = db.scalars(select(Shop).where(Shop.canteen_id == canteen_id).order_by(Shop.id))
+    return [ShopResponse.model_validate(row).model_copy(update=status(shop_info(row.id)))
+            for row in rows]
 
 
 class LocationConfig(BaseModel):
@@ -42,6 +46,19 @@ class ShopConfig(BaseModel):
     name: str = Field(min_length=1, max_length=100)
     source: str = Field(min_length=1, max_length=500)
     is_demo: bool = Field(strict=True)
+    # Read at request time from this file by hours.py; never stored in the database.
+    floor: str | None = None
+    hours: dict[str, str] | None = None
+    closed_dates: list[dict[str, str]] | None = None
+    hours_note: str | None = Field(default=None, max_length=300)
+
+    @model_validator(mode="after")
+    def valid_hours(self):
+        validate_hours(self.model_dump())
+        return self
+
+
+SHOP_COLUMNS = {"id", "canteen_id", "name", "source", "is_demo"}
 
 
 class VenueConfig(BaseModel):
@@ -49,6 +66,7 @@ class VenueConfig(BaseModel):
     locations: list[LocationConfig] = Field(max_length=100)
     shops: list[ShopConfig] = Field(max_length=1000)
     canteens: list[dict] = Field(default_factory=list, max_length=100)
+    hours_source: str | None = Field(default=None, max_length=500)
 
 
 def configure(db, data: VenueConfig):
@@ -91,7 +109,7 @@ def configure(db, data: VenueConfig):
         if old:
             old.name, old.source = item.name.strip(), item.source.strip()
         else:
-            db.add(Shop(**item.model_dump()))
+            db.add(Shop(**item.model_dump(include=SHOP_COLUMNS)))
     db.flush()
 
 

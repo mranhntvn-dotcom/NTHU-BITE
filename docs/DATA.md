@@ -48,6 +48,14 @@ Surveyed menu CSVs (the Fengyun.csv column layout) and nutrition CSVs:
 python -m app.modules.food.import_menu catalog ../Fengyun.csv --canteen-id 1003 --id-offset 3000 --source "..." --out data/fengyun_food_catalog.json
 python -m app.modules.food.import_menu nutrition ../data-intake/nutrition/fengyun.csv --id-column id --id-offset 3000
 
+Stall floors and opening hours live next to each shop in docs/data/nthu-venues.json and are
+read at request time by app/modules/food/hours.py (no database column):
+"floor": "2F", "hours": {"mon": "11:00-14:00,17:00-20:00", ..., "sun": "closed"},
+"closed_dates": [{"date": "2026-11-13", "part": "dinner"}], "hours_note": "...".
+Times are Taiwan time; a missing weekday means unknown. GET /food/shops adds floor, today_hours,
+open_now and hours_note. Source: NTHU General Affairs vendor list (hours_source in the file).
+Re-run `python -m app.modules.food.venues ../docs/data/nthu-venues.json` after editing names.
+
 Dish ID ranges: Xiao Chi Bu 1-999, Shuimu 2001-2999, Fengyun 3001-3999 (offset + CSV id).
 Rows without a price are skipped and listed. Nutrition is upserted into dish_nutritions;
 rows not marked official (basis=official or is_official=TRUE) are stored as estimates.

@@ -27,6 +27,10 @@ class ShopResponse(BaseModel):
     name: str
     source: str
     is_demo: bool
+    floor: str | None = None
+    today_hours: str | None = None  # "11:00-14:00, 17:00-20:00", "Closed today", or unknown
+    open_now: bool | None = None  # Taiwan time; None when hours are unknown
+    hours_note: str | None = None
 
 
 class DishResponse(BaseModel):

@@ -17,6 +17,13 @@ import { BiteButton, BiteError, BiteInput, BiteLoadingState, layout } from './ui
 const plain = (name: string) => name.replace(/^\[[^\]]+\]\s*/, '');
 /** Catalog dish names start with "[Stall]"; a stall's dishes are found by that prefix. */
 const stallKey = (shop: Shop) => '[' + shop.name.split(' · ')[0] + ']';
+/** "2F · Open now · 11:00-14:00, 17:00-20:00" from the server's Taiwan-time status. */
+export function shopHoursLine(shop: Shop) {
+  const state = shop.open_now == null ? null : shop.open_now ? 'Open now' : 'Closed now';
+  const hours = shop.today_hours === 'Closed today' ? 'Closed today' : shop.today_hours && `Today ${shop.today_hours}`;
+  return [shop.floor, shop.today_hours === 'Closed today' ? null : state, hours].filter(Boolean).join(' · ') || undefined;
+}
+const floorRank = (shop: Shop) => shop.floor ? parseInt(shop.floor, 10) || 0 : 0;
 
 /** Two ways to find what you ate: canteen -> stall -> dish, or a BITE Vision photo. */
 export function MealFinder({ onPick, disabled = false }: { onPick: (dish: Dish) => void; disabled?: boolean }) {
@@ -96,7 +103,8 @@ function CanteenPath({ onPick, disabled }: { onPick: (dish: Dish) => void; disab
     <Text style={layout.heading}>2 · Which stall at {canteen.name}?</Text>
     {shops.loading && <BiteLoadingState />}
     {shops.error && <BiteError message={shops.error} retry={shops.reload} />}
-    {shops.data?.map((item, index) => <Row key={item.id} title={item.name} disabled={disabled} delay={index * 0.04}
+    {[...(shops.data ?? [])].sort((a, b) => floorRank(a) - floorRank(b) || a.id - b.id).map((item, index) => <Row key={item.id}
+      title={item.name} sub={shopHoursLine(item)} disabled={disabled} delay={index * 0.04}
       leading={SHOP_PHOTOS[item.id] ? <Image source={SHOP_PHOTOS[item.id]} accessible={false} resizeMode="cover"
         style={{ width: 64, height: 44, borderRadius: 8 }} /> : <BiteIcon name="restaurant-outline" size={22} color={colors.secondary} />}
       onPress={() => { setShop(item); setFilter(''); }} />)}
