@@ -10,6 +10,7 @@ import { colors, typography } from '../components/tokens';
 import { BiteButton, BiteError, BiteLoadingState, BiteSheet, layout } from '../components/ui';
 import { toast } from '../components/Toast';
 import { LobbyStage } from './LobbyStage';
+import { InviteFriends, MemberActions, RoomCode } from './TableSocial';
 import { SeatRow } from './TableCard';
 import { dayAndTime, relativeTime } from './format';
 
@@ -34,6 +35,7 @@ function SeatList({ lobby }: { lobby: TableLobbyState }) {
         <BiteAvatar name={seat.member.display_name} path={seat.member.avatar_path} size={34} />
         <Text style={[layout.subtitle, { flex: 1, color: colors.text }]}>{seat.member.me ? 'You' : seat.member.display_name}{seat.member.host ? ' · Host' : ''}</Text>
         {seat.member.checked_in && <BiteIcon name="checkmark-circle" size={20} color={colors.primary} />}
+        {!seat.member.me && <MemberActions member={seat.member} />}
       </> : <>
         <View style={{ width: 34, height: 34, borderRadius: 17, borderWidth: 1.5, borderStyle: 'dashed', borderColor: colors.secondary }} />
         <Text style={layout.small}>Open seat</Text>
@@ -104,10 +106,16 @@ export function TableDetails({ partyId, onClose, onChanged }: {
         {lobby.loading && !lobby.data && <BiteLoadingState />}
         {lobby.error && <BiteError message={lobby.error} retry={lobby.reload} />}
         {lobby.data && <SeatList lobby={lobby.data} />}
+        {party.status === 'open' && <>
+          <RoomCode party={party} />
+          <InviteFriends party={party} seated={lobby.data?.seats.flatMap(s => s.member ? [s.member.user_id] : []) ?? []}
+            onInvited={() => setRevision(v => v + 1)} />
+        </>}
       </> : <View style={[layout.between, { paddingVertical: 4 }]}>
         <SeatRow party={party} size={34} />
         <Text style={layout.small}>Host · {party.own ? 'you' : party.host_name}</Text>
       </View>}
+      {party.invited && !party.joined && <Text style={[layout.small, { color: colors.terracotta, fontFamily: typography.bodyBold }]}>You were invited to this {party.visibility === 'private' ? 'private ' : ''}table.</Text>}
       {!!party.note && <Text style={layout.subtitle}>{party.note}</Text>}
 
       {party.status === 'open' && !party.joined && <Text style={{ fontFamily: typography.body, fontSize: 12, color: colors.secondary }}>Members see each other&apos;s name and avatar in the lobby.</Text>}

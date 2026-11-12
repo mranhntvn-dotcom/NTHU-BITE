@@ -208,7 +208,7 @@ export function createApiClient(options: ApiOptions) {
     requestFriend: (code: string) => request<Person>('/social/friends',
       { method: 'POST', body: JSON.stringify({ code }) }),
     /** Add friend: follows them and asks them to follow back. */
-    inviteFriend: (id: string) => request<Person>('/social/friends/' + encodeURIComponent(id) + '/request',
+    addFriend: (id: string) => request<Person>('/social/friends/' + encodeURIComponent(id) + '/request',
       { method: 'POST' }),
     acceptFriend: (id: string) => request<Person>('/social/friends/' + encodeURIComponent(id) + '/accept',
       { method: 'POST' }),

@@ -1,5 +1,6 @@
 """Capacity-safe meal-party lobby; attendance is self-declared, not GPS proof."""
 
+import secrets
 import time
 import uuid
 from datetime import date, datetime, timedelta
@@ -17,11 +18,12 @@ from app.modules.auth.interface import account_name, visible_avatar_path
 from app.modules.club.avatar_catalog import Appearance
 from app.modules.club.wardrobe import public_appearance
 from app.modules.food.interface import venue
-from app.modules.social.interface import blocked, can_view_profile
+from app.modules.notifications.interface import emit
+from app.modules.social.interface import are_friends, blocked, can_view_profile
 from app.modules.together.community import members
 from app.modules.together.community_models import Conversation, Member
 from app.modules.together.matching import lock
-from app.modules.together.party_models import Party, PartyAttendance
+from app.modules.together.party_models import Party, PartyAttendance, PartyInvite
 
 router = APIRouter(prefix="/together/parties", tags=["meal-parties"])
 
@@ -34,6 +36,17 @@ class PartyInput(BaseModel):
     scheduled_at: int = Field(strict=True)
     capacity: int = Field(default=4, ge=2, le=5, strict=True)
     client_key: str = Field(min_length=8, max_length=64)
+    visibility: Literal["public", "private"] = "public"
+
+
+class CodeInput(BaseModel):
+    model_config = ConfigDict(extra="forbid", str_strip_whitespace=True)
+    code: str = Field(min_length=6, max_length=6, pattern=r"^[A-Za-z0-9]{6}$")
+
+
+class InviteInput(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    user_ids: list[uuid.UUID] = Field(min_length=1, max_length=5)
 
 
 class MemberPreview(BaseModel):
@@ -99,6 +112,9 @@ class PartyResponse(BaseModel):
     attendance_state: str = "not_open"
     joinable: bool = False
     members_preview: list[MemberPreview] = Field(default_factory=list)
+    visibility: str = "public"
+    invited: bool = False
+    room_code: str | None = None
 
 
 class PartyPage(BaseModel):
@@ -106,9 +122,29 @@ class PartyPage(BaseModel):
     next_offset: int | None
 
 
-def permitted(db, row, viewer):
+CODE_ALPHABET = "ABCDEFGHJKMNPQRSTUVWXYZ23456789"
+
+
+def new_room_code(db):
+    while True:
+        code = "".join(secrets.choice(CODE_ALPHABET) for _ in range(6))
+        if db.scalar(select(Party.id).where(Party.room_code == code)) is None:
+            return code
+
+
+def reachable(db, row, viewer):
+    """Profile and block rules that apply to every table, public or private."""
     return can_view_profile(db, viewer, row.owner_id) and all(
         not blocked(db, viewer, m.user_id) for m in members(db, row.conversation_id)
+    )
+
+
+def permitted(db, row, viewer):
+    # A private table is visible only to its members (past or present) and invited people.
+    return reachable(db, row, viewer) and (
+        row.visibility == "public"
+        or db.get(Member, (row.conversation_id, viewer)) is not None
+        or db.get(PartyInvite, (row.id, viewer)) is not None
     )
 
 
@@ -140,6 +176,9 @@ def present(db, row, viewer):
         checked_in=db.get(PartyAttendance, (row.id, viewer)) is not None,
         status=row.status,
         conversation_id=row.conversation_id if joined else None,
+        visibility=row.visibility,
+        invited=not joined and db.get(PartyInvite, (row.id, viewer)) is not None,
+        room_code=row.room_code if joined else None,
     )
 
 
@@ -299,9 +338,65 @@ def create(data: PartyInput, db=Depends(get_db), user=Depends(current_user)):
         owner_id=user.id,
         created_at=now,
         status="open",
+        room_code=new_room_code(db),
         **data.model_dump(),
     )
     db.add(row)
+    db.commit()
+    return present(db, row, user.id)
+
+
+def join(db, row, viewer):
+    own = db.get(Member, (row.conversation_id, viewer))
+    now = int(time.time())
+    if row.status != "open" or row.scheduled_at < now - 1800:
+        raise HTTPException(409, "This table is no longer accepting members")
+    if own is not None and own.left_at is None:
+        return
+    if len(members(db, row.conversation_id)) >= row.capacity:
+        raise HTTPException(409, "This table is full")
+    if own:
+        own.left_at = None
+        own.joined_at = now
+    else:
+        db.add(Member(conversation_id=row.conversation_id, user_id=viewer, role="member",
+                      joined_at=now))
+    db.execute(PartyInvite.__table__.delete().where(
+        PartyInvite.party_id == row.id, PartyInvite.user_id == viewer))
+
+
+@router.post("/join-by-code", response_model=PartyResponse)
+def join_by_code(data: CodeInput, db=Depends(get_db), user=Depends(current_user)):
+    """The room code is the key to a private table; anyone holding it may take a free seat."""
+    lock(db)
+    row = db.scalar(select(Party).where(Party.room_code == data.code.upper()))
+    if row is None or not reachable(db, row, user.id):
+        raise HTTPException(404, "No table matches this code")
+    join(db, row, user.id)
+    db.commit()
+    return present(db, row, user.id)
+
+
+@router.post("/{identifier}/invites", response_model=PartyResponse)
+def invite(identifier: uuid.UUID, data: InviteInput, db=Depends(get_db),
+           user=Depends(current_user)):
+    """Members invite their friends; an invitation makes a private table visible to them."""
+    lock(db)
+    row = require_party(db, identifier, user.id)
+    own = db.get(Member, (row.conversation_id, user.id))
+    if own is None or own.left_at is not None:
+        raise HTTPException(404, "Table unavailable")
+    if row.status != "open" or row.scheduled_at < int(time.time()) - 1800:
+        raise HTTPException(409, "This table is no longer accepting members")
+    seated = {m.user_id for m in members(db, row.conversation_id)}
+    for target in dict.fromkeys(str(value) for value in data.user_ids):
+        if not are_friends(db, user.id, target) or blocked(db, user.id, target):
+            raise HTTPException(403, "You can invite only your friends")
+        if target in seated or db.get(PartyInvite, (row.id, target)) is not None:
+            continue
+        db.add(PartyInvite(party_id=row.id, user_id=target, inviter_id=user.id,
+                           created_at=int(time.time())))
+        emit(db, target, user.id, "table_invite", "party", row.id)
     db.commit()
     return present(db, row, user.id)
 
@@ -314,23 +409,7 @@ def act(identifier: uuid.UUID, action: str, db=Depends(get_db), user=Depends(cur
     active = own is not None and own.left_at is None
     now = int(time.time())
     if action == "join":
-        if row.status != "open" or row.scheduled_at < now - 1800:
-            raise HTTPException(409, "This table is no longer accepting members")
-        if not active:
-            if len(members(db, row.conversation_id)) >= row.capacity:
-                raise HTTPException(409, "This table is full")
-            if own:
-                own.left_at = None
-                own.joined_at = now
-            else:
-                db.add(
-                    Member(
-                        conversation_id=row.conversation_id,
-                        user_id=user.id,
-                        role="member",
-                        joined_at=now,
-                    )
-                )
+        join(db, row, user.id)
     elif action == "leave":
         if row.owner_id == user.id:
             raise HTTPException(409, "The host must cancel the table instead")

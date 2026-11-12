@@ -16,7 +16,7 @@ export default function LoginScreen() {
   useEffect(() => {
     let active = true;
     void api.health().then(result => {
-      if (active) setConnection(result.status === 'ok' && result.schema_version === '0018'
+      if (active) setConnection(result.status === 'ok' && result.schema_version === '0019'
         ? 'ready' : 'unavailable');
     }, () => { if (active) setConnection('unavailable'); });
     return () => { active = false; };

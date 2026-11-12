@@ -37,7 +37,7 @@ def test_alembic_upgrade_downgrade_disposable_db(tmp_path):
                 connection.scalar(
                     __import__("sqlalchemy").text("SELECT version_num FROM alembic_version")
                 )
-                == "0018"
+                == "0019"
             )
     finally:
         engine.dispose()

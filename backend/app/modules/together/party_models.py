@@ -19,10 +19,14 @@ class Party(Base):
     capacity: Mapped[int] = mapped_column(Integer)
     status: Mapped[str] = mapped_column(String(12), default="open")
     created_at: Mapped[int] = mapped_column(Integer)
+    # Private tables stay out of Explore; people join by invitation or the room code.
+    visibility: Mapped[str] = mapped_column(String(8), default="public", server_default="public")
+    room_code: Mapped[str | None] = mapped_column(String(6), unique=True)
     __table_args__ = (
         UniqueConstraint("owner_id", "client_key"),
         CheckConstraint("capacity BETWEEN 2 AND 5"),
         CheckConstraint("status IN ('open','cancelled')"),
+        CheckConstraint("visibility IN ('public','private')", name="ck_party_visibility"),
     )
 
 
@@ -31,3 +35,11 @@ class PartyAttendance(Base):
     party_id: Mapped[str] = mapped_column(ForeignKey("meal_parties.id"), primary_key=True)
     user_id: Mapped[str] = mapped_column(ForeignKey("users.id"), primary_key=True)
     checked_at: Mapped[int] = mapped_column(Integer)
+
+
+class PartyInvite(Base):
+    __tablename__ = "party_invites"
+    party_id: Mapped[str] = mapped_column(ForeignKey("meal_parties.id"), primary_key=True)
+    user_id: Mapped[str] = mapped_column(ForeignKey("users.id"), primary_key=True, index=True)
+    inviter_id: Mapped[str] = mapped_column(ForeignKey("users.id"))
+    created_at: Mapped[int] = mapped_column(Integer)

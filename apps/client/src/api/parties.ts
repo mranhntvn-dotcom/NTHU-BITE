@@ -7,6 +7,8 @@ export type MealParty = {
   own: boolean; checked_in: boolean; status: 'open' | 'cancelled'; conversation_id: string | null;
   /** Filled only for tables the viewer has joined; outsiders see counts only. */
   members_preview?: { display_name: string; avatar_path: string | null }[];
+  /** Private tables stay out of Explore; members see the room code to share. */
+  visibility?: 'public' | 'private'; invited?: boolean; room_code?: string | null;
 };
 export type TimeOptions = { days: { date: string; label: string }[]; slots: { time: string; meal: 'lunch' | 'dinner' }[] };
 export type LobbyMember = {
@@ -21,7 +23,7 @@ export type TableLobbyState = {
 export type PartyPage = { items: MealParty[]; next_offset: number | null };
 export type PartyInput = {
   title: string; note: string; canteen_id: number; scheduled_at: number;
-  capacity: number; client_key: string;
+  capacity: number; client_key: string; visibility: 'public' | 'private';
 };
 export type PartyAction = 'join' | 'leave' | 'cancel' | 'check-in';
 type Request = <T>(path: string, init?: RequestInit) => Promise<T>;
@@ -41,6 +43,11 @@ export function createPartiesApi(request: Request) {
     createParty: (input: PartyInput) => request<MealParty>('/together/parties', {
       method: 'POST', body: JSON.stringify(input),
     }),
+    joinPartyByCode: (code: string) => request<MealParty>('/together/parties/join-by-code', {
+      method: 'POST', body: JSON.stringify({ code }),
+    }),
+    inviteToParty: (id: string, userIds: string[]) => request<MealParty>(
+      '/together/parties/' + encodeURIComponent(id) + '/invites', { method: 'POST', body: JSON.stringify({ user_ids: userIds }) }),
     partyAction: (id: string, action: PartyAction) => request<MealParty>(
       '/together/parties/' + encodeURIComponent(id) + '/' + action, { method: 'POST' }),
   };

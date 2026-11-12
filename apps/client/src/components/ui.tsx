@@ -10,7 +10,7 @@ import Animated, {
   useAnimatedStyle, useReducedMotion, useSharedValue, withSequence, withTiming,
 } from 'react-native-reanimated';
 import { BiteIcon } from './BiteIcon';
-import { ToastHost } from './Toast';
+import { ToastHost, useSheetToastPresence } from './Toast';
 import { brutal, colors, motion, onThemeChange, typography } from './tokens';
 import { MotionView } from '../motion/MotionView';
 import { useIsFocused } from 'expo-router';
@@ -68,7 +68,7 @@ export function Screen({ children, wide = false, maxWidth = 760, edgeToEdge = fa
         </ScrollArea.Provider>
       </ScrollView>
     </KeyboardAvoidingView>
-    {focused && <ToastHost />}
+    {focused && <ToastHost screen />}
   </SafeAreaView>;
 }
 
@@ -84,7 +84,8 @@ export function Reveal({ children, trigger, style }: PropsWithChildren<{ trigger
   const mounted = useRef(false);
   useEffect(() => {
     // With a trigger, only later changes scroll: a page that just opened stays where it is.
-    if (trigger !== undefined && !mounted.current) { mounted.current = true; return; }
+    const first = !mounted.current; mounted.current = true;
+    if (first && trigger !== undefined) return;
     const target = node.current as unknown as { scrollIntoView?: (o: object) => void } | null;
     if (Platform.OS === 'web' && target?.scrollIntoView) {
       const frame = requestAnimationFrame(() => target.scrollIntoView?.({ block: 'nearest', behavior: reduced ? 'auto' : 'smooth' }));
@@ -230,6 +231,7 @@ export function BiteSheet({ title, visible, onClose, children, footer, scrollKey
 }>) {
   const scroll = useRef<ScrollViewInstance>(null); const content = useRef<ViewInstance>(null);
   useEffect(() => { scroll.current?.scrollTo({ y: 0, animated: false }); }, [scrollKey]);
+  useSheetToastPresence(visible);
   return <Modal visible={visible} transparent animationType="none" onRequestClose={onClose}>
     <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined}
       style={{ flex: 1, backgroundColor: 'rgba(27,27,27,0.55)', justifyContent: 'center', padding: 16 }}>

@@ -11,6 +11,7 @@ export function statusLabel(p: MealParty) {
   if (p.status === 'cancelled') return 'Cancelled';
   if (p.own) return 'Hosting';
   if (p.joined) return 'Joined';
+  if (p.invited) return 'Invited';
   const open = Math.max(0, p.capacity - p.member_count);
   return open === 0 ? 'Full' : open === 1 ? '1 seat left' : `${open} seats open`;
 }
@@ -35,7 +36,7 @@ export function TableCard({ party, onPress }: { party: MealParty; onPress: () =>
     <Pressable accessibilityRole="button" accessibilityLabel={'View table: ' + party.title} onPress={onPress}
       style={({ pressed }) => ({ padding: 20, gap: 10, backgroundColor: pressed ? colors.neutral : colors.surface, opacity: live ? 1 : 0.6 })}>
       <View style={layout.between}>
-        <Text style={[layout.small, { flex: 1 }]}>{party.canteen_name}</Text>
+        <Text style={[layout.small, { flex: 1 }]}>{party.visibility === 'private' ? 'Private · ' : ''}{party.canteen_name}</Text>
         <Text style={{ color: party.joined || party.own ? colors.terracotta : colors.primary, fontFamily: typography.bodyBold, fontSize: 13 }}>{statusLabel(party)}</Text>
       </View>
       <View style={[layout.row, { flexWrap: 'nowrap' }]}>

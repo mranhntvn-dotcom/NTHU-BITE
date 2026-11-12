@@ -8,7 +8,8 @@ import { ClubAction, ClubTabs } from './ClubControls';
 import { BiteIcon } from './BiteIcon';
 import { NotificationBell } from './NotificationBell';
 import { colors, typography } from './tokens';
-import { BiteButton, BiteEmptyState, BiteError, BiteLoadingState, IconButton, PageHeader, Screen, layout } from './ui';
+import { BiteButton, BiteEmptyState, BiteError, BiteInput, BiteLoadingState, BiteSheet, IconButton, PageHeader, Screen, layout } from './ui';
+import { toast } from './Toast';
 import { CreateTableSheet } from '../table/CreateTableSheet';
 import { FilterSheet, activeFilterCount, noFilters } from '../table/FilterSheet';
 import type { Filters } from '../table/FilterSheet';
@@ -28,6 +29,7 @@ export function TableLobby() {
   const [revision, setRevision] = useState(0);
   const [detailId, setDetailId] = useState<string | null>(null);
   const [createOpen, setCreateOpen] = useState(false); const [inbox, setInbox] = useState(false);
+  const [codeOpen, setCodeOpen] = useState(false); const [code, setCode] = useState(''); const [codeBusy, setCodeBusy] = useState(false); const [codeError, setCodeError] = useState('');
 
   const page = useResource(useCallback((signal: AbortSignal) => api.parties(filters.canteen, offset, signal,
     { scope, state: history ? 'history' : 'upcoming', date: filters.date, meal: filters.meal }), [api, filters, offset, scope, history]), { revision, retainData: true });
@@ -35,6 +37,15 @@ export function TableLobby() {
   useEffect(() => { if (page.data) setItems(previous => offset === 0 ? page.data!.items : [...previous.filter(p => !page.data!.items.some(n => n.id === p.id)), ...page.data!.items]); }, [page.data, offset]);
   useFocusEffect(useCallback(() => { setOffset(0); setRevision(v => v + 1); }, []));
   const refresh = () => { setOffset(0); setRevision(v => v + 1); };
+  async function joinByCode() {
+    if (codeBusy) return; setCodeBusy(true); setCodeError('');
+    try {
+      const party = await api.joinPartyByCode(code.trim());
+      setCodeOpen(false); setCode(''); toast('Seat reserved. Welcome to the lobby.');
+      reset(() => { setScope('mine'); setHistory(false); setFilters(noFilters); }); setRevision(v => v + 1); setDetailId(party.id);
+    } catch (e) { setCodeError(e instanceof Error ? e.message : 'Could not join with this code.'); }
+    finally { setCodeBusy(false); }
+  }
   const reset = (next: () => void) => { next(); setOffset(0); setItems([]); };
   const pinned = overview.data?.next_meal;
   const filterCount = activeFilterCount(filters);
@@ -49,7 +60,10 @@ export function TableLobby() {
       <View style={{ padding: 20, gap: 16 }}>
         <View style={layout.between}>
           <Text style={[layout.heading, { fontSize: 27, flex: 1, minWidth: 140 }]}>{scope === 'explore' ? 'A seat for you' : 'Your tables'}</Text>
-          <BiteButton title="Open a table" variant="primary" onPress={() => setCreateOpen(true)} />
+          <View style={layout.row}>
+            <BiteButton title="Join with code" onPress={() => { setCodeError(''); setCodeOpen(true); }} />
+            <BiteButton title="Open a table" variant="primary" onPress={() => setCreateOpen(true)} />
+          </View>
         </View>
         {pinned && <Pressable accessibilityRole="button" accessibilityLabel={'Your next meal: ' + pinned.title + '. Open lobby'} onPress={() => setDetailId(pinned.id)}
           style={({ pressed }) => ({ borderRadius: 18, padding: 16, gap: 4, backgroundColor: pressed ? colors.neutral : colors.background, borderWidth: 1, borderColor: colors.border })}>
@@ -94,5 +108,15 @@ export function TableLobby() {
       setRevision(v => v + 1); setDetailId(party.id);
     }} />
     <InboxSheet visible={inbox} onClose={() => setInbox(false)} />
+    <BiteSheet title="Join with a room code" visible={codeOpen} onClose={() => { if (!codeBusy) setCodeOpen(false); }}
+      footer={<>
+        {!!codeError && <BiteError message={codeError} />}
+        <BiteButton title={codeBusy ? 'Joining…' : 'Join table'} variant="primary" disabled={codeBusy || code.trim().length !== 6} onPress={() => { void joinByCode(); }} />
+      </>}>
+      <Text style={layout.subtitle}>Private tables are joined with the 6-character code a member shared with you.</Text>
+      <BiteInput label="Room code" value={code} onChangeText={value => setCode(value.toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 6))}
+        autoCapitalize="characters" autoCorrect={false} maxLength={6} placeholder="ABC123" returnKeyType="go"
+        onSubmitEditing={() => { if (code.length === 6) void joinByCode(); }} />
+    </BiteSheet>
   </Screen>;
 }

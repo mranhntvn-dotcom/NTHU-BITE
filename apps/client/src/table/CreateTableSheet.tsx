@@ -20,7 +20,7 @@ export function CreateTableSheet({ visible, onClose, onCreated }: { visible: boo
   const { api } = useAuth();
   const [step, setStep] = useState(1); const [busy, setBusy] = useState(false); const [error, setError] = useState('');
   const [venueId, setVenueId] = useState<number>(); const [day, setDay] = useState<string>(); const [time, setTime] = useState<string>();
-  const [capacity, setCapacity] = useState(4); const [title, setTitle] = useState(''); const [note, setNote] = useState('');
+  const [capacity, setCapacity] = useState(4); const [visibility, setVisibility] = useState<'public' | 'private'>('public'); const [title, setTitle] = useState(''); const [note, setNote] = useState('');
   const pending = useRef(false); const retry = useRef<{ signature: string; key: string } | null>(null);
   const options = useResource(useCallback((signal: AbortSignal) => visible ? api.partyTimeOptions(day, signal).catch(() => FALLBACK) : Promise.resolve(null), [api, visible, day]), { retainData: true });
   const venues = useResource(useCallback((signal: AbortSignal) => api.canteens(signal), [api]));
@@ -32,13 +32,13 @@ export function CreateTableSheet({ visible, onClose, onCreated }: { visible: boo
 
   async function create() {
     if (pending.current || venueId === undefined || timestamp === null) return;
-    const fields = { title: (title.trim() || `${time! < '16:00' ? 'Lunch' : 'Dinner'} at ${venueName}`).slice(0, 60), note: note.trim(), canteen_id: venueId, scheduled_at: Math.floor(timestamp / 1000), capacity };
+    const fields = { title: (title.trim() || `${time! < '16:00' ? 'Lunch' : 'Dinner'} at ${venueName}`).slice(0, 60), note: note.trim(), canteen_id: venueId, scheduled_at: Math.floor(timestamp / 1000), capacity, visibility };
     const signature = JSON.stringify(fields);
     if (retry.current?.signature !== signature) retry.current = { signature, key: requestKey() };
     pending.current = true; setBusy(true); setError('');
     try {
       const party = await api.createParty({ ...fields, client_key: retry.current.key });
-      retry.current = null; setStep(1); setTitle(''); setNote(''); setVenueId(undefined); setTime(undefined); setDay(undefined);
+      retry.current = null; setStep(1); setTitle(''); setNote(''); setVenueId(undefined); setTime(undefined); setDay(undefined); setVisibility('public');
       toast('Your table is open.'); onCreated(party);
     } catch (e) { setError(e instanceof Error ? e.message : 'Could not open your table. Your draft is kept for retry.'); }
     finally { pending.current = false; setBusy(false); }
@@ -70,11 +70,17 @@ export function CreateTableSheet({ visible, onClose, onCreated }: { visible: boo
       </View>)}
     </>}
     {step === 3 && <>
+      <Text style={layout.heading}>Who can find it</Text>
+      <View style={layout.row}>
+        <BiteButton title="Public · listed in Explore" selected={visibility === 'public'} disabled={busy} onPress={() => setVisibility('public')} />
+        <BiteButton title="Private · invite or code" selected={visibility === 'private'} disabled={busy} onPress={() => setVisibility('private')} />
+      </View>
+      <Text style={layout.small}>{visibility === 'private' ? 'Hidden from Explore. Invite friends from the lobby or share the room code.' : 'Anyone on campus can see and join it. You can still invite friends.'}</Text>
       <Text style={layout.heading}>People, including you</Text>
       <View style={layout.row}>{[2, 3, 4, 5].map(n => <BiteButton key={n} title={String(n)} selected={capacity === n} disabled={busy} onPress={() => setCapacity(n)} />)}</View>
       <BiteInput label="Table name (optional)" value={title} onChangeText={setTitle} maxLength={60} editable={!busy} placeholder={`${time && time < '16:00' ? 'Lunch' : 'Dinner'} at ${venueName}`} />
       <BiteInput label="Note (optional)" value={note} onChangeText={setNote} maxLength={240} editable={!busy} multiline placeholder="Meeting spot or topic" />
-      <Text style={layout.subtitle}>{venueName} · {selectedDay ? dateLabel(selectedDay) : ''} · {time} · {capacity} people</Text>
+      <Text style={layout.subtitle}>{venueName} · {selectedDay ? dateLabel(selectedDay) : ''} · {time} · {capacity} people · {visibility}</Text>
     </>}
   </BiteSheet>;
 }

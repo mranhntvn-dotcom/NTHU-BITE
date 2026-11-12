@@ -8,6 +8,17 @@ type Toast = { id: number; message: string; tone: 'success' | 'error' };
 let current: Toast | null = null;
 const listeners = new Set<(toast: Toast | null) => void>();
 let timer: ReturnType<typeof setTimeout> | undefined;
+let openSheets = 0;
+const sheetListeners = new Set<(count: number) => void>();
+
+/** Open sheets show the toast themselves, so the screen copy behind the dim layer steps aside. */
+export function useSheetToastPresence(visible: boolean) {
+  useEffect(() => {
+    if (!visible) return;
+    openSheets += 1; sheetListeners.forEach(listener => listener(openSheets));
+    return () => { openSheets -= 1; sheetListeners.forEach(listener => listener(openSheets)); };
+  }, [visible]);
+}
 
 /** Confirms an action wherever the user is looking: hosts sit on the screen and inside every sheet. */
 export function toast(message: string, tone: Toast['tone'] = 'success') {
@@ -17,10 +28,12 @@ export function toast(message: string, tone: Toast['tone'] = 'success') {
   timer = setTimeout(() => { current = null; listeners.forEach(listener => listener(null)); }, 3600);
 }
 
-export function ToastHost({ inset = 12 }: { inset?: number }) {
+export function ToastHost({ inset = 12, screen = false }: { inset?: number; screen?: boolean }) {
   const [shown, setShown] = useState(current);
+  const [sheets, setSheets] = useState(openSheets);
   useEffect(() => { listeners.add(setShown); return () => { listeners.delete(setShown); }; }, []);
-  if (!shown) return null;
+  useEffect(() => { if (!screen) return; sheetListeners.add(setSheets); return () => { sheetListeners.delete(setSheets); }; }, [screen]);
+  if (!shown || (screen && sheets > 0)) return null;
   const error = shown.tone === 'error';
   return <View pointerEvents="none" style={{ position: 'absolute', top: inset, left: 12, right: 12, alignItems: 'center', zIndex: 50 }}>
     <MotionView key={shown.id} variant="dialog" style={{ flexDirection: 'row', alignItems: 'center', gap: 10, maxWidth: 520,

@@ -17,7 +17,7 @@ def main():
     try:
         with closing(sqlite3.connect(path.as_uri() + "?mode=ro", uri=True)) as db:
             db.execute("PRAGMA foreign_keys=ON")
-            assert db.execute("SELECT version_num FROM alembic_version").fetchall() == [("0018",)]
+            assert db.execute("SELECT version_num FROM alembic_version").fetchall() == [("0019",)]
             assert db.execute("PRAGMA integrity_check").fetchone() == ("ok",)
             assert db.execute("PRAGMA foreign_key_check").fetchall() == []
             counts = {

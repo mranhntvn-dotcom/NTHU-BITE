@@ -37,7 +37,7 @@ from app.modules.together.router import router as together_router
 from app.modules.together.swiping import router as swiping_router
 from app.modules.vision.router import router as vision_router
 
-SCHEMA_VERSION = "0018"
+SCHEMA_VERSION = "0019"
 
 
 def verify_schema(db_engine: Engine):
