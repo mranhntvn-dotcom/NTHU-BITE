@@ -44,6 +44,17 @@
   `ClubHero` was removed. Checked on desktop 1280 and phone 390 (Chromium); the Night Market theme was
   not checked; e2e scripts were not run.
 
+- **Table redesign (fourth round):** rebuilt to the approved canvas (https://claude.ai/artifact/2UUXLBxYvXs2ZWdieyxCFa):
+  - tickets grouped by meal;
+  - a boarding-pass next meal;
+  - filter chips;
+  - a desktop side-panel lobby with Seats / Invite tabs;
+  - a one-screen Open a table with quick starts.
+
+  The last-used canteen is remembered in browser storage only. Checked at 1280 and 390 in Chromium.
+  The e2e create steps were updated, but their lobby assertions (`table-lobby-stage`, sheet-only
+  lobby) still expect the old modal and **were not run**.
+
 ## API / schema impact
 
 Migration **0019** (forward-only, `v0019_tables_feed.py`):
