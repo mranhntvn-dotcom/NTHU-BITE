@@ -21,6 +21,11 @@ const wait = (ms: number) => new Promise(resolve => setTimeout(resolve, ms));
 /** Typing dots; a static ellipsis when the user prefers reduced motion. */
 function Thinking() {
   const [dots, setDots] = useState(1);
+  const [slow, setSlow] = useState(false);
+  useEffect(() => {
+    const later = setTimeout(() => setSlow(true), 4000);
+    return () => clearTimeout(later);
+  }, []);
   useEffect(() => {
     let timer: ReturnType<typeof setInterval> | undefined;
     void AccessibilityInfo.isReduceMotionEnabled().then(reduced => {
@@ -29,8 +34,11 @@ function Thinking() {
     });
     return () => clearInterval(timer);
   }, []);
-  return <Text accessibilityLabel="Bibi is checking the menu" style={{ fontFamily: typography.mono, color: colors.secondary }}>
-    Bibi is checking the menu{'.'.repeat(dots)}<Text style={{ opacity: 0 }}>{'.'.repeat(3 - dots)}</Text></Text>;
+  return <View style={{ gap: 4 }}>
+    <Text accessibilityLabel="Bibi is checking the menu" style={{ fontFamily: typography.mono, color: colors.secondary }}>
+      Bibi is checking the menu{'.'.repeat(dots)}<Text style={{ opacity: 0 }}>{'.'.repeat(3 - dots)}</Text></Text>
+    {slow && <Text accessibilityLiveRegion="polite" style={{ fontFamily: typography.mono, fontSize: 12, color: colors.secondary }}>Bibi is reading your story…</Text>}
+  </View>;
 }
 
 /** What Bibi understood, said back in plain words so the user can trust the filter. */
@@ -42,10 +50,21 @@ function understood(result: BibiSearchResult) {
     i.order === 'random' ? 'random pick' : 'cheapest first'].filter(Boolean) as string[];
 }
 
+const UNSUPPORTED_WORDS: Record<string, string> = { allergens: 'allergens', spice: 'spice level', texture: 'texture',
+  nutrition: 'calories or nutrition', location: 'location or opening hours', unrecognized: 'some other parts' };
+
 function reply(result: BibiSearchResult) {
-  if (result.intent.unsupported_constraints.length) return 'I can’t check that from the menu yet. Try a dish, a diet, rice/noodles/soup or a budget.';
+  const unsupported = result.intent.unsupported_constraints;
+  const found = result.total === 1 ? 'Found one that fits.' : `Found ${result.total} that fit. Here are the best ${Math.min(result.total, result.dishes.length)}.`;
+  if (unsupported.length && result.total > 0) {
+    const words = [...new Set(unsupported.map(item => UNSUPPORTED_WORDS[item] ?? 'some other parts'))];
+    const list = words.length > 1 ? `${words.slice(0, -1).join(', ')} and ${words[words.length - 1]}` : words[0];
+    return `${found} I couldn’t check ${list}, so ask the stall about that.`;
+  }
+  if (unsupported.includes('allergens')) return 'I can’t check allergens from the menu. Please ask the stall directly.';
+  if (unsupported.length) return 'I can’t check that from the menu yet. Try a dish, a diet, rice/noodles/soup or a budget.';
   if (result.total === 0) return result.intent.query ? `Nothing called “${result.intent.query}” on the menu right now.` : 'No dish fits all of that. Loosen one thing and ask again?';
-  return result.total === 1 ? 'Found one that fits.' : `Found ${result.total} that fit. Here are the best ${Math.min(result.total, result.dishes.length)}.`;
+  return found;
 }
 
 /** One receipt line per dish; tapping opens the same receipt box as the menu. */
@@ -153,7 +172,7 @@ export function BibiSearch() {
           </MotionView>)}
         </View>}
         <Text style={{ fontFamily: typography.mono, fontSize: 11, lineHeight: 16, color: colors.secondary }}>
-          {result.provider === 'gemini' ? 'Understood with Gemini · ' : ''}Only real catalog dishes.{result.dishes.some(d => d.is_demo) ? ' Demo entries are illustrative.' : ''}</Text>
+          {result.provider === 'gemini' ? 'Understood with Gemini · ' : result.provider === 'agy' ? 'Understood by AI (Gemini Flash via Antigravity) · ' : ''}Only real catalog dishes.{result.dishes.some(d => d.is_demo) ? ' Demo entries are illustrative.' : ''}</Text>
       </Reveal>}
     </View>}
     {open && <DishSheet dish={open} visible onClose={() => setOpen(null)} />}

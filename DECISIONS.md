@@ -1,5 +1,21 @@
 # Decision Register
 
+## Bibi through the Antigravity CLI and softer unverifiable constraints — 2026-11-13
+
+Direct leader decision in a Claude Code conversation (no GitHub Issue):
+- **Provider.** The Gemini API has no free option for this team, so the server may extract
+  Bibi's intent by running the local Antigravity CLI (`agy -p ... --json-schema`, fastest
+  Flash model) on the demo laptop. It uses the leader's Antigravity quota, not paid API billing.
+  The CLI only returns a `BibiIntent`; dishes still come from the server's catalog query, and
+  `constrained_intent` still stops the model from weakening explicit diet/budget/protein.
+  `BibiResponse.provider` gains `"agy"`. The leader accepts the latency (measured 9-42 s) and
+  that user prompts are sent to Google through that CLI; this is a course project demo.
+- **Unverifiable constraints.** Spice, texture, nutrition words, location/opening hours and
+  unrecognized parts no longer empty the answer: Bibi searches with the filters it can verify
+  and warns that the rest is unchecked. **Allergens still return no dishes**, as do invalid
+  numbers and prompts with no verifiable filter at all. Supersedes "Unsupported/invalid hard
+  constraints return no dishes" in `docs/API.md` for the soft cases only.
+
 ## Two-person team, 12-10 freeze and BITE Vision as the spearhead — 2026-11-12
 
 Direct leader decision in a Claude Code conversation (no GitHub Issue):

@@ -6,6 +6,7 @@ add its line here. Older entries are evidence from their date, not current statu
 ## Active (Nov 2026)
 
 - [UX-STABILITY](UX-STABILITY.md): demo-journey e2e (Day/Night, 320/390/1280) replaces club.mjs and avatar-lobby.mjs; eslint 0 errors.
+- [BIBI-AGY](BIBI-AGY.md): Bibi through the local Antigravity CLI (`BIBI_PROVIDER=agy`) and soft unverifiable constraints search with a warning.
 
 - [SHARED-TEAM-PLAN-E2E-2026-11-12](SHARED-TEAM-PLAN-E2E-2026-11-12.md): two-person plan and 12-10 freeze, Table/Feed e2e repaired, how to run browser e2e.
 - [VISION-FEWSHOT](VISION-FEWSHOT.md): recognize a dish from 3-5 photos (scaled cosine prototypes), leave-one-out threshold, CPU benchmark, leader runbook.

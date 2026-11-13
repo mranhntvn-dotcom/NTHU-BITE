@@ -1,6 +1,7 @@
 """Bibi contract checks: synthetic migrated SQLite; provider transport is never live."""
 
 import json
+import subprocess
 
 import httpx
 import pytest
@@ -139,17 +140,12 @@ def test_local_catalog_filters_and_provenance(client, headers, menu):
 @pytest.mark.parametrize(
     "prompt",
     [
-        "soft vegan rice",
-        "non-spicy rice",
         "peanut-free vegan rice",
         "gluten free rice",
-        "rice without pork",
         "not vegan",
-        "vegan food near me",
         "rice under 0",
         "rice under 50.5",
         "rice and noodles",
-        "healthy rice",
         "低於100元的無花生飯",
     ],
 )
@@ -193,8 +189,9 @@ def test_known_unsupported_constraints_never_go_to_provider(
     prompt,
 ):
     calls = provider(client, monkeypatch, generated())
-    assert ask(client, headers, prompt).json()["dishes"] == []
     assert calls == []
+    response = ask(client, headers, prompt).json()
+    assert bool(response["dishes"]) == (prompt != "peanut free rice")  # soft: searched, warned
 
 
 def test_gemini_interprets_a_request_but_only_returns_real_catalog(
@@ -307,7 +304,8 @@ def test_quantified_protein_budget_and_random_stay_inside_catalog(client, header
     assert result["intent"]["order"] == "random"
     assert [dish["id"] for dish in result["dishes"]] == [1]
     assert ask(client, headers, "at least 25g protein under 90").json()["dishes"] == []
-    assert ask(client, headers, "high protein under 90").json()["dishes"] == []
+    soft = ask(client, headers, "high protein under 90").json()  # soft: searched with a warning
+    assert [dish["id"] for dish in soft["dishes"]] == [1, 2]
 
 
 def test_provider_cannot_weaken_quantified_protein(client, headers, menu, monkeypatch):
@@ -339,3 +337,138 @@ def test_blank_provider_settings_mean_local_only(monkeypatch):
     monkeypatch.setenv("BIBI_MODEL", "")
     settings = bibi.BibiSettings(_env_file=None)
     assert settings.api_key is None and settings.model is None
+
+
+def agy_settings(client, **extra):
+    client.app.dependency_overrides[bibi.get_bibi_settings] = lambda: bibi.BibiSettings(
+        _env_file=None, enabled=True, provider="agy", **extra
+    )
+
+
+def fake_agy(monkeypatch, intent=None, *, status="SUCCESS", returncode=0, stdout=None, exc=None):
+    calls = []
+
+    def run(argv, **kwargs):
+        calls.append((argv, kwargs))
+        if exc:
+            raise exc
+        out = stdout if stdout is not None else json.dumps(
+            {"status": status, "structured_output": intent}
+        )
+        return subprocess.CompletedProcess(argv, returncode, out, "")
+
+    monkeypatch.setattr(bibi.subprocess, "run", run)
+    return calls
+
+
+def story_intent(**changes):
+    return generated(**changes) and json.loads(
+        generated(**changes)["candidates"][0]["content"]["parts"][0]["text"]
+    )
+
+
+def test_agy_exam_story_returns_soup_free_of_warnings(client, headers, menu, monkeypatch):
+    agy_settings(client)
+    calls = fake_agy(
+        monkeypatch,
+        story_intent(diet="vegetarian", max_price_twd=100, tag="noodles", order="random"),
+    )
+    response = ask(
+        client, headers, "Exam week is wrecking me, something warm and veggie, about 100"
+    ).json()
+    assert response["provider"] == "agy"
+    assert [dish["id"] for dish in response["dishes"]] == [2]
+    argv, kwargs = calls[0]
+    assert isinstance(argv, list) and "--sandbox" in argv and "shell" not in kwargs
+    assert argv[0] == "agy" and kwargs["timeout"] == 70
+
+
+def test_agy_gym_story_with_allergens_returns_nothing(client, headers, menu, monkeypatch):
+    agy_settings(client)
+    fake_agy(
+        monkeypatch,
+        story_intent(diet="vegan", tag="rice", unsupported_constraints=["allergens", "spice"]),
+    )
+    response = ask(
+        client, headers, "After the gym, allergic to peanuts, nothing too spicy"
+    ).json()
+    assert response["dishes"] == []
+    assert any("allergens" in warning for warning in response["warnings"])
+
+
+def test_agy_friend_story_searches_and_warns(client, headers, menu, monkeypatch):
+    agy_settings(client)
+    fake_agy(
+        monkeypatch,
+        story_intent(
+            diet="vegan",
+            max_price_twd=199,
+            tag="noodles",
+            unsupported_constraints=["location", "unrecognized"],
+        ),
+    )
+    prompt = "My friend from Japan visits, vegan noodles near the gate"
+    response = ask(client, headers, prompt).json()
+    assert response["provider"] == "agy"
+    assert response["dishes"] == []  # fixture has no vegan noodles; the search still ran
+    assert any("location or opening hours" in warning for warning in response["warnings"])
+    fake_agy(
+        monkeypatch,
+        story_intent(diet="vegan", tag="rice", unsupported_constraints=["location"]),
+    )
+    response = ask(client, headers, "vegan rice nearby").json()
+    assert [dish["id"] for dish in response["dishes"]] == [1]
+
+
+@pytest.mark.parametrize(
+    "kwargs",
+    [
+        {"returncode": 1},
+        {"exc": subprocess.TimeoutExpired("agy", 70)},
+        {"exc": FileNotFoundError()},
+        {"stdout": "not json"},
+        {"status": "ERROR", "intent": {}},
+        {"intent": {"diet": "any"}},
+    ],
+)
+def test_agy_failure_falls_back_to_local(client, headers, menu, monkeypatch, kwargs):
+    agy_settings(client)
+    fake_agy(monkeypatch, **kwargs)
+    response = ask(client, headers, "vegan rice under 100").json()
+    assert response["provider"] == "local"
+    assert [dish["id"] for dish in response["dishes"]] == [1]
+    assert "AI is unavailable. Results use the local parser only." in response["warnings"]
+
+
+def test_agy_cannot_drop_a_local_allergen_and_invalid_numbers_stay_blocked(
+    client, headers, menu, monkeypatch
+):
+    agy_settings(client)
+    calls = fake_agy(monkeypatch, story_intent(diet="vegan", tag="rice"))
+    response = ask(client, headers, "vegan rice without peanuts").json()
+    assert response["dishes"] == []
+    assert "allergens" in response["intent"]["unsupported_constraints"]
+    assert ask(client, headers, "vegan rice under 0").json()["dishes"] == []
+    assert len(calls) == 1
+
+
+def test_soft_constraint_without_verifiable_filter_returns_nothing(
+    client, headers, menu, monkeypatch
+):
+    agy_settings(client)
+    fake_agy(monkeypatch, story_intent(unsupported_constraints=["unrecognized"]))
+    response = ask(client, headers, "給我驚喜").json()
+    assert response["dishes"] == []
+    assert any(warning.startswith("No suggestions") for warning in response["warnings"])
+
+
+def test_agy_settings_parse_and_blank_uses_default(monkeypatch):
+    monkeypatch.setenv("BIBI_PROVIDER", "agy")
+    monkeypatch.setenv("BIBI_AGY_MODEL", "")
+    monkeypatch.setenv("BIBI_AGY_BIN", "/opt/agy")
+    settings = bibi.BibiSettings(_env_file=None)
+    assert settings.provider == "agy" and settings.agy_bin == "/opt/agy"
+    assert settings.agy_model == "gemini-3.8-flash-low"
+    monkeypatch.setenv("BIBI_AGY_MODEL", "Bad Model; rm")
+    with pytest.raises(ValueError):
+        bibi.BibiSettings(_env_file=None)

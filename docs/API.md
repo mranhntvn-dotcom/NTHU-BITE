@@ -134,7 +134,7 @@ Appearance v3 contract below supersedes v1/v2 and the example-palette response s
 
 | Endpoint | Request / result and access |
 | --- | --- |
-| POST /food/bibi | prompt 1–500 chars; limit 1–20, default 5. Returns provider local/gemini, validated intent, actual catalog dishes, total and warnings. Six requests/minute per account. Unsupported/invalid hard constraints return no dishes; Gemini cannot weaken explicit budget/diet/protein. |
+| POST /food/bibi | prompt 1–500 chars; limit 1–20, default 5. Returns provider local/gemini/agy, validated intent, actual catalog dishes, total and warnings. Six requests/minute per account. Allergens, invalid numbers and requests with no verifiable filter return no dishes; unverifiable soft constraints (spice, texture, nutrition words, location, unrecognized parts) search with the verifiable filters plus a warning (2026-11-13). `agy` may take up to ~70 s. Providers cannot weaken explicit budget/diet/protein. |
 | GET /club/meals | Own undeleted journal; optional date YYYY-MM-DD, limit 1–500 (default 100). Returns items. |
 | POST /club/meals | client_key 1–64 ASCII letters/digits/underscore/hyphen; available dish_id; meal_date no later than server's Taiwan-local today; nullable strict integer actual_spend_twd 0–100000. Returns 201 snapshot, including unknown nutrition and provenance. Identical retry returns original; changed/deleted key 409. |
 | DELETE /club/meals/{id} | Own row only, 404 for another actor. Repeat-safe soft deletion, 204; consumed retry keys remain reserved. |
@@ -229,7 +229,9 @@ an attendee automatically cancels a departing host's party. Cancelled chats
 remain subject to canonical member access; no dating history is converted.
 
 Bibi defaults to local-only. Optional server variables BIBI_ENABLED, BIBI_API_KEY
-and BIBI_MODEL enable the previously authorized provider test integration. Never
+and BIBI_MODEL enable the previously authorized provider test integration.
+BIBI_PROVIDER=agy (with BIBI_AGY_MODEL, default gemini-3.8-flash-low, and BIBI_AGY_BIN, default agy)
+instead runs the local Antigravity CLI sandboxed to extract the intent; failure falls back to local. Never
 place a key in EXPO_PUBLIC variables. Provider receives only the entered request
 and fixed taxonomy/instructions; timeout/size/rate bounds and local fallback apply.
 No real provider call or billing verification was performed.
