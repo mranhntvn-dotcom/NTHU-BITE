@@ -3,7 +3,7 @@ import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react'
 import { ActivityIndicator, Image, Pressable, Text, View } from 'react-native';
 import { ApiError } from '../api/client.ts';
 import type { Canteen, Dish, Shop } from '../api/types.ts';
-import type { VisionResult } from '../api/vision.ts';
+import type { ReceiptResult, VisionResult } from '../api/vision.ts';
 import { useAuth } from '../auth/AuthProvider';
 import { SHOP_PHOTOS } from '../catalogPhotos';
 import { useResource } from '../hooks/useResource';
@@ -132,7 +132,10 @@ function CanteenPath({ onPick, disabled }: { onPick: (dish: Dish) => void; disab
 function VisionPath({ onPick, disabled, onFallback }: { onPick: (dish: Dish) => void; disabled: boolean; onFallback: () => void }) {
   const { api } = useAuth();
   const [photo, setPhoto] = useState<string | null>(null);
+  const [mode, setMode] = useState<'dish' | 'receipt'>('dish');
   const [result, setResult] = useState<VisionResult | null>(null);
+  const [receipt, setReceipt] = useState<ReceiptResult | null>(null);
+  const [slow, setSlow] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [unavailable, setUnavailable] = useState(false);
@@ -140,7 +143,9 @@ function VisionPath({ onPick, disabled, onFallback }: { onPick: (dish: Dish) => 
   useEffect(() => () => request.current?.abort(), []);
 
   async function pick(camera: boolean) {
-    setError(null); setResult(null); setUnavailable(false);
+    setError(null); setResult(null); setReceipt(null); setUnavailable(false); setSlow(false);
+    const isReceipt = mode === 'receipt';
+    const timer = isReceipt ? setTimeout(() => setSlow(true), 5000) : undefined;
     try {
       const options: ImagePicker.ImagePickerOptions = { mediaTypes: ['images'], base64: true, quality: 0.6, exif: false };
       const picked = camera ? await ImagePicker.launchCameraAsync(options) : await ImagePicker.launchImageLibraryAsync(options);
@@ -151,15 +156,20 @@ function VisionPath({ onPick, disabled, onFallback }: { onPick: (dish: Dish) => 
       request.current?.abort();
       const controller = new AbortController(); request.current = controller;
       setBusy(true);
-      const [answer] = await Promise.all([
-        api.recognizeFood(asset.base64, controller.signal),
-        new Promise(resolve => setTimeout(resolve, 600)),  // a beat to read the "looking" state
-      ]);
-      if (!controller.signal.aborted) setResult(answer);
+      if (isReceipt) {
+        const answer = await api.readReceipt(asset.base64, controller.signal);
+        if (!controller.signal.aborted) setReceipt(answer);
+      } else {
+        const [answer] = await Promise.all([
+          api.recognizeFood(asset.base64, controller.signal),
+          new Promise(resolve => setTimeout(resolve, 600)),  // a beat to read the "looking" state
+        ]);
+        if (!controller.signal.aborted) setResult(answer);
+      }
     } catch (reason) {
       if (reason instanceof ApiError && reason.status === 503) setUnavailable(true);
       else setError(reason instanceof Error ? reason.message : 'Could not read that photo.');
-    } finally { setBusy(false); }
+    } finally { clearTimeout(timer); setBusy(false); setSlow(false); }
   }
 
   async function choose(dishId: number) {
@@ -168,19 +178,31 @@ function VisionPath({ onPick, disabled, onFallback }: { onPick: (dish: Dish) => 
     catch (reason) { setError(reason instanceof Error ? reason.message : 'That dish is no longer on the menu.'); }
   }
 
+  const switchMode = (next: typeof mode) => {
+    request.current?.abort(); setMode(next); setPhoto(null); setResult(null); setReceipt(null);
+    setError(null); setUnavailable(false); setBusy(false);
+  };
+  const isReceipt = mode === 'receipt';
   return <View style={{ gap: 10 }}>
-    <Text style={layout.small}>Take a photo of your plate. BITE Vision suggests up to three dishes; you confirm the right one.
-      Calories and price come from the catalog, not from the photo.</Text>
+    <View style={layout.row}>
+      <BiteButton title="Dish" selected={!isReceipt} disabled={busy} onPress={() => switchMode('dish')} />
+      <BiteButton title="Receipt" selected={isReceipt} disabled={busy} onPress={() => switchMode('receipt')} />
+    </View>
+    <Text style={layout.small}>{isReceipt
+      ? 'Take a photo of your receipt. BITE Vision reads the items and finds them on the menu; you confirm the dish. Receipts do not earn CP.'
+      : 'Take a photo of your plate. BITE Vision suggests up to three dishes; you confirm the right one. Calories and price come from the catalog, not from the photo.'}</Text>
     <View style={layout.row}>
       <BiteButton title="Take a photo" variant="primary" disabled={disabled || busy} onPress={() => { void pick(true); }} />
       <BiteButton title="Choose a photo" disabled={disabled || busy} onPress={() => { void pick(false); }} />
     </View>
-    {photo && <Image source={{ uri: photo }} accessibilityLabel="Your meal photo" resizeMode="cover"
+    {photo && <Image source={{ uri: photo }} accessibilityLabel={isReceipt ? 'Your receipt photo' : 'Your meal photo'} resizeMode="cover"
       style={{ width: '100%', height: 180, borderRadius: 12, borderWidth: 2, borderColor: colors.ink }} />}
     {busy && <View style={layout.row} accessibilityLiveRegion="polite"><ActivityIndicator color={colors.primary} />
-      <Text style={layout.subtitle}>BITE Vision is looking at your plate…</Text></View>}
+      <Text style={layout.subtitle}>{isReceipt ? 'Reading your receipt…' + (slow ? ' This can take up to a minute.' : '')
+        : 'BITE Vision is looking at your plate…'}</Text></View>}
     {unavailable && <View style={{ gap: 8 }}>
-      <Text style={layout.subtitle}>BITE Vision is still learning NTHU dishes and is not ready on this server yet.</Text>
+      <Text style={layout.subtitle}>{isReceipt ? 'Receipt reading is not enabled on this server yet.'
+        : 'BITE Vision is still learning NTHU dishes and is not ready on this server yet.'}</Text>
       <View style={{ alignSelf: 'flex-start' }}><BiteButton title="Pick from a canteen instead" onPress={onFallback} /></View>
     </View>}
     {result && <View style={{ gap: 8 }} accessibilityLiveRegion="polite">
@@ -189,6 +211,20 @@ function VisionPath({ onPick, disabled, onFallback }: { onPick: (dish: Dish) => 
         sub={`${item.venue} · NT$ ${item.price_twd}${item.kcal != null ? ` · ${item.kcal} kcal` : ''} · ${Math.round(item.confidence * 100)}% match`}
         onPress={() => { void choose(item.dish_id); }} />)}
       {result.candidates.length === 0 && <Text style={layout.small}>No confident match.</Text>}
+      <View style={{ alignSelf: 'flex-start' }}><BiteButton title="None of these · pick from a canteen" onPress={onFallback} /></View>
+    </View>}
+    {receipt && <View style={{ gap: 8 }} accessibilityLiveRegion="polite">
+      {receipt.status === 'unreadable' ? <Text style={layout.subtitle}>{'Couldn\'t read this receipt. Try a sharper photo or pick from a canteen.'}</Text> : <>
+        {(receipt.store || receipt.total_twd != null) && <Text style={layout.heading}>
+          {[receipt.store, receipt.total_twd != null ? `NT$ ${receipt.total_twd}` : null].filter(Boolean).join(' · ')}</Text>}
+        {receipt.items.map((line, at) => <View key={at} style={{ gap: 6 }}>
+          <Text style={layout.small}>{`${line.qty} × ${line.name}${line.name_en ? ` (${line.name_en})` : ''} · NT$ ${line.price_twd}`}</Text>
+          {line.candidates.map((item, index) => <Row key={item.dish_id} title={plain(item.name)} disabled={disabled} delay={index * 0.08}
+            sub={`${item.venue} · NT$ ${item.price_twd} · ${Math.round(item.confidence * 100)}% match`}
+            onPress={() => { void choose(item.dish_id); }} />)}
+          {line.candidates.length === 0 && <Text style={layout.small}>Not on the menu yet.</Text>}
+        </View>)}
+      </>}
       <View style={{ alignSelf: 'flex-start' }}><BiteButton title="None of these · pick from a canteen" onPress={onFallback} /></View>
     </View>}
     {error && <BiteError message={error} />}

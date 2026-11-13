@@ -108,6 +108,16 @@ dependency overrides with an object exposing `model_version`, `threshold` and
 meal logging change is part of this endpoint. See the
 [feature contract](features/SHARED-BITE-VISION.md).
 
+`POST /api/v1/vision/receipt` (receipt mode) takes `{"image_base64": str}` with the
+same image limits. It runs the local `agy` CLI (`RECEIPT_ENABLED=true`, off by
+default) and returns `{status: "ok" | "unreadable", store, total_twd, items: [{name,
+name_en, qty, price_twd, candidates: [Candidate x0-3, confidence = match score]}],
+provider: "agy"}` (max 20 items; `unreadable` has `items: []`). Candidates are
+available dishes within 5 TWD of the unit price, ranked by name/price/store score.
+Errors: 401, 413/422 image, 429 (6/min/account), 503 `Receipt reading is not enabled
+on this server.`, 502 `Could not read the receipt right now. Try again or pick from a
+canteen.` Clients should allow about 100 s. Images are temporary and never stored.
+
 ## Profile presentation — banner retired, 2026-11-12
 
 All routes require the existing bearer session and are relative to `/api/v1`.

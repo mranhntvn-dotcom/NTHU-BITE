@@ -1,5 +1,18 @@
 # Decision Register
 
+## BITE Vision receipt mode through the Antigravity CLI — 2026-11-13
+
+Direct leader decision in a Claude Code conversation (no GitHub Issue):
+- BITE Vision offers two modes: **Dish** (existing local ONNX recognizer, unchanged) and
+  **Receipt**. Receipt photos go to the server, which runs the local Antigravity CLI (same
+  pattern as Bibi) to read store, items, quantities, prices and total as JSON. The server then
+  matches each item to catalog dishes by price, English name and vendor; the user confirms.
+- The receipt image is re-encoded without metadata into a temporary directory, read once and
+  deleted; it is never stored. Printed item names are user content and shown as read.
+- **No CP or progression reward** for receipts in this version: picking a dish from a receipt
+  is the same as picking it manually. A receipt is not proof of purchase.
+- New endpoint `POST /vision/receipt`; 503 when receipt reading is not enabled on the server.
+
 ## Bibi through the Antigravity CLI and softer unverifiable constraints — 2026-11-13
 
 Direct leader decision in a Claude Code conversation (no GitHub Issue):

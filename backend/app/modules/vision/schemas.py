@@ -19,6 +19,28 @@ class Candidate(BaseModel):
     confidence: float = Field(ge=0, le=1)
 
 
+class ReceiptInput(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    image_base64: str
+
+
+class ReceiptItem(BaseModel):
+    name: str
+    name_en: str
+    qty: int
+    price_twd: int
+    candidates: list[Candidate] = Field(max_length=3)
+
+
+class ReceiptResponse(BaseModel):
+    status: Literal["ok", "unreadable"]
+    store: str | None
+    total_twd: int | None
+    items: list[ReceiptItem] = Field(max_length=20)
+    provider: Literal["agy"] = "agy"
+
+
 class RecognizeResponse(BaseModel):
     status: Literal["ok", "unsure"]
     candidates: list[Candidate] = Field(max_length=3)

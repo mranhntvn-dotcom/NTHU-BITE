@@ -4,12 +4,22 @@ export type VisionCandidate = {
 };
 export type VisionResult = { status: 'ok' | 'unsure'; candidates: VisionCandidate[]; model_version: string };
 
-type Request = <T>(path: string, init?: RequestInit) => Promise<T>;
+export type ReceiptItem = {
+  name: string; name_en: string | null; qty: number; price_twd: number; candidates: VisionCandidate[];
+};
+export type ReceiptResult = {
+  status: 'ok' | 'unreadable'; store: string | null; total_twd: number | null; items: ReceiptItem[]; provider: string;
+};
+
+type Request = <T>(path: string, init?: RequestInit, protectedRequest?: boolean, format?: 'json', timeoutMs?: number) => Promise<T>;
 
 export function createVisionApi(request: Request) {
   return {
     recognizeFood: (image_base64: string, signal?: AbortSignal) => request<VisionResult>('/vision/recognize', {
       method: 'POST', body: JSON.stringify({ image_base64 }), signal,
     }),
+    readReceipt: (image_base64: string, signal?: AbortSignal) => request<ReceiptResult>('/vision/receipt', {
+      method: 'POST', body: JSON.stringify({ image_base64 }), signal,
+    }, true, 'json', 100000),
   };
 }

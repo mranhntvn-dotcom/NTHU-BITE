@@ -10,6 +10,7 @@ add its line here. Older entries are evidence from their date, not current statu
 
 - [SHARED-TEAM-PLAN-E2E-2026-11-12](SHARED-TEAM-PLAN-E2E-2026-11-12.md): two-person plan and 12-10 freeze, Table/Feed e2e repaired, how to run browser e2e.
 - [VISION-FEWSHOT](VISION-FEWSHOT.md): recognize a dish from 3-5 photos (scaled cosine prototypes), leave-one-out threshold, CPU benchmark, leader runbook.
+- [VISION-RECEIPT](VISION-RECEIPT.md): BITE Vision receipt mode via the local agy CLI (`POST /vision/receipt`, catalog matching).
 - [SHARED-WEB-FEEDBACK-2026-11-12](SHARED-WEB-FEEDBACK-2026-11-12.md): pinned sheet actions and toasts, receipt dish box, Lunch Board feed, private tables with room codes, friend = mutual follow.
 - [SHARED-REMOVE-BANNER-DATING](SHARED-REMOVE-BANNER-DATING.md): remove profile banner/dating UI, retire writes and banner reads with 410; preserve history.
 
@@ -73,3 +74,4 @@ Meetings: [Week 7](SHARED-WEEK-7-MEETING-NOTES.md), [2026-10-23](SHARED-ACCOUNT-
 
 [CP-00](CP-00.md), [CP-01](CP-01.md), [CP-01A](CP-01A.md), [CP-01B](CP-01B.md), [CP-02](CP-02.md), [CP-03](CP-03.md), [CP-03A](CP-03A.md),
 [CP-04](CP-04.md), [CP-04A](CP-04A.md), [CP-04B](CP-04B.md), [CP-05](CP-05.md), [CP-06](CP-06.md), [CP-06A](CP-06A.md)
+- [CHAT-COMPOSER](CHAT-COMPOSER.md): chat message box focus ring on the pill and auto-growing input (2026-11-13).
