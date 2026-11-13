@@ -68,6 +68,7 @@ export function ChatView({ id, embedded = false }: { id: string; embedded?: bool
   const [confirm, setConfirm] = useState<{ text: string; action: () => Promise<unknown> } | null>(null);
   const [optionsOpen, setOptionsOpen] = useState(false); const [extrasOpen, setExtrasOpen] = useState(false);
   const [closed, setClosed] = useState(false);
+  const [focused, setFocused] = useState(false); const [inputHeight, setInputHeight] = useState(44);
   // Where you stopped reading when the chat opened; the New messages line stays put while you read.
   const divider = useRef<number | null>(null);
   const scroller = useRef<ScrollViewInstance>(null);
@@ -284,11 +285,12 @@ export function ChatView({ id, embedded = false }: { id: string; embedded?: bool
           </View>}
           <View style={{ flexDirection: 'row', alignItems: 'flex-end', gap: 8, padding: 12, borderTopWidth: 2, borderColor: colors.ink, backgroundColor: colors.background }}>
             <IconButton title={extrasOpen ? 'Hide extras' : 'More: share, meal, Bibi'} name={extrasOpen ? 'close' : 'add'} onPress={() => setExtrasOpen(v => !v)} />
-            <View style={{ flex: 1, minHeight: 48, borderRadius: 24, borderWidth: 2, borderColor: colors.ink, backgroundColor: colors.surface, paddingHorizontal: 16, justifyContent: 'center' }}>
+            <View style={{ flex: 1, minHeight: 48, borderRadius: 24, borderWidth: focused ? 3 : 2, borderColor: focused ? colors.primary : colors.ink, backgroundColor: colors.surface, paddingHorizontal: focused ? 15 : 16, justifyContent: 'center' }}>
               <TextInput accessibilityLabel="Message" value={text} onChangeText={setText} multiline maxLength={2000}
-                numberOfLines={1} editable={!busy && !sentOne} placeholder={sentOne ? 'Waiting for them to accept…' : incoming ? 'Reply to accept…' : 'Message'}
-                placeholderTextColor={colors.secondary} onFocus={() => setExtrasOpen(false)}
-                style={{ maxHeight: 120, paddingVertical: 10, fontFamily: typography.body, fontSize: 16, color: colors.text }} />
+                onContentSizeChange={e => setInputHeight(e.nativeEvent.contentSize.height)} editable={!busy && !sentOne} placeholder={sentOne ? 'Waiting for them to accept…' : incoming ? 'Reply to accept…' : 'Message'}
+                placeholderTextColor={colors.secondary} onFocus={() => { setExtrasOpen(false); setFocused(true); }} onBlur={() => setFocused(false)}
+                onKeyPress={(e) => { const k = e.nativeEvent as unknown as KeyboardEvent; if (Platform.OS !== 'web' || k.key !== 'Enter' || k.shiftKey || k.isComposing) { return; } k.preventDefault(); if (!busy && text.trim() && !sentOne) { void sendMessage(); } }}
+                style={[{ height: text ? Math.min(120, Math.max(44, inputHeight)) : 44, paddingVertical: 10, fontFamily: typography.body, fontSize: 16, color: colors.text }, Platform.OS === 'web' ? { outlineStyle: 'none' } as object : null]} />
             </View>
             <Pressable accessibilityRole="button" accessibilityLabel={error ? 'Retry send' : 'Send'} disabled={busy || !text.trim() || sentOne}
               onPress={() => { void sendMessage(); }}

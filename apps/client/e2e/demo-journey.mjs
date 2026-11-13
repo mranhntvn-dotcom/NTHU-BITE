@@ -58,7 +58,7 @@ async function screenshot(page, name) {
 
 async function journey(browser, theme) {
   const context = await browser.newContext({ viewport: { width: 390, height: 844 }, reducedMotion: 'reduce' });
-  if (theme === 'night') await context.addInitScript(() => localStorage.setItem('nthu-bite.theme.v1', 'night'));
+  await context.addInitScript(mode => localStorage.setItem('nthu-bite.theme.v1', mode), theme);
   const cleanup = await attachInProcess(context);
   try {
     const host = await register(context, theme, 'demohost'), guest = await register(context, theme, 'demoguest');
@@ -114,6 +114,24 @@ async function journey(browser, theme) {
     const messages = await call(host, 'GET', `/together/conversations/${party.conversation_id}/messages`);
     assert.ok(messages.items.some(message => message.text === 'See you at the lunch table.'));
     await screenshot(guest.page, `${theme}-chat`);
+    const box = input(guest.page, 'Message');
+    const boxHeight = async () => (await box.boundingBox()).height;
+    await box.fill(Array.from({ length: 6 }, (_, i) => `line ${i + 1}`).join('\n'));
+    await expect.poll(boxHeight).toBeGreaterThan(60);
+    await box.fill(Array.from({ length: 30 }, (_, i) => `line ${i + 1}`).join('\n'));
+    await expect.poll(boxHeight).toBeLessThanOrEqual(124);
+    await screenshot(guest.page, `${theme}-chat-composer-long`);
+    await box.fill('');
+    await expect.poll(boxHeight).toBeLessThan(60);
+    await box.pressSequentially('first line');
+    await box.press('Shift+Enter');
+    await box.pressSequentially('second line');
+    await expect.poll(boxHeight).toBeGreaterThan(55);
+    assert.equal(await guest.page.getByText('first line', { exact: false }).count(), 1);
+    await box.press('Enter');
+    await expect(guest.page.getByText(/first line\s*second line/)).toBeVisible();
+    await expect(box).toHaveValue('');
+    await expect.poll(boxHeight).toBeLessThan(60);
     record(`[${theme}] Chat: table conversation delivers a message`);
 
     await tab(host.page, 'Profile');
