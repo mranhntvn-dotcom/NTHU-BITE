@@ -117,13 +117,15 @@ export function BibiSearch() {
     paddingHorizontal: 14, paddingVertical: 10, borderRadius: 16, borderWidth: 2, borderColor: colors.ink,
     backgroundColor: mine ? colors.ink : colors.paper, ...(mine ? { borderBottomRightRadius: 4 } : { borderBottomLeftRadius: 4 }) });
 
+  // Fixed colors: the hero stays amber in both themes, so its fields must not follow the theme.
+  const HERO = { field: '#FFF4E0', fieldPressed: '#FFE7BD', ink: '#1B1B1B' };
   const { width } = useWindowDimensions();
   const wide = width >= 700;
   const chips = <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
     {IDEAS.map(idea => <Pressable key={idea} accessibilityRole="button" disabled={busy} onPress={() => { void search(idea); }}
-      style={({ pressed }) => ({ paddingHorizontal: 14, paddingVertical: 8, borderRadius: 999, borderWidth: 1.5, borderColor: palette.ink,
-        backgroundColor: pressed ? palette.cream : palette.surface, opacity: busy ? 0.5 : 1 })}>
-      <Text style={{ fontFamily: typography.bodyBold, fontSize: 13, color: palette.onAccent }}>{idea}</Text>
+      style={({ pressed }) => ({ paddingHorizontal: 14, paddingVertical: 8, borderRadius: 999, borderWidth: 1.5, borderColor: HERO.ink,
+        backgroundColor: pressed ? HERO.fieldPressed : HERO.field, opacity: busy ? 0.5 : 1 })}>
+      <Text style={{ fontFamily: typography.bodyBold, fontSize: 13, color: HERO.ink }}>{idea}</Text>
     </Pressable>)}
   </View>;
 
@@ -138,11 +140,11 @@ export function BibiSearch() {
       </View>
     </View>
     <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, borderWidth: 2, borderColor: palette.ink, borderRadius: 999,
-      paddingLeft: 18, paddingRight: 6, minHeight: 56, backgroundColor: '#FFF4E0' }}>
+      paddingLeft: 18, paddingRight: 6, minHeight: 56, backgroundColor: HERO.field }}>
       <TextInput ref={field} value={prompt} onChangeText={setPrompt} accessibilityLabel="Ask Bibi for a meal"
         placeholder="vegetarian noodles under 100" placeholderTextColor="#6A6A6A" maxLength={500}
         editable={!busy} returnKeyType="send" onSubmitEditing={() => { void search(); }}
-        style={{ flex: 1, minWidth: 0, fontFamily: typography.body, fontSize: 17, color: '#1B1B1B', paddingVertical: 12 }} />
+        style={{ flex: 1, minWidth: 0, fontFamily: typography.body, fontSize: 17, color: HERO.ink, paddingVertical: 12 }} />
       <Pressable accessibilityRole="button" accessibilityLabel="Ask Bibi" disabled={busy || !prompt.trim()} onPress={() => { void search(); }}
         style={{ width: 44, height: 44, borderRadius: 22, alignItems: 'center', justifyContent: 'center',
           backgroundColor: '#1E7A55', opacity: busy || !prompt.trim() ? 0.45 : 1 }}>

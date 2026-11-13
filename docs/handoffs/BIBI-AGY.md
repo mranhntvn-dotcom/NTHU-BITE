@@ -18,3 +18,10 @@ Files: `backend/app/modules/food/bibi.py`, `backend/tests/test_bibi.py`, `backen
 - Manual: real `agy_intent` with a Japan-friend vegan noodles story: 13 s, returned diet vegan, max 199, tag noodles, unsupported [location]. Output shape matched `status`/`structured_output`.
 - Not run: real end-to-end HTTP call through the endpoint; client brief 02.
 - Open: `agy` sends user prompts to Google (leader accepted in DECISIONS.md). `known_unsupported`/`negated` gates remain Gemini-only.
+
+## BIBI-NIGHT (2026-11-13)
+
+- Changed `apps/client/src/components/BibiSearch.tsx`: local `HERO = { field, fieldPressed, ink }` (#FFF4E0, #FFE7BD, #1B1B1B) used by idea chips (bg, border, text) and the prompt input. Chip text/bg contrast is about 16:1 in both themes. Heading (`onAccent` on amber) and placeholder (#6A6A6A on #FFF4E0, about 4.9:1) were already readable, left unchanged.
+- Checks: tsc, eslint BibiSearch, npm test (121 pass), export-test, demo-journey (all PASS, Day and Night).
+- Screenshots: night-bibi-results.png shows cream chips with dark text on the amber hero. day-bibi-results.png shows the same page with a dark page background; it looks identical to the night one, so it may be a stale or mis-themed capture (not investigated).
+- Follow-up: demo-journey.mjs now always seeds the pass theme ('day' or 'night'); before, Day used 'auto' and rendered Night after 18:00 Taipei.
