@@ -79,7 +79,7 @@ make check-db    # read-only check of the default saved DB; does not upgrade it
 
 `make test` does not require a personal database. Use `npm run export:web` from
 apps/client for a build. `scripts/startup_smoke.py` tests real HTTP on disposable
-data; `apps/client/e2e/club.mjs` uses a disposable real FastAPI stdio bridge and
+data; `apps/client/e2e/demo-journey.mjs` uses a disposable real FastAPI stdio bridge and
 an exported app. See [Verification](VERIFICATION.md) and current task handoffs
 for actual results. Browser output is not native device acceptance.
 
