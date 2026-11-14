@@ -181,6 +181,13 @@ def test_venue_filter_and_threshold_boundary(client, headers, vision_catalog, fa
     assert result["status"] == "unsure" and result["candidates"] == []
 
 
+@pytest.mark.parametrize("venue_id", [2**63, -(2**63) - 1])
+def test_vision_venue_id_cannot_overflow_sqlite(client, headers, fake_vision, venue_id):
+    response = client.post("/api/v1/vision/recognize", headers=headers,
+                           json={**image_payload(), "venue_id": venue_id})
+    assert response.status_code == 422
+
+
 @pytest.mark.parametrize("probability,status", [(0.749, "unsure"), (0.75, "ok")])
 def test_status_uses_raw_probability_before_renormalization(
     client, headers, vision_catalog, fake_vision, probability, status,
@@ -218,6 +225,15 @@ def test_bad_images_are_422(client, headers, fake_vision, value):
     )
     assert response.status_code == 422
     assert "message" in response.json()["error"]
+
+
+@pytest.mark.parametrize("size", [(1, 100000), (100000, 1), (8, 8), (20, 200)])
+def test_thin_or_tiny_images_are_422(client, headers, fake_vision, size):
+    buffer = BytesIO()
+    Image.new("RGB", size).save(buffer, format="PNG")
+    response = client.post("/api/v1/vision/recognize", headers=headers,
+                           json={"image_base64": base64.b64encode(buffer.getvalue()).decode()})
+    assert response.status_code == 422
 
 
 def test_auth_unknown_fields_size_limits_and_rate(client, headers, fake_vision):

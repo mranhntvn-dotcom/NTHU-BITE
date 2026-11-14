@@ -52,6 +52,10 @@ def decode_image(encoded: str) -> Image.Image:
             with Image.open(BytesIO(raw)) as source:
                 if source.format not in {"JPEG", "PNG", "WEBP"}:
                     raise ValueError("Unsupported image format")
+                # preprocess scales the short side to 256, so a thin strip would grow to gigabytes.
+                short, long = sorted(source.size)
+                if short < 16 or long > 8 * short:
+                    raise ValueError("Unusable image shape")
                 source.load()
                 # copy() retains EXIF for preprocessing, without retaining the input stream.
                 return source.copy()
@@ -139,6 +143,8 @@ def get_recognizer() -> Recognizer:
 def recognize(
     db: Session, image: Image.Image, recognizer: Recognizer, venue_id: int | None,
 ) -> RecognizeResponse:
+    if venue_id is not None and not -(2**63) <= venue_id <= 2**63 - 1:
+        raise HTTPException(422, "Invalid venue ID")
     try:
         predictions = recognizer.predict(image)
     except Exception:
