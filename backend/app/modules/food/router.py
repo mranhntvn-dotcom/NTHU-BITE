@@ -1,4 +1,5 @@
 import time
+from datetime import date
 from uuid import uuid4
 
 from fastapi import APIRouter, Depends, HTTPException, Path, Query
@@ -188,12 +189,20 @@ def planner(
     )
 
 
+def validate_plan_date(value):
+    try:
+        return date.fromisoformat(value)
+    except ValueError:
+        raise HTTPException(422, "Choose a valid calendar date (YYYY-MM-DD)") from None
+
+
 @router.get("/plans/daily", response_model=DailyPlanResponse | None)
 def get_daily_plan(
     date: str = Query(pattern=r"^\d{4}-\d{2}-\d{2}$"),
     user: User = Depends(current_user),
     db: Session = Depends(get_db),
 ):
+    validate_plan_date(date)
     plan = db.scalar(
         select(DailyPlan).where(
             DailyPlan.user_id == user.id,
@@ -238,10 +247,14 @@ def save_daily_plan(
     user: User = Depends(current_user),
     db: Session = Depends(get_db),
 ):
+    validate_plan_date(data.plan_date)
+    if any(not 1 <= dish_id <= 2**63 - 1 for dish_id in data.dish_ids):
+        raise HTTPException(422, "One or more selected dishes do not exist")
     dishes = list(db.scalars(select(Dish).where(Dish.id.in_(data.dish_ids))).unique())
     if len(dishes) != len(set(data.dish_ids)):
         raise HTTPException(422, "One or more selected dishes do not exist")
     dish_map = {d.id: d for d in dishes}
+    dishes = [dish_map[dish_id] for dish_id in data.dish_ids]
 
     total_twd = sum(d.price_twd for d in dishes)
     has_kcal = any(d.kcal is not None for d in dishes)
@@ -341,6 +354,7 @@ def delete_daily_plan(
     user: User = Depends(current_user),
     db: Session = Depends(get_db),
 ):
+    validate_plan_date(date)
     plan = db.scalar(
         select(DailyPlan).where(
             DailyPlan.user_id == user.id,
@@ -360,6 +374,10 @@ def get_schedule_summary(
     user: User = Depends(current_user),
     db: Session = Depends(get_db),
 ):
+    start, end = validate_plan_date(start_date), validate_plan_date(end_date)
+    # The planner asks for 35 days around the selected date.
+    if not 0 <= (end - start).days <= 62:
+        raise HTTPException(422, "Choose an ordered date range of at most 62 days")
     plans = list(
         db.scalars(
             select(DailyPlan).where(

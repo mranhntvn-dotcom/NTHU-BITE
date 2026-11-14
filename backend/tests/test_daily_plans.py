@@ -1,3 +1,5 @@
+import pytest
+
 from app.modules.food.models import Canteen, Dish, DishNutrition
 
 
@@ -155,3 +157,68 @@ def test_daily_plan_schedule_crud_lifecycle(client, headers, session_factory):
     )
     assert verify_res.status_code == 200
     assert verify_res.json() is None
+
+
+def test_daily_plan_counts_a_dish_eaten_at_two_meals(client, headers, session_factory):
+    with session_factory() as db:
+        db.add(Canteen(id=1, name="Synthetic canteen", area="Test", source="fixture"))
+        db.flush()
+        db.add(Dish(id=1, canteen_id=1, name="Rice", price_twd=70,
+                    diet="vegan", source="fixture"))
+        db.flush()
+        db.add(DishNutrition(dish_id=1, kcal=600, protein_g=20, carb_g=80, fat_g=10))
+        db.commit()
+    response = client.put("/api/v1/food/plans/daily", headers=headers, json={
+        "plan_date": "2026-11-14", "budget_twd": 200, "dish_ids": [1, 1],
+        "meal_slots": [{"slot": "lunch", "dish_id": 1}, {"slot": "dinner", "dish_id": 1}],
+    })
+    assert response.status_code == 200, response.text
+    plan = response.json()
+    assert (plan["total_twd"], plan["remaining_twd"]) == (140, 60)
+    assert (plan["total_kcal"], plan["total_protein_g"],
+            plan["total_carb_g"], plan["total_fat_g"]) == (1200, 40, 160, 20)
+    saved = client.get("/api/v1/food/plans/daily", headers=headers,
+                       params={"date": "2026-11-14"}).json()
+    assert len(saved["meal_slots"]) == 2 and saved["total_twd"] == 140
+
+
+@pytest.mark.parametrize("method", ["get", "delete", "put"])
+def test_daily_plan_rejects_impossible_calendar_dates(client, headers, session_factory, method):
+    kwargs = {"headers": headers}
+    if method == "put":
+        with session_factory() as db:
+            db.add(Canteen(id=1, name="Synthetic canteen", area="Test", source="fixture"))
+            db.flush()
+            db.add(Dish(id=1, canteen_id=1, name="Rice", price_twd=70,
+                        diet="vegan", source="fixture"))
+            db.commit()
+        kwargs["json"] = {"plan_date": "2026-02-30", "budget_twd": 200, "dish_ids": [1]}
+    else:
+        kwargs["params"] = {"date": "2026-02-30"}
+    response = getattr(client, method)("/api/v1/food/plans/daily", **kwargs)
+    assert response.status_code == 422
+
+
+@pytest.mark.parametrize("start,end", [
+    ("2026-02-30", "2026-03-01"),
+    ("2026-03-01", "2026-03-32"),
+    ("2026-03-02", "2026-03-01"),
+    ("2026-03-01", "2026-05-03"),
+])
+def test_schedule_rejects_invalid_or_overlong_date_ranges(client, headers, start, end):
+    response = client.get("/api/v1/food/plans/schedule", headers=headers,
+                          params={"start_date": start, "end_date": end})
+    assert response.status_code == 422
+
+
+def test_schedule_accepts_the_planner_window(client, headers):
+    response = client.get("/api/v1/food/plans/schedule", headers=headers,
+                          params={"start_date": "2026-10-30", "end_date": "2026-12-04"})
+    assert response.status_code == 200
+
+
+def test_daily_plan_rejects_dish_ids_that_overflow_sqlite(client, headers):
+    response = client.put("/api/v1/food/plans/daily", headers=headers, json={
+        "plan_date": "2026-11-14", "budget_twd": 200, "dish_ids": [2**63],
+    })
+    assert response.status_code == 422
