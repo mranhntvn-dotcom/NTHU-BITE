@@ -1,5 +1,7 @@
 """Module-facing activity visibility and camera eligibility."""
 
+import time
+
 from fastapi import HTTPException
 from sqlalchemy import and_, exists, or_, select
 
@@ -264,6 +266,7 @@ def community_activity_expression(viewer, identifier, target_type):
         GroupInvitation,
         MatchConnection,
         Member,
+        MessageRequest,
     )
 
     # Explicit multi-level correlation prevents an unrelated conversation's friendship
@@ -324,14 +327,39 @@ def community_activity_expression(viewer, identifier, target_type):
         )
         .correlate_except(GroupInvitation)
     )
+    # A stranger's first message stays visible to its recipient until they answer it.
+    pending_request = exists(
+        select(MessageRequest.conversation_id)
+        .where(
+            MessageRequest.conversation_id == Conversation.id,
+            MessageRequest.recipient_id == viewer,
+            MessageRequest.status == "pending",
+        )
+        .correlate_except(MessageRequest)
+    )
     return exists(
         select(Conversation.id).where(
             Conversation.id == identifier,
             Conversation.status == "active",
             ~invalid_member,
             or_(
-                and_(membership, or_(Conversation.kind == "group", friend_member, active_match)),
+                and_(membership, or_(Conversation.kind == "group", friend_member, active_match,
+                                     pending_request)),
                 and_(target_type == "group", invitation),
             ),
+        )
+    )
+
+
+def party_invite_expression(viewer, identifier):
+    """A table invitation stays visible while the table is open and still joinable."""
+    from app.modules.together.party_models import Party, PartyInvite
+
+    return exists(
+        select(PartyInvite.party_id).join(Party, Party.id == PartyInvite.party_id).where(
+            PartyInvite.party_id == identifier,
+            PartyInvite.user_id == viewer,
+            Party.status == "open",
+            Party.scheduled_at >= int(time.time()) - 1800,
         )
     )

@@ -15,7 +15,11 @@ from app.modules.social.interface import (
     reconnection_activity_expression,
     unblocked_expression,
 )
-from app.modules.together.interface import activity_expression, community_activity_expression
+from app.modules.together.interface import (
+    activity_expression,
+    community_activity_expression,
+    party_invite_expression,
+)
 
 router = APIRouter(prefix="/notifications", tags=["notifications"])
 
@@ -36,6 +40,10 @@ def visible(user_id):
             and_(
                 Notification.target_type == "session",
                 activity_expression(user_id, Notification.target_id, Notification.kind),
+            ),
+            and_(
+                Notification.target_type == "party",
+                party_invite_expression(user_id, Notification.target_id),
             ),
             and_(
                 Notification.target_type == "connection",
