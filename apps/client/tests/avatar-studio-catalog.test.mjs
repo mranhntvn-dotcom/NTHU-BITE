@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
-import { mkdtempSync, readFileSync, rmSync } from 'node:fs';
+import { existsSync, mkdtempSync, readFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -112,12 +112,22 @@ test('random looks obey the real v3 catalog and keep body type, height, pose and
   }
 });
 
+function pythonBin(root) {
+  if (process.env.BITE_TEST_PYTHON && existsSync(process.env.BITE_TEST_PYTHON)) {
+    return process.env.BITE_TEST_PYTHON;
+  }
+  const candidates = process.platform === 'win32'
+    ? [path.join(root, 'backend/.venv/Scripts/python.exe'), path.join(root, '.venv/Scripts/python.exe')]
+    : [path.join(root, 'backend/.venv/bin/python'), path.join(root, '.venv/bin/python')];
+  return candidates.find(c => existsSync(c)) ?? (process.platform === 'win32' ? 'python' : 'python3');
+}
+
 function realCatalog() {
   const root = fileURLToPath(new URL('../../..', import.meta.url));
   const dir = mkdtempSync(path.join(tmpdir(), 'avatar-studio-catalog-'));
   const file = path.join(dir, 'catalog.json');
   try {
-    execFileSync(path.join(root, '.venv/bin/python'), ['-c',
+    execFileSync(pythonBin(root), ['-c',
       'import sys,json; sys.path.insert(0,sys.argv[1]); from app.modules.club.avatar_catalog import CATALOG; open(sys.argv[2],"w").write(json.dumps(CATALOG))',
       path.join(root, 'backend'), file], { stdio: 'inherit' });
     return JSON.parse(readFileSync(file, 'utf8'));

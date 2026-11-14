@@ -1,17 +1,27 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
-import { mkdtempSync, readFileSync, rmSync } from 'node:fs';
+import { existsSync, mkdtempSync, readFileSync, rmSync } from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const root = fileURLToPath(new URL('../../..', import.meta.url));
+
+function pythonBin(root) {
+  if (process.env.BITE_TEST_PYTHON && existsSync(process.env.BITE_TEST_PYTHON)) {
+    return process.env.BITE_TEST_PYTHON;
+  }
+  const candidates = process.platform === 'win32'
+    ? [path.join(root, 'backend/.venv/Scripts/python.exe'), path.join(root, '.venv/Scripts/python.exe')]
+    : [path.join(root, 'backend/.venv/bin/python'), path.join(root, '.venv/bin/python')];
+  return candidates.find(c => existsSync(c)) ?? (process.platform === 'win32' ? 'python' : 'python3');
+}
 test('every published v3 icon has a registered 256px PNG within 40 KB', () => {
   const dir = mkdtempSync(path.join(os.tmpdir(), 'avatar-icon-coverage-'));
   try {
     const file = path.join(dir, 'catalog.json');
-    execFileSync(path.join(root, '.venv/bin/python'), ['-c',
+    execFileSync(pythonBin(root), ['-c',
       'import sys,json; sys.path.insert(0,sys.argv[1]); from app.modules.club.avatar_catalog import CATALOG; open(sys.argv[2],"w").write(json.dumps(CATALOG))',
       path.join(root, 'backend'), file], { stdio: 'inherit' });
     const c = JSON.parse(readFileSync(file, 'utf8'));
