@@ -434,6 +434,33 @@ def test_group_meal_rsvp_attendance_and_later_member_credit(
         assert len(next(r for r in ledger if r.scope_key.startswith("group:")).attendees) == 3
 
 
+def test_meal_can_be_revised_after_an_earlier_revision_was_accepted(client, world):
+    a, b, *_ = world
+    friend(client, a, b)
+    path = T + "/conversations/" + direct(client, a, b) + "/meals"
+    now = int(time.time())
+    previous = None
+    for revision in (1, 2, 3):
+        payload = {
+            "canteen_id": CANTEEN_ID,
+            "scheduled_at": now + revision * 3600,
+            "client_key": f"meal-revision-{revision}",
+        }
+        if previous:
+            payload["previous_id"] = previous
+        proposed = client.post(path, headers=a[0], json=payload)
+        assert proposed.status_code == 200, proposed.text
+        identifier = proposed.json()["id"]
+        accepted = client.post(path + f"/{identifier}/rsvp/accept", headers=b[0])
+        assert accepted.status_code == 200, accepted.text
+        assert accepted.json()["status"] == "confirmed"
+        previous = identifier
+    rows = client.get(path, headers=a[0]).json()
+    assert {row["revision"]: row["status"] for row in rows} == {
+        1: "superseded", 2: "superseded", 3: "confirmed",
+    }
+
+
 def test_denied_streak_credit_cannot_be_gained_by_retry_later(
     client, world, session_factory, monkeypatch
 ):

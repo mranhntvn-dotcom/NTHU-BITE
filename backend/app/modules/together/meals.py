@@ -263,7 +263,7 @@ def meal_action(
             meal.status = "confirmed" if accepted >= required else "pending"
         if meal.status == "confirmed" and meal.previous_id:
             ancestor = db.get(Meal, meal.previous_id)
-            while ancestor:
+            while ancestor and ancestor.status != "superseded":
                 if (
                     ancestor.status not in ("pending", "confirmed", "declined")
                     or ancestor.scheduled_at <= int(time.time())
