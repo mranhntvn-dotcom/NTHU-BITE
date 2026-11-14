@@ -22,8 +22,9 @@ Verifies:
   * Campus and faculty leaderboards exclude non-opted-in users.
 """
 
-from datetime import date
+from datetime import date, datetime
 from uuid import uuid4
+from zoneinfo import ZoneInfo
 
 import pytest
 
@@ -153,10 +154,16 @@ def make_user(client, username: str) -> dict:
 # ==============================================================================
 
 
-def test_anti_cheat_fourth_self_reported_meal_gives_no_xp(client, progression_menu):
+def test_anti_cheat_fourth_self_reported_meal_gives_no_xp(client, progression_menu, monkeypatch):
     """Anti-cheat: Self-reported meals in a Taipei day grant XP only for the first 3."""
+    noon = datetime(2026, 11, 14, 12, tzinfo=ZoneInfo("Asia/Taipei"))
+    # A night-time run also earns the Night Owl achievement on the third meal.
+    monkeypatch.setattr("app.modules.club.service.now_seconds", lambda: int(noon.timestamp()))
+    monkeypatch.setattr(
+        "app.modules.progression.service.now_seconds", lambda: int(noon.timestamp())
+    )
     user = make_user(client, "test_meal_cap")
-    today_str = date.today().isoformat()
+    today_str = noon.date().isoformat()
 
     # Initial state
     me_init = client.get(f"{API}/me", headers=user["headers"]).json()
