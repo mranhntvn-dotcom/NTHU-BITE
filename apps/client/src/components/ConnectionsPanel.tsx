@@ -104,7 +104,7 @@ export function ConnectionsPanel({ onInvite, focusPersonId, focusUserId, initial
         <Text style={layout.heading}>{p.display_name}</Text><Text style={layout.small}>{p.username ? '@' + p.username : 'Member'} · {p.is_private ? 'Private' : 'Public'}</Text>
         <Text style={layout.small}>{p.follow_state}</Text>
       </View></ProfileLink>
-      {p.bio && <Text style={layout.subtitle}>{p.bio}</Text>}
+      {p.bio ? <Text style={layout.subtitle}>{p.bio}</Text> : null}
       <View style={layout.row}>
         {p.blocked ? <BiteButton title="Unblock" disabled={busy} onPress={() => { void perform(() => api.unblock(p.user_id)); }} /> : p.can_reconnect ? <>
           <BiteButton title={p.reconnect_pending ? 'Cancel reconnection request' : 'Request reconnection'} disabled={busy} onPress={() => {
