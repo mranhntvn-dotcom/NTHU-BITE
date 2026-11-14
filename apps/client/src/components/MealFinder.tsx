@@ -215,7 +215,7 @@ function VisionPath({ onPick, disabled, onFallback }: { onPick: (dish: Dish) => 
     </View>}
     {receipt && <View style={{ gap: 8 }} accessibilityLiveRegion="polite">
       {receipt.status === 'unreadable' ? <Text style={layout.subtitle}>{'Couldn\'t read this receipt. Try a sharper photo or pick from a canteen.'}</Text> : <>
-        {(receipt.store || receipt.total_twd != null) && <Text style={layout.heading}>
+        {(!!receipt.store || receipt.total_twd != null) && <Text style={layout.heading}>
           {[receipt.store, receipt.total_twd != null ? `NT$ ${receipt.total_twd}` : null].filter(Boolean).join(' · ')}</Text>}
         {receipt.items.map((line, at) => <View key={at} style={{ gap: 6 }}>
           <Text style={layout.small}>{`${line.qty} × ${line.name}${line.name_en ? ` (${line.name_en})` : ''} · NT$ ${line.price_twd}`}</Text>
