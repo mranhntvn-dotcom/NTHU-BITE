@@ -1,5 +1,7 @@
 import time
 
+import pytest
+
 from app.modules.food.models import Canteen
 
 
@@ -10,6 +12,19 @@ def person(client, name):
     )
     assert r.status_code == 201
     return {"Authorization": "Bearer " + r.json()["access_token"]}
+
+
+@pytest.mark.parametrize("method", ["get", "post"])
+def test_party_canteen_id_cannot_overflow_sqlite(client, headers, method):
+    url = "/api/v1/together/parties"
+    if method == "get":
+        response = client.get(url, headers=headers, params={"canteen_id": 2**63})
+    else:
+        response = client.post(url, headers=headers, json={
+            "title": "Lunch", "canteen_id": 2**63, "scheduled_at": int(time.time()) + 60,
+            "client_key": "overflow-party-id",
+        })
+    assert response.status_code == 422
 
 
 def test_party_capacity_retry_attendance_and_cancel(client, headers, session_factory):

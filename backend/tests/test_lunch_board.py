@@ -1,5 +1,6 @@
 """Lunch Board feed: tabs keep audience rules, cursor paging, pulse and verdicts."""
 
+import pytest
 from test_connections import SOCIAL, people  # noqa: F401  (pytest fixture)
 from v2_support import CANTEEN_ID
 
@@ -48,6 +49,15 @@ def test_cursor_paging_is_stable(client, people):  # noqa: F811
     assert sorted(seen) == [f"q{i}" for i in range(5)] and len(set(seen)) == 5
     r = client.get(SOCIAL + "/feed", headers=me[0], params={"before": "nonsense"})
     assert r.status_code == 422
+
+
+@pytest.mark.parametrize("stamp", [str(2**63), str(-(2**63) - 1)])
+def test_cursor_timestamp_cannot_overflow_sqlite(client, headers, stamp):
+    response = client.get(
+        SOCIAL + "/feed", headers=headers,
+        params={"before": f"{stamp}:00000000-0000-0000-0000-000000000001"},
+    )
+    assert response.status_code == 422
 
 
 def test_pulse_counts_newer_posts_from_others(client, people):  # noqa: F811

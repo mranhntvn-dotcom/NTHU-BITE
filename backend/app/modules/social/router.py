@@ -183,7 +183,10 @@ def board_filters(viewer, tab):
 def parse_cursor(value):
     try:
         stamp, identifier = value.split(":", 1)
-        return int(stamp), str(uuid.UUID(identifier))
+        stamp = int(stamp)
+        if not 0 <= stamp <= 2**63 - 1:
+            raise ValueError
+        return stamp, str(uuid.UUID(identifier))
     except (ValueError, AttributeError):
         raise HTTPException(422, "Invalid feed cursor") from None
 

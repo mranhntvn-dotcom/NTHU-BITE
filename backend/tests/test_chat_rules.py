@@ -3,6 +3,7 @@
 import time
 import uuid
 
+import pytest
 from sqlalchemy import func, select
 
 from app.modules.food.models import Canteen
@@ -87,6 +88,14 @@ def test_cancelled_table_chat_is_deleted_at_once(client, session_factory):
         client.get(f"{TOGETHER}/conversations/{chat}/messages", headers=guest[0]).status_code == 410
     )
     assert count_messages(session_factory, chat) == 0
+
+
+@pytest.mark.parametrize("cursor", ["before", "after"])
+def test_message_cursor_cannot_overflow_sqlite(client, session_factory, cursor):
+    host, _, _, chat = table_with_chat(client, session_factory, "overflow")
+    response = client.get(f"{TOGETHER}/conversations/{chat}/messages",
+                          headers=host[0], params={cursor: 2**63})
+    assert response.status_code == 422
 
 
 def test_message_request_one_message_then_accept(client):

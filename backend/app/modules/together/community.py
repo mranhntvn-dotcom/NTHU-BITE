@@ -407,6 +407,8 @@ def messages(
     db=Depends(get_db),
     user=Depends(current_user),
 ):
+    if after > 2**63 - 1 or (before is not None and before > 2**63 - 1):
+        raise HTTPException(422, "Invalid message cursor")
     require_conversation(db, identifier, user.id)
     query = select(Message).where(Message.conversation_id == identifier, Message.id > after)
     if before:

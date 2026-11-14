@@ -236,6 +236,8 @@ def lobby(canteen_id: int | None = Query(None, ge=1),
           day: date | None = Query(None, alias='date'),
           meal: Literal['any', 'lunch', 'dinner'] = 'any',
           db=Depends(get_db), user=Depends(current_user)):
+    if canteen_id is not None and canteen_id > 2**63 - 1:
+        raise HTTPException(422, "Canteen unavailable")
     now = int(time.time())
     query = select(Party)
     if scope == 'mine':
@@ -309,6 +311,8 @@ def party_lobby(identifier: uuid.UUID, db=Depends(get_db), user=Depends(current_
 
 @router.post("", response_model=PartyResponse, status_code=201)
 def create(data: PartyInput, db=Depends(get_db), user=Depends(current_user)):
+    if data.canteen_id > 2**63 - 1:
+        raise HTTPException(422, "Canteen unavailable")
     lock(db)
     old = db.scalar(
         select(Party).where(Party.owner_id == user.id, Party.client_key == data.client_key)
