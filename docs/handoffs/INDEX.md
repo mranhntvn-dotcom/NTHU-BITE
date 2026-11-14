@@ -75,3 +75,4 @@ Meetings: [Week 7](SHARED-WEEK-7-MEETING-NOTES.md), [2026-10-23](SHARED-ACCOUNT-
 [CP-00](CP-00.md), [CP-01](CP-01.md), [CP-01A](CP-01A.md), [CP-01B](CP-01B.md), [CP-02](CP-02.md), [CP-03](CP-03.md), [CP-03A](CP-03A.md),
 [CP-04](CP-04.md), [CP-04A](CP-04A.md), [CP-04B](CP-04B.md), [CP-05](CP-05.md), [CP-06](CP-06.md), [CP-06A](CP-06A.md)
 - [CHAT-COMPOSER](CHAT-COMPOSER.md): chat message box focus ring on the pill and auto-growing input (2026-11-13).
+- [BIBI-RANK](BIBI-RANK.md): Bibi best-match ranking, price ranges, preferences and reasons (2026-11-14).

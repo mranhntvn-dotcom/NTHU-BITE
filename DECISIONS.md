@@ -1,5 +1,18 @@
 # Decision Register
 
+## Bibi best-match ranking — 2026-11-14
+
+Direct leader decision in a Claude Code conversation (no GitHub Issue); details in
+`docs/agent-prompts/BRIEF-BIBI-RANK.md`:
+- `POST /food/bibi` accepts prompts up to **1000** chars. `BibiIntent` gains `min_price_twd`,
+  `cuisine`, `prefer`, `avoid`, `novelty`, and `order` gains `best_match` as the default.
+  `BibiResponse` gains `reasons` (server-checked facts per dish, never advice or flavor claims).
+- Add-ons, drinks and desserts (catalog `Category:`) are left out unless the prompt asks for them.
+- Preferences, avoided words, cuisine and novelty only **rank**; they never filter and never
+  count as verification. Spice/texture stay "unverified" warnings. Allergens and invalid numbers
+  still return no dishes; providers still cannot weaken diet/budget/protein.
+- Novelty reads only the caller's own meal logs through the existing taste profile.
+
 ## BITE Vision receipt mode through the Antigravity CLI — 2026-11-13
 
 Direct leader decision in a Claude Code conversation (no GitHub Issue):

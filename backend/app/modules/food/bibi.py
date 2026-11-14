@@ -1,28 +1,39 @@
 """Optional intent extraction. Catalog facts and hard constraints stay on this server."""
 
 import json
+import random
 import re
 import subprocess
 import tempfile
 import time
 from functools import lru_cache
 from pathlib import Path
-from typing import Literal
+from typing import Annotated, Literal
 
 import httpx
 from fastapi import APIRouter, Depends, HTTPException
-from pydantic import BaseModel, ConfigDict, Field, SecretStr, ValidationError, field_validator
+from pydantic import (
+    BaseModel,
+    ConfigDict,
+    Field,
+    SecretStr,
+    StringConstraints,
+    ValidationError,
+    field_validator,
+    model_validator,
+)
 from pydantic_settings import BaseSettings, SettingsConfigDict
-from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
 from app.core.database import get_db
 from app.core.rate_limit import AuthLimiter, RateLimitExceeded
 from app.core.security import current_user
 from app.modules.auth.models import User
-from app.modules.food.models import Dish, DishNutrition
+from app.modules.food import bibi_rank
+from app.modules.food.models import DishNutrition
 from app.modules.food.repository import dish_query
 from app.modules.food.schemas import Diet, DishResponse, Tag
+from app.modules.food.taste import build_profile
 
 
 class BibiSettings(BaseSettings):
@@ -55,20 +66,39 @@ def get_bibi_settings() -> BibiSettings:
 Unsupported = Literal["allergens", "spice", "texture", "nutrition", "location", "unrecognized"]
 
 
+Word = Annotated[str, StringConstraints(min_length=2, max_length=30, pattern=r"^[a-z -]+$")]
+Cuisine = Literal["taiwanese", "japanese", "korean", "western", "chinese", "thai"]
+MEAT_WORDS = ["chicken", "beef", "pork", "duck", "lamb"]
+LITERAL_WORDS = MEAT_WORDS + ["fish", "salmon", "shrimp", "braised", "grilled"]
+
+
 class BibiIntent(BaseModel):
     model_config = ConfigDict(extra="forbid", str_strip_whitespace=True)
     diet: Diet
+    min_price_twd: int | None = Field(ge=1, le=3000, strict=True)
     max_price_twd: int | None = Field(ge=1, le=3000, strict=True)
     min_protein_g: int | None = Field(ge=1, le=300, strict=True)
     tag: Tag | None
     query: str = Field(max_length=100)
-    order: Literal["price_asc", "random"]
+    cuisine: Cuisine | None
+    prefer: list[Word] = Field(max_length=5)
+    avoid: list[Word] = Field(max_length=5)
+    novelty: bool
+    order: Literal["best_match", "price_asc", "random"]
     unsupported_constraints: list[Unsupported] = Field(max_length=6)
+
+    @model_validator(mode="after")
+    def range_is_ordered(self):
+        if None not in (self.min_price_twd, self.max_price_twd) and (
+            self.min_price_twd > self.max_price_twd
+        ):
+            raise ValueError("min_price_twd above max_price_twd")
+        return self
 
 
 class BibiRequest(BaseModel):
     model_config = ConfigDict(extra="forbid", str_strip_whitespace=True)
-    prompt: str = Field(min_length=1, max_length=500)
+    prompt: str = Field(min_length=1, max_length=1000)
     limit: int = Field(default=5, ge=1, le=20, strict=True)
 
 
@@ -76,6 +106,7 @@ class BibiResponse(BaseModel):
     provider: Literal["local", "gemini", "agy"]
     intent: BibiIntent
     dishes: list[DishResponse]
+    reasons: list[list[str]]
     total: int
     warnings: list[str]
 
@@ -92,12 +123,28 @@ UNSUPPORTED_PATTERNS: dict[Unsupported, str] = {
     "location": r"\b(near|nearby|closest|open now|walking|delivery)\b",
 }
 BUDGET_HEAD = (
-    r"\b(under|less than|below|up to|at most|max(?:imum)?|budget(?: of)?)\s*"
+    r"\b(under|less than|below|up to|at most|max(?:imum)?|"
+    r"budget(?:\s+(?:of|is))?(?:\s+(?:around|about))?)\s*"
     r"(?:nt\$\s*|twd\s*|\$\s*)?"
 )
 BUDGET = re.compile(
     BUDGET_HEAD + r"(\d+)(?![\d.])(?:\s*(?:twd|dollars?))?",
     re.I,
+)
+# "NT$100-200", "100 to 200 twd", "between 100 and 200 dollars": needs a currency marker or a
+# budget word in the same sentence so "3 to 5 dishes" is not a price.
+RANGE = re.compile(
+    r"\b(between\s+)?((?:nt\$|\$)?\s*(\d+)\s*(?:twd|dollars?|nt\b)?\s*(-|\u2013|\u2014|to|and)"
+    r"\s*(?:nt\$|\$)?\s*(\d+)(?:\s*(?:twd|dollars?|nt\b))?)",
+    re.I,
+)
+CURRENCY = re.compile(r"\$|\btwd\b|\bdollars?\b|\bnt\b", re.I)
+PRICE_WORD = re.compile(r"\b(budget|price|prices|spend|cost|pay|afford\w*)\b", re.I)
+NEGATED_CLAUSE = re.compile(
+    r"\b(?:not|no|don't|dont|do not|without|avoid|too)\b([^.;!?]{0,40})"
+)
+NEGATION_WORDS = re.compile(
+    r"\b(not|no|don't|dont|do not|without|avoid|too|fried|oily|greasy)\b"
 )
 PROTEIN = re.compile(r"\bat least\s+(\d+)(?![\d.])\s*g(?:rams?)?\s+(?:of\s+)?protein\b")
 # Read invalid numeric forms as whole tokens before a model can discard them.
@@ -116,11 +163,28 @@ FILLER = (
     "today", "tonight", "lunch", "dinner", "breakfast", "really", "good", "nice", "tasty",
     "delicious", "hungry", "craving", "crave", "feel", "feeling", "i", "me", "my", "in", "of",
     "on", "at", "is", "it", "have", "get", "find", "what", "can", "could", "would", "should",
-    "recommend", "suggest", "cheap", "cheapest", "affordable", "bowl", "plate", "any",
+    "recommend", "suggest", "cheap", "cheapest", "affordable", "bowl", "plate", "any", "or", "but",
 )
 
 
+def price_ranges(text: str) -> list[tuple[int, int, tuple[int, int]]]:
+    """(low, high, span) for every price range; no range check here."""
+    found = []
+    for match in RANGE.finditer(text):
+        if match[4].lower() == "and" and not match[1]:
+            continue
+        start = max(text.rfind(mark, 0, match.start()) for mark in ".!?\n") + 1
+        ends = [i for mark in ".!?\n" if (i := text.find(mark, match.end())) >= 0]
+        sentence = text[start : min(ends) if ends else len(text)]
+        if CURRENCY.search(match[0]) or PRICE_WORD.search(sentence):
+            found.append((int(match[3]), int(match[5]), match.span()))
+    return found
+
+
 def invalid_numeric_constraint(prompt: str) -> bool:
+    for low, high, _ in price_ranges(prompt):
+        if not 1 <= low <= high <= 3000:
+            return True
     for match in BUDGET_NUMBER.finditer(prompt):
         raw = match[2]
         if re.fullmatch(r"[0-9]+", raw) is None:
@@ -136,17 +200,43 @@ def invalid_numeric_constraint(prompt: str) -> bool:
 
 
 def local_intent(prompt: str) -> BibiIntent:
-    remaining = prompt.lower()
+    low = prompt.lower().replace("\u2019", "'")
+    remaining = low
     unsupported: list[Unsupported] = [
         name for name, pattern in UNSUPPORTED_PATTERNS.items() if re.search(pattern, remaining)
     ]
     # Unverifiable words are reported, not searched as dish names.
     for pattern in UNSUPPORTED_PATTERNS.values():
         remaining = re.sub(pattern, " ", remaining)
-    # Negation is not safely represented by positive catalog tags.
-    if re.search(r"\b(no|not|without|except|avoid|free)\b", remaining):
+    # Negated spice/oil words become soft "avoid" words; other negation stays unrecognized.
+    avoid = []
+    for clause in NEGATED_CLAUSE.finditer(low):
+        for word in re.findall(r"\b(spicy|chill?i|oily|greasy|fried)\b", clause[1]):
+            avoid.append("fried" if word in {"oily", "greasy"} else word)
+    avoid = list(dict.fromkeys(avoid))[:5]
+    if avoid:
+        remaining = NEGATION_WORDS.sub(" ", remaining)
+    elif re.search(r"\b(no|not|without|except|avoid|free)\b", remaining):
         unsupported.append("unrecognized")
+    prefer = []
+    if re.search(r"\b(meat|meaty)\b", remaining):
+        prefer += MEAT_WORDS
+        remaining = re.sub(r"\b(meat|meaty)\b", " ", remaining)
+    prefer += re.findall(r"\b(" + "|".join(LITERAL_WORDS) + r")\b", remaining)
+    prefer = list(dict.fromkeys(prefer))[:5]
+    novelty = bool(re.search(r"\b(new|different|never tried|something else)\b", remaining))
+    remaining = re.sub(r"\b(new|different|never tried|something else)\b", " ", remaining)
+    cuisine = "taiwanese" if re.search(r"\b(taiwan|taiwanese|traditional)\b", remaining) else None
+    remaining = re.sub(r"\b(taiwan|taiwanese|traditional)\b", " ", remaining)
     prices = []
+    lows = []
+    for lo, hi, span in reversed(price_ranges(remaining)):
+        if 1 <= lo <= hi <= 3000:
+            lows.append(lo)
+            prices.append(hi)
+        else:
+            unsupported.append("unrecognized")
+        remaining = remaining[: span[0]] + " " + remaining[span[1] :]
     for match in BUDGET.finditer(remaining):
         amount = int(match[2]) - (1 if match[1] in {"under", "less than", "below"} else 0)
         if 1 <= amount <= 3000:
@@ -171,21 +261,38 @@ def local_intent(prompt: str) -> BibiIntent:
     remaining = re.sub(r"\b(rice|noodles|soup|light|comfort)\b", " ", remaining)
     if len(set(tags)) > 1:
         unsupported.append("unrecognized")
-    order = "random" if re.search(r"\b(random|surprise me)\b", remaining) else "price_asc"
+    if re.search(r"\b(random|surprise me)\b", remaining):
+        order = "random"
+    else:
+        order = "price_asc" if re.search(r"\bcheapest\b", remaining) else "best_match"
     remaining = re.sub(r"\b(surprise me|i want|i would like|show me|find me)\b", " ", remaining)
     remaining = re.sub(r"\b(" + "|".join(FILLER) + r")\b", " ", remaining)
     # Leftover plain words ("beef", "curry", a canteen name) become a name search that
     # every word must match; anything the parser cannot read safely stays unrecognized.
     words = re.findall(r"[a-z][a-z'-]*", remaining)
-    if re.sub(r"[a-z'\- .,!?\t\n]", "", remaining) or len(words) > 4:
+    # A long story is fine once something was read from it; plain leftovers only count when short.
+    read = prices or proteins or tags or prefer or avoid or cuisine or diet != "any"
+    if re.sub(r"[a-z'\- .,!?\t\n]", "", remaining) or (len(words) > 4 and not read):
         unsupported.append("unrecognized")
         words = []
+    elif len(words) > 4:
+        words = []
+    min_price = max(lows) if lows else None
+    max_price = min(prices) if prices else None
+    if None not in (min_price, max_price) and min_price > max_price:
+        min_price = None
+        unsupported.append("unrecognized")
     return BibiIntent(
         diet=diet,
-        max_price_twd=min(prices) if prices else None,
+        min_price_twd=min_price,
+        max_price_twd=max_price,
         min_protein_g=max(proteins) if proteins else None,
         tag=tags[0] if len(set(tags)) == 1 else None,
         query=" ".join(words)[:100],
+        cuisine=cuisine,
+        prefer=prefer,
+        avoid=avoid,
+        novelty=novelty,
         order=order,
         unsupported_constraints=list(dict.fromkeys(unsupported)),
     )
@@ -207,7 +314,12 @@ INSTRUCTIONS = (
         "rice/noodles/soup/light/comfort. query is a dish or venue name, not a constraint. "
         "max_price_twd is an inclusive integer ceiling in TWD; under is strictly less. "
         "min_protein_g must be a user-specified integer minimum, not a guessed threshold. "
-        "Use order=random only when requested, otherwise price_asc. "
+        "min_price_twd is an inclusive integer floor in TWD, e.g. 100 for 100-200, else null. "
+        "cuisine is one of taiwanese/japanese/korean/western/chinese/thai or null. "
+        "prefer lists up to 5 lowercase food words the user likes (meat means chicken, beef, "
+        "pork, duck, lamb); avoid lists up to 5 lowercase words for foods the user dislikes "
+        "(spicy, chili, fried, mala). novelty is true when the user wants something new. "
+        "Use order=best_match unless the user asks for the cheapest (price_asc) or random. "
         "Use null for absent numerical constraints or tag, empty query for no name. "
         "Preserve EVERY requirement. Unsupported allergens, spice, texture, calorie or "
         "vague nutritional requirements, proximity/opening hours MUST be flagged in "
@@ -315,11 +427,17 @@ def constrained_intent(model: BibiIntent, local: BibiIntent) -> BibiIntent:
     prices = [price for price in (model.max_price_twd, local.max_price_twd) if price is not None]
     proteins = [value for value in (model.min_protein_g, local.min_protein_g) if value is not None]
     model.max_price_twd = min(prices) if prices else None
+    floors = [p for p in (model.min_price_twd, local.min_price_twd) if p is not None]
+    model.min_price_twd = max(floors) if floors else None
+    model.prefer = list(dict.fromkeys(local.prefer + model.prefer))[:5]
+    model.avoid = list(dict.fromkeys(local.avoid + model.avoid))[:5]
+    model.novelty = model.novelty or local.novelty
+    model.cuisine = local.cuisine or model.cuisine
     model.min_protein_g = max(proteins) if proteins else None
     if local.tag is not None:
         model.tag = local.tag
-    if local.order == "random":
-        model.order = "random"
+    if local.order in {"random", "price_asc"}:
+        model.order = local.order
     # Words the user typed narrow the search; a model may rephrase them but never drop them.
     if local.query and not model.query:
         model.query = local.query
@@ -399,10 +517,13 @@ def search(
             else "No suggestions: some requirements cannot be verified from this catalog. "
             "Try a diet, rice/noodles/soup, a TWD budget, or a numeric protein minimum."
         )
-        return BibiResponse(provider=provider, intent=intent, dishes=[], total=0, warnings=warnings)
+        return BibiResponse(
+            provider=provider, intent=intent, dishes=[], reasons=[], total=0, warnings=warnings
+        )
     if unsupported:
         verifiable = (
-            intent.diet != "any" or intent.max_price_twd or intent.min_protein_g
+            intent.diet != "any" or intent.max_price_twd or intent.min_price_twd
+            or intent.min_protein_g
             or intent.tag or intent.query
         )
         if not verifiable:
@@ -411,7 +532,8 @@ def search(
                 "Try a diet, rice/noodles/soup, a TWD budget, or a numeric protein minimum."
             )
             return BibiResponse(
-                provider=provider, intent=intent, dishes=[], total=0, warnings=warnings
+                provider=provider, intent=intent, dishes=[], reasons=[], total=0,
+                warnings=warnings,
             )
         names = {
             "spice": "spice level",
@@ -425,14 +547,28 @@ def search(
             "from this catalog, so those were not applied. Ask the stall."
         )
     query = dish_query(
-        q=intent.query, diet=intent.diet, max_price_twd=intent.max_price_twd, tag=intent.tag
+        q=intent.query,
+        diet=intent.diet,
+        min_price_twd=intent.min_price_twd,
+        max_price_twd=intent.max_price_twd,
+        tag=intent.tag,
     )
     if intent.min_protein_g is not None:
         query = query.join(DishNutrition).where(DishNutrition.protein_g >= intent.min_protein_g)
         warnings.append("Protein uses catalog estimates; dishes without nutrition are excluded.")
-    total = db.scalar(select(func.count()).select_from(query.subquery())) or 0
-    order = (func.random(),) if intent.order == "random" else (Dish.price_twd.asc(), Dish.id.asc())
-    dishes = list(db.scalars(query.order_by(*order).limit(data.limit)).unique())
+    candidates = bibi_rank.meal_only(
+        list(db.scalars(query).unique()), data.prompt, intent.query
+    )
+    total = len(candidates)
+    profile = None
+    if intent.order == "random":
+        dishes = random.sample(candidates, min(data.limit, total))
+    elif intent.order == "price_asc":
+        dishes = sorted(candidates, key=lambda d: (d.price_twd, d.id))[: data.limit]
+    else:
+        profile = build_profile(db, user.id)
+        recent = bibi_rank.recent_dish_ids(db, user.id)
+        dishes = bibi_rank.best_match(candidates, intent, profile, recent, data.limit)
     if not dishes:
         warnings.append("No catalog dishes match these filters. Try adjusting your request.")
     if any(dish.is_demo for dish in dishes):
@@ -441,6 +577,7 @@ def search(
         provider=provider,
         intent=intent,
         dishes=[DishResponse.model_validate(dish) for dish in dishes],
+        reasons=[bibi_rank.reasons_for(dish, intent, profile) for dish in dishes],
         total=total,
         warnings=warnings,
     )

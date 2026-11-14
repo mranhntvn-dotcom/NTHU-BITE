@@ -92,10 +92,15 @@ def provider(client, monkeypatch, payload=None, status=200, timeout=False):
 def generated(**changes):
     intent = {
         "diet": "any",
+        "min_price_twd": None,
         "max_price_twd": None,
         "min_protein_g": None,
         "tag": None,
         "query": "",
+        "cuisine": None,
+        "prefer": [],
+        "avoid": [],
+        "novelty": False,
         "order": "price_asc",
         "unsupported_constraints": [],
     }
@@ -116,7 +121,7 @@ def test_bibi_requires_auth(client):
     [
         {"prompt": ""},
         {"prompt": " "},
-        {"prompt": "x" * 501},
+        {"prompt": "x" * 1001},
         {"prompt": "rice", "limit": 0},
         {"prompt": "rice", "limit": True},
         {"prompt": "rice", "user_id": "someone-else"},
@@ -305,7 +310,7 @@ def test_quantified_protein_budget_and_random_stay_inside_catalog(client, header
     assert [dish["id"] for dish in result["dishes"]] == [1]
     assert ask(client, headers, "at least 25g protein under 90").json()["dishes"] == []
     soft = ask(client, headers, "high protein under 90").json()  # soft: searched with a warning
-    assert [dish["id"] for dish in soft["dishes"]] == [1, 2]
+    assert sorted(dish["id"] for dish in soft["dishes"]) == [1, 2]  # best_match, not cheapest-first
 
 
 def test_provider_cannot_weaken_quantified_protein(client, headers, menu, monkeypatch):
@@ -472,3 +477,189 @@ def test_agy_settings_parse_and_blank_uses_default(monkeypatch):
     monkeypatch.setenv("BIBI_AGY_MODEL", "Bad Model; rm")
     with pytest.raises(ValueError):
         bibi.BibiSettings(_env_file=None)
+
+
+EXHAUSTED = (
+    "Today has been a really exhausting day. I just finished a long day of classes at university, "
+    "and I realized I haven't had a proper meal since this morning. I'm really hungry, but I have "
+    "no idea what to eat.\n\nI'm currently living in Taiwan, and I want to try something "
+    "delicious and affordable for a university student. I love dishes with meat, but I don't like "
+    "food that is too spicy or oily. My budget is around NT$100\u2013200 for one meal.\n\n"
+    "I'm trying to decide between rice dishes, noodles, street food, or something traditional "
+    "from Taiwan. I also want to try something new instead of eating the same food every day.\n\n"
+    "If you were my personal food advisor, what three dishes would you recommend? Please explain "
+    "why you chose them, describe their flavors, and help me decide which one would be the best "
+    "choice for me today."
+)
+MEATS = ["chicken", "beef", "pork", "duck", "lamb"]
+
+
+def test_exhausted_prompt_fits_the_limit():
+    assert 800 < len(EXHAUSTED) <= 1000
+
+
+def test_local_parser_reads_the_exhausted_story():
+    intent = bibi.local_intent(EXHAUSTED)
+    assert (intent.min_price_twd, intent.max_price_twd) == (100, 200)
+    assert intent.prefer == MEATS
+    assert "spicy" in intent.avoid and intent.novelty and intent.cuisine == "taiwanese"
+    assert intent.order == "best_match"
+    assert intent.query == ""  # the long leftover text is not a name search
+    assert "spice" in intent.unsupported_constraints
+
+
+@pytest.mark.parametrize(
+    ("prompt", "low", "high"),
+    [
+        ("NT$100\u2013200", 100, 200),
+        ("lunch 100-200 TWD", 100, 200),
+        ("$100 to $200", 100, 200),
+        ("between 100 and 200 dollars", 100, 200),
+        ("my budget is around NT$150", None, 150),
+        ("I want 3 to 5 dishes", None, None),
+        ("between 3 and 5 friends", None, None),
+    ],
+)
+def test_local_price_range_forms(prompt, low, high):
+    intent = bibi.local_intent(prompt)
+    assert (intent.min_price_twd, intent.max_price_twd) == (low, high)
+
+
+@pytest.mark.parametrize("prompt", ["rice NT$200-100", "rice NT$0-100", "rice NT$100-5000"])
+def test_invalid_price_range_returns_no_dishes(client, headers, menu, prompt):
+    assert bibi.invalid_numeric_constraint(prompt)
+    assert ask(client, headers, prompt).json()["dishes"] == []
+
+
+@pytest.fixture
+def market(session_factory):
+    with session_factory() as db:
+        db.add(Canteen(id=1, name="Market", area="Test", source="test", is_demo=False))
+        db.flush()
+        rows = [
+            ("[A] Braised Chicken Rice", 120, "Category: rice | Cuisine: Taiwanese"),
+            ("[A] Beef Noodles", 150, "Category: noodles | Cuisine: Taiwanese"),
+            ("[A] Pork Rice", 110, "Category: rice | Cuisine: Taiwanese"),
+            ("[B] Duck Rice", 130, "Category: rice | Cuisine: Taiwanese"),
+            ("[B] Lamb Noodles", 160, "Category: noodles | Cuisine: Taiwanese"),
+            ("[C] Chicken Teriyaki Rice", 140, "Category: rice | Cuisine: Japanese"),
+            ("[D] Spicy Fried Chicken Rice", 100, "Category: rice | Cuisine: Taiwanese"),
+            ("[E] Plain Vegetable Rice", 100, "Category: rice | Cuisine: Taiwanese"),
+            ("[F] Taro Balls Add-on", 5, "Category: addon | Cuisine: Taiwanese"),
+            ("[F] Chicken Tea", 150, "Category: drink | Cuisine: Taiwanese"),
+            ("[F] Beef Pudding", 120, "Category: dessert | Cuisine: Taiwanese"),
+            ("[G] Chicken Add-on", 150, "Category: addon | Cuisine: Taiwanese"),
+        ]
+        for id_, (name, price, description) in enumerate(rows, start=1):
+            db.add(Dish(id=id_, canteen_id=1, name=name, description=description, price_twd=price,
+                        diet="omnivore", tags=[], available=True, source="test", is_demo=False))
+        db.commit()
+
+
+def exhausted_intent(**changes):
+    return story_intent(
+        min_price_twd=100, max_price_twd=200, prefer=MEATS, avoid=["spicy", "chili", "fried"],
+        cuisine="taiwanese", novelty=True, order="best_match", **changes,
+    )
+
+
+def test_exhausted_story_ranks_real_meals_with_reasons(client, headers, market, monkeypatch):
+    agy_settings(client)
+    fake_agy(monkeypatch, exhausted_intent())
+    body = ask(client, headers, EXHAUSTED).json()
+    assert body["provider"] == "agy"
+    dishes = body["dishes"]
+    names = [dish["name"] for dish in dishes]
+    assert len(dishes) == 5 and len(body["reasons"]) == 5
+    assert not any(word in " ".join(names) for word in ("Add-on", "Tea", "Pudding"))
+    assert all(100 <= dish["price_twd"] <= 200 for dish in dishes)
+    assert all(any(m in name.lower() for m in MEATS) for name in names)
+    assert "[D] Spicy Fried Chicken Rice" not in names  # five clean meat dishes outrank it
+    stalls = [name[:3] for name in names]
+    assert all(stalls.count(stall) <= 2 for stall in stalls)
+    assert all(reasons for reasons in body["reasons"])
+    assert "within NT$100\u2013200" in body["reasons"][0]
+    assert any("spice level" in warning for warning in body["warnings"])
+    assert body["total"] == 8  # add-ons, drinks and desserts never count as meals
+
+
+def test_avoid_word_ranks_below_clean_dishes(client, headers, market, monkeypatch):
+    agy_settings(client)
+    fake_agy(monkeypatch, exhausted_intent())
+    names = [d["name"] for d in ask(client, headers, EXHAUSTED, limit=20).json()["dishes"]]
+    assert names.index("[D] Spicy Fried Chicken Rice") > names.index("[E] Plain Vegetable Rice")
+
+
+def test_extras_stay_when_asked(client, headers, market):
+    names = [d["name"] for d in ask(client, headers, "chicken tea", limit=20).json()["dishes"]]
+    assert names == ["[F] Chicken Tea"]
+    assert "[F] Chicken Tea" not in [
+        d["name"] for d in ask(client, headers, "chicken", limit=20).json()["dishes"]
+    ]
+
+
+def test_order_price_asc_and_random_skip_extras(client, headers, market):
+    cheap = ask(client, headers, "cheapest meals", limit=3).json()
+    assert cheap["intent"]["order"] == "price_asc"
+    assert [d["price_twd"] for d in cheap["dishes"]] == [100, 100, 110]
+    rand = ask(client, headers, "random meals", limit=20).json()
+    assert len(rand["dishes"]) == 8 and rand["intent"]["order"] == "random"
+
+
+def test_constrained_intent_merges_model_and_local():
+    local = bibi.local_intent(EXHAUSTED)
+    model = bibi.BibiIntent.model_validate(
+        {**exhausted_intent(), "min_price_twd": 50, "prefer": ["fish"], "avoid": ["mala"],
+         "cuisine": "japanese", "novelty": False}
+    )
+    merged = bibi.constrained_intent(model, local)
+    assert merged.min_price_twd == 100 and merged.cuisine == "taiwanese" and merged.novelty
+    assert merged.prefer == MEATS and merged.avoid[0] == "spicy" and "mala" in merged.avoid
+    cheapest = bibi.constrained_intent(model, bibi.local_intent("cheapest rice"))
+    assert cheapest.order == "price_asc"
+
+
+def test_novelty_demotes_recent_dish_and_flags_new_stall(
+    client, headers, account, market, session_factory
+):
+    from datetime import date, timedelta
+
+    from app.modules.club.models import MealLog
+
+    with session_factory() as db:
+        db.add(MealLog(id="log-1", user_id=account["user"]["id"], client_key="k1", dish_id=3,
+                       meal_date=(date.today() - timedelta(days=10)).isoformat(),
+                       snapshot={}, created_at=1))
+        db.commit()
+    body = ask(client, headers, "something new, meat", limit=20).json()
+    names = [d["name"] for d in body["dishes"]]
+    assert body["intent"]["novelty"] is True
+    assert names.index("[B] Duck Rice") < names.index("[A] Pork Rice")
+    reasons = dict(zip(names, body["reasons"], strict=True))
+    assert "new stall for you" not in reasons["[A] Pork Rice"]
+    assert "new stall for you" in reasons["[B] Duck Rice"]
+
+
+def test_avoid_families_and_prefer_do_not_stack(session_factory):
+    from types import SimpleNamespace
+
+    from app.modules.food import bibi_rank
+    from app.modules.food.taste import TasteProfile
+
+    def dish(id_, name):
+        return SimpleNamespace(id=id_, name=name, description="", price_twd=120)
+
+    intent = bibi.BibiIntent.model_validate(
+        {**story_intent(), "prefer": MEATS, "avoid": ["spicy", "fried"], "order": "best_match"}
+    )
+    profile = TasteProfile()
+
+    def points(item):
+        return bibi_rank.score(item, intent, profile, set())
+
+    plain = dish(1, "[A] Soy-Braised Chicken Leg Noodles")
+    mala = dish(2, "[B] Mala Beef Noodle Soup")
+    karaage = dish(3, "[C] Karaage Chicken Rice")
+    assert points(mala) < points(plain) and points(karaage) < points(plain)
+    combo = dish(4, "[D] Signature Rice (Pork / Chicken / Duck)")
+    assert points(combo) - points(plain) <= 1

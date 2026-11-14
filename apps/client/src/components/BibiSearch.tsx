@@ -12,6 +12,7 @@ import { DishSheet } from './DishCard';
 import { brutal, colors, palette, typography } from './tokens';
 import { BiteError, Reveal } from './ui';
 
+const MAX_PROMPT = 1000;
 const IDEAS = ['Noodles under 100', 'Something vegetarian', 'Comfort food', 'Surprise me'];
 const plain = (name: string) => name.replace(/^\[DEMO\]\s*/, '');
 /** Bibi "thinks" at least this long so an instant local answer still feels considered. */
@@ -45,9 +46,10 @@ function Thinking() {
 function understood(result: BibiSearchResult) {
   const i = result.intent;
   return [i.diet !== 'any' && i.diet, i.tag, i.query && `“${i.query}”`,
-    i.max_price_twd != null && `up to NT$ ${i.max_price_twd}`,
+    i.min_price_twd != null ? (i.max_price_twd != null ? `NT$ ${i.min_price_twd}–${i.max_price_twd}` : `from NT$ ${i.min_price_twd}`)
+      : i.max_price_twd != null && `up to NT$ ${i.max_price_twd}`,
     i.min_protein_g != null && `${i.min_protein_g} g+ protein`,
-    i.order === 'random' ? 'random pick' : 'cheapest first'].filter(Boolean) as string[];
+    i.order === 'random' ? 'random pick' : i.order === 'best_match' ? 'best match' : 'cheapest first'].filter(Boolean) as string[];
 }
 
 const UNSUPPORTED_WORDS: Record<string, string> = { allergens: 'allergens', spice: 'spice level', texture: 'texture',
@@ -142,7 +144,7 @@ export function BibiSearch() {
     <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, borderWidth: 2, borderColor: palette.ink, borderRadius: 999,
       paddingLeft: 18, paddingRight: 6, minHeight: 56, backgroundColor: HERO.field }}>
       <TextInput ref={field} value={prompt} onChangeText={setPrompt} accessibilityLabel="Ask Bibi for a meal"
-        placeholder="vegetarian noodles under 100" placeholderTextColor="#6A6A6A" maxLength={500}
+        placeholder="vegetarian noodles under 100" placeholderTextColor="#6A6A6A" maxLength={MAX_PROMPT}
         editable={!busy} returnKeyType="send" onSubmitEditing={() => { void search(); }}
         style={{ flex: 1, minWidth: 0, fontFamily: typography.body, fontSize: 17, color: HERO.ink, paddingVertical: 12 }} />
       <Pressable accessibilityRole="button" accessibilityLabel="Ask Bibi" disabled={busy || !prompt.trim()} onPress={() => { void search(); }}
@@ -151,6 +153,8 @@ export function BibiSearch() {
         <BiteIcon name="arrow-up" size={22} color="#FFFFFF" />
       </Pressable>
     </View>
+    {prompt.length >= 800 && <Text accessibilityLabel={`${prompt.length} of ${MAX_PROMPT} characters used`} style={{ alignSelf: 'flex-end', fontFamily: typography.mono, fontSize: 11, color: palette.onAccent }}>
+      {prompt.length}/{MAX_PROMPT}</Text>}
     {!wide && chips}
 
     {(!!asked || busy || !!error) && <View style={{ backgroundColor: colors.background, borderWidth: 2, borderColor: colors.ink, borderRadius: 14, padding: 14, gap: 12 }}>
@@ -171,10 +175,15 @@ export function BibiSearch() {
           {result.dishes.map((dish, index) => <MotionView key={dish.id} delay={0.15 + index * 0.07}>
             {index > 0 && <View style={{ borderTopWidth: 1, borderColor: colors.border, marginHorizontal: 8 }} />}
             <DishLine dish={dish} onOpen={() => setOpen(dish)} />
+            {!!result.reasons?.[index]?.length && <View accessibilityLabel={`Why Bibi picked this: ${result.reasons[index].slice(0, 2).join(', ')}`}
+              style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6, paddingHorizontal: 8, paddingBottom: 8 }}>
+              {result.reasons[index].slice(0, 2).map(reason => <Text key={reason} style={{ fontFamily: typography.mono, fontSize: 11, color: colors.text,
+                borderWidth: 1.5, borderColor: colors.ink, borderRadius: 999, paddingHorizontal: 8, paddingVertical: 2 }}>{reason}</Text>)}
+            </View>}
           </MotionView>)}
         </View>}
         <Text style={{ fontFamily: typography.mono, fontSize: 11, lineHeight: 16, color: colors.secondary }}>
-          {result.provider === 'gemini' ? 'Understood with Gemini · ' : result.provider === 'agy' ? 'Understood by AI (Gemini Flash via Antigravity) · ' : ''}Only real catalog dishes.{result.dishes.some(d => d.is_demo) ? ' Demo entries are illustrative.' : ''}</Text>
+          {result.intent.order === 'best_match' ? 'Ranked by best match · ' : ''}{result.provider === 'gemini' ? 'Understood with Gemini · ' : result.provider === 'agy' ? 'Understood by AI (Gemini Flash via Antigravity) · ' : ''}Only real catalog dishes.{result.dishes.some(d => d.is_demo) ? ' Demo entries are illustrative.' : ''}</Text>
       </Reveal>}
     </View>}
     {open && <DishSheet dish={open} visible onClose={() => setOpen(null)} />}
