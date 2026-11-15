@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { AccessibilityInfo, Pressable, Text, TextInput, View, useWindowDimensions, type TextInputInstance } from 'react-native';
+import { AccessibilityInfo, Pressable, ScrollView, Text, TextInput, View, useWindowDimensions, type TextInputInstance } from 'react-native';
 import { useLocalSearchParams } from 'expo-router';
 import type { BibiSearchResult } from '../api/bibi';
 import type { Dish } from '../api/types';
@@ -13,7 +13,8 @@ import { brutal, colors, palette, typography } from './tokens';
 import { BiteError, Reveal } from './ui';
 
 const MAX_PROMPT = 1000;
-const IDEAS = ['Noodles under 100', 'Something vegetarian', 'Comfort food', 'Surprise me'];
+const DESKTOP_IDEAS = ['Noodles under 100', 'Something vegetarian', 'Comfort food', 'Surprise me'];
+const MOBILE_IDEAS = ['Noodles under 100', 'Something vegetarian', 'Surprise me'];
 const plain = (name: string) => name.replace(/^\[DEMO\]\s*/, '');
 /** Bibi "thinks" at least this long so an instant local answer still feels considered. */
 const THINK_MS = 750;
@@ -123,34 +124,45 @@ export function BibiSearch() {
   const HERO = { field: '#FFF4E0', fieldPressed: '#FFE7BD', ink: '#1B1B1B' };
   const { width } = useWindowDimensions();
   const wide = width >= 700;
-  const chips = <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
-    {IDEAS.map(idea => <Pressable key={idea} accessibilityRole="button" disabled={busy} onPress={() => { void search(idea); }}
-      style={({ pressed }) => ({ paddingHorizontal: 14, paddingVertical: 8, borderRadius: 999, borderWidth: 1.5, borderColor: HERO.ink,
-        backgroundColor: pressed ? HERO.fieldPressed : HERO.field, opacity: busy ? 0.5 : 1 })}>
-      <Text style={{ fontFamily: typography.bodyBold, fontSize: 13, color: HERO.ink }}>{idea}</Text>
-    </Pressable>)}
-  </View>;
+  const chips = wide ? (
+    <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
+      {DESKTOP_IDEAS.map(idea => <Pressable key={idea} accessibilityRole="button" disabled={busy} onPress={() => { void search(idea); }}
+        style={({ pressed }) => ({ paddingHorizontal: 14, paddingVertical: 8, borderRadius: 999, borderWidth: 1.5, borderColor: HERO.ink,
+          backgroundColor: pressed ? HERO.fieldPressed : HERO.field, opacity: busy ? 0.5 : 1 })}>
+        <Text style={{ fontFamily: typography.bodyBold, fontSize: 13, color: HERO.ink }}>{idea}</Text>
+      </Pressable>)}
+    </View>
+  ) : (
+    <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ flexDirection: 'row', gap: 8, paddingVertical: 2 }}>
+      {MOBILE_IDEAS.map(idea => <Pressable key={idea} accessibilityRole="button" disabled={busy} onPress={() => { void search(idea); }}
+        style={({ pressed }) => ({ paddingHorizontal: 12, paddingVertical: 6, borderRadius: 999, borderWidth: 1.5, borderColor: HERO.ink,
+          backgroundColor: pressed ? HERO.fieldPressed : HERO.field, opacity: busy ? 0.5 : 1 })}>
+        <Text style={{ fontFamily: typography.bodyBold, fontSize: 12, color: HERO.ink }}>{idea}</Text>
+      </Pressable>)}
+    </ScrollView>
+  );
 
   // The amber hero keeps its day colors in both themes, like Bibi; the thread below follows the theme.
-  return <View testID="bibi-search" style={{ ...brutal.slab(5, palette.amber), borderRadius: 20, padding: wide ? 24 : 16, gap: 16 }}>
+  return <View testID="bibi-search" style={{ ...brutal.slab(wide ? 5 : 4, palette.amber), borderRadius: wide ? 20 : 16,
+    padding: wide ? 24 : 12, gap: wide ? 16 : 10 }}>
     <View style={{ flexDirection: 'row', alignItems: 'center', gap: wide ? 22 : 10 }}>
       <Bibi small={!wide} mood={busy ? 'thinking' : result?.total ? 'happy' : 'wave'} />
-      <View style={{ flex: 1, minWidth: 0, gap: 12 }}>
-        <Text accessibilityRole="header" style={{ fontFamily: typography.displayBold, fontSize: wide ? 28 : 21, lineHeight: wide ? 33 : 26,
+      <View style={{ flex: 1, minWidth: 0, gap: wide ? 12 : 4 }}>
+        <Text accessibilityRole="header" style={{ fontFamily: typography.displayBold, fontSize: wide ? 28 : 18, lineHeight: wide ? 33 : 22,
           color: palette.onAccent }}>Tell Bibi what you’re craving.</Text>
         {wide && chips}
       </View>
     </View>
     <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, borderWidth: 2, borderColor: palette.ink, borderRadius: 999,
-      paddingLeft: 18, paddingRight: 6, minHeight: 56, backgroundColor: HERO.field }}>
+      paddingLeft: wide ? 18 : 14, paddingRight: 6, minHeight: wide ? 56 : 46, backgroundColor: HERO.field }}>
       <TextInput ref={field} value={prompt} onChangeText={setPrompt} accessibilityLabel="Ask Bibi for a meal"
         placeholder="vegetarian noodles under 100" placeholderTextColor="#6A6A6A" maxLength={MAX_PROMPT}
         editable={!busy} returnKeyType="send" onSubmitEditing={() => { void search(); }}
-        style={{ flex: 1, minWidth: 0, fontFamily: typography.body, fontSize: 17, color: HERO.ink, paddingVertical: 12 }} />
+        style={{ flex: 1, minWidth: 0, fontFamily: typography.body, fontSize: wide ? 17 : 15, color: HERO.ink, paddingVertical: wide ? 12 : 8 }} />
       <Pressable accessibilityRole="button" accessibilityLabel="Ask Bibi" disabled={busy || !prompt.trim()} onPress={() => { void search(); }}
-        style={{ width: 44, height: 44, borderRadius: 22, alignItems: 'center', justifyContent: 'center',
+        style={{ width: wide ? 44 : 36, height: wide ? 44 : 36, borderRadius: wide ? 22 : 18, alignItems: 'center', justifyContent: 'center',
           backgroundColor: '#1E7A55', opacity: busy || !prompt.trim() ? 0.45 : 1 }}>
-        <BiteIcon name="arrow-up" size={22} color="#FFFFFF" />
+        <BiteIcon name="arrow-up" size={wide ? 22 : 18} color="#FFFFFF" />
       </Pressable>
     </View>
     {prompt.length >= 800 && <Text accessibilityLabel={`${prompt.length} of ${MAX_PROMPT} characters used`} style={{ alignSelf: 'flex-end', fontFamily: typography.mono, fontSize: 11, color: palette.onAccent }}>
