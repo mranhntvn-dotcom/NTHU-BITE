@@ -4,6 +4,7 @@ import { useLocalSearchParams } from 'expo-router';
 import type { BibiSearchResult } from '../api/bibi';
 import type { Dish } from '../api/types';
 import { useAuth } from '../auth/AuthProvider';
+import { TutorialTarget, useTutorial } from '../tutorial/TutorialProvider';
 import { MotionView } from '../motion/MotionView';
 import { Bibi } from './Bibi';
 import { BiteIcon } from './BiteIcon';
@@ -87,6 +88,7 @@ function DishLine({ dish, onOpen }: { dish: Dish; onOpen: () => void }) {
 
 export function BibiSearch() {
   const { api } = useAuth();
+  const { complete } = useTutorial();
   const params = useLocalSearchParams<{ focusSearch?: string }>();
   const field = useRef<TextInputInstance>(null);
   useEffect(() => { if (params.focusSearch) field.current?.focus(); }, [params.focusSearch]);
@@ -107,7 +109,10 @@ export function BibiSearch() {
     setAsked(text); setPrompt(''); setBusy(true); setError(null); setResult(null);
     try {
       const [response] = await Promise.all([api.bibiSearch(text, controller.signal), wait(THINK_MS)]);
-      if (!controller.signal.aborted) setResult(response);
+      if (!controller.signal.aborted) {
+        setResult(response);
+        if (response.dishes.length) complete('bibi-ask');
+      }
     } catch (reason) {
       if (!controller.signal.aborted) setError(reason instanceof Error ? reason.message : 'Could not search the menu.');
     } finally {
@@ -174,7 +179,8 @@ export function BibiSearch() {
         {result.dishes.length > 0 && <View style={{ backgroundColor: colors.surface, borderWidth: 2, borderColor: colors.ink, borderStyle: 'dashed', borderRadius: 12, paddingVertical: 4 }}>
           {result.dishes.map((dish, index) => <MotionView key={dish.id} delay={0.15 + index * 0.07}>
             {index > 0 && <View style={{ borderTopWidth: 1, borderColor: colors.border, marginHorizontal: 8 }} />}
-            <DishLine dish={dish} onOpen={() => setOpen(dish)} />
+            {index === 0 ? <TutorialTarget id="bibi-dish"><DishLine dish={dish} onOpen={() => { setOpen(dish); complete('bibi-dish'); }} /></TutorialTarget>
+              : <DishLine dish={dish} onOpen={() => setOpen(dish)} />}
             {!!result.reasons?.[index]?.length && <View accessibilityLabel={`Why Bibi picked this: ${result.reasons[index].slice(0, 2).join(', ')}`}
               style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6, paddingHorizontal: 8, paddingBottom: 8 }}>
               {result.reasons[index].slice(0, 2).map(reason => <Text key={reason} style={{ fontFamily: typography.mono, fontSize: 11, color: colors.text,
@@ -186,6 +192,6 @@ export function BibiSearch() {
           {result.intent.order === 'best_match' ? 'Ranked by best match · ' : ''}{result.provider === 'gemini' ? 'Understood with Gemini · ' : result.provider === 'agy' ? 'Understood by AI (Gemini Flash via Antigravity) · ' : ''}Only real catalog dishes.{result.dishes.some(d => d.is_demo) ? ' Demo entries are illustrative.' : ''}</Text>
       </Reveal>}
     </View>}
-    {open && <DishSheet dish={open} visible onClose={() => setOpen(null)} />}
+    {open && <DishSheet dish={open} visible onClose={() => { setOpen(null); complete('dish-close'); }} />}
   </View>;
 }

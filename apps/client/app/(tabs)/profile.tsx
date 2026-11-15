@@ -26,6 +26,7 @@ import { MealTickets } from '../../src/components/MealTickets';
 import { MealJournal } from '../../src/components/MealJournal';
 import { ConnectionsPanel } from '../../src/components/ConnectionsPanel';
 import { useResource } from '../../src/hooks/useResource';
+import { TutorialTarget, useTutorial } from '../../src/tutorial/TutorialProvider';
 import { colors, typography } from '../../src/components/tokens';
 import { BiteButton, BiteError, BiteInput, BiteLoadingState, BiteSheet, IconButton, layout } from '../../src/components/ui';
 
@@ -77,13 +78,14 @@ export default function ProfileScreen() {
   const photoSize = compact ? 84 : 108;
   const heroTop = Math.max(inset.top, 12) + 56; // clear of the options button
   const [connectionsGroup, setConnectionsGroup] = useState<ConnectionGroup>('friends'); const [connections, setConnections] = useState(false);
+  const { complete } = useTutorial();
   const [editing, setEditing] = useState(false); const [name, setName] = useState(''); const [bio, setBio] = useState('');
   const [error, setError] = useState(''); const [notice, setNotice] = useState('');
   const [busy, setBusy] = useState(false); const pending = useRef(false); const [date, setDate] = useState(today);
   useFocusEffect(useCallback(() => { setRevision(v => v + 1); }, []));
   async function save() {
     if (pending.current) return; pending.current = true; setBusy(true); setError('');
-    try { await manager.updateProfile({ display_name: name.trim(), bio }); setEditing(false); setNotice('Profile saved.'); }
+    try { await manager.updateProfile({ display_name: name.trim(), bio }); setEditing(false); setNotice('Profile saved.'); complete('profile-bio'); }
     catch (e) { setError(e instanceof Error ? e.message : 'Could not save profile.'); }
     finally { pending.current = false; setBusy(false); }
   }
@@ -95,7 +97,7 @@ export default function ProfileScreen() {
     <ScrollView contentContainerStyle={{ paddingBottom: Math.max(inset.bottom, 32) }} keyboardShouldPersistTaps="handled" contentInsetAdjustmentBehavior="never">
       <View testID="profile-member-space" style={{ backgroundColor: colors.background }}>
         <View style={{ position: 'absolute', right: 20, top: Math.max(inset.top, 12), zIndex: 2 }}>
-          {preview ? <ClubAction title="Exit preview" onPress={() => setPreview(false)} /> : <IconButton title="Profile options" name="ellipsis-horizontal" onPress={() => setOptions(true)} />}
+          {preview ? <ClubAction title="Exit preview" onPress={() => setPreview(false)} /> : <TutorialTarget id="profile-options"><IconButton title="Profile options" name="ellipsis-horizontal" onPress={() => { setOptions(true); complete('profile-open'); }} /></TutorialTarget>}
         </View>
         <View style={{ width: '100%', maxWidth: PROFILE_WIDTH, alignSelf: 'center', paddingHorizontal: 24 }}>
           <View testID="profile-hero" style={{ paddingTop: heroTop, gap: 14 }}>
@@ -181,20 +183,20 @@ export default function ProfileScreen() {
     </ScrollView>
     {appearance && <AvatarStudio value={appearance} visible={studioOpen} onClose={() => { setStudio(false); if (params.studio) router.setParams({ studio: undefined }); }} onSaved={a => { setAppearance(a); setNotice('Avatar saved.'); }} />}
     <BiteSheet title="Profile options" visible={options} onClose={() => setOptions(false)}>
-      <ClubMenuRow title="Edit profile" description="Name, bio and photo" icon="create-outline" onPress={() => { setOptions(false); setName(state.user?.display_name ?? ''); setBio(state.user?.bio ?? ''); setError(''); setEditing(true); }} />
+      <TutorialTarget id="profile-edit"><ClubMenuRow title="Edit profile" description="Name, bio and photo" icon="create-outline" onPress={() => { setOptions(false); setName(state.user?.display_name ?? ''); setBio(state.user?.bio ?? ''); setError(''); setEditing(true); complete('profile-edit'); }} /></TutorialTarget>
       <ClubMenuRow title="Customize avatar" description="Body, hair, outfit and NTHU collection" icon="shirt-outline" onPress={() => { setOptions(false); setStudio(true); }} />
       <ClubMenuRow title="Preview my profile" description="See what visitors see" icon="eye-outline" onPress={() => { setOptions(false); setPreview(true); }} />
       <ClubMenuRow title="Friends and follows" icon="people-outline" onPress={() => { setOptions(false); setConnectionsGroup('friends'); setConnections(true); }} />
       <View style={layout.divider} />
       <ClubMenuRow title="Settings" icon="settings-outline" onPress={() => { setOptions(false); router.push('/settings'); }} />
     </BiteSheet>
-    <BiteSheet title="Edit profile" visible={editing} onClose={() => { if (!busy) setEditing(false); }}>
+    <BiteSheet title="Edit profile" visible={editing} onClose={() => { if (!busy) { setEditing(false); complete('profile-bio'); } }}>
       <BiteInput label="Display name" value={name} onChangeText={setName} maxLength={60} editable={!busy} />
-      <BiteInput label="Bio (optional, up to 240 characters)" value={bio} onChangeText={setBio} maxLength={240} multiline editable={!busy} />
+      <TutorialTarget id="profile-bio" style={{ gap: 16 }}><BiteInput label="Bio (optional, up to 240 characters)" value={bio} onChangeText={setBio} maxLength={240} multiline editable={!busy} />
       {error !== '' && <BiteError message={error} />}
-      <BiteButton title={busy ? 'Saving…' : 'Save profile'} variant="primary" disabled={busy || !name.trim()} onPress={() => { void save(); }} />
+      <BiteButton title={busy ? 'Saving…' : 'Save profile'} variant="primary" disabled={busy || !name.trim()} onPress={() => { void save(); }} /></TutorialTarget>
       <Text style={layout.heading}>Photo</Text>
-      <AvatarEditor onSaved={() => { setRevision(v => v + 1); setNotice('Photo updated.'); }} />
+      <AvatarEditor onSaved={() => { setRevision(v => v + 1); setNotice('Photo updated.'); complete('profile-bio'); }} />
     </BiteSheet>
     <BiteSheet title="Connections" visible={connections} onClose={() => { setConnections(false); setRevision(v => v + 1); }}>
       {connections && <ConnectionsPanel key={connectionsGroup} initialGroup={connectionsGroup} onOpenProfile={() => setConnections(false)} />}

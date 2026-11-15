@@ -19,7 +19,7 @@ You must be able to explain every line in Q&A.
 | T01 | Dish rows readable on a phone | client | — | 17/11 |
 | T02 | Show the Chinese stall name everywhere | client | — | 17/11 |
 | T03 | Label the Table header buttons | client | — | 17/11 |
-| T04 | First-run guide (3 steps) | client | — | 18/11 |
+| ~~T04~~ | ~~First-run guide (3 steps)~~ — **replaced** by Anh's interactive tutorial (`docs/handoffs/SHARED-TUTORIAL.md`); do not build | — | — | — |
 | — | **Pitch freeze 18/11, First Pitch 23–24/11** | | | |
 | T05 | Canteen field survey | human | — | 28/11 |
 | T06 | Stall Chinese names + map positions in venue data | backend + data | T05 | 30/11 |

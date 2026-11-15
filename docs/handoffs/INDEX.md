@@ -19,6 +19,7 @@ add its line here. Older entries are evidence from their date, not current statu
 - [SHARED-PROGRESSION-BACKEND](SHARED-PROGRESSION-BACKEND.md): frozen progression API, server ledger/economy, verified rewards, collection locks, privacy and actual backend checks.
 - [SHARED-BITE-VISION-BACKEND](SHARED-BITE-VISION-BACKEND.md): local recognition API, raw-score rejection, offline training/evaluation/export pipeline and actual checks.
 - [SHARED-SPRINT-TESTS](SHARED-SPRINT-TESTS.md): baseline test reports, BITE Vision contract tests, Brutal UI token tests, bugs found
+- [SHARED-TUTORIAL](SHARED-TUTORIAL.md): interactive first-run tutorial for new accounts (replaces Trí T04).
 - [SHARED-AVATAR-V3](SHARED-AVATAR-V3.md): avatar rebuild on the boy/girl base meshes. **Start here for avatar work.**
   Parts: [backend](SHARED-AVATAR-V3-BACKEND.md), [studio](SHARED-AVATAR-V3-STUDIO.md), [textures](SHARED-AVATAR-V3-TEXTURES.md)
 - [SHARED-PROFILE-BANNER](SHARED-PROFILE-BANNER.md): full-page Profile and uploaded wallpaper; [focus/crop](SHARED-PROFILE-BANNER-FOCUS.md), [compact](SHARED-PROFILE-COMPACT.md)

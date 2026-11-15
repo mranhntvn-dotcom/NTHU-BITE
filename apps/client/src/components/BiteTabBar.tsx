@@ -11,6 +11,8 @@ import { NotificationBell } from './NotificationBell';
 import { useNotifications } from '../notifications/NotificationProvider';
 import { UnreadBadge } from './UnreadBadge';
 import { useChatUnread } from '../chat/unread';
+import { TutorialTarget, useTutorial } from '../tutorial/TutorialProvider';
+import type { StepId } from '../tutorial/steps.ts';
 
 export const CLUB_RAIL_WIDTH = 220;
 export const CLUB_RAIL_BREAKPOINT = 1000;
@@ -25,6 +27,7 @@ export function BiteTabBar({ state, descriptors, emitter, navigateToTab }: Botto
   const { state: auth } = useAuth(); const { summary } = useNotifications();
   const [focusedRoute, setFocusedRoute] = useState<string | null>(null);
   const chat = useChatUnread();
+  const { complete } = useTutorial();
   const desktop = Platform.OS === 'web' && width >= CLUB_RAIL_BREAKPOINT;
   return <View testID={desktop ? 'club-sidebar' : 'club-bottom-bar'} style={desktop ? {
     width: CLUB_RAIL_WIDTH, height: '100%', backgroundColor: colors.background,
@@ -42,12 +45,14 @@ export function BiteTabBar({ state, descriptors, emitter, navigateToTab }: Botto
         const icon = icons[route.name as keyof typeof icons] ?? icons.index;
         const unread = route.name === 'social' ? summary.social : route.name === 'together' ? summary.together
           : route.name === 'inbox' ? chat.messages + chat.requests : 0;
-        return <Pressable key={route.key} accessibilityRole="tab"
+        return <TutorialTarget key={route.key} id={'tab:' + route.name} style={desktop ? undefined : { flex: 1 }}><Pressable accessibilityRole="tab"
           accessibilityLabel={title + (unread ? ', ' + unread + ' unread' : '')}
           {...(Platform.OS === 'web' ? { 'aria-selected': focused } : {})}
           accessibilityState={{ selected: focused }} onPress={() => {
             const event = emitter.emit({ type: 'tabPress', target: route.key, canPreventDefault: true });
             if (!focused && !event.defaultPrevented) navigateToTab(route.key);
+            // Finishes the "Open Planner" style step; other ids are ignored.
+            complete(`go-${route.name}` as StepId);
           }} onLongPress={() => emitter.emit({ type: 'tabLongPress', target: route.key })}
           onFocus={() => setFocusedRoute(isFocusVisible() ? route.key : null)} onBlur={() => setFocusedRoute(null)}
           style={({ pressed }) => ({ flex: desktop ? undefined : 1, minHeight: desktop ? 52 : 54,
@@ -61,7 +66,7 @@ export function BiteTabBar({ state, descriptors, emitter, navigateToTab }: Botto
           </View>}
           <Text style={{ fontFamily: typography.bodyBold,
             fontSize: desktop ? 15 : 10, lineHeight: desktop ? 22 : 16, color: focused ? colors.onAccent : colors.secondary }}>{title}</Text>
-        </Pressable>;
+        </Pressable></TutorialTarget>;
       })}
     </View>
     {desktop && <View style={{ marginTop: 'auto', paddingVertical: 24, gap: 16 }}><NotificationBell /><Text style={{ fontFamily: typography.body, color: colors.secondary, fontSize: 12, paddingHorizontal: 10 }}>NTHU campus · Hsinchu</Text></View>}

@@ -1,10 +1,11 @@
 import { Tabs } from 'expo-router/js-tabs';
-import { Platform, useWindowDimensions } from 'react-native';
+import { Platform, View, useWindowDimensions } from 'react-native';
 import { BiteTabBar, CLUB_RAIL_BREAKPOINT } from '../../src/components/BiteTabBar';
+import { TutorialOverlay } from '../../src/tutorial/TutorialProvider';
 
 export default function TabLayout() {
   const { width } = useWindowDimensions();
-  return <Tabs tabBar={props => <BiteTabBar {...props} />} screenOptions={{
+  return <View style={{ flex: 1 }}><Tabs tabBar={props => <BiteTabBar {...props} />} screenOptions={{
     headerShown: false, animation: 'none',
     tabBarPosition: Platform.OS === 'web' && width >= CLUB_RAIL_BREAKPOINT ? 'left' : 'bottom',
   }}>
@@ -14,5 +15,5 @@ export default function TabLayout() {
     <Tabs.Screen name="together" options={{ title: 'Table' }} />
     <Tabs.Screen name="inbox" options={{ title: 'Chat' }} />
     <Tabs.Screen name="profile" options={{ title: 'Profile' }} />
-  </Tabs>;
+  </Tabs><TutorialOverlay /></View>;
 }

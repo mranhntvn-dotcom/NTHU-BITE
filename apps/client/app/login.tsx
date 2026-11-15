@@ -2,10 +2,12 @@ import { useEffect, useState } from 'react';
 import { Text } from 'react-native';
 import { useAuth } from '../src/auth/AuthProvider';
 import { accountErrorMessage, normalizedAccount, validateAccountForm } from '../src/auth/form.ts';
+import { useTutorial } from '../src/tutorial/TutorialProvider';
 import { BiteButton, BiteCard, BiteError, BiteInput, BiteWordmark, Screen, layout } from '../src/components/ui';
 
 export default function LoginScreen() {
   const { manager, api, state } = useAuth();
+  const tutorial = useTutorial();
   const [register, setRegister] = useState(false);
   const [username, setUsername] = useState('');
   const [password, setPassword] = useState('');
@@ -29,7 +31,11 @@ export default function LoginScreen() {
     setBusy(true);
     setError(null);
     try {
-      if (register) await manager.register(data);
+      if (register) {
+        await manager.register(data);
+        const created = manager.getState().user;
+        if (created) tutorial.begin(created.id);
+      }
       else await manager.login(data);
       setPassword('');
     } catch (reason) {

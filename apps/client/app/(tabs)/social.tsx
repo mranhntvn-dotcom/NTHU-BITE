@@ -16,6 +16,7 @@ import { brutal, colors, typography } from '../../src/components/tokens';
 import { UnreadBadge } from '../../src/components/UnreadBadge';
 import { BiteButton, BiteChip, BiteEmptyState, BiteError, BiteSheet, FeedSkeleton, IconButton, PageHeader, Reveal, Screen, layout } from '../../src/components/ui';
 import { useResource } from '../../src/hooks/useResource';
+import { TutorialTarget, useTutorial } from '../../src/tutorial/TutorialProvider';
 import { useNotifications } from '../../src/notifications/NotificationProvider';
 
 export default function SocialScreen() {
@@ -27,6 +28,8 @@ export default function SocialScreen() {
   const params = useLocalSearchParams<{ dishId?: string; canteenId?: string; dishName?: string;
     connections?: ConnectionGroup; personId?: string; notificationId?: string }>();
   const [composer, setComposer] = useState(false);
+  const { complete } = useTutorial();
+  useEffect(() => { if (composer) complete('feed-open'); }, [composer, complete]);
   const [photobooth, setPhotobooth] = useState(false);
   const [connections, setConnections] = useState(false);
   const [tab, setTab] = useState<BoardTab>('for_you');
@@ -96,7 +99,7 @@ export default function SocialScreen() {
       <MotionView variant="hero" style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 10, padding: 16, borderRadius: 16, ...brutal.slab(4, colors.surface) }}>
         <Text style={{ flexBasis: '100%', fontFamily: typography.monoBold, fontSize: 12, letterSpacing: 2, color: colors.secondary }}>PRINT A RECEIPT</Text>
         <BiteButton title="Snap your tray" variant="primary" onPress={() => setPhotobooth(true)} />
-        <BiteButton title="Ask the campus" onPress={() => setComposer(true)} />
+        <TutorialTarget id="feed-ask"><BiteButton title="Ask the campus" onPress={() => setComposer(true)} /></TutorialTarget>
       </MotionView>
       <RightNow />
       <View style={layout.between}>
@@ -134,7 +137,7 @@ export default function SocialScreen() {
     <BiteSheet title="Connections" visible={connections} onClose={() => setConnections(false)}>
       {connections && <ConnectionsPanel initialGroup={params.connections} focusUserId={params.personId} notificationId={params.notificationId} onOpenProfile={() => setConnections(false)} />}
     </BiteSheet>
-    <BiteSheet title="Create a post" visible={composer} onClose={() => setComposer(false)}>
+    <BiteSheet title="Create a post" visible={composer} onClose={() => { setComposer(false); complete('feed-close'); }}>
       {composer && <PostComposer reference={reference} onCreated={() => {
         setComposer(false); setReference(null); toast('Posted to the board.'); showFresh();
       }} />}

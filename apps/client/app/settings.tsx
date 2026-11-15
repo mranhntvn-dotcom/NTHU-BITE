@@ -8,11 +8,13 @@ import { colors } from '../src/components/tokens';
 import { BiteButton, BiteChip, BiteError, BiteSheet, PageHeader, Screen, layout } from '../src/components/ui';
 import { useTheme } from '../src/theme/ThemeProvider';
 import { VisibilitySettings } from '../src/progress/VisibilitySettings';
+import { useTutorial } from '../src/tutorial/TutorialProvider';
 
 export default function SettingsScreen() {
   const { state, manager } = useAuth();
   const router = useRouter();
   const theme = useTheme();
+  const tutorial = useTutorial();
   const current = state.user?.preferences ?? defaultPreferences;
   const [draft, setDraft] = useState<AccountPreferences>(current);
   const [busy, setBusy] = useState(false);
@@ -66,6 +68,7 @@ export default function SettingsScreen() {
     {saved && <Text accessibilityLiveRegion="polite" style={layout.subtitle}>Your preferences are saved.</Text>}
     <BiteButton title={busy ? 'Saving…' : 'Save preferences'} variant="primary" disabled={busy || !dirty} onPress={() => { void perform(async () => { await manager.updatePreferences(draft); setSaved(true); }); }} />
     <View style={layout.card}><Text style={layout.heading}>Account</Text><Text style={layout.small}>Signed in as @{state.user?.username}</Text>
+      <BiteButton title="Replay tutorial" disabled={busy} onPress={() => { tutorial.replay(); if (dirty) setConfirm('leave'); else router.back(); }} />
       <BiteButton title="Sign out" disabled={busy} onPress={() => setConfirm('logout')} />
     </View>
     <BiteSheet title={confirm === 'privacy' ? 'Change account privacy?' : confirm === 'leave' ? 'Leave without saving?' : 'Sign out?'} visible={!!confirm} onClose={() => { if (!busy) setConfirm(null); }}>

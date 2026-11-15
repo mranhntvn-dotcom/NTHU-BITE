@@ -9,6 +9,7 @@ import { BiteButton, BiteError, BiteLoadingState, Screen } from '../src/componen
 import { colors } from '../src/components/tokens';
 import { LaunchIntro } from '../src/motion/LaunchIntro';
 import { ThemeProvider } from '../src/theme/ThemeProvider';
+import { TutorialProvider } from '../src/tutorial/TutorialProvider';
 
 function Routes() {
   const { state, manager } = useAuth();
@@ -47,6 +48,6 @@ export default function RootLayout() {
     <ActivityIndicator accessibilityLabel="Loading BITE" color={colors.primary} />
   </View>;
   return <GestureHandlerRootView style={{ flex: 1 }}><SafeAreaProvider><AuthProvider>
-    <ThemeProvider><NotificationProvider><Routes /></NotificationProvider></ThemeProvider>
+    <TutorialProvider><ThemeProvider><NotificationProvider><Routes /></NotificationProvider></ThemeProvider></TutorialProvider>
   </AuthProvider><LaunchIntro /></SafeAreaProvider></GestureHandlerRootView>;
 }

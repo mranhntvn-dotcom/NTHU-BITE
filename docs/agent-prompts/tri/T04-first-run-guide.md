@@ -1,5 +1,8 @@
 # T04 — First-run guide (3 steps)
 
+> **Replaced (2026-11-15).** Anh built an interactive tutorial instead (`feature/tutorial`,
+> `docs/handoffs/SHARED-TUTORIAL.md`). Do not build this task.
+
 **Why.** The slide says: "To prevent intervention, put tutorial/description in the app."
 The app has none today; after sign-in the user lands on Discover with no explanation.
 

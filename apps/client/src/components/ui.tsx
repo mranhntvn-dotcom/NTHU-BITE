@@ -1,5 +1,5 @@
-import { createContext, useContext, useEffect, useRef, useState } from 'react';
-import type { PropsWithChildren, ReactNode, RefObject } from 'react';
+import { useContext, useEffect, useRef, useState } from 'react';
+import type { PropsWithChildren, ReactNode } from 'react';
 import {
   ActivityIndicator, KeyboardAvoidingView, Modal, Platform, Pressable, ScrollView,
   StyleSheet, Text, TextInput, View, useWindowDimensions,
@@ -10,9 +10,11 @@ import Animated, {
   useAnimatedStyle, useReducedMotion, useSharedValue, withSequence, withTiming,
 } from 'react-native-reanimated';
 import { BiteIcon } from './BiteIcon';
+import { ScrollArea } from './scrollArea';
 import { ToastHost, useSheetToastPresence } from './Toast';
 import { brutal, colors, motion, onThemeChange, typography } from './tokens';
 import { MotionView } from '../motion/MotionView';
+import { SheetGuide, TutorialTarget } from '../tutorial/context';
 import { useIsFocused } from 'expo-router';
 
 /** Rebuilt in place on theme change, so `layout.x` read at render time follows the theme. */
@@ -71,8 +73,6 @@ export function Screen({ children, wide = false, maxWidth = 760, edgeToEdge = fa
     {focused && <ToastHost screen />}
   </SafeAreaView>;
 }
-
-const ScrollArea = createContext<{ scroll: RefObject<ScrollViewInstance | null>; content: RefObject<ViewInstance | null> } | null>(null);
 
 /**
  * Brings its content into view when it appears (or when `trigger` changes), so the result of an
@@ -226,9 +226,14 @@ export function BiteCard({ children, tone = 'surface' }: PropsWithChildren<{
  * `footer` stays pinned under the scroll area so the main actions are always visible, and
  * `scrollKey` returns to the top when the sheet moves to another step or record.
  */
-export function BiteSheet({ title, visible, onClose, children, footer, scrollKey, receipt = false }: PropsWithChildren<{
+export function BiteSheet({ title, visible, onClose, children, footer, scrollKey, receipt = false, guide = true }: PropsWithChildren<{
   title: string; visible: boolean; onClose: () => void; footer?: ReactNode; scrollKey?: string | number; receipt?: boolean;
+  /** false for sheets the tutorial itself opens, so its guide does not dim them. */
+  guide?: boolean;
 }>) {
+  const guideLayer = useContext(SheetGuide);
+  const close = <IconButton title="Close" name="close-outline" onPress={onClose} />;
+  const closeButton = guide ? <TutorialTarget id="sheet-close">{close}</TutorialTarget> : close;
   const scroll = useRef<ScrollViewInstance>(null); const content = useRef<ViewInstance>(null);
   useEffect(() => { scroll.current?.scrollTo({ y: 0, animated: false }); }, [scrollKey]);
   useSheetToastPresence(visible);
@@ -241,8 +246,8 @@ export function BiteSheet({ title, visible, onClose, children, footer, scrollKey
           {receipt ? <View style={layout.between}>
             <Text accessibilityRole="header" style={{ flex: 1, fontFamily: typography.monoBold, fontSize: 15, letterSpacing: 2,
               color: colors.text, textTransform: 'uppercase' }}>{title}</Text>
-            <IconButton title="Close" name="close-outline" onPress={onClose} />
-          </View> : <PageHeader title={title} action={<IconButton title="Close" name="close-outline" onPress={onClose} />} />}
+            {closeButton}
+          </View> : <PageHeader title={title} action={closeButton} />}
         </MotionView>
         <ScrollView ref={scroll} keyboardShouldPersistTaps="handled" contentContainerStyle={{ padding: 20, paddingTop: 0 }}>
           <ScrollArea.Provider value={{ scroll, content }}>
@@ -254,6 +259,7 @@ export function BiteSheet({ title, visible, onClose, children, footer, scrollKey
         <ToastHost />
       </SafeAreaView>
     </KeyboardAvoidingView>
+    {guide && guideLayer}
   </Modal>;
 }
 

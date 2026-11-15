@@ -4,6 +4,7 @@ import { Pressable, ScrollView, Text, View, useWindowDimensions } from 'react-na
 import type { MealParty, PartyAction } from '../api/parties';
 import { useAuth } from '../auth/AuthProvider';
 import { useResource } from '../hooks/useResource';
+import { TutorialTarget, useTutorial } from '../tutorial/TutorialProvider';
 import { Bibi } from './Bibi';
 import { BiteIcon } from './BiteIcon';
 import { NotificationBell } from './NotificationBell';
@@ -34,6 +35,8 @@ export function TableLobby() {
   const params = useLocalSearchParams<{ tableId?: string }>();
   useEffect(() => { if (typeof params.tableId === 'string' && params.tableId) setDetailId(params.tableId); }, [params.tableId]);
   const [createOpen, setCreateOpen] = useState(false);
+  const { complete } = useTutorial();
+  useEffect(() => { if (createOpen) complete('table-open'); }, [createOpen, complete]);
   const [codeOpen, setCodeOpen] = useState(false); const [code, setCode] = useState(''); const [codeBusy, setCodeBusy] = useState(false); const [codeError, setCodeError] = useState('');
 
   const page = useResource(useCallback((signal: AbortSignal) => api.parties(filters.canteen, offset, signal,
@@ -108,12 +111,12 @@ export function TableLobby() {
         <ChatButton />
         <NotificationBell />
         <BiteButton title={desktop ? 'Join with code' : 'Code'} onPress={() => { setCodeError(''); setCodeOpen(true); }} />
-        {desktop ? <BiteButton title="Open a table" variant="primary" onPress={() => setCreateOpen(true)} />
+        <TutorialTarget id="table-create">{desktop ? <BiteButton title="Open a table" variant="primary" onPress={() => setCreateOpen(true)} />
           : <Pressable accessibilityRole="button" accessibilityLabel="Open a table" onPress={() => setCreateOpen(true)}
             style={({ pressed }) => ({ width: 48, height: 48, borderRadius: 24, alignItems: 'center', justifyContent: 'center',
               ...brutal.slab(3, pressed ? '#145C40' : palette.forest) })}>
             <BiteIcon name="add" size={28} color="#FFFFFF" />
-          </Pressable>}
+          </Pressable>}</TutorialTarget>
       </View>
     </View>
     {pinned && <NextMealPass party={pinned} compact={!desktop} onOpen={() => open(pinned.id)} onChat={() => chatFor(pinned)}
@@ -127,8 +130,8 @@ export function TableLobby() {
       <View style={{ flex: 1, minWidth: 0 }}>{details}</View>
     </View> : <>{list}{details}</>}
     <FilterSheet visible={filterOpen} history={history} value={filters} onClose={() => setFilterOpen(false)} onChange={f => reset(() => setFilters(f))} />
-    <CreateTableSheet visible={createOpen} onClose={() => setCreateOpen(false)} onCreated={party => {
-      setCreateOpen(false); reset(() => { setScope('mine'); setHistory(false); setFilters(noFilters); });
+    <CreateTableSheet visible={createOpen} onClose={() => { setCreateOpen(false); complete('table-close'); }} onCreated={party => {
+      setCreateOpen(false); complete('table-close'); reset(() => { setScope('mine'); setHistory(false); setFilters(noFilters); });
       setRevision(v => v + 1); open(party.id);
     }} />
     <BiteSheet title="Join with a room code" visible={codeOpen} onClose={() => { if (!codeBusy) setCodeOpen(false); }}

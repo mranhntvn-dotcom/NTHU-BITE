@@ -21,6 +21,7 @@ import { toast } from '../../src/components/Toast';
 import { ChatButton } from '../../src/chat/ChatButton';
 import { useResource } from '../../src/hooks/useResource';
 import { wholeTwd } from '../../src/validation.ts';
+import { TutorialTarget, useTutorial } from '../../src/tutorial/TutorialProvider';
 
 const tags: PreferenceTag[] = ['rice', 'noodles', 'soup', 'light', 'comfort'];
 
@@ -51,6 +52,7 @@ function slotFor(plan: Plan, index: number) {
 
 export default function PlannerScreen() {
   const { api } = useAuth();
+  const { complete } = useTutorial();
   const router = useRouter();
   const params = useLocalSearchParams<{ selectedDishId?: string; action?: string; dishName?: string; canteenId?: string }>();
   const [todayStr, setTodayStr] = useState(getTaipeiDate);
@@ -233,7 +235,7 @@ export default function PlannerScreen() {
         mode,
         target_kcal: targetNum,
       }, controller.signal);
-      if (!controller.signal.aborted) setResult(response);
+      if (!controller.signal.aborted) { setResult(response); if (response.options.length) complete('plan-print'); }
     } catch (reason) {
       if (!controller.signal.aborted) {
         setError(reason instanceof ApiError ? reason.message : 'Could not plan meals.');
@@ -268,6 +270,7 @@ export default function PlannerScreen() {
       setSavedPlan(saved);
       setPreview(null);
       setGenerating(false);
+      complete('plan-save');
       toast(`Plan saved to ${receiptDate(selectedDate)}.`);
       void refreshSchedule();
     } catch (reason) {
@@ -342,7 +345,7 @@ export default function PlannerScreen() {
 
   const summaryMap = useMemo(() => new Map(summaries.map(item => [item.date, item])), [summaries]);
   const monthLabel = new Date(selectedDate + 'T00:00:00Z').toLocaleDateString('en-US', { timeZone: 'UTC', month: 'long', year: 'numeric' });
-  const openBuilder = () => { setPreview(null); setGenerating(true); };
+  const openBuilder = () => { setPreview(null); setGenerating(true); complete('plan-open'); };
   const goWeek = (delta: number) => { if (!mutationBusy.current) { setWeekOffset(w => w + delta); setSelectedDate(addDays(selectedDate, delta * 7)); } };
   const chip = (key: string, label: string, selected: boolean, onPress: () => void) =>
     <BiteChip key={key} label={label} selected={selected} onPress={() => { if (!busy) onPress(); }} />;
@@ -352,7 +355,7 @@ export default function PlannerScreen() {
   return (
     <Screen>
       <PageHeader title="Planner" subtitle="Plan the day like a receipt. Stay inside your budget."
-        action={<View style={layout.row}><ChatButton /><BiteButton variant="primary" title="Build a plan" onPress={openBuilder} /></View>} />
+        action={<View style={layout.row}><ChatButton /><TutorialTarget id="planner-build"><BiteButton variant="primary" title="Build a plan" onPress={openBuilder} /></TutorialTarget></View>} />
 
       <WeekStrip days={weekDays} summaries={summaryMap} disabled={savingSchedule} monthLabel={monthLabel}
         onSelect={date => { if (!mutationBusy.current) setSelectedDate(date); }}
@@ -391,8 +394,8 @@ export default function PlannerScreen() {
         </MotionView>
       ) : savedPlan ? (
         <MotionView variant="reveal" triggerKey={selectedDate} style={{ gap: 16 }}>
-          <PlanReceipt testID="planner-saved" date={savedPlan.plan_date} mode={savedPlan.mode} slots={savedPlan.meal_slots}
-            budget={savedPlan.budget_twd} total={savedPlan.total_twd} stamp={{ label: 'PLANNED' }} />
+          <TutorialTarget id="planner-saved"><PlanReceipt testID="planner-saved" date={savedPlan.plan_date} mode={savedPlan.mode} slots={savedPlan.meal_slots}
+            budget={savedPlan.budget_twd} total={savedPlan.total_twd} stamp={{ label: 'PLANNED' }} /></TutorialTarget>
           <NutritionMeters dishes={savedPlan.dishes} />
           <Text style={layout.small}>A plan is not a meal log. After eating, record it in your journal below.</Text>
           <View style={layout.row}>
@@ -440,8 +443,8 @@ export default function PlannerScreen() {
         scrollKey={result ? 'result-' + result.options.length + '-' + result.budget_twd + '-' + daySlots.join('-') : 'form'}
         footer={<>
           {error && <BiteError message={error} retry={() => { void generate(); }} />}
-          <BiteButton variant="primary" title={busy ? 'Finding the best meals…' : result ? 'Print new options' : 'Print plan options'}
-            disabled={busy} onPress={() => { void generate(); }} />
+          <TutorialTarget id="plan-print"><BiteButton variant="primary" title={busy ? 'Finding the best meals…' : result ? 'Print new options' : 'Print plan options'}
+            disabled={busy} onPress={() => { void generate(); }} /></TutorialTarget>
         </>}
         onClose={() => { if (!savingSchedule) { request.current?.abort(); setBusy(false); setGenerating(false); } }}>
         {busy && <BiteLoadingState />}
@@ -460,20 +463,21 @@ export default function PlannerScreen() {
                 <Text numberOfLines={4} style={{ fontFamily: typography.mono, color: colors.secondary, fontSize: 11, lineHeight: 16 }}>{option.explanation}</Text>
               </PlanReceipt>
               <View style={layout.row}>
-                <BiteButton variant="primary" title="Save" disabled={savingSchedule || loadingPlan} onPress={() => { void savePlanToDate(option); }} />
+                {index === 0 ? <TutorialTarget id="plan-save"><BiteButton variant="primary" title="Save" disabled={savingSchedule || loadingPlan} onPress={() => { void savePlanToDate(option); }} /></TutorialTarget>
+                  : <BiteButton variant="primary" title="Save" disabled={savingSchedule || loadingPlan} onPress={() => { void savePlanToDate(option); }} />}
                 <BiteButton title="Preview" disabled={savingSchedule} onPress={() => { setPreview(option); setGenerating(false); }} />
               </View>
             </MotionView>)}
           </View>
         </>}
         {result && <View style={{ borderTopWidth: 2, borderStyle: 'dashed', borderColor: colors.ink, opacity: 0.5 }} />}
-        <Text style={layout.heading}>Budget</Text>
+        <TutorialTarget id="plan-budget" style={{ gap: 16 }}><Text style={layout.heading}>Budget</Text>
         <View style={{ flexDirection: 'row', alignItems: 'flex-end', gap: 8 }}>
           <IconButton title="Lower budget by 10" name="remove-outline" disabled={busy} onPress={() => stepBudget(-10)} />
           <View style={{ flex: 1 }}><BiteInput label="Total budget (NT$, 1–3000)" value={budget} editable={!busy}
             onChangeText={value => { setBudget(value); setResult(null); }} keyboardType="number-pad" maxLength={4} /></View>
           <IconButton title="Raise budget by 10" name="add-outline" disabled={busy} onPress={() => stepBudget(10)} />
-        </View>
+        </View></TutorialTarget>
         <Text style={layout.heading}>Which meals?</Text>
         <View style={layout.row}>{DAY_SLOTS.map(slot => chip(slot, SLOT_LABEL[slot], daySlots.includes(slot), () => {
           // At least one meal stays selected; order always follows the day.

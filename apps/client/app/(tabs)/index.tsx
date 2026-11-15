@@ -16,6 +16,7 @@ import {
 import { toast } from '../../src/components/Toast';
 import { ChatButton } from '../../src/chat/ChatButton';
 import { useResource } from '../../src/hooks/useResource';
+import { TutorialTarget } from '../../src/tutorial/TutorialProvider';
 import { wholeTwd } from '../../src/validation.ts';
 
 const categories: { label: string; value: PreferenceTag }[] = [
@@ -160,7 +161,7 @@ export default function DiscoverScreen() {
       </View>
       <View style={layout.row}><ChatButton /><QuestChip /></View>
     </View>
-    <BibiSearch />
+    <TutorialTarget id="bibi"><BibiSearch /></TutorialTarget>
     <View style={{ flexDirection: desktop ? 'row' : 'column', gap: desktop ? 28 : 22, alignItems: 'flex-start' }}>
       <View style={{ flex: desktop ? 2 : undefined, width: desktop ? undefined : '100%', minWidth: 0, gap: 16 }}>
         {desktop ? <View style={layout.row}>
