@@ -119,47 +119,62 @@ def style_black_swordsman(k):
 
 
 def style_flash_knight(k):
-    """Sleek waist-length hair: flat crown, blunt fringe, long face-framing locks and a braid over the left shoulder."""
+    """After the team's reference sheet: very long straight hair to mid-thigh, centre-parted fringe with long
+    face-framing strands, a braid running around the back of the head and a small half-up tail under it."""
     k.covers_ears = True
-    parts = [k.cap(k.hairline(front=.45, temple=.0, sideburn=-.6, ear=-.6, behind=-.8))]
     b = k.b
-    waist = lerp(b.crotch, b.armpit, .3)
-    for layer, (n, vol, width) in enumerate([(22, .008, .068), (16, .016, .066)]):
-        for th in _ring(k, n, .5 + .5 * layer, .7):
+    parts = [k.cap(k.hairline(front=.5, temple=.05, sideburn=-.55, ear=-.6, behind=-.8))]
+    end_back = b.crotch - .1
+    for layer, (n, vol, width) in enumerate([(22, .01, .07), (16, .02, .068)]):
+        for th in _ring(k, n, .5 + .5 * layer, .75):
             a = abs(th)
-            if a < 1.35:
-                end, back = b.armpit + .02 - .05 * smoothstep(.8, 1.35, a), .15
+            if a < 1.4:
+                end, back = b.armpit - .01 - .04 * smoothstep(.9, 1.4, a), .2
             else:
-                end, back = waist + .02 * math.cos(th * 4) + k.j(.008) + .02 * layer, .62
-            ctrl = k.strand(th, end, vol=vol, out=.0, curl=.004, stop_a=1.5, back=back, swing=k.j(.02))
-            parts.append(k.lock(ctrl, width + k.j(.004), .013, taper=.85, root=.85, margin=.005, tip=3., rows=10))
-    parts += _fringe(k, 11, .64, lambda i, th: k.Y(.0 + .012 * (i % 2) - .04 * smoothstep(.45, .64, abs(th))),
-                     sweep=lambda th: th * .03, width=.068, vol=.012, lift=.004, taper=.8, tip=3.2)
+                end, back = end_back + .025 * math.cos(th * 5) + k.j(.01) + .03 * layer, .62
+            ctrl = k.strand(th, end, vol=vol, out=.006, curl=.006, stop_a=1.5, back=back, swing=k.j(.02))
+            parts.append(k.lock(ctrl, width + k.j(.004), .014, taper=.85, root=.85, margin=.005, tip=2.8, rows=10))
+    # centre parting: curtain locks sweeping from the part out over the forehead to the cheeks
     for s in (1, -1):
-        ctrl = [k.S(2.4, s * .62, .018), k.S(1.6, s * .8, .02), (s * .16, k.Y(-.75), k.C[2] + .09),
-                (s * .165, b.chin - .08, k.C[2] + .08), (s * .17, b.armpit + .01, k.C[2] + .06)]
-        parts.append(k.lock(ctrl, .05, .012, taper=.75, margin=.006, tip=2.6))
-    braid, tie = _braid(k, 1)
+        for d, (th, tip) in enumerate([(.08, .02), (.22, -.12), (.38, -.3), (.55, -.45)]):
+            ctrl = [k.S(2.85, s * .02, .03), k.S(2.45, s * th * .7, .026),
+                    k.S(k.A(k.Y(.22), s * th, .02), s * (th + .1), .02),
+                    k.S(k.A(k.Y(tip), s * (th + .22), .012), s * (th + .25), .012)]
+            parts.append(k.lock(ctrl, .07, .014, taper=.55, root=.95, tip=1.8))
+        # long strands in front of the shoulders
+        for e in (0, 1):
+            x = .15 + .025 * e
+            ctrl = [k.S(2.3, s * (.66 + .1 * e), .022), k.S(1.55, s * (.82 + .08 * e), .022), (s * x, k.Y(-.75), k.C[2] + .09),
+                    (s * (x + .01), b.chin - .07, k.C[2] + .085), (s * (x + .02), b.armpit - .03 - .04 * e, k.C[2] + .07)]
+            parts.append(k.lock(ctrl, .048, .012, taper=.75, margin=.006, tip=2.4))
+    braid, tie = _crown_braid(k)
     return {'hair': merge(parts + [braid]), 'tie': tie}
 
 
-def _braid(k, s):
-    """Three-strand look: alternating overlapping blobs down the front of one shoulder; small band at the end."""
-    b = k.b
-    top = k.S(1.75, s * 1.05, .02)
-    bottom = (s * .16, b.armpit - .015, k.C[2] + .065)
+def _crown_braid(k):
+    """A braid running from one temple around the back of the head to the other, plus a small half-up tail."""
+    y_b = k.Y(.2)
     blobs = []
-    n = 9
+    n = 22
     for i in range(n):
         t = i / (n - 1)
-        c = add(add(top, mul(sub(bottom, top), t)), (s * .006 * (1 if i % 2 else -1), 0., .004))
-        c = k.clear(c, .02)
-        r = .017 - .005 * t
-        blobs.append(k.blob(c, (r, r * 1.25, r * .9), rows=6, segs=10))
-    end = add(bottom, (0., -.01, 0.))
-    tip = k.lock([end, add(end, (0., -.02, .002)), add(end, (s * .004, -.045, .004))], .02, .01, taper=.4, tip=1.6, margin=.0)
-    band = k.torus(end, (0., 1., 0.), .013, .005)
-    return merge(blobs + [tip]), band
+        th = lerp(1.25, 2 * PI - 1.25, t)
+        th = th if th <= PI else th - 2 * PI
+        a = k.A(y_b + .012 * (1 if i % 2 else -1), th, .03)
+        c = k.S(a, th, .03)
+        r = .021
+        blobs.append(k.blob(c, (r * 1.1, r * .85, r), rows=6, segs=10))
+    knot = k.S(k.A(y_b - .03, PI, .03), PI, .034)
+    tail = []
+    for m in range(6):
+        ang = 2 * PI * m / 6
+        o = (.012 * math.cos(ang), 0., .006 * math.sin(ang))
+        start = add(knot, o)
+        ctrl = [start, add(start, (o[0] * .6, -.03, -.022)), add(start, (o[0] * 1.6, -.08, -.03)),
+                add(start, (o[0] * 1.2, -.12, -.026))]
+        tail.append(k.lock(ctrl, .03, .014, taper=.5, root=1., flat=.8, margin=.006, tip=1.8, rows=8))
+    band = k.torus(add(knot, (0., -.012, -.008)), (0., 1., -.2), .016, .006)
+    return merge(blobs + tail), band
 
 
 STYLES = {'sorcerer': style_sorcerer, 'curse_king': style_curse_king, 'vessel': style_vessel,

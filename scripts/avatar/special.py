@@ -186,30 +186,121 @@ def dress_curse_robe(body, fit):
     return [('SpecialRobe', merge([top, lower])), ('SpecialSash', merge(edges + [sash, scarf]))]
 
 
+def _open_front(surf, fit, half, keep_band=None):
+    """Drop triangles whose centre lies within +-half radians of the front (an open skirt);
+    keep_band=(lo, hi) keeps only triangles with lo <= |phi| <= hi (edge trims)."""
+    pts, tris, uv, ws = surf
+    out = []
+    for i in range(0, len(tris), 3):
+        c = [sum(pts[tris[i + k]][d] for k in range(3)) / 3 for d in range(3)]
+        phi = abs(math.atan2(c[0], c[2] - fit.center_z(max(c[1], fit.b.crotch + .05))))
+        if keep_band:
+            if keep_band[0] <= phi <= keep_band[1]:
+                out += tris[i:i + 3]
+        elif phi > half:
+            out += tris[i:i + 3]
+    return pts, out, uv, ws
+
+
+def open_skirt(fit, y_w, y_h, flare, off, half, rows=12, segs=64, extra=0.):
+    """Ring-built skirt that leaves the front open between -half and +half (clean straight edges).
+    Returns (surface, rows of points) so trims can follow its edges and hem."""
+    from garments import SKIRT_HIP
+    b = fit.b
+    weight = skirt_weights(b, y_w, y_h)
+    grid = []
+    for j in range(rows + 1):
+        y = lerp(y_w, y_h, j / rows)
+        row = []
+        for i in range(segs + 1):
+            phi = half + (2 * PI - 2 * half) * i / segs
+            hy = max(y, y_w - SKIRT_HIP, b.crotch + .05)
+            r = fit.hull(hy, phi) + off + .003 + max(0., y_w - SKIRT_HIP - y) * flare + extra
+            if y < b.crotch + .02:
+                r = max(r, fit.hull(y, phi) + off + .006 + extra)
+            zc = fit.center_z(hy)
+            row.append((r * math.sin(phi), y, zc + r * math.cos(phi)))
+        grid.append(row)
+    return surface(grid, weight, closed=False, outward=None), grid
+
+
+def _leg_front(body, side, y):
+    """(x, z) of the front of one leg at height y."""
+    near = [p for p in body.points if abs(p[1] - y) < .012 and p[0] * side > .01]
+    x = sum(p[0] for p in near) / len(near)
+    z = max(p[2] for p in near if abs(p[0] - x) < .02)
+    return x, z
+
+
+def _leg_cross(body, side, y, lift, size=.016):
+    w = body.skin((side * .08, y, 0.))
+    x, z = _leg_front(body, side, y)
+    z += lift
+    return merge([box((x, y - size, z), (x, y + size, z), (1., 0., 0.), size * .28, .002, w),
+                  box((x - size * .7, y + size * .35, z + .0005), (x + size * .7, y + size * .35, z + .0005), (0., 1., 0.), size * .26, .002, w)])
+
+
 def dress_white_knight(body, fit):
-    """White knight dress: high white collar edged red, red cross on the chest, silver breastplate, red cuff bands,
-    red waist band and a knee skirt with a red hem."""
+    """Knight dress after the team's reference sheet: sleeveless white top with a high red-edged collar,
+    silver chest plate and belt, detached white sleeves with red bands, a short red pleated skirt with a
+    white hem, and a long white over-skirt open at the front with red edges."""
     from wardrobe import _rim
-    y_w = level(body, .38)
-    bodice = body.shell([trunk_above(body, y_w - .02), neckline(body, -.004, .0, .06), sleeves(body, body.wrist_d - .004)],
-                        .012, arm_loose(body, .006, .012))
-    y_h = body.knee + .02
-    main = skirt(fit, y_w, y_h + .03, flare=.62, off=.012, rows=10, weight=skirt_weights(body, y_w, y_h))
-    hem = skirt(fit, y_h + .036, y_h, flare=.0, off=.0, rows=3, start_r=_rim(main, 96, fit),
-                weight=skirt_weights(body, y_w, y_h))
-    collar = stand_collar(fit, .014, .04, .003)
-    collar_edge = stand_collar(fit, .016, .012, .004)
-    collar_edge = (collar_edge[0] and [(p[0], p[1] + .03, p[2]) for p in collar_edge[0]],) + collar_edge[1:]
+    from garments import no_arms
     tw = trunk_weights(body)
-    yc = level(body, .8)
-    arm = .25 * (body.armpit - body.crotch)
-    cross_ = merge([patch(fit, -.014, .014, yc - arm, yc + arm, .016, tw((0., yc, 0.)), nx=2, ny=6),
-                    patch(fit, -.05, .05, yc + .1 * arm, yc + .45 * arm, .0165, tw((0., yc, 0.)), nx=6, ny=2)])
-    plate = patch(fit, -.08, .08, level(body, 1.08), body.neck_y - .03, .024, tw((0., body.armpit, 0.)),
+    y_w = level(body, .4)
+    top = body.shell([trunk_above(body, y_w - .02), neckline(body, -.004, .0, .06), no_arms(body)], .012)
+    collar = stand_collar(fit, .014, .04, .003)
+    collar_edge = stand_collar(fit, .016, .01, .004)
+    collar_edge = ([(p[0], p[1] + .03, p[2]) for p in collar_edge[0]],) + collar_edge[1:]
+    s0, s1 = body.elbow_d * .42, body.wrist_d - .004
+    loose = arm_loose(body, .008, .012, start=s0)
+    sleeve = body.shell([arm_between(body, s0, s1)], .012, loose)
+    sleeve_top = body.shell([arm_between(body, s0, s0 + .014)], .015, arm_loose(body, .01))
+    sleeve_cuff = body.shell([arm_between(body, s1 - .016, s1)], .015, arm_loose(body, .018))
+    plate = patch(fit, -.075, .075, level(body, 1.08), body.neck_y - .03, .024, tw((0., body.armpit, 0.)),
                   nx=12, ny=6, bulge=.012)
-    bands = merge([cuffs(body, .012, .03), disc_ring(fit, y_w - .012, .014, .024, tw)])
-    return [('SpecialCloth', merge([bodice, main, collar])), ('SpecialTrim', merge([hem, bands, cross_, collar_edge])),
-            ('SpecialMetal', plate)]
+    belt = disc_ring(fit, y_w - .016, .02, .02, tw)
+    y_mini = body.crotch - .045
+    mini = skirt(fit, y_w, y_mini + .012, flare=.8, pleats=18, pleat_depth=.016, off=.013, rows=6,
+                 weight=skirt_weights(body, y_w, y_mini))
+    mini_hem = skirt(fit, y_mini + .013, y_mini, flare=.0, off=.0, rows=2, start_r=_rim(mini, 96, fit),
+                     weight=skirt_weights(body, y_w, y_mini))
+    y_long = body.knee - .02
+    over_open, _ = open_skirt(fit, y_w, y_long, .42, .02, .6)
+    _, grid = open_skirt(fit, y_w, y_long, .42, .02, .6, extra=.0025)
+    sw = skirt_weights(body, y_w, y_long)
+    edges = []
+    for col in (0, -1):
+        inner = [row[col] for row in grid]
+        step = 1 if col == 0 else -1
+        outer = [row[col + 3 * step] for row in grid]
+        edges.append(surface([[add(p, (0., 0., .0)) for p in pair] for pair in zip(inner, outer)], sw, closed=False))
+    hem_rows = grid[-3:]
+    hem = surface([[add(p, (0., -.0005 * k, 0.)) for p in row] for k, row in enumerate(hem_rows)], sw, closed=False)
+    over_edge = merge(edges)
+    over_hem = hem
+    return [('SpecialCloth', merge([top, collar, sleeve, over_open, mini_hem])),
+            ('SpecialTrim', merge([collar_edge, sleeve_top, sleeve_cuff, mini, over_edge, over_hem])),
+            ('SpecialMetal', merge([plate, belt]))]
+
+
+def legs_knight_socks(body, fit):
+    """White thigh-high socks with a red top band and a red cross on each thigh."""
+    from wardrobe import legs_from
+    y_top = body.crotch - .06
+    sock = body.shell(legs_from(body, y_top, body.ankle - .03), .0024)
+    band = body.shell(legs_from(body, y_top + .001, y_top - .014), .0045)
+    crosses = merge([_leg_cross(body, s, y_top - .045, .006) for s in (1, -1)])
+    return [('SpecialCloth', sock), ('SpecialTrim', merge([band, crosses]))]
+
+
+def shoes_knight_boots(body, fit):
+    """White ankle boots with a red cross on the front of each shaft."""
+    from wardrobe import shoes_boots
+    parts = shoes_boots(body, fit)
+    y = lerp(body.ankle, body.knee, .32)
+    crosses = merge([_leg_cross(body, s, y, .017, .02) for s in (1, -1)])
+    return [('SpecialCloth', merge([g for _, g in parts]))] + [('SpecialTrim', crosses)]
 
 
 # --- accessories -----------------------------------------------------------------------------------------
@@ -263,7 +354,7 @@ def acc_rapier(body, fit):
     x = fit.hull(y, PI / 2) + .045
     top = (x, y, fit.center_z(y) + .05)
     low = (x + .035, body.knee - .02, fit.center_z(y) - .2)
-    scab = tube(seg(top, low, 8), .011, lambda p: w, segs=8)
+    scab = tube(seg(top, low, 8), .011, lambda p: w, segs=8)  # red scabbard
     axis = norm(sub(top, low))
     guard_c = add(top, mul(axis, .01))
     from garments import blob
@@ -271,12 +362,13 @@ def acc_rapier(body, fit):
     grip_end = add(guard_c, mul(axis, .085))
     grip = tube(seg(guard_c, grip_end), .007, lambda p: w, segs=8)
     pommel = blob(grip_end, (.008, .008, .008), w)
-    return [('SpecialCloth', scab), ('SpecialMetal', merge([guard, grip, pommel]))]
+    return [('SpecialTrim', scab), ('SpecialMetal', merge([guard, grip, pommel]))]
 
 
 GARMENTS = {
     'Outer_sorcerer': outer_sorcerer, 'Outer_vessel': outer_vessel, 'Outer_black_coat': outer_black_coat,
     'Dress_curse_robe': dress_curse_robe, 'Dress_white_knight': dress_white_knight,
+    'Legs_knight_socks': legs_knight_socks, 'Shoes_knight_boots': shoes_knight_boots,
     'Acc_blindfold': acc_blindfold, 'Acc_black_sword': acc_black_sword,
     'Acc_rapier': acc_rapier,
 }

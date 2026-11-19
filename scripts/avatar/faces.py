@@ -47,7 +47,8 @@ FACES = {
     'curse_king':      dict(base=BOY, eyes=('half', 'half'), brow='angled', mouth='fangs', blush='none'),
     'vessel':          dict(base=dict(BOY, rx=.086, ry=.115), eyes=('open', 'open'), brow='angled', mouth='grin', blush='oval'),
     'black_swordsman': dict(base=BOY, eyes=('open', 'open'), brow='angled', mouth='smirk', blush='none'),
-    'flash_knight':    dict(base=dict(GIRL, shine='star'), eyes=('open', 'open'), brow='soft', mouth='smile', blush='oval'),
+    'flash_knight':    dict(base=dict(GIRL, rx=.096, ry=.13), eyes=('open', 'open'), brow='soft', mouth='gentle', blush='oval',
+                            brow_col=(181, 101, 47, 255)),
 }
 SPECIAL_FACES = ['sorcerer', 'curse_king', 'vessel', 'black_swordsman', 'flash_knight']
 BOY_FACES = ['bright', 'grin', 'cool', 'wink', 'sleepy']
@@ -244,6 +245,8 @@ def _mouth(cv, kind):
     elif kind == 'tongue':
         cv.ellipse(cx + .012, cy + .03, .016, .02, TONGUE)
         cv.stroke(_bezier((cx - .045, cy + .004), (cx, cy + .03), (cx + .045, cy + .004)), .011, MOUTH)
+    elif kind == 'gentle':
+        cv.stroke(_bezier((cx - .032, cy + .004), (cx, cy + .024), (cx + .032, cy + .004)), .01, MOUTH)
     elif kind == 'fangs':
         w = .085
         outline = _bezier((cx - w, cy - .006), (cx, cy + .02), (cx + w, cy - .006)) + _bezier((cx + w, cy - .006), (cx, cy + .085), (cx - w, cy - .006))
