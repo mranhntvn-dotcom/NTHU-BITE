@@ -23,6 +23,7 @@ import { closesIn } from './time';
 import { refreshChatUnread } from './unread';
 import { attendanceWindow } from '../mealTime';
 import { BiteButton, BiteError, BiteInput, BiteLoadingState, BiteSheet, IconButton, layout } from '../components/ui';
+import { useSeenNotifications } from '../notifications/useSeenNotifications';
 
 const dayOf = (seconds: number) => new Date(seconds * 1000 + 8 * 3600000).toISOString().slice(0, 10);
 const dayLabel = (seconds: number) => {
@@ -40,6 +41,7 @@ export function ChatView({ id, embedded = false }: { id: string; embedded?: bool
   const { api, state } = useAuth();
   const router = useRouter();
   const [conversation, setConversation] = useState<Conversation | null>(null);
+  useSeenNotifications('conversation', embedded && conversation?.id === id ? id : undefined);
   const [page, setPage] = useState<MessagePage | null>(null);
   const [meals, setMeals] = useState<MealEvent[]>([]);
   const [activities, setActivities] = useState<BibiActivity[]>([]);

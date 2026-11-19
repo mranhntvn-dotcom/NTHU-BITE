@@ -69,12 +69,3 @@ def invalidate_reconnection(db, owner, recipient):
     db.execute(update(Notification).where(Notification.target_type == "reconnection",
         Notification.actor_id == owner, Notification.recipient_id == recipient)
         .values(invalidated_at=int(time.time())))
-
-
-def emit_progress(db, user_id, kind, target_id):
-    """Server reward notifications may target their owner; caller owns the transaction."""
-    db.add(Notification(
-        recipient_id=user_id, actor_id=user_id, kind=kind, target_type="progress",
-        target_id=str(target_id), detail_id=None, group_key="social",
-        created_at=int(time.time()),
-    ))

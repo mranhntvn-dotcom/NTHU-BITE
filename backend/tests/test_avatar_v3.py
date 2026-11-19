@@ -37,30 +37,43 @@ def test_catalog_frozen_shape_and_defaults(client, headers):
     assert response.status_code == 200, response.text
     catalog = response.json()
     assert catalog['model_id'] == 'bite_avatar_v3' and catalog['version'] == 3
-    assert [i['id'] for i in catalog['items']] == ITEM_IDS
+    assert [i['id'] for i in catalog['items'][:len(ITEM_IDS)]] == ITEM_IDS
+    assert [i['id'] for i in catalog['items'][len(ITEM_IDS):]] == [
+        'sorcerer_coat', 'curse_robe', 'vessel_jacket', 'black_coat', 'white_knight_dress',
+        'knight_socks', 'knight_boots']
+    assert {i['id'] for i in catalog['items'] if i['set'] == 'girl'} == {
+        'pleated_skirt', 'ruffle_skirt', 'starry_dress', 'white_knight_dress',
+        'knight_socks', 'knight_boots'}
     assert [s['id'] for s in catalog['slots']] == SLOT_IDS
     assert [s['required'] for s in catalog['slots']] == [False] * 6 + [True]
     assert [f['id'] for f in catalog['faces']] == [
-        'bright', 'grin', 'cool', 'wink', 'sleepy', 'sweet', 'joy', 'sparkle', 'cheeky', 'shy']
-    assert [f['set'] for f in catalog['faces']] == ['boy'] * 5 + ['girl'] * 5
+        'bright', 'grin', 'cool', 'wink', 'sleepy', 'sweet', 'joy', 'sparkle', 'cheeky', 'shy',
+        'sorcerer', 'curse_king', 'vessel', 'black_swordsman', 'flash_knight']
+    assert [f['set'] for f in catalog['faces']] == (
+        ['boy'] * 5 + ['girl'] * 5 + ['boy'] * 4 + ['girl'])
     assert [s['id'] for s in catalog['hair']['styles']] == [
-        'short', 'messy', 'part', 'bob', 'long', 'twintails', 'bun']
-    assert [s['set'] for s in catalog['hair']['styles']] == ['boy'] * 3 + ['girl'] * 4
+        'short', 'messy', 'part', 'bob', 'long', 'twintails', 'bun',
+        'sorcerer', 'curse_king', 'vessel', 'black_swordsman', 'flash_knight']
+    sets = ['boy'] * 3 + ['girl'] * 4 + ['boy'] * 4 + ['girl']
+    assert [s['set'] for s in catalog['hair']['styles']] == sets
     assert [c['id'] for c in catalog['hair']['colors']] == [
-        'black', 'brown', 'blonde', 'silver', 'auburn', 'white']
+        'black', 'brown', 'blonde', 'silver', 'auburn', 'white', 'rose', 'chestnut']
     assert [(c['id'], c['color']) for c in catalog['eyes']['colors']] == [
         ('brown', '#5A3A2E'), ('black', '#2A2228'), ('hazel', '#8A6A3C'),
         ('blue', '#4F7FB8'), ('green', '#5E8F55'), ('violet', '#7D63B8')]
-    assert catalog['accessories'] == {
-        'points': ['head', 'face', 'neck', 'back', 'waist', 'hand', 'tail'], 'items': []}
+    assert catalog['accessories']['points'] == [
+        'head', 'face', 'neck', 'back', 'waist', 'hand', 'tail']
+    assert [(i['id'], i['point']) for i in catalog['accessories']['items']] == [
+        ('blindfold', 'face'), ('black_sword', 'back'), ('rapier', 'waist')]
     assert catalog['poses'] == ['Idle', 'Wave', 'Cheer']
     assert catalog['body']['height_cm'] == {'min': 145, 'max': 200, 'default': 170}
     assert [s['id'] for s in catalog['body']['sliders']] == ['width', 'head', 'proportions']
     assert [(b['id'], b['label'], b['asset']) for b in catalog['body_types']] == [
         ('male', 'Boy', 'boy'), ('female', 'Girl', 'girl')]
     for entry in catalog['items']:
-        assert set(entry) == {'id', 'slot', 'label', 'collection', 'meshes', 'tint',
-                              'colors', 'icon', 'description', 'requires', 'rarity'}
+        assert entry['set'] in ('boy', 'girl', 'both')
+        if entry['collection'] == 'special':
+            assert entry['rarity'] == 'Legendary' and entry['fallback_icon']
         assert entry['meshes'] and entry['tint'] and entry['description']
         assert entry['icon'] == 'item_' + entry['id']
     for body in catalog['body_types']:
@@ -98,11 +111,13 @@ def test_catalog_meshes_and_tint_materials_exist_in_manifest():
     if path is None:
         pytest.skip('Avatar v3 manifest missing from both client assets and .cache/avatar-v3')
     manifest = json.loads(path.read_text())
+    names = set(manifest['mesh_names'])
     meshes = {f['mesh'] for f in CATALOG['faces']} | {
         h['mesh'] for h in CATALOG['hair']['styles']}
-    meshes |= {mesh for item in CATALOG['items'] for mesh in item['meshes']}
-    assert meshes <= set(manifest['mesh_names'])
-    assert {key for i in CATALOG['items'] for key in i['tint']} <= set(manifest['material_names'])
+    assert meshes <= names
+    for item in CATALOG['items'] + CATALOG['accessories']['items']:
+        assert set(item.get('meshes') or [item['mesh']]) <= names
+        assert set(item['tint']) <= set(manifest['material_names'])
 
 
 INVALID = [
@@ -111,7 +126,7 @@ INVALID = [
     (('body', 'height_cm'), 201), (('body', 'height_cm'), 170.5),
     (('body', 'height_cm'), None), (('body', 'height'), 10), (('body', 'extra'), 0),
     (('skin',), '#FFFFFF'), (('face',), 'smile'), (('hair', 'style'), 'crop'),
-    (('hair', 'color'), '#000000'), (('hair', 'extra'), 'x'),
+    (('hair', 'color'), '#00000'), (('hair', 'extra'), 'x'),
     (('eyes', 'color'), 'gray'), (('eyes', 'style'), 'lash'), (('eyes',), {}),
     (('clothing', 'top', 'item'), 'shorts'), (('clothing', 'top', 'item'), 'unknown'),
     (('clothing', 'top', 'color'), 'purple'), (('clothing', 'top', 'extra'), 'x'),
@@ -157,6 +172,7 @@ def test_dress_and_neck_rules():
 def test_save_revision_and_public_height(client, headers, account):
     value = payload()
     value.update(body_type='male', face='sparkle', hair={'style': 'twintails', 'color': 'white'})
+    value['clothing']['bottom'] = {'item': 'straight_pants', 'color': 'black'}
     saved = client.put('/api/v1/club/avatar', headers=headers, json=value)
     assert saved.status_code == 200, saved.text
     assert saved.json()['body']['height_cm'] == 165 and saved.json()['body']['height'] == 36
@@ -165,3 +181,82 @@ def test_save_revision_and_public_height(client, headers, account):
     public = client.get('/api/v1/club/avatars/' + account['user']['id'], headers=headers).json()
     assert public['body']['height_cm'] is None and public['body']['height'] == 36
     assert client.get('/api/v1/club/avatar', headers=headers).json() == saved.json()
+
+
+@pytest.mark.parametrize(('slot', 'item', 'color'), [
+    ('bottom', 'pleated_skirt', 'grey'), ('bottom', 'ruffle_skirt', 'black'),
+    ('dress', 'starry_dress', 'night'),
+])
+def test_new_cross_body_garment_rejected(client, headers, slot, item, color):
+    from app.modules.club.avatar_catalog import default_outfit, default_value
+
+    value = default_value()
+    value['clothing'][slot] = {'item': item, 'color': color}
+    if slot == 'dress':
+        value['clothing'].update(top=None, bottom=None, neck=None)
+    value.pop('model_id')
+    value['body'].pop('height')
+    avatar = client.put('/api/v1/club/avatar', headers=headers, json={**value, 'revision': 0})
+    assert avatar.status_code == 422, avatar.text
+    assert 'Girl body' in avatar.json()['error']['message']
+    saved = client.put('/api/v1/club/outfits/1', headers=headers, json={
+        'name': 'Invalid', 'outfit': {**default_outfit(), 'clothing': value['clothing']}})
+    assert saved.status_code == 422, saved.text
+
+
+def test_existing_cross_body_look_and_code_load(client, headers, account, session_factory):
+    from app.modules.club.avatar_catalog import default_outfit, default_value
+    from app.modules.club.outfits import encode_code
+    from app.modules.club.wardrobe import CharacterProfile
+
+    clothing = {**default_value()['clothing'], 'bottom': {'item': 'pleated_skirt', 'color': 'grey'}}
+    stored = {**default_value(), 'clothing': clothing}
+    portable = {**default_outfit(), 'clothing': clothing}
+    code = encode_code(portable)
+    stored['saved_outfits'] = [{'slot': 1, 'name': 'Existing', 'outfit': portable,
+                               'code': code, 'updated_at': 1}, None, None]
+    with session_factory() as db:
+        db.add(CharacterProfile(user_id=account['user']['id'], model_id=stored['model_id'],
+                                appearance=stored, revision=1, updated_at=1))
+        db.commit()
+    avatar = '/api/v1/club/avatar'
+    outfits = '/api/v1/club/outfits'
+    value = client.get(avatar, headers=headers).json()
+    assert value['clothing'] == clothing
+    assert client.get(outfits, headers=headers).json()['slots'][0]['code'] == code
+    assert client.post(outfits + '/decode', headers=headers, json={'code': code}).json() == {
+        'outfit': portable}
+    value.pop('model_id')
+    value['body'].pop('height')
+    result = client.put(avatar, headers=headers, json={**value, 'pose': 'Wave'})
+    assert result.status_code == 200, result.text
+    assert result.json()['clothing'] == clothing
+
+
+def test_special_presets_save_and_reject_the_other_body(client, headers):
+    from app.modules.club.avatar_catalog import default_outfit
+
+    catalog = client.get('/api/v1/club/wardrobe', headers=headers).json()
+    presets = catalog['presets']
+    assert [(p['label'], p['set']) for p in presets] == [
+        ('Blindfold Sorcerer', 'boy'), ('Curse King', 'boy'), ('Rookie Sorcerer', 'boy'),
+        ('Black Swordsman', 'boy'), ('Lightning Knight', 'girl')]
+    for preset in presets:
+        body = 'male' if preset['set'] == 'boy' else 'female'
+        look = default_outfit(body)
+        choices = ('skin', 'face', 'eyes', 'hair', 'clothing', 'accessories')
+        look.update({key: preset[key] for key in choices})
+        assert (preset['collection'], preset['rarity']) == ('special', 'Legendary')
+        result = client.put('/api/v1/club/outfits/1', headers=headers,
+                            json={'name': preset['label'], 'outfit': look})
+        assert result.status_code == 200, result.text
+        code = result.json()['code']
+        lengths = {'black_swordsman': 44, 'lightning_knight': 64, 'rookie_sorcerer': 64}
+        assert len(code) == lengths.get(preset['id'], 54)
+        assert client.post('/api/v1/club/outfits/decode', headers=headers,
+                           json={'code': code}).json() == {'outfit': look}
+        opposite = 'female' if body == 'male' else 'male'
+        invalid = {**look, 'body_type': opposite}
+        result = client.put('/api/v1/club/outfits/1', headers=headers,
+                            json={'name': preset['label'], 'outfit': invalid})
+        assert result.status_code == 422, result.text

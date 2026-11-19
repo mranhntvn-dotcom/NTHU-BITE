@@ -154,12 +154,12 @@ Appearance v3 contract below supersedes v1/v2 and the example-palette response s
 | GET /together/parties | Optional canteen_id, offset 0–10000, scope explore/mine, state upcoming/history, date YYYY-MM-DD in Taiwan, meal any/lunch/dinner. Membership/privacy/date/meal filtering precedes 20-row pagination. Explore closes +30min; My plans retains active meals through +2h. History is mine-only: older or cancelled tables. Lunch 10–16h, dinner 16–23h. |
 | GET /together/parties/overview | Own next active joined meal through +2h, total eligible upcoming_count and server_time; independent of lobby page/filters. |
 | GET /together/parties/{uuid} | Authorized details with host_name/avatar, attendance_state (not_open/open/recorded/closed/cancelled), joinable and current membership/capacity. Unavailable/private/blocked returns 404. conversation_id is member-only. |
-| GET /club/wardrobe | Strict v3 catalog (`model_id: bite_avatar_v3`, `version: 3`): male/female body types with boy/girl asset keys and complete portable default outfits; height range and three sliders; six skin tones; ten faces and seven hair styles with mesh/icon/set; hair and eye colours; ordered top/neck/outer/bottom/dress/legwear/shoes slots; 22 items with meshes/tint/colors/requires; empty accessories with seven reserved points; Idle/Wave/Cheer poses. Frozen IDs, item order and palettes follow [SHARED-AVATAR-V3](features/SHARED-AVATAR-V3.md). |
-| GET /club/avatar | Own Appearance v3: model_id, body_type, body, skin, face, hair, eyes `{color}`, clothing, empty accessories, pose and revision. No row uses the male default, 170 cm, derived height 45, sliders 50, tone_3, bright, short/black hair, brown eyes, tee/white, wide_pants/black, sneakers/white, Idle and revision 0. Saved outfits are never embedded in Appearance. |
-| PUT /club/avatar | V3 without model_id/body.height plus strict nonnegative revision. Existing strict v1/robot request shapes remain accepted and convert to v3 defaults. Catalog IDs/colours and nested fields are validated; dress requires null top/bottom/neck, otherwise both top and bottom are required; tie requires shirt; shoes required, outer/legwear optional; accessories must be empty. Invalid input returns 422 English errors. Server derives height=round((height_cm-145)/55*100). BEGIN IMMEDIATE compare-and-increment; stale revision 409. Saves preserve private outfit slots. |
+| GET /club/wardrobe | Strict v3 catalog (`model_id: bite_avatar_v3`, `version: 3`): male/female body types with boy/girl asset keys and complete portable default outfits; height range and three sliders; six skin tones; faces and hair styles with mesh/icon/set; hair and eye colours; ordered top/neck/outer/bottom/dress/legwear/shoes slots; clothing items with meshes/tint/colors/requires/set; wearable accessories with seven supported points; body-specific Special presets; Idle/Wave/Cheer poses. Frozen IDs, item order and palettes follow [SHARED-AVATAR-V3](features/SHARED-AVATAR-V3.md). |
+| GET /club/avatar | Own Appearance v3: model_id, body_type, body, skin, face, hair, eyes `{color}`, clothing, accessories, pose and revision. No row uses the male default, 170 cm, derived height 45, sliders 50, tone_3, bright, short/black hair, brown eyes, tee/white, wide_pants/black, sneakers/white, Idle and revision 0. Saved outfits are never embedded in Appearance. |
+| PUT /club/avatar | V3 without model_id/body.height plus strict nonnegative revision. Existing strict v1/robot request shapes remain accepted and convert to v3 defaults. Catalog IDs, colours and nested fields are validated; dress requires null top/bottom/neck, otherwise both top and bottom are required; tie requires shirt; shoes required, outer/legwear optional; up to four accessories with unique catalog points. Invalid input returns 422 English errors. Server derives height=round((height_cm-145)/55*100). BEGIN IMMEDIATE compare-and-increment; stale revision 409. Saves preserve private outfit slots. |
 | GET /club/avatars/{uuid} | Public v3 appearance under canonical profile/block/restriction permissions, otherwise 404. Always height_cm:null with derived height 0–100, including self; exact height is available only through GET /club/avatar. Stored legacy rows convert on read without writes or revision changes. No saved outfits, journal, spending or private photo is included. |
 | GET /club/outfits | Owner-only object with exactly three nullable slots. Each saved slot has slot 1–3, name, code, portable outfit and updated_at (Unix seconds). Other users have separate slots; no target-user parameter. |
-| PUT /club/outfits/{slot} | Slot 1–3, name 1–30 characters (nonblank), portable v3 outfit using the same catalog validation as avatar saves. Retains model_id, body_type, width/head/proportions, skin, face, hair, eyes, clothing and empty accessories; height_cm/height/pose/revision/extra fields forbidden. Overwrites only this slot and returns it with a 39-character version-7 code. BEGIN IMMEDIATE in existing profile JSON; no schema migration. |
+| PUT /club/outfits/{slot} | Slot 1–3, name 1–30 characters (nonblank), portable v3 outfit using the same catalog validation as avatar saves. Retains model_id, body_type, width/head/proportions, skin, face, hair, eyes, clothing and accessories. Rejects height_cm, height, pose, revision and extra fields. Overwrites only this slot and returns it with a version-7, version-8 or version-9 code. Uses BEGIN IMMEDIATE in the existing profile JSON. |
 | DELETE /club/outfits/{slot} | Own slot 1–3; idempotent 204. BEGIN IMMEDIATE preserves appearance and other slots; deleting an absent slot need not create a profile. |
 | POST /club/outfits/decode | Authenticated body {code}; returns {outfit}. Invalid, tampered, unknown-version/index or oversized code returns 422 with message "This outfit code is not valid." Uses the standard error envelope. Decoding does not save or apply an outfit. |
 | GET /together/parties/time-options | Seven Taiwan-local calendar days including today, with English labels; half-hour lunch (10:00–15:30) and dinner (16:00–22:30) slots. Optional date YYYY-MM-DD selects one advertised day, default today; selected-date slots are strictly future and within the existing seven-day POST window. Past/outside dates return 422. |
@@ -180,15 +180,27 @@ base bodies: `male` → `bite-avatar-boy.glb`, `female` → `bite-avatar-girl.gl
 `body_types[].default` is a complete Outfit without height, pose or revision.
 The female default is tone_2, sweet, bob/brown hair, brown eyes, shirt/white,
 tie/wine, pleated_skirt/grey and high_tops/white. All sliders default to 50.
-Any body may use any catalog face or hair; their boy/girl `set` only groups pickers.
+Studio pickers and Randomize use the active body’s `boy` or `girl` set plus
+any `both` options. Original faces and hairstyles remain valid on either body.
+Special hairstyles and garments are restricted to their catalog body. The
+pleated skirt, ruffle skirt and starry dress are girl-only for new saves. An
+owner can retain an existing combination from their avatar or saved slots.
+Legacy v3 appearances, slots and version-7 codes still load.
 Eyes contain only `color` (brown/black/hazel/blue/green/violet); v2 eye styles are removed.
 
 Clothing slots are ordered top, neck, outer, bottom, dress, legwear, shoes. Only
 shoes are unconditionally required: without a dress both top and bottom must be
 set; with a dress top, bottom and neck must all be null. Neck ties require the
 shirt top. Outerwear and legwear can accompany either combination. All selected
-items must match their slots and item-specific colour lists. Accessories must
-be `[]` until assets and a later coordinated contract introduce them.
+items must match their slots and item-specific colour lists. Each accessory is
+`{item, color, point}` with an item and colour from `accessories.items` and the
+item’s declared point. Wear up to four, with at most one per point.
+
+`presets` contains Special entries with `id`, `label`, `set`, `collection`,
+`rarity`, `skin`, `face`, `eyes`, `hair`, complete `clothing` and `accessories`.
+Applying one replaces those choices in the Studio draft. Special catalog options
+publish Legendary rarity. New mesh options can supply `fallback_icon` while
+their icons are pending.
 
 Each catalog item lists all `meshes` to show and a material-name `tint` map:
 `color` selects swatch.color; `accent` selects swatch.accent or the existing
@@ -206,7 +218,16 @@ for the converted outfit. Reads do not persist or increment revisions. The next
 save writes v3 JSON in the existing character_profiles row; no DB migration.
 Legacy robot requests/rows also receive the v3 male default.
 
-New outfit codes use **code version 7**, distinct from catalog version 3. They are
+Clothing, accessories, hair and eyes accept a catalog swatch ID or exactly seven
+characters in the form `#RRGGBB`. Hex digits are case-insensitive and saved in uppercase.
+Skin uses catalog swatch IDs exclusively. Clothing with an `accent` material tint
+can also supply a hex `accent` alongside its custom base colour. With no override,
+the renderer blends the custom base 25% toward white when its weighted RGB brightness
+is at most 128, and 25% toward black otherwise. Each channel is rounded to the nearest
+integer. A custom hex is used only for tinting. Named reward swatches still require
+their unlock even when a custom colour has identical RGB values.
+
+Outfits using the original indices and no accessories keep **code version 7**. These are
 deterministic 39-character `BITE-XXXX-XXXX-XXXX-XXXX-XXXX-XXXX-XXXX` strings using
 uppercase Crockford base32 and CRC16-CCITT (initial 0xFFFF). The 105-bit payload in
 14 bytes is followed by two checksum bytes and encoded as 28 base32 digits.
@@ -214,10 +235,26 @@ Fields, MSB first: version4, body_type1, width7, head7, proportions7, skin3, fac
 hair_style3, hair_color3, eye_color3, then seven item5/color4 pairs in slot order.
 Item indices are global and one-based (zero means null, with zero colour); other
 indices are zero-based. Leading padding must be zero. Catalog and palette orders
-are frozen for this code version. Code versions 2–6 and all other versions are
-rejected with the existing generic `This outfit code is not valid.` message.
+are append-only. **Code version 8** uses a four-bit hair index and appends four
+accessory entries in appearance order (four bits each for one-based accessory
+index and zero-based colour index, zero/zero for an unused entry). Its 138-bit
+payload in 18 bytes plus the same checksum produces 32 digits and a 44-character
+code. Special faces, Special hair, additional hair swatches, Special garments or accessories
+use version 8 for swatch-only looks.
+
+**Code version 9** uses the version-8 field order and adds one flag after each
+colour index. A set flag requires a zero index and adds 24 RGB bits immediately
+after the flag. Each clothing entry adds an accent flag after its colour, followed
+by another 24 RGB bits when set. Empty entries use zero flags. The payload uses
+158 bits plus 24 per custom value, padded on the left to whole bytes. The same
+checksum follows the payload. Base32 digits are left-padded to groups of four.
+Version 9 requires a custom colour and has a maximum length of 169 characters,
+including the prefix and separators. Invalid and unsupported codes return
+`This outfit code is not valid.`
 The decoder checks checksum, version, indices, slot/colour compatibility, clothing
-rules and canonical re-encoding. Codes contain no identity, name, exact/derived
+rules and canonical re-encoding. The retired `curse_marks` accessory keeps its
+original code index. Legacy reads and code imports omit it, and new saves reject
+it. Codes contain no identity, name, exact/derived
 height, pose or revision.
 
 Applying a decoded outfit is a client draft operation that preserves the owner's
@@ -426,6 +463,13 @@ all require Bearer except /health. Generated OpenAPI is authoritative.
 | GET /notifications/summary | total/social/together/incoming,watermark, unread counts by target/kind |
 | POST /notifications/read | ids1..100, authenticated recipient only; updated Summary |
 | POST /notifications/read-all | watermark and optional group social/together; only events<=watermark; updated Summary |
+| POST /notifications/read-target | `{"target_type": str, "target_id": str}` (1–16 and 1–100 characters); marks the caller's visible unread rows for that exact target and returns the updated Summary |
+
+A valid target pair with no matching visible rows returns 200 with the caller's
+current Summary. Reading the inbox is non-mutating. Self-addressed rows are
+excluded from the feed and summary, including historical progression rows.
+The existing progression UI and APIs handle rewards. This supersedes the
+notification delivery note in the progression section above.
 
 Session adds policy_version, confirmation_mode, canteen_id/name, venue_version,
 venue_locked, gps_ready, gps_expires_at, photos, shops, venue_change. gps_ready /

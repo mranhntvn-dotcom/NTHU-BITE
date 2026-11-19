@@ -179,7 +179,7 @@ export function WeekCaloriesTile({ week }: { week?: ClubStats | null }) {
 
 export function SpendTile({ week }: { week?: ClubStats | null }) {
   const actual = week?.actual_spend_twd;
-  const value = !week ? '—' : actual != null ? `${n(actual)} NT` : `${n(week.catalog_estimate_twd)} NT`;
+  const value = !week ? '—' : actual != null ? `NT$ ${n(actual)}` : `NT$ ${n(week.catalog_estimate_twd)}`;
   const caption = !week ? 'unavailable' : actual != null
     ? (week.spend_coverage < week.meal_count ? `logged for ${week.spend_coverage} of ${week.meal_count} meals` : 'from your meal log') : 'est. from menu prices';
   return <View style={{ flex: 1 }} accessible accessibilityLabel={`${value} ${caption}`}>

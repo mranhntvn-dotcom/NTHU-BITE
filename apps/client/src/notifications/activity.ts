@@ -19,13 +19,17 @@ export function activityText(item: Activity) {
   return item.actor_name + ' ' + (messages[item.kind] ?? 'shared an update');
 }
 
+export function sameActivityTarget(item: Pick<Activity, 'target_type' | 'target_id'>, targetType: string, targetId: string) {
+  return item.target_type === targetType && item.target_id === targetId;
+}
+
 export function activityDestination(item: Activity) {
   if (item.target_type === 'party') return { pathname: '/together' as const, params: { tableId: item.target_id } };
   if (item.target_type === 'reconnection') return { pathname: '/together' as const, params: { section: 'friends' } };
   if (item.target_type === 'conversation') return { pathname: '/chat' as const, params: { id: item.target_id } };
   if (item.target_type === 'group') return { pathname: '/together' as const, params: { section: 'groups' } };
   if (item.target_type === 'post') return { pathname: '/post' as const,
-    params: { id: item.target_id, commentId: item.detail_id ?? '', notificationId: String(item.id) } };
+    params: { id: item.target_id, commentId: item.detail_id ?? '' } };
   if (item.target_type === 'session') return { pathname: '/together' as const,
     params: { sessionId: item.target_id, notificationId: String(item.id) } };
   return { pathname: '/social' as const, params: { connections: item.kind === 'friend_request' ? 'incoming' :

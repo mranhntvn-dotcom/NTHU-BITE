@@ -19,7 +19,7 @@ from writer import MORPHS, Writer  # noqa: E402
 import wardrobe  # noqa: E402
 
 BODIES = ('boy', 'girl')
-MAX_BYTES, MAX_TRIANGLES = 10_000_000, 200_000  # hidden meshes are not drawn; ~30k visible per outfit
+MAX_BYTES, MAX_TRIANGLES = 10_000_000, 260_000  # hidden meshes are not drawn; ~30k visible per outfit
 COLORS = {'Skin': '#FFE0CC', 'Underwear': '#FAFAFA'}
 
 

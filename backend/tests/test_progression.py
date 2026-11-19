@@ -249,7 +249,7 @@ def test_photo_matching_gold_and_social_cap(session_factory, account, menu):
         assert len(list(db.scalars(select(Ledger)))) == count
 
 
-def test_quest_claim_reward_auto_reset_and_notifications(session_factory, account, menu):
+def test_quest_rewards_without_notifications(session_factory, account, menu):
     from app.modules.notifications.models import Notification
     from app.modules.progression import quests, service
     from app.modules.progression.models import Ledger
@@ -283,8 +283,30 @@ def test_quest_claim_reward_auto_reset_and_notifications(session_factory, accoun
                 db.scalar(select(Ledger).where(Ledger.kind == "quest", Ledger.ref == quest["id"]))
                 is not None
             )
-        kinds = set(db.scalars(select(Notification.kind).where(Notification.recipient_id == uid)))
-        assert {"quest_completed", "level_up", "unlock"} <= kinds
+        assert db.scalar(select(Ledger).where(Ledger.user_id == uid, Ledger.kind == "level"))
+        assert not list(db.scalars(select(Notification).where(Notification.recipient_id == uid)))
+
+
+def test_claim_records_unsettled_quest_without_notification(session_factory, account):
+    from app.modules.notifications.models import Notification
+    from app.modules.progression import quests, service
+
+    uid = account["user"]["id"]
+    now = stamp(10, 13)
+    with session_factory() as db:
+        for kind, ref in (
+            ("meal", "lunch"),
+            ("stamp", "dish/1"),
+            ("post", "story"),
+            ("plan", "tomorrow"),
+            ("photo", "lunch"),
+        ):
+            service.grant(db, uid, kind, ref, 0, at=stamp(10))
+        daily = quests.quests(db, uid, now)["daily"]
+        completed = next(q for q in daily if q["status"] == "completed")
+        assert quests.claim(db, uid, completed["id"], now)["quest"]["status"] == "claimed"
+        db.flush()
+        assert not list(db.scalars(select(Notification).where(Notification.recipient_id == uid)))
 
 
 def test_leaderboards_scopes_periods_and_hidden_frame(client, headers, account, session_factory):
@@ -358,6 +380,7 @@ def test_pair_streak_uses_distinct_verified_days():
 
 
 def test_notifications_seen_and_visibility_validation(client, headers, account, session_factory):
+    from app.modules.notifications.models import Notification
     from app.modules.progression.service import grant, update_unlocks
 
     uid = account["user"]["id"]
@@ -365,6 +388,7 @@ def test_notifications_seen_and_visibility_validation(client, headers, account, 
         grant(db, uid, "test", "level", 1000)
         update_unlocks(db, uid, stamp(12))
         db.commit()
+        assert not list(db.scalars(select(Notification).where(Notification.recipient_id == uid)))
     receipt = client.get("/api/v1/progress/me", headers=headers).json()
     assert receipt["unseen_unlocks"]
     keys = [r["key"] for r in receipt["unseen_unlocks"]]
@@ -374,7 +398,7 @@ def test_notifications_seen_and_visibility_validation(client, headers, account, 
     )
     assert client.get("/api/v1/progress/me", headers=headers).json()["unseen_unlocks"] == []
     notifications = client.get("/api/v1/notifications", headers=headers).json()["items"]
-    assert any(r["kind"] == "unlock" for r in notifications)
+    assert notifications == []
     for invalid in ({"show_level": None}, {"show_level": "false"}, {"calories": True}):
         assert (
             client.put("/api/v1/progress/visibility", headers=headers, json=invalid).status_code

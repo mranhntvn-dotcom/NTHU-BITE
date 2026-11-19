@@ -10,7 +10,6 @@ from sqlalchemy import func, select
 from app.modules.club.avatar_catalog import ITEMS
 from app.modules.club.models import ClubPreference
 from app.modules.food.interface import matching_catalog
-from app.modules.notifications.interface import emit_progress
 from app.modules.progression import rules
 from app.modules.progression.evidence import TAIPEI, local_day, source_events
 from app.modules.progression.models import Ledger, Unlock, Visibility
@@ -49,7 +48,6 @@ def grant(db, user_id, kind, ref, xp, *, coins=0, at=None, data=None):
     db.flush()
     for level in range(rules.level_for_xp(before) + 1, rules.level_for_xp(before + xp) + 1):
         grant(db, user_id, "level", str(level), 0, coins=rules.LEVEL_COINS * level, at=at)
-        emit_progress(db, user_id, "level_up", str(level))
     return True
 
 
@@ -218,7 +216,6 @@ def award_unlock(db, user_id, key, text, now):
     row = Unlock(user_id=user_id, key=key, source_text=text, unlocked_at=now)
     db.add(row)
     db.flush()
-    emit_progress(db, user_id, "unlock", key)
     return unlock_view(row)
 
 

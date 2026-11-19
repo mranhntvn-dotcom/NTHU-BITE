@@ -18,11 +18,11 @@ export function OptionGrid({ children }: { children: ReactNode }) {
 }
 
 /** Equal-height cards keep selection visible without relying on color alone. */
-export function OptionCard({ label, icon, selected, disabled = false, onPress }: {
-  label: string; icon?: string; selected: boolean; disabled?: boolean; onPress: () => void;
+export function OptionCard({ label, icon, fallbackIcon, selected, disabled = false, onPress }: {
+  label: string; icon?: string; fallbackIcon?: string; selected: boolean; disabled?: boolean; onPress: () => void;
 }) {
   const [focused, setFocused] = useState(false);
-  const source = icon ? ITEM_ICONS[icon] : undefined;
+  const source = ITEM_ICONS[icon ?? ''] ?? ITEM_ICONS[fallbackIcon ?? ''];
   return <Pressable accessibilityRole="button" accessibilityLabel={label} accessibilityState={{ selected, disabled }}
     disabled={disabled} onPress={onPress} onFocus={() => setFocused(isFocusVisible())} onBlur={() => setFocused(false)}
     style={({ pressed }) => ({ width: '100%', minHeight: 124, padding: 6, gap: 4, alignItems: 'center',
@@ -38,14 +38,18 @@ export function OptionCard({ label, icon, selected, disabled = false, onPress }:
 }
 
 /** `locks` (color id -> lock) adds rarity rings and a lock badge; locked colors can still be tried on. */
-export function Swatches({ items, value, onChange, label, disabled = false, locks }: { items: Swatch[]; value: string; onChange: (id: string) => void; label: string; disabled?: boolean; locks?: Record<string, LockInfo> }) {
+export function Swatches({ items, value, onChange, label, disabled = false, locks, compact = false, children }: {
+  items: Swatch[]; value: string; onChange: (id: string) => void; label: string; disabled?: boolean;
+  locks?: Record<string, LockInfo>; compact?: boolean; children?: ReactNode;
+}) {
   const [focused, setFocused] = useState<string | null>(null);
+  const size = compact ? 44 : 48;
   return <View accessibilityLabel={label} style={[layout.row, { gap: 8 }]}>
     {items.map(s => { const lock = locks?.[s.id]; const ring = lock && lock.rarity !== 'common' ? frameColor(lock.rarity) : null;
       return <Pressable key={s.id} accessibilityRole="button" accessibilityLabel={label + ': ' + s.label + (lock && lock.rarity !== 'common' ? `, ${lock.rarity}` : '') + (lock && !lock.unlocked ? ', locked, try on only' : '')}
       accessibilityState={{ selected: s.id === value, disabled }} disabled={disabled} onPress={() => onChange(s.id)}
       onFocus={() => setFocused(isFocusVisible() ? s.id : null)} onBlur={() => setFocused(null)}
-      style={{ width: 48, height: 48, borderRadius: 24, padding: 4, borderWidth: 2,
+      style={{ width: size, height: size, borderRadius: size / 2, padding: 4, borderWidth: 2,
         borderColor: focused === s.id ? colors.link : s.id === value ? colors.primary : ring ?? 'transparent' }}>
       <View style={{ flex: 1, borderRadius: 20, backgroundColor: s.color, borderWidth: 1, borderColor: colors.border, overflow: 'hidden' }}>
         {s.accent && <View style={{ position: 'absolute', right: 0, bottom: 0, width: 14, height: 14, backgroundColor: s.accent }} />}
@@ -54,5 +58,6 @@ export function Swatches({ items, value, onChange, label, disabled = false, lock
         backgroundColor: colors.ink, alignItems: 'center', justifyContent: 'center' }}>
         <BiteIcon name="lock-closed" size={11} color={colors.background} /></View>}
     </Pressable>; })}
+    {children}
   </View>;
 }

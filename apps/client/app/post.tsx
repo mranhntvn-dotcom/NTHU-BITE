@@ -1,5 +1,5 @@
 import { useLocalSearchParams, useRouter } from 'expo-router';
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useState } from 'react';
 import { Text, View } from 'react-native';
 import { useAuth } from '../src/auth/AuthProvider';
 import { PostCard } from '../src/components/PostCard';
@@ -8,14 +8,13 @@ import { ProfileLink } from '../src/components/ProfileLink';
 import { BiteButton, BiteError, BiteInput, BiteLoadingState, PageHeader, Screen, layout } from '../src/components/ui';
 import { useResource } from '../src/hooks/useResource';
 import { useNotifications } from '../src/notifications/NotificationProvider';
+import { useSeenNotifications } from '../src/notifications/useSeenNotifications';
 import type { Post } from '../src/api/types';
 
 export default function PostScreen() {
-  const { id, commentId, notificationId } = useLocalSearchParams<{ id: string; commentId?: string; notificationId?: string }>();
+  const { id, commentId } = useLocalSearchParams<{ id: string; commentId?: string }>();
   const { api, state } = useAuth();
   const notifications = useNotifications();
-  const markNotification = notifications.mark;
-  const acknowledge = notifications.acknowledge;
   const router = useRouter();
   const [offset, setOffset] = useState(0);
   const [text, setText] = useState('');
@@ -31,18 +30,7 @@ export default function PostScreen() {
     return api.getComment(id, commentId, signal);
   }, [api, id, commentId]);
   const target = useResource(loadTarget);
-  useEffect(() => {
-    if (!resource.data || !comments.data) return;
-    const displayed = comments.data.map(comment => comment.id);
-    if (target.data) displayed.push(target.data.id);
-    void acknowledge('post', id, ['like', 'comment'], displayed)
-      .catch(() => setError('Could not save your read status.'));
-  }, [resource.data, comments.data, target.data, acknowledge, id]);
-  useEffect(() => {
-    if (resource.data && !target.loading && !target.error && notificationId && /^\d+$/.test(notificationId)) {
-      void markNotification([Number(notificationId)]).catch(() => setError('Could not save your read status.'));
-    }
-  }, [resource.data, target.loading, target.error, notificationId, markNotification]);
+  useSeenNotifications('post', resource.data?.id === id ? id : undefined);
   async function act(action: () => Promise<unknown>) {
     setBusy(true); setError(null);
     try { await action(); setOverride(null); setText(''); comments.reload(); target.reload(); resource.reload(); await notifications.refresh(); }

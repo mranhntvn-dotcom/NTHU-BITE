@@ -10,9 +10,10 @@ import { BiteButton, BiteEmptyState, BiteError, BiteInput, BiteLoadingState, Ico
 import { CharacterStage } from './CharacterStage';
 import { heightFromCm, useWardrobeCatalog } from './look';
 import { createStudioSession } from './studio/session';
-import { framingFor, MAX_ACCESSORIES, randomLook, removeWear, selectBodyType, studioCategories, styleGroups, wear, wearAccessory } from './studio/catalog';
+import { applyPreset, forBody, framingFor, MAX_ACCESSORIES, randomLook, removeWear, selectBodyType, studioCategories, wear, wearAccessory } from './studio/catalog';
 import type { Category } from './studio/catalog';
 import { OptionCard as Card, OptionGrid, Swatches } from './studio/StudioOptions';
+import { ColorOptions } from './studio/CustomColors';
 import { StudioSheet } from './studio/StudioSheet';
 import { colorLocks, lockMap, wornLocked } from '../progress/locks';
 import { RarityTag } from '../progress/ProgressParts';
@@ -123,7 +124,7 @@ function OpenStudio({ value, onClose, onSaved }: StudioProps) {
   }
   const slotPanel = (slot: Slot) => {
     if (!c) return null;
-    const items = c.items.filter(i => i.slot === slot); const current = draft.clothing[slot];
+    const items = forBody(c.items, draft.body_type).filter(i => i.slot === slot); const current = draft.clothing[slot];
     const selected = items.find(i => i.id === current?.item);
     return <View style={layout.section}>
       {slot === 'dress' && <Text style={layout.small}>A dress replaces your top, bottom and neckwear.</Text>}
@@ -131,14 +132,15 @@ function OpenStudio({ value, onClose, onSaved }: StudioProps) {
       {!items.length && empty}<OptionGrid>
         {c.slots.find(s => s.id === slot)?.required === false && <Card label="None" selected={!current}
           disabled={busy || ((slot === 'top' || slot === 'bottom') && !draft.clothing.dress)}
-          onPress={() => change(d => ({ ...d, clothing: removeWear(c, d.clothing, slot) }))} />}
-        {items.map(item => <Card key={item.id} label={item.label} icon={item.icon} disabled={busy || !item.colors.length}
-          selected={current?.item === item.id} onPress={() => change(d => ({ ...d, clothing: wear(c, d.clothing, item) }))} />)}
+          onPress={() => change(d => ({ ...d, clothing: removeWear(c, d.clothing, slot, d.body_type) }))} />}
+        {items.map(item => <Card key={item.id} label={item.label} icon={item.icon} fallbackIcon={item.fallback_icon} disabled={busy || !item.colors.length}
+          selected={current?.item === item.id} onPress={() => change(d => ({ ...d, clothing: wear(c, d.clothing, item, undefined, d.body_type) }))} />)}
       </OptionGrid>
       {selected && current && selected.colors.length > 0 && <View style={{ gap: 6 }}>
         <Text style={layout.heading}>{selected.label} color</Text>
-        <Swatches label={selected.label + ' color'} items={selected.colors} value={current.color} disabled={busy} locks={colorLocks(locks, selected.id)}
-          onChange={color => change(d => ({ ...d, clothing: wear(c, d.clothing, selected, color) }))} />
+        <ColorOptions key={selected.id} label={selected.label + ' color'} items={selected.colors} value={current.color}
+          accent={current.accent} hasAccent={Object.values(selected.tint).includes('accent')} disabled={busy} locks={colorLocks(locks, selected.id)}
+          onChange={(color, accent) => change(d => ({ ...d, clothing: wear(c, d.clothing, selected, color, d.body_type, accent) }))} />
       </View>}
       {selected && !!selected.description && <Text style={layout.small}>{selected.description}</Text>}
     </View>;
@@ -169,7 +171,7 @@ function OpenStudio({ value, onClose, onSaved }: StudioProps) {
           {activeCategory === 'body' && <View style={layout.section}>
             {!c.body_types.length ? empty : <OptionGrid>{c.body_types.map(t => <Card key={t.id} label={t.label} selected={draft.body_type === t.id} disabled={busy}
               onPress={() => change(d => selectBodyType(c, d, t.id))} />)}</OptionGrid>}
-            <Text style={layout.small}>Choose a body type. An untouched starting look switches with it; customized choices stay yours.</Text>
+            <Text style={layout.small}>Switching bodies updates the defaults and keeps compatible custom choices.</Text>
             <Stepper label="Height" value={heightCm!} display={heightCm + ' cm'} min={c.body.height_cm.min} max={c.body.height_cm.max} step={1} disabled={busy}
               onChange={v => setBody({ height_cm: v, height: heightFromCm(v) })} />
             {c.body.sliders.map(s => <Stepper key={s.id} label={s.label} value={draft.body[s.id]} min={0} max={100} step={10} disabled={busy} onChange={v => setBody({ [s.id]: v })} />)}
@@ -179,22 +181,18 @@ function OpenStudio({ value, onClose, onSaved }: StudioProps) {
           </View>}
           {activeCategory === 'face' && <View style={layout.section}>
             <Text style={layout.heading}>Face</Text>
-            {!c.faces.length ? empty : styleGroups(c.faces, draft.body_type).map(group => !!group.items.length && <View key={group.label} style={{ gap: 8 }}>
-              <Text style={layout.subtitle}>{group.label}</Text>
-              <OptionGrid>{group.items.map(f => <Card key={f.id} label={f.label} icon={f.icon} selected={draft.face === f.id} disabled={busy}
-                onPress={() => change(d => ({ ...d, face: f.id }))} />)}</OptionGrid>
-            </View>)}
+            {!c.faces.length ? empty : <OptionGrid>{forBody(c.faces, draft.body_type).map(f =>
+              <Card key={f.id} label={f.label} icon={f.icon} fallbackIcon={f.fallback_icon} selected={draft.face === f.id} disabled={busy}
+                onPress={() => change(d => ({ ...d, face: f.id }))} />)}</OptionGrid>}
             <Text style={layout.heading}>Hair</Text>
-            {!c.hair.styles.length ? empty : styleGroups(c.hair.styles, draft.body_type).map(group => !!group.items.length && <View key={group.label} style={{ gap: 8 }}>
-              <Text style={layout.subtitle}>{group.label}</Text>
-              <OptionGrid>{group.items.map(s => <Card key={s.id} label={s.label} icon={s.icon} disabled={busy}
-                selected={draft.hair.style === s.id} onPress={() => change(d => ({ ...d, hair: { ...d.hair, style: s.id } }))} />)}</OptionGrid>
-            </View>)}
+            {!c.hair.styles.length ? empty : <OptionGrid>{forBody(c.hair.styles, draft.body_type).map(s =>
+              <Card key={s.id} label={s.label} icon={s.icon} fallbackIcon={s.fallback_icon} disabled={busy}
+                selected={draft.hair.style === s.id} onPress={() => change(d => ({ ...d, hair: { ...d.hair, style: s.id } }))} />)}</OptionGrid>}
             <Text style={layout.heading}>Eye color</Text>
-            {!c.eyes.colors.length ? empty : <Swatches label="Eye color" items={c.eyes.colors} value={draft.eyes.color} disabled={busy}
+            {!c.eyes.colors.length ? empty : <ColorOptions label="Eye color" items={c.eyes.colors} value={draft.eyes.color} disabled={busy}
               onChange={color => change(d => ({ ...d, eyes: { color } }))} />}
             <Text style={layout.heading}>Hair color</Text>
-            {!c.hair.colors.length ? empty : <Swatches label="Hair color" items={c.hair.colors} value={draft.hair.color} disabled={busy}
+            {!c.hair.colors.length ? empty : <ColorOptions label="Hair color" items={c.hair.colors} value={draft.hair.color} disabled={busy}
               onChange={color => change(d => ({ ...d, hair: { ...d.hair, color } }))} />}
             <Text style={layout.heading}>Skin tone</Text>
             {!c.skins.length ? empty : <Swatches label="Skin tone" items={c.skins} value={draft.skin} disabled={busy} onChange={skin => change(d => ({ ...d, skin }))} />}
@@ -208,17 +206,25 @@ function OpenStudio({ value, onClose, onSaved }: StudioProps) {
               const full = !worn && draft.accessories.length >= MAX_ACCESSORIES;
               return <View key={point} style={{ gap: 8 }}>
                 <Text style={layout.heading}>{point.charAt(0).toUpperCase() + point.slice(1)}</Text>
-                <OptionGrid>{items.map(item => <Card key={item.id} label={item.label} icon={item.icon} disabled={busy || full || !item.colors.length}
+                <OptionGrid>{items.map(item => <Card key={item.id} label={item.label} icon={item.icon} fallbackIcon={item.fallback_icon} disabled={busy || full || !item.colors.length}
                   selected={worn?.item === item.id}
                   onPress={() => change(d => ({ ...d, accessories: d.accessories.some(w => w.item === item.id)
                     ? d.accessories.filter(w => w.point !== point) : wearAccessory(d.accessories, item) }))} />)}</OptionGrid>
                 {full && <Text style={layout.small}>Take an accessory off to use this spot.</Text>}
-                {selected && worn && <Swatches label={selected.label + ' color'} items={selected.colors} value={worn.color} disabled={busy} locks={colorLocks(locks, selected.id)}
+                {selected && worn && <ColorOptions key={selected.id} label={selected.label + ' color'} items={selected.colors} value={worn.color} disabled={busy} locks={colorLocks(locks, selected.id)}
                   onChange={color => change(d => ({ ...d, accessories: wearAccessory(d.accessories, selected, color) }))} />}
               </View>;
             })}
           </View>)}
-          {activeCategory === 'outfits' && <OutfitsPanel draft={draft} onApply={apply} session={session} />}
+          {activeCategory === 'outfits' && <>
+            {!!c.presets?.length && <View style={layout.section}>
+              <Text style={layout.heading}>Special</Text>
+              <View style={layout.row}>{forBody(c.presets, draft.body_type).map(preset =>
+                <BiteButton key={preset.id} title={preset.label} disabled={busy}
+                  onPress={() => change(d => applyPreset(d, preset))} />)}</View>
+            </View>}
+            <OutfitsPanel draft={draft} onApply={apply} session={session} />
+          </>}
         </>}
       </ScrollView>
       <View testID="avatar-studio-actions" onLayout={event => setFooterHeight(event.nativeEvent.layout.height)} accessibilityState={{ busy }} style={{ padding: 12, gap: 8, borderTopWidth: 1, borderColor: colors.border, backgroundColor: colors.surface }}>

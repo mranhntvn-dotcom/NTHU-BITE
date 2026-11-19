@@ -131,7 +131,7 @@ export function BibiSearch() {
   const wide = width >= 700;
   const chips = wide ? (
     <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
-      {DESKTOP_IDEAS.map(idea => <Pressable key={idea} accessibilityRole="button" disabled={busy} onPress={() => { void search(idea); }}
+      {DESKTOP_IDEAS.map(idea => <Pressable key={idea} accessibilityRole="button" hitSlop={{ top: 7, bottom: 7 }} disabled={busy} onPress={() => { void search(idea); }}
         style={({ pressed }) => ({ paddingHorizontal: 14, paddingVertical: 8, borderRadius: 999, borderWidth: 1.5, borderColor: HERO.ink,
           backgroundColor: pressed ? HERO.fieldPressed : HERO.field, opacity: busy ? 0.5 : 1 })}>
         <Text style={{ fontFamily: typography.bodyBold, fontSize: 13, color: HERO.ink }}>{idea}</Text>
@@ -139,7 +139,7 @@ export function BibiSearch() {
     </View>
   ) : (
     <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ flexDirection: 'row', gap: 8, paddingVertical: 2 }}>
-      {MOBILE_IDEAS.map(idea => <Pressable key={idea} accessibilityRole="button" disabled={busy} onPress={() => { void search(idea); }}
+      {MOBILE_IDEAS.map(idea => <Pressable key={idea} accessibilityRole="button" hitSlop={{ top: 7, bottom: 7 }} disabled={busy} onPress={() => { void search(idea); }}
         style={({ pressed }) => ({ paddingHorizontal: 12, paddingVertical: 6, borderRadius: 999, borderWidth: 1.5, borderColor: HERO.ink,
           backgroundColor: pressed ? HERO.fieldPressed : HERO.field, opacity: busy ? 0.5 : 1 })}>
         <Text style={{ fontFamily: typography.bodyBold, fontSize: 12, color: HERO.ink }}>{idea}</Text>
@@ -164,7 +164,7 @@ export function BibiSearch() {
         placeholder="vegetarian noodles under 100" placeholderTextColor="#6A6A6A" maxLength={MAX_PROMPT}
         editable={!busy} returnKeyType="send" onSubmitEditing={() => { void search(); }}
         style={{ flex: 1, minWidth: 0, fontFamily: typography.body, fontSize: wide ? 17 : 15, color: HERO.ink, paddingVertical: wide ? 12 : 8 }} />
-      <Pressable accessibilityRole="button" accessibilityLabel="Ask Bibi" disabled={busy || !prompt.trim()} onPress={() => { void search(); }}
+      <Pressable accessibilityRole="button" accessibilityLabel="Ask Bibi" hitSlop={4} disabled={busy || !prompt.trim()} onPress={() => { void search(); }}
         style={{ width: wide ? 44 : 36, height: wide ? 44 : 36, borderRadius: wide ? 22 : 18, alignItems: 'center', justifyContent: 'center',
           backgroundColor: '#1E7A55', opacity: busy || !prompt.trim() ? 0.45 : 1 }}>
         <BiteIcon name="arrow-up" size={wide ? 22 : 18} color="#FFFFFF" />

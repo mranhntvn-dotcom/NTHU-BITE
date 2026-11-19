@@ -6,13 +6,13 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import type { Activity, ActivitySummary } from '../api/types';
 import { useAuth } from '../auth/AuthProvider';
 import { colors } from '../components/tokens';
-import { activityDestination, activityText } from './activity';
+import { activityDestination, activityText, sameActivityTarget } from './activity';
 
 const empty: ActivitySummary = { total: 0, social: 0, together: 0, incoming: 0, watermark: 0, targets: [] };
 const Context = createContext<{
   summary: ActivitySummary; error: string | null; refresh: () => Promise<void>;
   mark: (ids: number[]) => Promise<void>; markAll: (watermark: number) => Promise<void>;
-  acknowledge: (targetType: string, targetId: string, kinds?: string[], seenDetails?: string[]) => Promise<void>;
+  markTarget: (targetType: string, targetId: string) => Promise<void>;
 } | null>(null);
 
 export function NotificationProvider({ children }: PropsWithChildren) {
@@ -106,7 +106,7 @@ function NotificationSession({ children }: PropsWithChildren) {
   }, [banner]);
   const mutate = useCallback((action: () => Promise<ActivitySummary>) => {
     const next = mutations.current.catch(() => undefined).then(async () => {
-      if (!alive.current) return;
+      if (!active || !alive.current) return;
       version.current += 1;
       const value = await action();
       version.current += 1;
@@ -114,24 +114,17 @@ function NotificationSession({ children }: PropsWithChildren) {
     });
     mutations.current = next;
     return next;
-  }, []);
+  }, [active]);
   const mark = useCallback((ids: number[]) => ids.length ? mutate(() => api.readNotifications(ids)) : Promise.resolve(), [api, mutate]);
   const markAll = useCallback((watermark: number) => mutate(() => api.readAllNotifications(watermark)), [api, mutate]);
-  const acknowledge = useCallback(async (targetType: string, targetId: string, kinds?: string[], seenDetails?: string[]) => {
-    // Only exact displayed targets, never an entire tab or unloaded pages.
-    let cursor: number | undefined;
-    let watermark: number | undefined;
-    do {
-      const page = await api.notifications({ unread_only: true, cursor });
-      watermark ??= page.watermark;
-      if (!alive.current) return;
-      const ids = page.items.filter(item => item.id <= watermark! && item.target_type === targetType && item.target_id === targetId &&
-        (!kinds || kinds.includes(item.kind)) && (!seenDetails || item.detail_id === null || seenDetails.includes(item.detail_id))).map(item => item.id);
-      if (ids.length) await mark(ids);
-      cursor = page.next_cursor ?? undefined;
-    } while (cursor !== undefined);
-  }, [api, mark]);
-  return <Context.Provider value={{ summary, error, refresh, mark, markAll, acknowledge }}>
+  const markTarget = useCallback((targetType: string, targetId: string) => mutate(async () => {
+    const next = await api.readNotificationTarget(targetType, targetId);
+    if (alive.current) setBanner(item => item && sameActivityTarget(item, targetType, targetId) ? null : item);
+    return next;
+  }).catch((reason: unknown) => {
+    if (alive.current) setError(reason instanceof Error ? reason.message : 'Could not save your read status.');
+  }), [api, mutate]);
+  return <Context.Provider value={{ summary, error, refresh, mark, markAll, markTarget }}>
     {children}
     {banner && <View style={{ position: 'absolute', top: insets.top + 12, left: 16, right: 16,
       maxWidth: 500, alignSelf: 'center', backgroundColor: colors.text, borderRadius: 16, flexDirection: 'row',

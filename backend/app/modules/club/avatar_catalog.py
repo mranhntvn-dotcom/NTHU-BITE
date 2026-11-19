@@ -1,8 +1,25 @@
 """Local v3 wardrobe, strict validation and read-time legacy conversion."""
+import re
 from copy import deepcopy
 from typing import Literal
 
-from pydantic import BaseModel, ConfigDict, Field, model_validator
+from pydantic import BaseModel, ConfigDict, Field, model_serializer, model_validator
+
+HEX_COLOR = re.compile(r'#[0-9A-Fa-f]{6}')
+
+
+def checked_hex(value, label):
+    if not HEX_COLOR.fullmatch(value):
+        raise ValueError(f'Enter a {label} as #RRGGBB with six hexadecimal digits')
+    return value.upper()
+
+
+def selected_color(value, choices, label):
+    if value.startswith('#'):
+        return checked_hex(value, label)
+    if not any(swatch['id'] == value for swatch in choices):
+        raise ValueError(f'Choose a catalog swatch or enter a {label} as #RRGGBB')
+    return value
 
 
 def swatch(identifier, color, label=None, accent=None, *, rarity="Common"):
@@ -161,10 +178,15 @@ MODEL_ID = 'bite_avatar_v3'
 MORPHS = ('width', 'head', 'proportions')
 Pose = Literal['Idle', 'Wave', 'Cheer']
 BodyType = Literal['male', 'female']
+BodySet = Literal['boy', 'girl', 'both']
+BODY_SETS = {'male': 'boy', 'female': 'girl'}
+Rarity = Literal['Common', 'Rare', 'Epic', 'Legendary', 'Seasonal']
 Slot = Literal['top', 'neck', 'outer', 'bottom', 'dress', 'legwear', 'shoes']
 SLOTS = ('top', 'neck', 'outer', 'bottom', 'dress', 'legwear', 'shoes')
 Point = Literal['head', 'face', 'neck', 'back', 'waist', 'hand', 'tail']
 POINTS = ['head', 'face', 'neck', 'back', 'waist', 'hand', 'tail']
+MAX_ACCESSORIES = 4
+SPECIAL = {'collection': 'special', 'rarity': 'Legendary'}
 WHITE = swatch('white', '#FFFFFF')
 BLACK = swatch('black', '#25242A')
 PURPLE = swatch('purple', '#6B2C91', 'Tsinghua purple', '#FFFFFF')
@@ -184,6 +206,17 @@ FACES = [{'id': name, 'label': name.title(), 'icon': 'face_' + name,
          for group, names in [('boy', ('bright', 'grin', 'cool', 'wink', 'sleepy')),
                               ('girl', ('sweet', 'joy', 'sparkle', 'cheeky', 'shy'))]
          for name in names]
+FACES += [
+    {'id': name, 'label': label, 'icon': 'face_' + name, 'mesh': 'Face_' + name,
+     'fallback_icon': 'face_' + fallback, 'set': body_set, **SPECIAL}
+    for name, label, body_set, fallback in [
+        ('sorcerer', 'Sorcerer', 'boy', 'bright'), ('curse_king', 'Curse King', 'boy', 'cool'),
+        ('vessel', 'Rookie', 'boy', 'grin'), ('black_swordsman', 'Swordsman', 'boy', 'cool'),
+        ('flash_knight', 'Knight', 'girl', 'sweet'),
+    ]
+]
+FACE_BY_ID = {face['id']: face for face in FACES}
+# Frozen v3 hair/color indices: append only.
 HAIR_STYLES = [{'id': name, 'label': label, 'mesh': 'Hair_' + name,
                 'icon': 'hair_' + name, 'set': group}
                for group, entries in [
@@ -191,18 +224,32 @@ HAIR_STYLES = [{'id': name, 'label': label, 'mesh': 'Hair_' + name,
                    ('girl', [('bob', 'Bob'), ('long', 'Long'), ('twintails', 'Twin tails'),
                              ('bun', 'High bun')])]
                for name, label in entries]
+HAIR_STYLES += [
+    {'id': name, 'label': label, 'mesh': 'Hair_' + name, 'icon': 'hair_' + name,
+     'fallback_icon': 'hair_' + fallback, 'set': body_set, **SPECIAL}
+    for name, label, body_set, fallback in [
+        ('sorcerer', 'Sorcerer sweep', 'boy', 'messy'),
+        ('curse_king', 'King’s spikes', 'boy', 'messy'),
+        ('vessel', 'Rookie crop', 'boy', 'short'),
+        ('black_swordsman', 'Swordsman fringe', 'boy', 'part'),
+        ('flash_knight', 'Knight’s braid', 'girl', 'long'),
+    ]
+]
+HAIR_BY_ID = {style['id']: style for style in HAIR_STYLES}
 HAIR_COLORS = [BLACK | {'color': '#242126'}, swatch('brown', '#69432E'),
                swatch('blonde', '#CEAD68'), swatch('silver', '#B9BAC2'),
-               swatch('auburn', '#94442B'), swatch('white', '#EDEBF2')]
+               swatch('auburn', '#94442B'), swatch('white', '#EDEBF2'),
+               swatch('rose', '#E7A1B0'), swatch('chestnut', '#7A4A2E')]
 EYE_COLORS = [swatch('brown', '#5A3A2E'), swatch('black', '#2A2228'),
               swatch('hazel', '#8A6A3C'), swatch('blue', '#4F7FB8'),
               swatch('green', '#5E8F55'), swatch('violet', '#7D63B8')]
 
 
-def clothing_item(identifier, slot, label, meshes, tint, colors, *, nthu=False, requires=None):
+def clothing_item(identifier, slot, label, meshes, tint, colors, *, nthu=False,
+                  requires=None, body_set='both'):
     return {'id': identifier, 'slot': slot, 'label': label,
             'collection': 'nthu' if nthu else 'basic', 'meshes': meshes, 'tint': tint,
-            'colors': colors, 'icon': 'item_' + identifier, 'rarity': 'Common',
+            'colors': colors, 'icon': 'item_' + identifier, 'rarity': 'Common', 'set': body_set,
             'description': f'{label} for your campus avatar.', 'requires': requires}
 
 
@@ -232,9 +279,10 @@ ITEMS = [
                    'DetailWhite': '#FFFFFF'},
                   [PURPLE | {'accent': '#3E2466'}, NAVY, BLACK, FOREST], nthu=True),
     clothing_item('pleated_skirt', 'bottom', 'Pleated skirt', ['Bottom_pleated'],
-                  {'Bottom': 'color'}, [swatch('grey', '#6E6B78'), BLACK, NAVY, PURPLE, PINK]),
+                  {'Bottom': 'color'}, [swatch('grey', '#6E6B78'), BLACK, NAVY, PURPLE, PINK],
+                  body_set='girl'),
     clothing_item('ruffle_skirt', 'bottom', 'Ruffle skirt', ['Bottom_ruffle'],
-                  {'Bottom': 'color'}, [BLACK, WHITE, PINK, LILAC]),
+                  {'Bottom': 'color'}, [BLACK, WHITE, PINK, LILAC], body_set='girl'),
     clothing_item('wide_pants', 'bottom', 'Wide pants', ['Bottom_wide'],
                   {'Bottom': 'color'}, [BLACK, DENIM, GREY, CREAM, NAVY]),
     clothing_item('straight_pants', 'bottom', 'Straight pants', ['Bottom_straight'],
@@ -246,7 +294,8 @@ ITEMS = [
                   {'Bottom': 'color'}, [NAVY, BLACK, DENIM, SAND]),
     clothing_item('starry_dress', 'dress', 'Starry dress', ['Dress_starry'],
                   {'Dress': 'color', 'DressBow': 'accent', 'DressAccent': '#E9ECF8'},
-                  [swatch('night', '#27306B', accent='#1E2558'), PURPLE, BLACK, PINK]),
+                  [swatch('night', '#27306B', accent='#1E2558'), PURPLE, BLACK, PINK],
+                  body_set='girl'),
     clothing_item('tights', 'legwear', 'Tights', ['Legs_tights'],
                   {'Legwear': 'color'}, [swatch('black', '#2C2830'), GREY, WHITE]),
     clothing_item('leg_warmers', 'legwear', 'Leg warmers', ['Legs_warmers'],
@@ -266,6 +315,32 @@ ITEMS = [
     clothing_item('loafers', 'shoes', 'Loafers', ['Shoes_loafers'],
                   {'Shoes': 'color', 'ShoesAccent': 'accent'}, [BLACK, BROWN]),
 ]
+KNIGHT_WHITE = swatch('white', '#FFF5FF')
+KNIGHT_TRIM = {'SpecialCloth': 'color', 'SpecialTrim': '#B83E45'}
+ITEMS += [
+    clothing_item(identifier, slot, label, [mesh], tint, [color], body_set=body_set)
+    | SPECIAL | {'fallback_icon': 'item_' + fallback}
+    for identifier, slot, label, mesh, tint, color, body_set, fallback in [
+        ('sorcerer_coat', 'outer', 'High-collar coat', 'Outer_sorcerer',
+         {'SpecialCoat': 'color', 'SpecialSash': '#343C58'},
+         swatch('navy', '#1B2037'), 'boy', 'blazer'),
+        ('curse_robe', 'dress', 'Sashed robe', 'Dress_curse_robe',
+         {'SpecialRobe': 'color', 'SpecialSash': '#25242A'}, WHITE, 'boy', 'starry_dress'),
+        ('vessel_jacket', 'outer', 'Rookie jacket', 'Outer_vessel',
+         {'SpecialCoat': 'color', 'SpecialTrim': '#BA3A4A',
+          'SpecialSash': '#344662', 'SpecialMetal': '#EFC98A'}, NAVY, 'boy', 'varsity'),
+        ('black_coat', 'outer', 'Swordsman coat', 'Outer_black_coat',
+         {'SpecialCoat': 'color', 'SpecialMetal': '#A3A7BA'}, BLACK, 'boy', 'blazer'),
+        ('white_knight_dress', 'dress', 'Knight dress', 'Dress_white_knight',
+         KNIGHT_TRIM | {'SpecialMetal': '#D2C8D7'}, KNIGHT_WHITE, 'girl', 'starry_dress'),
+        ('knight_socks', 'legwear', 'Knight socks', 'Legs_knight_socks',
+         KNIGHT_TRIM, KNIGHT_WHITE, 'girl', 'tights'),
+        ('knight_boots', 'shoes', 'Knight boots', 'Shoes_knight_boots',
+         KNIGHT_TRIM, KNIGHT_WHITE, 'girl', 'boots'),
+    ]
+]
+LEGACY_BODY_ONLY = {'pleated_skirt', 'ruffle_skirt', 'starry_dress'}
+
 # Append colorways only: existing code-v7 indices and Common ownership stay stable.
 PROGRESSION_COLORS = {
     'stripe_knit': [swatch('tomato', '#C4473D', rarity='Rare'),
@@ -288,7 +363,61 @@ for _item in ITEMS:
     # BASIC is shared by some items; make a fresh list before appending.
     _item['colors'] = _item['colors'] + PROGRESSION_COLORS.get(_item['id'], [])
 ITEM_BY_ID = {entry['id']: entry for entry in ITEMS}
-ACCESSORIES = []
+# Frozen v8 accessory indices: append only.
+ACCESSORIES = [
+    {'id': identifier, 'point': point, 'label': label, 'mesh': mesh,
+     'tint': tint, 'colors': [color], 'icon': 'item_' + identifier,
+     'fallback_icon': 'item_' + fallback, 'description': f'{label} for your campus avatar.',
+     **SPECIAL}
+    for identifier, point, label, mesh, tint, color, fallback in [
+        ('blindfold', 'face', 'Blindfold', 'Acc_blindfold',
+         {'SpecialCloth': 'color', 'SpecialSash': '#181720'}, BLACK, 'tie'),
+        ('curse_marks', 'face', 'Curse marks', 'Acc_curse_marks',
+         {'SpecialCloth': 'color'}, BLACK, 'tie'),
+        ('black_sword', 'back', 'Black sword', 'Acc_black_sword',
+         {'SpecialCoat': '#41465C', 'SpecialSash': 'color', 'SpecialMetal': '#8893AA'},
+         BLACK, 'blazer'),
+        ('rapier', 'waist', 'Rapier', 'Acc_rapier',
+         {'SpecialMetal': 'color', 'SpecialTrim': KNIGHT_TRIM['SpecialTrim']},
+         swatch('silver', '#C2C6D0'), 'tie'),
+    ]
+]
+RETIRED_ACCESSORIES = {'curse_marks'}
+ACCESSORY_BY_ID = {
+    entry['id']: entry for entry in ACCESSORIES if entry['id'] not in RETIRED_ACCESSORIES}
+
+
+def active_accessories(entries):
+    return [entry for entry in entries if entry['item'] not in RETIRED_ACCESSORIES]
+
+
+def wrong_body(entry, body_type):
+    return entry['set'] not in ('both', BODY_SETS[body_type])
+
+
+def body_error(entry):
+    return f'{entry["label"]} is only available for the {entry["set"].title()} body.'
+
+
+def legacy_body_error(value, previous_looks):
+    # v3 permitted these garments on either body. Preserve an owner's existing selections.
+    for slot, selected in value['clothing'].items():
+        if not selected or selected['item'] not in LEGACY_BODY_ONLY:
+            continue
+        entry = ITEM_BY_ID[selected['item']]
+        if wrong_body(entry, value['body_type']) and not any(
+            old.get('body_type') == value['body_type']
+            and (old.get('clothing', {}).get(slot) or {}).get('item') == selected['item']
+            for old in previous_looks
+        ):
+            return body_error(entry)
+    return None
+
+
+def previous_looks(appearance):
+    slots = appearance.get('saved_outfits', [])
+    return [appearance, *(saved['outfit'] for saved in slots if saved)]
+
 
 
 class Sliders(StrictModel):
@@ -306,14 +435,29 @@ class Body(Sliders):
     height: int = Field(ge=0, le=100, strict=True)
 
 
+class Garment(Equipped):
+    accent: str | None = Field(default=None, max_length=40)
+
+    @model_serializer(mode='wrap')
+    def omit_absent_accent(self, serialize):
+        value = serialize(self)
+        if self.accent is None:
+            value.pop('accent', None)
+        return value
+
+
 class Clothing(StrictModel):
-    top: Equipped | None
-    neck: Equipped | None
-    outer: Equipped | None
-    bottom: Equipped | None
-    dress: Equipped | None
-    legwear: Equipped | None
-    shoes: Equipped
+    top: Garment | None
+    neck: Garment | None
+    outer: Garment | None
+    bottom: Garment | None
+    dress: Garment | None
+    legwear: Garment | None
+    shoes: Garment
+
+
+class EquippedAccessory(Equipped):
+    point: Point
 
 
 class AvatarLook(StrictModel):
@@ -323,18 +467,34 @@ class AvatarLook(StrictModel):
     hair: Hair
     eyes: Eyes
     clothing: Clothing
-    accessories: list[Equipped] = Field(max_length=0)
+    accessories: list[EquippedAccessory] = Field(max_length=MAX_ACCESSORIES)
 
     @model_validator(mode='after')
     def validate_catalog(self):
         for selected, choices, label in [
             (self.skin, SKINS, 'skin tone'), (self.face, FACES, 'face'),
             (self.hair.style, HAIR_STYLES, 'hair style'),
-            (self.hair.color, HAIR_COLORS, 'hair color'),
-            (self.eyes.color, EYE_COLORS, 'eye color'),
         ]:
             if selected not in {s['id'] for s in choices}:
                 raise ValueError(f'Choose a {label} from the catalog')
+        self.hair.color = selected_color(self.hair.color, HAIR_COLORS, 'hair color')
+        self.eyes.color = selected_color(self.eyes.color, EYE_COLORS, 'eye color')
+        for style in (HAIR_BY_ID[self.hair.style], FACE_BY_ID[self.face]):
+            if style.get('collection') == 'special' and wrong_body(style, self.body_type):
+                raise ValueError(body_error(style))
+        points = set()
+        for selected in self.accessories:
+            entry = ACCESSORY_BY_ID.get(selected.item)
+            if entry is None:
+                if selected.item in RETIRED_ACCESSORIES:
+                    raise ValueError('This accessory has been retired')
+                raise ValueError('Choose an accessory from the catalog')
+            if selected.point != entry['point']:
+                raise ValueError(f'{entry["label"]} belongs on the {entry["point"]}')
+            if selected.point in points:
+                raise ValueError(f'Wear only one accessory on the {selected.point}')
+            selected.color = selected_color(selected.color, entry['colors'], 'color')
+            points.add(selected.point)
         clothes = self.clothing
         if clothes.dress is not None:
             if any(getattr(clothes, slot) is not None for slot in ('top', 'bottom', 'neck')):
@@ -348,8 +508,13 @@ class AvatarLook(StrictModel):
             entry = ITEM_BY_ID.get(selected.item)
             if entry is None or entry['slot'] != slot:
                 raise ValueError(f'Choose a catalog item for the {slot} slot')
-            if selected.color not in {c['id'] for c in entry['colors']}:
-                raise ValueError(f'Choose a catalog color for {entry["label"]}')
+            if entry['collection'] == 'special' and wrong_body(entry, self.body_type):
+                raise ValueError(body_error(entry))
+            selected.color = selected_color(selected.color, entry['colors'], 'color')
+            if selected.accent is not None:
+                if not selected.color.startswith('#') or 'accent' not in entry['tint'].values():
+                    raise ValueError('Accent color requires a custom base and an accent material')
+                selected.accent = checked_hex(selected.accent, 'custom accent color')
             requires = entry['requires']
             if requires:
                 other = getattr(clothes, requires['slot'])
@@ -434,6 +599,8 @@ def normalized_value(value, model_id=None, *, portable=False):
     current = clean.get('model_id', model_id)
     if current == MODEL_ID or (current is None and 'neck' in clean.get('clothing', {})
                                and 'legwear' in clean.get('clothing', {})):
+        if 'accessories' in clean:
+            clean['accessories'] = active_accessories(clean['accessories'])
         return clean
     return convert_legacy(clean, portable=portable)
 
@@ -447,6 +614,13 @@ class FaceOption(CatalogOption):
     icon: str
     mesh: str
     set: Literal['boy', 'girl']
+    collection: Literal['special'] | None = None
+    rarity: Rarity | None = None
+    fallback_icon: str | None = None
+
+
+class HairStyle(FaceOption):
+    set: BodySet
 
 
 class BodyTypeOption(CatalogOption):
@@ -456,7 +630,7 @@ class BodyTypeOption(CatalogOption):
 
 
 class HairCatalog(StrictModel):
-    styles: list[FaceOption]
+    styles: list[HairStyle]
     colors: list[Swatch]
 
 
@@ -470,9 +644,11 @@ class Requirement(StrictModel):
 
 
 class CatalogItem(CatalogOption):
-    rarity: Literal["Common", "Rare", "Epic", "Legendary", "Seasonal"] = "Common"
+    rarity: Rarity = 'Common'
     slot: Slot
-    collection: Literal['basic', 'nthu']
+    set: BodySet
+    collection: Literal['basic', 'nthu', 'special']
+    fallback_icon: str | None = None
     meshes: list[str]
     tint: dict[str, str]
     icon: str
@@ -502,9 +678,72 @@ class BodyCatalog(StrictModel):
     sliders: list[SliderOption]
 
 
+class AccessoryItem(CatalogOption):
+    point: Point
+    collection: Literal['special']
+    rarity: Rarity
+    mesh: str
+    tint: dict[str, str]
+    icon: str
+    fallback_icon: str
+    colors: list[Swatch]
+    description: str
+
+
+class SpecialOutfit(CatalogOption):
+    set: BodySet
+    collection: Literal['special']
+    rarity: Rarity
+    skin: str
+    face: str
+    eyes: Eyes
+    hair: Hair
+    clothing: Clothing
+    accessories: list[EquippedAccessory] = Field(max_length=MAX_ACCESSORIES)
+
+
+def special_outfit(identifier, label, body_set, hair, shoes, *,
+                   face, eyes, skin='tone_1', accessories=(), **clothes):
+    clothing = dict.fromkeys(SLOTS) | clothes | {'shoes': shoes}
+    return {
+        'id': identifier, 'label': label, 'set': body_set, **SPECIAL,
+        'skin': skin, 'face': face, 'eyes': {'color': eyes},
+        'hair': {'style': hair[0], 'color': hair[1]},
+        'clothing': {slot: {'item': selected[0], 'color': selected[1]} if selected else None
+                     for slot, selected in clothing.items()},
+        'accessories': [{'item': item, 'color': ACCESSORY_BY_ID[item]['colors'][0]['id'],
+                         'point': ACCESSORY_BY_ID[item]['point']} for item in accessories],
+    }
+
+
+PRESETS = [
+    special_outfit('blindfold_sorcerer', 'Blindfold Sorcerer', 'boy',
+                   ('sorcerer', 'white'), ('boots', 'black'), face='sorcerer', eyes='#4FB3F2',
+                   top=('tee', 'black'), outer=('sorcerer_coat', 'navy'),
+                   bottom=('straight_pants', 'black'), accessories=('blindfold',)),
+    special_outfit('curse_king', 'Curse King', 'boy', ('curse_king', 'rose'), ('loafers', 'black'),
+                   face='curse_king', eyes='#B3202E', dress=('curse_robe', 'white')),
+    special_outfit('rookie_sorcerer', 'Rookie Sorcerer', 'boy',
+                   ('vessel', 'rose'), ('sneakers', '#A63D4D'),
+                   face='vessel', eyes='#6B3A2A', skin='tone_2',
+                   top=('tee', 'black'), outer=('vessel_jacket', 'navy'),
+                   bottom=('straight_pants', 'navy')),
+    special_outfit('black_swordsman', 'Black Swordsman', 'boy',
+                   ('black_swordsman', 'black'), ('boots', 'black'),
+                   face='black_swordsman', eyes='black',
+                   top=('tee', 'black'), outer=('black_coat', 'black'),
+                   bottom=('straight_pants', 'black'), accessories=('black_sword',)),
+    special_outfit('lightning_knight', 'Lightning Knight', 'girl',
+                   ('flash_knight', '#F0A868'), ('knight_boots', 'white'),
+                   face='flash_knight', eyes='#C27A2C',
+                   dress=('white_knight_dress', 'white'), legwear=('knight_socks', 'white'),
+                   accessories=('rapier',)),
+]
+
+
 class AccessoryCatalog(StrictModel):
     points: list[Point]
-    items: list[CatalogItem] = Field(max_length=0)
+    items: list[AccessoryItem]
 
 
 class WardrobeCatalog(StrictModel):
@@ -519,6 +758,7 @@ class WardrobeCatalog(StrictModel):
     slots: list[SlotOption]
     items: list[CatalogItem]
     accessories: AccessoryCatalog
+    presets: list[SpecialOutfit]
     poses: list[Pose]
 
 
@@ -533,6 +773,7 @@ CATALOG = {
     'skins': SKINS, 'faces': FACES, 'hair': {'styles': HAIR_STYLES, 'colors': HAIR_COLORS},
     'eyes': {'colors': EYE_COLORS},
     'slots': [{'id': name, 'label': name.title(), 'required': name == 'shoes'} for name in SLOTS],
-    'items': ITEMS, 'accessories': {'points': POINTS, 'items': ACCESSORIES},
+    'items': ITEMS, 'accessories': {'points': POINTS, 'items': list(ACCESSORY_BY_ID.values())},
+    'presets': PRESETS,
     'poses': ['Idle', 'Wave', 'Cheer'],
 }

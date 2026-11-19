@@ -35,15 +35,15 @@
   "bodies": {
     "boy": {
       "file": "bite-avatar-boy.glb",
-      "bytes": 8959352,
-      "sha256": "c8101b6fcc9b0a460bf4024e7fb743c6cb5e7b9dce94e6faf58d0727820b43d7",
-      "triangles": 155995
+      "bytes": 9761784,
+      "sha256": "2311ef676700bcc245ac5968d43cd9bd93e09326ad18b2892f30fd2f1e9df414",
+      "triangles": 235655
     },
     "girl": {
       "file": "bite-avatar-girl.glb",
-      "bytes": 8542708,
-      "sha256": "3747a1a9ee23dc6f81f0dc25e93971c4f469b9e6af3ad1395723389f141232c4",
-      "triangles": 148359
+      "bytes": 9377496,
+      "sha256": "9b3591662f1f23e98f605bc98d1273b907d9ce353f2eea09bf797b3f253bee46",
+      "triangles": 225595
     }
   },
   "mesh_names": [
@@ -60,6 +60,11 @@
     "Face_sparkle",
     "Face_cheeky",
     "Face_shy",
+    "Face_sorcerer",
+    "Face_curse_king",
+    "Face_vessel",
+    "Face_black_swordsman",
+    "Face_flash_knight",
     "Hair_short",
     "Hair_messy",
     "Hair_part",
@@ -67,6 +72,11 @@
     "Hair_long",
     "Hair_twintails",
     "Hair_bun",
+    "Hair_sorcerer",
+    "Hair_curse_king",
+    "Hair_vessel",
+    "Hair_black_swordsman",
+    "Hair_flash_knight",
     "Top_tee",
     "Top_shirt",
     "Top_hoodie",
@@ -87,7 +97,17 @@
     "Shoes_sneakers",
     "Shoes_hightops",
     "Shoes_boots",
-    "Shoes_loafers"
+    "Shoes_loafers",
+    "Outer_sorcerer",
+    "Outer_vessel",
+    "Outer_black_coat",
+    "Dress_curse_robe",
+    "Dress_white_knight",
+    "Legs_knight_socks",
+    "Shoes_knight_boots",
+    "Acc_blindfold",
+    "Acc_black_sword",
+    "Acc_rapier"
   ],
   "material_names": [
     "Skin",
@@ -117,7 +137,13 @@
     "Shoes",
     "ShoesAccent",
     "DetailWhite",
-    "DetailDark"
+    "DetailDark",
+    "SpecialCoat",
+    "SpecialTrim",
+    "SpecialRobe",
+    "SpecialSash",
+    "SpecialMetal",
+    "SpecialCloth"
   ],
   "animations": [
     "Idle",

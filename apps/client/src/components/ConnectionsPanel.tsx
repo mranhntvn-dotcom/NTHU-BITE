@@ -5,6 +5,7 @@ import type { ConnectionGroup, Person } from '../api/types';
 import { useAuth } from '../auth/AuthProvider';
 import { useResource } from '../hooks/useResource';
 import { useNotifications } from '../notifications/NotificationProvider';
+import { useSeenNotifications } from '../notifications/useSeenNotifications';
 import { BitePhoto } from './BitePhoto';
 import { BiteAvatar } from './BiteAvatar';
 import { ProfileLink } from './ProfileLink';
@@ -12,6 +13,15 @@ import { BiteButton, BiteError, BiteInput, BiteLoadingState, layout } from './ui
 
 const groups: [ConnectionGroup, string][] = [['friends', 'Friends'], ['incoming', 'Requests'],
   ['outgoing', 'Requested'], ['following', 'Following'], ['followers', 'Followers'], ['blocked', 'Blocked']];
+
+function SeenConnection({ targetType, userId, opened = false }: {
+  targetType: 'connection' | 'reconnection'; userId: string; opened?: boolean;
+}) {
+  const { summary } = useNotifications();
+  const unread = summary.targets.some(target => target.target_type === targetType && target.target_id === userId);
+  useSeenNotifications(targetType, opened || unread ? userId : undefined);
+  return null;
+}
 
 export function ConnectionsPanel({ onInvite, focusPersonId, focusUserId, initialGroup, notificationId, inviteLabel, onOpenProfile }: {
   onOpenProfile?: () => void;
@@ -75,6 +85,7 @@ export function ConnectionsPanel({ onInvite, focusPersonId, focusUserId, initial
       void perform(async () => { const p = await api.requestFriend(code.trim()); setResults([p]); setCode(''); }, 'Follow updated. Private accounts must accept first.');
     }} />
     {incoming.data?.map(r => <View key={r.user_id} style={layout.card}>
+      <SeenConnection targetType="reconnection" userId={r.user_id} />
       <Text style={layout.heading}>{r.display_name} wants to reconnect</Text>
       <Text style={layout.small}>{r.consent}</Text>
       <Text style={layout.small}>Accepting makes you friends through two approved follows. Past hidden chats and ended streaks stay closed.</Text>
@@ -99,6 +110,7 @@ export function ConnectionsPanel({ onInvite, focusPersonId, focusUserId, initial
     {people.loading && <BiteLoadingState />}
     {displayed?.length === 0 && <Text style={layout.small}>No people in this list. Search a username or exchange a friend code.</Text>}
     {displayed?.map(p => <View key={p.user_id} style={layout.card}>
+      <SeenConnection targetType="connection" userId={p.user_id} opened={p.user_id === focus.data?.user_id} />
       <ProfileLink userId={p.user_id} name={p.display_name} onNavigate={onOpenProfile} style={layout.row}>
         <BiteAvatar name={p.display_name} path={p.avatar_path} /><View style={{ flex: 1 }}>
         <Text style={layout.heading}>{p.display_name}</Text><Text style={layout.small}>{p.username ? '@' + p.username : 'Member'} · {p.is_private ? 'Private' : 'Public'}</Text>
