@@ -35,15 +35,15 @@
   "bodies": {
     "boy": {
       "file": "bite-avatar-boy.glb",
-      "bytes": 9710348,
-      "sha256": "af62b7ac5cd25971d2a6a2408020063328bca30e58ddc499f7357695642f5a07",
-      "triangles": 214822
+      "bytes": 9783812,
+      "sha256": "f1568a63d443d9b8b9078a50d926f5c8daa889b065650fb23d76c7932de663e7",
+      "triangles": 215974
     },
     "girl": {
       "file": "bite-avatar-girl.glb",
-      "bytes": 9232864,
-      "sha256": "f26ec4dbf61d6d9de8d40ed8cf6432888142f8fcc307642424dfecf2b0d8a298",
-      "triangles": 203492
+      "bytes": 9304336,
+      "sha256": "20a7c726bc91bc1e950b88767031a98c6cfdf2165c53a8bc796ef6f64a0950e6",
+      "triangles": 204609
     }
   },
   "mesh_names": [

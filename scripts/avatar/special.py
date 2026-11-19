@@ -8,7 +8,7 @@ import math
 
 from garments import (PI, arm_between, arm_loose, disc_ring, level, neckline, patch, skirt, skirt_weights, sleeves,
                       strip, surface, trunk_above, trunk_weights, tube, v_open)
-from geom import add, cross, lerp, merge, mul, norm, sub
+from geom import add, cross, lerp, merge, mul, norm, smoothstep, sub
 from rig import BONES
 
 MATERIALS = {'SpecialCoat': '#1F2433', 'SpecialTrim': '#B8323A', 'SpecialRobe': '#F2EFE8', 'SpecialSash': '#1B1A20',
@@ -64,6 +64,33 @@ def seg(a, b, n=5):
     return [add(a, mul(sub(b, a), k / (n - 1))) for k in range(n)]
 
 
+def big_hood(fit, off):
+    """A full hood lying on the upper back: a rim around the neck and a pouch hanging between the shoulder blades."""
+    b = fit.b
+    w = trunk_weights(b)
+    rim = []
+    for k in range(19):
+        phi = lerp(PI - 1.65, PI + 1.65, k / 18)
+        a = abs(((phi + PI) % (2 * PI)) - PI)
+        y = b.neck_y - .02 + .02 * smoothstep(1.4, PI, a)
+        r = fit.hull(y - .01, phi) + off + .012 + .02 * smoothstep(1.6, PI, a)
+        rim.append((r * math.sin(phi), y, fit.center_z(y) + r * math.cos(phi)))
+    roll = tube(rim, lambda t: .012 + .02 * math.sin(PI * t) ** .5, w, segs=10)
+    rows = []
+    for j in range(7):
+        t = j / 6
+        y = lerp(b.neck_y - .01, level(b, .62), t)
+        half = .085 * math.sin(PI * (.25 + .75 * t)) ** .6 + .02
+        row = []
+        for i in range(9):
+            x = lerp(-half, half, i / 8)
+            z = back_z(fit, y) - off - .018 - .028 * math.sin(PI * i / 8) * math.sin(PI * min(1., t * 1.2))
+            row.append((x, y, z))
+        rows.append(row)
+    pouch = surface(rows, w((0., level(b, .8), 0.)), closed=False, outward=(0., 0., -1.))
+    return merge([roll, pouch])
+
+
 def back_z(fit, y):
     return fit.center_z(y) - fit.hull(y, PI)
 
@@ -87,22 +114,38 @@ def cuffs(body, off, width=.018):
 
 
 # --- garments ---------------------------------------------------------------------------------------------
+def front_seam(body, fit, spec, y_top, y_bot, lift, half=.0035):
+    """Thin vertical line down the centre front (hidden zip), following the shell then the hem tube."""
+    from wardrobe import on_tube
+    left, right = [], []
+    for k in range(16):
+        y = lerp(y_top, y_bot, k / 15)
+        for row, x in ((left, -half), (right, half)):
+            if y > spec[0]:
+                row.append((x, y, fit.front(x, y) + lift))
+            else:
+                q = on_tube(fit, spec, y, 0., lift - spec[2] + .002)
+                row.append((x, q[1], q[2]))
+    return strip(left, right, trunk_weights(body), (0., 0., 1.))
+
+
 def outer_sorcerer(body, fit):
-    """Dark high-collar school coat to the knee, closed front with a row of metal buttons."""
-    from wardrobe import tube_buttons
-    shell, tube_, spec = coat(body, fit, knee_f(body), flare=.012)
-    collar = stand_collar(fit, .026, .062, .006)
-    btn = tube_buttons(fit, spec, [level(body, f) for f in (.86, .62, .38, .14)], .028, .0065)
-    return [('SpecialCoat', merge([shell, tube_, collar])), ('SpecialMetal', btn)]
+    """Dark fitted high-collar uniform jacket to mid-thigh with a hidden zip line."""
+    shell, tube_, spec = coat(body, fit, -.55, off=.02, flare=.01)
+    collar = stand_collar(fit, .022, .07, .004)
+    seam = front_seam(body, fit, spec, body.neck_y - .02, level(body, -.53), .024)
+    return [('SpecialCoat', merge([shell, tube_, collar])), ('SpecialSash', seam)]
 
 
 def outer_vessel(body, fit):
     """Short high-collar school jacket with a red hood folded on the back."""
-    from wardrobe import hood, tube_buttons
-    shell, tube_, spec = coat(body, fit, -.05, flare=.02)
-    collar = stand_collar(fit, .026, .05, .004)
-    btn = tube_buttons(fit, spec, [level(body, f) for f in (.8, .5, .2)], .028, .0065)
-    return [('SpecialCoat', merge([shell, tube_, collar])), ('SpecialTrim', hood(fit, .034)), ('SpecialMetal', btn)]
+    from wardrobe import tube_buttons
+    shell, tube_, spec = coat(body, fit, -.08, flare=.02)
+    collar = stand_collar(fit, .026, .046, .004, gap=.5)
+    inner = stand_collar(fit, .016, .05, .004)
+    btn = tube_buttons(fit, spec, [level(body, f) for f in (.8, .5, .2)], .028, .0075)
+    return [('SpecialCoat', merge([shell, tube_, collar])), ('SpecialTrim', merge([big_hood(fit, .03), inner])),
+            ('SpecialMetal', btn)]
 
 
 def outer_black_coat(body, fit):
@@ -118,7 +161,7 @@ def outer_black_coat(body, fit):
             left.append((hx, y, fit.front(hx, y) + .03))
             right.append((hx + s * .012, y, fit.front(hx + s * .012, y) + .031))
         edges.append(strip(left, right, trunk_weights(body), (0., 0., 1.)))
-    return [('SpecialCoat', merge([shell, tube_, collar])), ('SpecialTrim', merge(edges + [cuffs(body, .026)]))]
+    return [('SpecialCoat', merge([shell, tube_, collar])), ('SpecialMetal', merge(edges + [cuffs(body, .026)]))]
 
 
 def dress_curse_robe(body, fit):
@@ -139,31 +182,34 @@ def dress_curse_robe(body, fit):
             right.append((x + s * .016, y, fit.front(x + s * .016, y) + .019))
         edges.append(strip(left, right, trunk_weights(body), (0., 0., 1.)))
     sash = disc_ring(fit, y_w - .03, .022, .055, trunk_weights(body))
-    return [('SpecialRobe', merge([top, lower])), ('SpecialSash', merge(edges + [sash]))]
+    scarf = stand_collar(fit, .03, .04, .01)
+    return [('SpecialRobe', merge([top, lower])), ('SpecialSash', merge(edges + [sash, scarf]))]
 
 
 def dress_white_knight(body, fit):
-    """White knight dress: long sleeves, knee skirt with a red hem band, red trim and a metal chest plate."""
+    """White knight dress: high white collar edged red, red cross on the chest, silver breastplate, red cuff bands,
+    red waist band and a knee skirt with a red hem."""
     from wardrobe import _rim
     y_w = level(body, .38)
-    bodice = body.shell([trunk_above(body, y_w - .02), neckline(body, .0, .03, .06), sleeves(body, body.wrist_d - .004)],
+    bodice = body.shell([trunk_above(body, y_w - .02), neckline(body, -.004, .0, .06), sleeves(body, body.wrist_d - .004)],
                         .012, arm_loose(body, .006, .012))
     y_h = body.knee + .02
     main = skirt(fit, y_w, y_h + .03, flare=.62, off=.012, rows=10, weight=skirt_weights(body, y_w, y_h))
-    hem = skirt(fit, y_h + .032, y_h, flare=.0, off=.0, rows=3, start_r=_rim(main, 96, fit),
+    hem = skirt(fit, y_h + .036, y_h, flare=.0, off=.0, rows=3, start_r=_rim(main, 96, fit),
                 weight=skirt_weights(body, y_w, y_h))
-    trim = []
-    left, right = [], []
-    for k in range(10):
-        y = lerp(body.neck_y - .03, y_w, k / 9)
-        left.append((-.008, y, fit.front(-.008, y) + .015))
-        right.append((.008, y, fit.front(.008, y) + .015))
-    trim.append(strip(left, right, trunk_weights(body), (0., 0., 1.)))
-    trim.append(cuffs(body, .012, .022))
-    trim.append(disc_ring(fit, y_w - .012, .014, .022, trunk_weights(body)))
-    plate = patch(fit, -.07, .07, level(body, .6), level(body, .86), .022, trunk_weights(body)((0., level(body, .72), 0.)),
-                  nx=10, ny=5, bulge=.008)
-    return [('SpecialCloth', merge([bodice, main])), ('SpecialTrim', merge([hem] + trim)), ('SpecialMetal', plate)]
+    collar = stand_collar(fit, .014, .04, .003)
+    collar_edge = stand_collar(fit, .016, .012, .004)
+    collar_edge = (collar_edge[0] and [(p[0], p[1] + .03, p[2]) for p in collar_edge[0]],) + collar_edge[1:]
+    tw = trunk_weights(body)
+    yc = level(body, .8)
+    arm = .25 * (body.armpit - body.crotch)
+    cross_ = merge([patch(fit, -.014, .014, yc - arm, yc + arm, .016, tw((0., yc, 0.)), nx=2, ny=6),
+                    patch(fit, -.05, .05, yc + .1 * arm, yc + .45 * arm, .0165, tw((0., yc, 0.)), nx=6, ny=2)])
+    plate = patch(fit, -.08, .08, level(body, 1.08), body.neck_y - .03, .024, tw((0., body.armpit, 0.)),
+                  nx=12, ny=6, bulge=.012)
+    bands = merge([cuffs(body, .012, .03), disc_ring(fit, y_w - .012, .014, .024, tw)])
+    return [('SpecialCloth', merge([bodice, main, collar])), ('SpecialTrim', merge([hem, bands, cross_, collar_edge])),
+            ('SpecialMetal', plate)]
 
 
 # --- accessories -----------------------------------------------------------------------------------------
@@ -193,24 +239,31 @@ def acc_blindfold(body, fit):
 
 
 def acc_curse_marks(body, fit):
-    """Dark face markings: two stripes under each eye and a short line on the forehead."""
+    """Bold dark face markings: a second pair of eye slits under the eyes, two tapered stripes on each cheek
+    and two short marks on the forehead."""
     w = {BONES['head']: 1.}
     r = body.head_r
+    C = body.head_c
     parts = []
 
-    def mark(x0, x1, yc, h, lift=.0034):
+    def mark(x0, y0, x1, y1, h, lift=.0035, n=10, shape=.6):
+        """Tapered band from (x0, y0) to (x1, y1) on the face; h = thickness at the middle."""
         top, bot = [], []
-        for k in range(8):
-            x = lerp(x0, x1, k / 7)
-            for row, dy in ((top, h / 2), (bot, -h / 2)):
+        for k in range(n):
+            t = k / (n - 1)
+            x, yc = lerp(x0, x1, t), lerp(y0, y1, t)
+            hh = h * max(.25, math.sin(PI * t)) ** shape
+            for row, dy in ((top, hh / 2), (bot, -hh / 2)):
                 z = body.front_z(x, yc + dy)
-                row.append((x, yc + dy, (z if z is not None else body.head_c[2] + r * .8) + lift))
+                row.append((x, yc + dy, (z if z is not None else C[2] + r * .8) + lift))
         return strip(top, bot, w, (0., 0., 1.))
     ey = eye_y(body)
     for s in (1, -1):
-        for dy in (-.05, -.068):
-            parts.append(mark(s * .03 * r / .1, s * .075 * r / .1, ey + dy * r / .1, .006))
-    parts.append(mark(-.012, .012, ey + .13 * r / .1, .005))
+        ex = s * .38 * r
+        parts.append(mark(ex - s * .14 * r, ey - .21 * r, ex + s * .14 * r, ey - .19 * r, .075 * r, shape=1.2))
+        parts.append(mark(s * .18 * r, ey - .34 * r, s * .66 * r, ey - .46 * r, .11 * r, shape=.35))
+        parts.append(mark(s * .22 * r, ey - .5 * r, s * .62 * r, ey - .6 * r, .1 * r, shape=.35))
+        parts.append(mark(s * .06 * r, ey + .6 * r, s * .32 * r, ey + .7 * r, .08 * r, shape=.35))
     return [('SpecialSash', merge(parts))]
 
 
