@@ -11,13 +11,14 @@ test('hex parsing accepts exactly six ASCII digits and normalizes case', async (
   }
 });
 
-test('the picker preserves hue across its lightness stops', async () => {
-  const { hexToHsl, hslToHex } = await import('../src/avatar/hexColor.ts');
-  const blue = hexToHsl('#3366CC');
-  assert.equal(hslToHex(blue), '#3366CC');
-  assert.equal(hslToHex({ ...blue, lightness: 0 }), '#000000');
-  assert.equal(hslToHex({ ...blue, lightness: 85 }), '#C2D1F0');
-  assert.equal(hslToHex({ ...blue, hue: 0 }), '#CC3333');
+test('HSV conversion round-trips and clamps', async () => {
+  const { hexToHsv, hsvToHex } = await import('../src/avatar/hexColor.ts');
+  for (const hex of ['#3366CC', '#000000', '#FFFFFF', '#808080']) assert.equal(hsvToHex(hexToHsv(hex)), hex);
+  assert.equal(hsvToHex({ hue: 0, saturation: 100, value: 100 }), '#FF0000');
+  assert.equal(hsvToHex({ hue: 120, saturation: 100, value: 100 }), '#00FF00');
+  assert.equal(hsvToHex({ hue: 200, saturation: 50, value: 0 }), '#000000');
+  assert.equal(hsvToHex({ hue: 0, saturation: 140, value: 100 }), '#FF0000');
+  assert.equal(hsvToHex({ hue: 360, saturation: 100, value: 100 }), '#FF0000');
 });
 
 test('avatar writes and outfit code requests keep custom RGB in their JSON encoding', async () => {

@@ -6,7 +6,9 @@ import type { Swatch } from '../../api/character';
 import { colors, DAY, NIGHT } from '../../components/tokens';
 import { BiteButton, BiteInput, isFocusVisible, layout } from '../../components/ui';
 import type { LockInfo } from '../../progress/locks';
-import { customAccent, hexToHsl, hslToHex, parseHex } from '../hexColor';
+import { customAccent, hexToHsv, hsvToHex, parseHex } from '../hexColor';
+import type { Hsv } from '../hexColor';
+import { ColorPad } from './ColorPad';
 import { Swatches } from './StudioOptions';
 
 const RECENTS_KEY = 'bite.avatar.recentColors';
@@ -45,37 +47,13 @@ const PRESETS = [
   '#6B2C91', '#8C83D6', '#5843CF', '#91195B', NIGHT.pink, DAY.pink,
 ].map(swatch);
 
-const HUES = [
-  [0, 'Red'], [60, 'Yellow'], [120, 'Green'], [180, 'Cyan'], [240, 'Blue'], [300, 'Magenta'],
-] as const;
-const LIGHTNESS = [0, 15, 30, 50, 70, 85, 100];
-
-type Stop = { value: number; label: string; color: string };
-function ColorStrip({ label, stops, selected, disabled, onChange }: {
-  label: string; stops: Stop[]; selected: number | undefined; disabled: boolean; onChange: (v: number) => void;
-}) {
-  const [focus, setFocus] = useState<number | null>(null);
-  return <View style={{ gap: 4 }}>
-    <Text style={layout.small}>{label}</Text>
-    <View style={{ flexDirection: 'row', gap: 2 }}>
-      {stops.map(({ value, label: name, color }) => <Pressable key={value} accessibilityRole="button"
-        accessibilityLabel={label + ', ' + name} disabled={disabled}
-        accessibilityState={{ selected: selected === value, disabled }}
-        {...(Platform.OS === 'web' ? { 'aria-pressed': selected === value } : {})}
-        onFocus={() => setFocus(isFocusVisible() ? value : null)} onBlur={() => setFocus(null)}
-        onPress={() => onChange(value)} style={{ flex: 1, minHeight: 44, justifyContent: 'center', padding: 2,
-          borderWidth: 2, borderRadius: 8,
-          borderColor: focus === value ? colors.link : selected === value ? colors.ink : 'transparent' }}>
-        <View style={{ height: 20, backgroundColor: color, borderWidth: 1, borderColor: colors.border, borderRadius: 4 }} />
-      </Pressable>)}
-    </View>
-  </View>;
-}
-
-type Hsl = ReturnType<typeof hexToHsl>;
-const tone = (text: string, previous?: Hsl) => {
+const tone = (text: string, previous?: Hsv) => {
   const hex = parseHex(text);
-  return { text, hex, hsl: hex ? hexToHsl(hex) : previous ?? hexToHsl('#808080') };
+  const parsed = hex ? hexToHsv(hex) : undefined;
+  // Greys have no hue of their own, so keep the last one the user chose.
+  const hsv = parsed ? previous && (!parsed.saturation || !parsed.value) ? { ...parsed, hue: previous.hue } : parsed
+    : previous ?? hexToHsv('#808080');
+  return { text, hex, hsv };
 };
 
 function Picker({ label, initialColor, initialAccent, hasAccent, disabled, onApply }: {
@@ -94,12 +72,12 @@ function Picker({ label, initialColor, initialAccent, hasAccent, disabled, onApp
   const automatic = customAccent(base.hex ?? initialColor);
   const current = editingAccent ? accent ?? tone(automatic) : base;
   const setCurrent = editingAccent ? setAccent : setBase;
-  const { hex, hsl } = current;
-  const changeHsl = (next: Hsl) => {
-    const hex = hslToHex(next);
-    setCurrent({ text: hex, hex, hsl: next });
+  const { hex, hsv } = current;
+  const changeHsv = (next: Hsv) => {
+    const hex = hsvToHex(next);
+    setCurrent({ text: hex, hex, hsv: next });
   };
-  const choose = (value: string) => setCurrent(tone(value, hsl));
+  const choose = (value: string) => setCurrent(tone(value, hsv));
   const apply = () => {
     if (!base.hex || (accent && !accent.hex)) return;
     remember(base.hex, accent?.hex ?? undefined);
@@ -127,15 +105,7 @@ function Picker({ label, initialColor, initialAccent, hasAccent, disabled, onApp
     </View>
     {error && <Text accessibilityRole="alert" style={[layout.small, { color: colors.error }]}>{error}</Text>}
     {editingAccent && <BiteButton title="Use automatic accent" disabled={disabled || accent === null} onPress={() => setAccent(null)} />}
-    <ColorStrip label="Hue" disabled={disabled} stops={HUES.map(([value, name]) => ({
-      value, label: name, color: hslToHex({ hue: value, saturation: 85, lightness: 50 }),
-    }))} selected={hsl.saturation ? (Math.round(hsl.hue / 60) % 6) * 60 : undefined}
-      onChange={hue => changeHsl({ hue, saturation: hsl.saturation || 85,
-        lightness: hsl.lightness > 0 && hsl.lightness < 100 ? hsl.lightness : 50 })} />
-    <ColorStrip label="Lightness" disabled={disabled} stops={LIGHTNESS.map(value => ({
-      value, label: value + '%', color: hslToHex({ ...hsl, lightness: value }),
-    }))} selected={LIGHTNESS.reduce((a, b) => Math.abs(a - hsl.lightness) <= Math.abs(b - hsl.lightness) ? a : b)}
-      onChange={lightness => changeHsl({ ...hsl, lightness })} />
+    <ColorPad label={label} hsv={hsv} disabled={disabled} onChange={changeHsv} />
     <Text style={layout.small}>Presets</Text>
     <Swatches label="Preset color" items={PRESETS} compact value={hex ?? ''} onChange={choose} disabled={disabled} />
     {!!recents.length && <>

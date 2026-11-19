@@ -14,25 +14,20 @@ export function customAccent(hex: string): string {
   return rgbHex(rgb.map(value => value * 0.75 + target * 0.25));
 }
 
-type Hsl = { hue: number; saturation: number; lightness: number };
+export type Hsv = { hue: number; saturation: number; value: number }; // 0-360, 0-100, 0-100
 
-export function hexToHsl(hex: string): Hsl {
+export function hexToHsv(hex: string): Hsv {
   const [r, g, b] = [1, 3, 5].map(i => channel(hex, i) / 255);
-  const max = Math.max(r, g, b), min = Math.min(r, g, b);
-  const delta = max - min, lightness = (max + min) / 2;
-  if (!delta) return { hue: 0, saturation: 0, lightness: lightness * 100 };
-  const sector = max === r ? (g - b) / delta : max === g ? (b - r) / delta + 2 : (r - g) / delta + 4;
-  return {
-    hue: (sector * 60 + 360) % 360,
-    saturation: delta / (1 - Math.abs(2 * lightness - 1)) * 100,
-    lightness: lightness * 100,
-  };
+  const max = Math.max(r, g, b), delta = max - Math.min(r, g, b);
+  const sector = !delta ? 0 : max === r ? (g - b) / delta : max === g ? (b - r) / delta + 2 : (r - g) / delta + 4;
+  return { hue: (sector * 60 + 360) % 360, saturation: max ? delta / max * 100 : 0, value: max * 100 };
 }
 
-export function hslToHex({ hue, saturation, lightness }: Hsl): string {
-  const l = lightness / 100, a = saturation / 100 * Math.min(l, 1 - l);
-  return rgbHex([0, 8, 4].map(n => {
-    const k = (n + hue / 30) % 12;
-    return 255 * (l - a * Math.max(-1, Math.min(k - 3, 9 - k, 1)));
+export function hsvToHex({ hue, saturation, value }: Hsv): string {
+  const s = Math.min(100, Math.max(0, saturation)) / 100, v = Math.min(100, Math.max(0, value)) / 100;
+  const h = (((hue % 360) + 360) % 360) / 60;
+  return rgbHex([5, 3, 1].map(n => {
+    const k = (n + h) % 6;
+    return 255 * v * (1 - s * Math.max(0, Math.min(k, 4 - k, 1)));
   }));
 }
