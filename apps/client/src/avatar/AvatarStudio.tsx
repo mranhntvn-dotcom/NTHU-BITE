@@ -182,7 +182,7 @@ function OpenStudio({ value, onClose, onSaved }: StudioProps) {
           {activeCategory === 'face' && <View style={layout.section}>
             <Text style={layout.heading}>Face</Text>
             {!c.faces.length ? empty : <OptionGrid>{forBody(c.faces, draft.body_type).map(f =>
-              <Card key={f.id} label={f.label} icon={f.icon} selected={draft.face === f.id} disabled={busy}
+              <Card key={f.id} label={f.label} icon={f.icon} fallbackIcon={f.fallback_icon} selected={draft.face === f.id} disabled={busy}
                 onPress={() => change(d => ({ ...d, face: f.id }))} />)}</OptionGrid>}
             <Text style={layout.heading}>Hair</Text>
             {!c.hair.styles.length ? empty : <OptionGrid>{forBody(c.hair.styles, draft.body_type).map(s =>

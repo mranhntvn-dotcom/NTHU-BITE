@@ -19,8 +19,8 @@ const available = (c: WardrobeCatalog, slot: Slot, bodyType: BodyType) =>
 
 export function applyPreset(draft: Appearance, preset: SpecialOutfit): Appearance {
   if (!fitsBody(preset, draft.body_type)) return draft;
-  const { hair, clothing, accessories } = preset;
-  return { ...draft, hair, clothing, accessories };
+  const { skin = draft.skin, face = draft.face, eyes = draft.eyes, hair, clothing, accessories } = preset;
+  return { ...draft, skin, face, eyes, hair, clothing, accessories };
 }
 
 /** Carry compatible custom choices across bodies and update each untouched default. */
@@ -30,6 +30,7 @@ export function selectBodyType(c: WardrobeCatalog, draft: Appearance, bodyType: 
   if (!current || !target || bodyType === draft.body_type) return draft;
   const swap = <T,>(value: T, before: T, after: T) => value === before ? after : value;
   const hair = c.hair.styles.find(style => style.id === draft.hair.style);
+  const face = c.faces.find(style => style.id === draft.face);
   const body = { ...draft.body };
   for (const { id } of c.body.sliders) body[id] = swap(body[id], current.body[id], target.body[id]);
   const clothing = { ...draft.clothing };
@@ -50,7 +51,8 @@ export function selectBodyType(c: WardrobeCatalog, draft: Appearance, bodyType: 
   return {
     ...draft, body_type: bodyType, body, clothing,
     skin: swap(draft.skin, current.skin, target.skin),
-    face: swap(draft.face, current.face, target.face),
+    face: face?.collection === 'special' && !fitsBody(face, bodyType) ? target.face
+      : swap(draft.face, current.face, target.face),
     hair: {
       style: hair?.collection === 'special' && !fitsBody(hair, bodyType) ? target.hair.style
         : swap(draft.hair.style, current.hair.style, target.hair.style),

@@ -76,6 +76,10 @@ export function resolveLook(input: Appearance, maybeCatalog: WardrobeCatalog | n
   colors.Skin = catalog?.skins.find(s => s.id === a.skin)?.color ?? FALLBACK.skin;
   colors.Hair = resolveSwatch(a.hair.color, catalog?.hair.colors)?.color ?? FALLBACK.hair;
   colors.Iris = resolveSwatch(a.eyes.color, catalog?.eyes.colors)?.color ?? FALLBACK.iris;
+  if (hairMesh === 'Hair_flash_knight') meshColors[hairMesh] = { HairTie: colors.Hair };
+  if (hairMesh === 'Hair_vessel' || hairMesh === 'Hair_curse_king') {
+    meshColors[hairMesh] = { SpecialSash: '#3D303B' };
+  }
   const c = a.clothing;
   const worn = { ...c, ...(c.dress ? { top: null, bottom: null, neck: null } : {}) };
   for (const slot of SLOTS) {

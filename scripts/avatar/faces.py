@@ -10,7 +10,7 @@ is built on both bodies so the app may offer any face to anyone.
 """
 import math
 
-from PIL import Image, ImageDraw
+from PIL import Image, ImageChops, ImageDraw
 
 from rig import BONES
 
@@ -42,13 +42,17 @@ FACES = {
     'cheeky':  dict(base=GIRL, eyes=('open', 'wink'), brow='soft', mouth='cat', blush='oval'),
     'shy':     dict(base=dict(GIRL, look=.018), eyes=('open', 'open'), brow='worried', mouth='wobble', blush='lines'),
     # special collection (one face per costume; extras drawn by _extras)
-    'sorcerer':        dict(base=dict(BOY, rx=.088, ry=.118, shine='star'), eyes=('open', 'open'), brow='raised', mouth='smirk',
+    'sorcerer':        dict(base=dict(BOY, rx=.088, ry=.119, arch=.193, lid=.015, ink=(90, 88, 110, 255)),
+                            eyes=('almond', 'almond'), brow='raised', mouth='smirk',
                             blush='none', brow_col=(214, 217, 228, 255)),
-    'curse_king':      dict(base=BOY, eyes=('half', 'half'), brow='angled', mouth='fangs', blush='none'),
-    'vessel':          dict(base=dict(BOY, rx=.086, ry=.115), eyes=('open', 'open'), brow='angled', mouth='grin', blush='oval'),
-    'black_swordsman': dict(base=BOY, eyes=('open', 'open'), brow='angled', mouth='smirk', blush='none'),
-    'flash_knight':    dict(base=dict(GIRL, rx=.096, ry=.13), eyes=('open', 'open'), brow='soft', mouth='gentle', blush='oval',
-                            brow_col=(181, 101, 47, 255)),
+    'curse_king':      dict(base=dict(BOY, rx=.082, ry=.106, arch=.075, lid=.021), eyes=('almond', 'almond'),
+                            brow='angled', mouth='fangs', blush='none'),
+    'vessel':          dict(base=dict(BOY, rx=.083, ry=.112, arch=.162, lid=.017, ink=(67, 38, 35, 255)),
+                            eyes=('almond', 'almond'), brow='raised', mouth='grin', blush='none'),
+    'black_swordsman': dict(base=dict(BOY, rx=.085, ry=.108, arch=.133, lid=.017, ink=(38, 36, 48, 255)),
+                            eyes=('almond', 'almond'), brow='angled', mouth='calm', blush='none'),
+    'flash_knight':    dict(base=dict(GIRL, rx=.085, ry=.125), eyes=('knight', 'knight'), brow='knight', mouth='gentle',
+                            blush='none', brow_col=(167, 105, 73, 255)),
 }
 SPECIAL_FACES = ['sorcerer', 'curse_king', 'vessel', 'black_swordsman', 'flash_knight']
 BOY_FACES = ['bright', 'grin', 'cool', 'wink', 'sleepy']
@@ -95,7 +99,7 @@ class Canvas:
         self.poly(pts, col)
 
 
-def _iris(cv, cx, cy, rx, ry, cut=None):
+def _iris(cv, cx, cy, rx, ry, cut=None, opening=None):
     """Greyscale eye oval (dark top, lighter bottom, darker rim); cut: hide everything above y."""
     side = cv.side
     mask = Image.new('L', (side, side))
@@ -103,6 +107,10 @@ def _iris(cv, cx, cy, rx, ry, cut=None):
     md.ellipse(tuple(v * side for v in (cx - rx, cy - ry, cx + rx, cy + ry)), fill=255)
     if cut is not None:
         md.rectangle((0, 0, side, cut * side), fill=0)
+    if opening is not None:
+        aperture = Image.new('L', (side, side))
+        ImageDraw.Draw(aperture).polygon(cv.P(opening), fill=255)
+        mask = ImageChops.multiply(mask, aperture)
     x0, x1 = int((cx - rx) * side), int((cx + rx) * side) + 1
     y0, y1 = int((cy - ry) * side), int((cy + ry) * side) + 1
     shade = Image.new('L', (x1 - x0, y1 - y0))
@@ -112,6 +120,8 @@ def _iris(cv, cx, cy, rx, ry, cut=None):
             u, v = (x / side - cx) / rx, (y / side - cy) / ry
             rr = math.sqrt(u * u + v * v)
             g = 70 + 150 * max(0., min(1., (v + .9) / 1.8)) ** 1.4
+            if opening is not None:
+                g += 95 * math.exp(-4 * u * u - 10 * (v - .68) ** 2)
             g *= .62 + .38 * (1 - max(0., (rr - .78) / .22))
             px.append(int(max(0, min(255, g))))
     shade.putdata(px)
@@ -121,13 +131,55 @@ def _iris(cv, cx, cy, rx, ry, cut=None):
     cv.iris = Image.alpha_composite(cv.iris, layer)
 
 
+def _knight_eye(cv, cx, cy, side, rx, ry):
+    """Almond opening with warm tapered lashes and a separate tintable iris."""
+    ink = (67, 39, 36, 255)
+    inner = (cx - side * .114, cy + .026)
+    outer = (cx + side * .122, cy - .032)
+    upper = _bezier(inner, (cx - side * .011, cy - .192), outer)
+    lower = _bezier(outer, (cx + side * .015, cy + .226), inner)
+    cv.poly(upper + lower, (255, 247, 243, 255))
+    cv.ellipse(cx, cy + .014, rx, ry, (0, 0, 0, 0))
+    _iris(cv, cx, cy + .014, rx, ry, opening=upper + lower)
+    cv.ellipse(cx, cy - .005, rx * .42, ry * .53, (73, 41, 32, 255))
+    cv.ellipse(cx - .029, cy - .047, .019, .025, WHITE)
+    cv.ellipse(cx + .039, cy + .033, .009, .013, (255, 241, 202, 255))
+    cv.poly(upper + [(x, y - .026 * math.sin(math.pi * i / 40) ** .6) for i, (x, y) in reversed(list(enumerate(upper)))], ink)
+    _band(cv, upper[-5], (outer[0] + .030 * side, outer[1] - .022), .012, .001, ink)
+    _band(cv, outer, (outer[0] + .019 * side, outer[1] + .011), .008, .001, ink)
+    cv.stroke(lower[3:28], .005, (154, 102, 84, 255))
+
+
+def _almond_eye(cv, cx, cy, side, o):
+    rx, ry, lid = o['rx'], o['ry'], o['lid']
+    ink = o.get('ink', INK)
+    inner, outer = (cx - side * .109, cy + .018), (cx + side * .113, cy - .024)
+    upper = _bezier(inner, (cx - side * .018, cy - o['arch']), outer)
+    lower = _bezier(outer, (cx + side * .009, cy + .173), inner)
+    aperture = upper + lower
+    cv.poly(aperture, (253, 248, 246, 255))
+    cv.ellipse(cx, cy + .012, rx, ry, (0, 0, 0, 0))
+    _iris(cv, cx, cy + .012, rx, ry, opening=aperture)
+    cv.ellipse(cx, cy + .015, rx * .41, ry * (.32 if o['arch'] < .1 else .50), PUPIL)
+    cv.ellipse(cx - .024, cy - (.023 if o['arch'] < .1 else .043), .017, .019, WHITE)
+    cv.ellipse(cx + .029, cy + .050, .008, .009, (241, 223, 216, 255))
+    cv.poly(upper + [(x, y - lid * math.sin(math.pi * i / 40) ** .65)
+                     for i, (x, y) in reversed(list(enumerate(upper)))], ink)
+    _band(cv, upper[-5], (outer[0] + side * .016, outer[1] - .007), lid * .48, .001, ink)
+    cv.stroke(lower[8:28], .004, ink)
+
+
 def _eye(cv, side_sign, kind, o):
     """side_sign: -1 viewer-left eye, +1 viewer-right eye."""
     cx, cy = .5 + side_sign * EYE_X, EYE_Y
     rx, ry, lid = o['rx'], o['ry'], o['lid']
     outer = side_sign          # outer corner direction
     look = o.get('look', 0.)
-    if kind in ('open', 'half'):
+    if kind == 'knight':
+        _knight_eye(cv, cx, cy, outer, rx, ry)
+    elif kind == 'almond':
+        _almond_eye(cv, cx, cy, outer, o)
+    elif kind in ('open', 'half'):
         cut = cy - ry * .2 if kind == 'half' else None
         _iris(cv, cx, cy, rx, ry, cut)
         # pupil and shine (ink); clipped under a half lid by drawing the lid after
@@ -190,29 +242,36 @@ def _extras(cv, name, o):
                 y0 = cy - o['ry'] * (1.05 - .2 * k)
                 cv.stroke([(x0, y0), (x0 + s * ln * math.sin(ang + .6), y0 - ln * math.cos(ang + .6))], .007, (214, 217, 228, 255))
     elif name == 'curse_king':
+        cv.poly([(.50, .108), (.534, .155), (.50, .204), (.466, .155)], INK)
+        cv.poly([(.5, .139), (.512, .155), (.5, .174), (.488, .155)], (157, 61, 63, 255))
         for s in (-1, 1):
             cx = .5 + s * EYE_X
-            # second pair of eyes right under the real eyes
-            ey = EYE_Y + .17
-            cv.poly(_bezier((cx - .06, ey), (cx, ey - .045), (cx + .06, ey)) + _bezier((cx + .06, ey), (cx, ey + .03), (cx - .06, ey)), INK)
-            cv.ellipse(cx, ey - .002, .016, .014, (150, 32, 44, 255))
-            # two thick cheek stripes running out toward the ears
-            _band(cv, (.5 + s * .17, .655), (.5 + s * .38, .615), .028, .012)
-            _band(cv, (.5 + s * .19, .735), (.5 + s * .37, .705), .024, .01)
-            # forehead marks above the brows
-            _band(cv, (.5 + s * .06, .2), (.5 + s * .22, .16), .012, .004)
+            ey = EYE_Y + .151
+            a, b = (cx - s * .080, ey + .012), (cx + s * .081, ey - .015)
+            cv.poly(_bezier(a, (cx, ey - .042), b) + _bezier(b, (cx, ey + .038), a), INK)
+            cv.ellipse(cx + s * .006, ey, .019, .017, (167, 39, 50, 255))
+            cv.ellipse(cx + s * .002, ey - .007, .006, .005, (255, 173, 154, 255))
+            _band(cv, (.5 + s * .19, .643), (.5 + s * .40, .604), .019, .008)
+            _band(cv, (.5 + s * .21, .715), (.5 + s * .41, .682), .016, .006)
+            _band(cv, (.5 + s * .085, .201), (.5 + s * .25, .171), .010, .003)
+        _band(cv, (.50, .80), (.50, .855), .007, .004)
     elif name == 'vessel':
         for s in (-1, 1):  # small marks under the eyes
             cx = .5 + s * EYE_X
             for k in range(2):
                 x = cx + s * (.02 + .03 * k)
-                cv.stroke([(x, EYE_Y + .14), (x - s * .006, EYE_Y + .175)], .008)
+                cv.stroke([(x, EYE_Y + .126), (x - s * .008, EYE_Y + .152)], .006, (165, 90, 74, 255))
 
 
 def _brow(cv, side_sign, kind, o):
     cx, cy = .5 + side_sign * EYE_X, EYE_Y - o['ry'] - .07
     w = o['rx'] * .8
     inner, outer = cx - side_sign * w, cx + side_sign * w
+    if kind == 'knight':
+        col = o['brow_col']
+        curve = _bezier((inner, cy + .015), (cx, cy - .022), (outer + .015 * side_sign, cy + .003))
+        cv.poly(curve + [(x, y + .012 * (1 - i / 40)) for i, (x, y) in reversed(list(enumerate(curve)))], col)
+        return
     if kind == 'soft':
         pts = _bezier((inner, cy + .004), (cx, cy - .014), (outer, cy + .006))
     elif kind == 'raised':
@@ -246,7 +305,9 @@ def _mouth(cv, kind):
         cv.ellipse(cx + .012, cy + .03, .016, .02, TONGUE)
         cv.stroke(_bezier((cx - .045, cy + .004), (cx, cy + .03), (cx + .045, cy + .004)), .011, MOUTH)
     elif kind == 'gentle':
-        cv.stroke(_bezier((cx - .032, cy + .004), (cx, cy + .024), (cx + .032, cy + .004)), .01, MOUTH)
+        cv.stroke(_bezier((cx - .041, cy + .002), (cx, cy + .027), (cx + .041, cy - .002)), .008, (165, 96, 79, 255))
+    elif kind == 'calm':
+        cv.stroke(_bezier((cx - .043, cy + .002), (cx - .007, cy + .017), (cx + .046, cy - .004)), .009, (139, 77, 73, 255))
     elif kind == 'fangs':
         w = .085
         outline = _bezier((cx - w, cy - .006), (cx, cy + .02), (cx + w, cy - .006)) + _bezier((cx + w, cy - .006), (cx, cy + .085), (cx - w, cy - .006))
@@ -345,7 +406,6 @@ if __name__ == '__main__':
     ink.save(out + '-ink.png'); iris.save(out + '-iris.png')
     prev = Image.new('RGBA', ink.size, (255, 224, 204, 255))
     tint = Image.new('RGBA', ink.size, (90, 60, 50, 255))
-    from PIL import ImageChops
     prev = Image.alpha_composite(prev, ImageChops.multiply(iris, tint))
     prev = Image.alpha_composite(prev, ink)
     prev.save(out + '-preview.png')

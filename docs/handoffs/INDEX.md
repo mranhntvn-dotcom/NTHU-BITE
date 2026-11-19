@@ -5,6 +5,8 @@ add its line here. Older entries are evidence from their date, not current statu
 
 ## Active (Nov 2026)
 
+- [CODEX-AVATAR-SPECIAL-POLISH](CODEX-AVATAR-SPECIAL-POLISH.md) covers the revised Gojo, Yuji, Sukuna and Kirito models and the Studio save checks.
+- [CODEX-AVATAR-KNIGHT-REF](CODEX-AVATAR-KNIGHT-REF.md) covers the Lightning Knight model, face close-up, standalone GLB and verified Studio preset.
 - [UX-STABILITY](UX-STABILITY.md): demo-journey e2e (Day/Night, 320/390/1280) replaces club.mjs and avatar-lobby.mjs; eslint 0 errors.
 - [BIBI-AGY](BIBI-AGY.md): Bibi through the local Antigravity CLI (`BIBI_PROVIDER=agy`) and soft unverifiable constraints search with a warning.
 

@@ -7,6 +7,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { pythonBin } from './python-bin.mjs';
 import { normalizeAppearance } from '../src/api/character.ts';
+import { resolveLook } from '../src/avatar/resolveLook.ts';
 import { randomLook, wear, wearAccessory, studioCategories, forBody, applyPreset } from '../src/avatar/studio/catalog.ts';
 
 const swatch = { id: 'future-color', label: 'Future color', color: '#123456' };
@@ -182,13 +183,39 @@ test('special presets apply their full look and preserve draft metadata', () => 
   assert.deepEqual(next.clothing.bottom, { item: 'straight_pants', color: 'black' });
   assert.deepEqual(next.accessories, [{ item: 'blindfold', point: 'face', color: 'black' }]);
   assert.equal(next.body, draft.body);
-  assert.equal(next.face, draft.face);
+  assert.equal(next.face, 'sorcerer');
+  assert.equal(next.eyes.color, '#4FB3F2');
+  assert.equal(next.skin, 'tone_1');
   assert.equal(next.pose, draft.pose);
   assert.equal(next.revision, draft.revision);
   assert.deepEqual(applyPreset(next, c.presets.find(p => p.id === 'lightning_knight')), next);
   const rookie = applyPreset(next, c.presets.find(p => p.id === 'rookie_sorcerer'));
   assert.equal(rookie.clothing.top.item, 'tee');
   assert.deepEqual(rookie.accessories, []);
+  const rookieLook = resolveLook(rookie, c);
+  assert.equal(rookieLook.colors.Shoes, '#A63D4D');
+  assert.equal(rookieLook.meshColors.Hair_vessel.SpecialSash, '#3D303B');
+  const swordsman = applyPreset(draft, c.presets.find(p => p.id === 'black_swordsman'));
+  const swordLook = resolveLook(swordsman, c);
+  assert.notEqual(swordLook.meshColors.Acc_black_sword.SpecialCoat,
+    swordLook.meshColors.Outer_black_coat.SpecialCoat);
+});
+
+test('Lightning Knight equips the complete face, hair and outfit on the girl rig', () => {
+  const c = realCatalog();
+  const draft = { ...normalizeAppearance(null), body_type: 'female' };
+  const knight = c.presets.find(p => p.id === 'lightning_knight');
+  const appearance = applyPreset(draft, knight);
+  const look = resolveLook(appearance, c);
+  assert.equal(appearance.skin, 'tone_1');
+  assert.equal(look.colors.Hair, '#F0A868');
+  assert.equal(look.colors.Iris, '#C27A2C');
+  assert.deepEqual(new Set(look.meshes), new Set([
+    'Body', 'Face_flash_knight', 'Hair_flash_knight', 'Dress_white_knight',
+    'Legs_knight_socks', 'Shoes_knight_boots', 'Acc_rapier',
+  ]));
+  assert.equal(look.meshColors.Acc_rapier.SpecialTrim, look.meshColors.Dress_white_knight.SpecialTrim);
+  assert.equal(look.meshColors.Hair_flash_knight.HairTie, look.colors.Hair);
 });
 
 test('None restores separates after a dress, clears optional layers and never removes shoes', async () => {

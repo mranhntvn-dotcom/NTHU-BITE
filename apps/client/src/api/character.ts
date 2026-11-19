@@ -45,9 +45,9 @@ export type CatalogItem = CatalogIcon & {
   requires: { slot: Slot; items: string[] } | null;
 };
 export type StyleSet = 'boy' | 'girl' | 'both';
-export type FaceOption = CatalogIcon & { id: string; label: string; mesh: string; set: Exclude<StyleSet, 'both'> };
+export type FaceOption = CatalogIcon & { id: string; label: string; mesh: string; set: Exclude<StyleSet, 'both'>; collection?: 'special'; rarity?: Rarity };
 export type HairStyle = CatalogIcon & { id: string; label: string; mesh: string; set: StyleSet; collection?: 'special'; rarity?: Rarity };
-export type SpecialOutfit = Pick<Appearance, 'hair' | 'clothing' | 'accessories'> & {
+export type SpecialOutfit = Pick<Appearance, 'hair' | 'clothing' | 'accessories'> & Partial<Pick<Appearance, 'skin' | 'face' | 'eyes'>> & {
   id: string; label: string; set: StyleSet; collection: 'special'; rarity: Rarity;
 };
 export type WardrobeCatalog = {

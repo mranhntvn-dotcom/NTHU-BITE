@@ -197,8 +197,8 @@ items must match their slots and item-specific colour lists. Each accessory is
 item’s declared point. Wear up to four, with at most one per point.
 
 `presets` contains Special entries with `id`, `label`, `set`, `collection`,
-`rarity`, `hair`, complete `clothing` and `accessories`. Applying one replaces
-hair, clothing and accessories in the Studio draft. Special catalog options
+`rarity`, `skin`, `face`, `eyes`, `hair`, complete `clothing` and `accessories`.
+Applying one replaces those choices in the Studio draft. Special catalog options
 publish Legendary rarity. New mesh options can supply `fallback_icon` while
 their icons are pending.
 
@@ -239,7 +239,7 @@ are append-only. **Code version 8** uses a four-bit hair index and appends four
 accessory entries in appearance order (four bits each for one-based accessory
 index and zero-based colour index, zero/zero for an unused entry). Its 138-bit
 payload in 18 bytes plus the same checksum produces 32 digits and a 44-character
-code. Special hair, additional hair swatches, Special garments or accessories
+code. Special faces, Special hair, additional hair swatches, Special garments or accessories
 use version 8 for swatch-only looks.
 
 **Code version 9** uses the version-8 field order and adds one flag after each
@@ -252,7 +252,9 @@ Version 9 requires a custom colour and has a maximum length of 169 characters,
 including the prefix and separators. Invalid and unsupported codes return
 `This outfit code is not valid.`
 The decoder checks checksum, version, indices, slot/colour compatibility, clothing
-rules and canonical re-encoding. Codes contain no identity, name, exact/derived
+rules and canonical re-encoding. The retired `curse_marks` accessory keeps its
+original code index. Legacy reads and code imports omit it, and new saves reject
+it. Codes contain no identity, name, exact/derived
 height, pose or revision.
 
 Applying a decoded outfit is a client draft operation that preserves the owner's

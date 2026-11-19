@@ -22,8 +22,10 @@ from app.modules.club.avatar_catalog import (
     MORPHS,
     SKINS,
     SLOTS,
+    EquippedAccessory,
     Outfit,
     StrictModel,
+    active_accessories,
     default_value,
     legacy_body_error,
     normalized_value,
@@ -42,7 +44,7 @@ for count in range(1, MAX_CUSTOM_VALUES + 1):
     groups = ((payload_bytes + 2) * 8 + 19) // 20
     CODE_LAYOUTS[9, count] = (bits, payload_bytes, groups * 4)
 CODE_LENGTHS = {4 + digits // 4 * 5: key for key, (_, _, digits) in CODE_LAYOUTS.items()}
-V7_HAIR_COUNT, V7_HAIR_COLOR_COUNT, V7_ITEM_COUNT = 7, 6, 22
+V7_FACE_COUNT, V7_HAIR_COUNT, V7_HAIR_COLOR_COUNT, V7_ITEM_COUNT = 10, 7, 6, 22
 CODE_PATTERN = re.compile(r'BITE-[0-9A-HJKMNP-TV-Z]{4}(?:-[0-9A-HJKMNP-TV-Z]{4})+')
 SlotNumber = Annotated[int, Path(ge=1, le=3)]
 
@@ -53,13 +55,18 @@ def catalog_index(catalog, selected):
 
 def encode_code(value: dict | Outfit) -> str:
     outfit = value if isinstance(value, Outfit) else Outfit.model_validate(value)
+    return _pack_code(outfit, outfit.accessories)
+
+
+def _pack_code(outfit: Outfit, accessories: list[EquippedAccessory]) -> str:
+    face = catalog_index(FACES, outfit.face)
     hair = catalog_index(HAIR_STYLES, outfit.hair.style)
     clothes = [getattr(outfit.clothing, slot) for slot in SLOTS]
     rgb_count = sum(entry.color.startswith('#') for entry in (
-        outfit.hair, outfit.eyes, *outfit.accessories, *(item for item in clothes if item)))
+        outfit.hair, outfit.eyes, *accessories, *(item for item in clothes if item)))
     rgb_count += sum(item.accent is not None for item in clothes if item)
     version = 9 if rgb_count else 7
-    if version == 7 and (outfit.accessories or hair >= V7_HAIR_COUNT
+    if version == 7 and (accessories or face >= V7_FACE_COUNT or hair >= V7_HAIR_COUNT
                          or catalog_index(HAIR_COLORS, outfit.hair.color) >= V7_HAIR_COLOR_COUNT
                          or any(catalog_index(ITEMS, item.item) >= V7_ITEM_COUNT
                                 for item in clothes if item)):
@@ -84,7 +91,7 @@ def encode_code(value: dict | Outfit) -> str:
                      catalog[index - 1]['colors'] if index else (), 4)
 
     fields += [(getattr(outfit.body, key), 7) for key in MORPHS]
-    fields += [(catalog_index(SKINS, outfit.skin), 3), (catalog_index(FACES, outfit.face), 4),
+    fields += [(catalog_index(SKINS, outfit.skin), 3), (face, 4),
                (hair, 4 if extended else 3)]
     color_fields(outfit.hair.color, HAIR_COLORS, 3)
     color_fields(outfit.eyes.color, EYE_COLORS, 3)
@@ -96,8 +103,7 @@ def encode_code(value: dict | Outfit) -> str:
             if accent is not None:
                 fields.append((int(accent[1:], 16), 24))
     if extended:
-        accessories = [*outfit.accessories, *([None] * (MAX_ACCESSORIES - len(outfit.accessories)))]
-        for accessory in accessories:
+        for accessory in [*accessories, *([None] * (MAX_ACCESSORIES - len(accessories)))]:
             equipment_fields(accessory, ACCESSORIES, 4)
     packed = 0
     for selected, width in fields:
@@ -176,10 +182,15 @@ def decode_code(code: str) -> dict:
                          'color': color(HAIR_COLORS, 3)}
         value['eyes'] = {'color': color(EYE_COLORS, 3)}
         value['clothing'] = {slot: equipment(ITEMS, 5, garment=True) for slot in SLOTS}
-        value['accessories'] = ([entry for _ in range(MAX_ACCESSORIES)
-                                 if (entry := equipment(ACCESSORIES, 4))] if extended else [])
+        accessories = ([entry for _ in range(MAX_ACCESSORIES)
+                        if (entry := equipment(ACCESSORIES, 4))] if extended else [])
+        if len({entry['point'] for entry in accessories}) != len(accessories):
+            raise ValueError(CODE_ERROR)
+        value['accessories'] = active_accessories(accessories)
         validated = Outfit.model_validate(value)
-        if remaining or encode_code(validated) != code:
+        # Keep retired entries for the canonical check of the original code.
+        packed_accessories = [EquippedAccessory.model_validate(entry) for entry in accessories]
+        if remaining or _pack_code(validated, packed_accessories) != code:
             raise ValueError(CODE_ERROR)
         return validated.model_dump()
     except (IndexError, OverflowError, TypeError, ValueError, ValidationError) as exc:

@@ -134,7 +134,7 @@ def test_outfit_code_random_round_trips_and_checksum():
         value['body_type'] = rng.choice(['male', 'female'])
         value['body'] = {key: rng.randrange(101) for key in ('width', 'head', 'proportions')}
         value['skin'] = rng.choice(CATALOG['skins'])['id']
-        value['face'] = rng.choice(CATALOG['faces'])['id']
+        value['face'] = rng.choice(CATALOG['faces'][:10])['id']
         value['hair'] = {'style': rng.choice(CATALOG['hair']['styles'][:7])['id'],
                          'color': rng.choice(CATALOG['hair']['colors'][:6])['id']}
         value['eyes'] = {'color': rng.choice(CATALOG['eyes']['colors'])['id']}
