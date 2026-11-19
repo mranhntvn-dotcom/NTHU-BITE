@@ -4,7 +4,7 @@
 **AI agent:** Claude Code
 **Branch / PR / Issue:** `feature/tutorial`; direct task assignment by the leader, no Issue number
 **Date:** 2026-11-15
-**Status:** Implemented, web-verified at 390 px and 1280 px; not merged. Leader asked to land it after the 18/11 pitch freeze.
+**Status:** Implemented, web-verified at 390 px and 1280 px; merged to `main` on 2026-11-19 after the 18/11 pitch freeze.
 
 **Replaces:** Trí's `T04` (static three-card guide). The leader chose the interactive version; T04 is marked replaced on the board.
 

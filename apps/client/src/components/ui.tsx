@@ -57,15 +57,18 @@ export function Screen({ children, wide = false, maxWidth = 760, edgeToEdge = fa
   wide?: boolean; maxWidth?: number; edgeToEdge?: boolean;
 }>) {
   const focused = useIsFocused();
+  const { width } = useWindowDimensions();
+  const desktop = width >= 1040;
   const scroll = useRef<ScrollViewInstance>(null); const content = useRef<ViewInstance>(null);
   return <SafeAreaView style={layout.screen} edges={['top', 'left', 'right']}>
     <KeyboardAvoidingView style={layout.screen} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
       <ScrollView ref={scroll} contentContainerStyle={[layout.content, { maxWidth: wide ? 1306 : maxWidth },
+        !desktop && { padding: 14, paddingBottom: 36, gap: 16 },
         edgeToEdge && { paddingHorizontal: 0 }]}
         keyboardShouldPersistTaps="handled" contentInsetAdjustmentBehavior="automatic">
         <ScrollArea.Provider value={{ scroll, content }}>
           <View ref={content} collapsable={false} style={{ width: '100%' }}>
-            <MotionView active={focused} style={{ gap: 28, width: '100%' }}>{children}</MotionView>
+            <MotionView active={focused} style={{ gap: desktop ? 28 : 16, width: '100%' }}>{children}</MotionView>
           </View>
         </ScrollArea.Provider>
       </ScrollView>
@@ -159,8 +162,8 @@ export function BiteButton({ title, onPress, disabled = false, selected, variant
 }
 
 /** Filter or choice pill; springs slightly when it becomes selected. */
-export function BiteChip({ label, selected = false, onPress, tone = colors.surface }: {
-  label: string; selected?: boolean; onPress: () => void; tone?: string;
+export function BiteChip({ label, selected = false, onPress, tone = colors.surface, compact = false }: {
+  label: string; selected?: boolean; onPress: () => void; tone?: string; compact?: boolean;
 }) {
   const reduced = useReducedMotion();
   const scale = useSharedValue(1);
@@ -174,10 +177,10 @@ export function BiteChip({ label, selected = false, onPress, tone = colors.surfa
     <Pressable accessibilityRole="button" accessibilityLabel={label} accessibilityState={{ selected }}
       {...(Platform.OS === 'web' ? { 'aria-pressed': selected } : {})} onPress={onPress}
       hitSlop={{ top: 4, bottom: 4 }}
-      style={{ minHeight: 40, paddingHorizontal: 16, justifyContent: 'center', borderRadius: brutal.radius.chip,
+      style={{ minHeight: compact ? 32 : 40, paddingHorizontal: compact ? 12 : 16, justifyContent: 'center', borderRadius: brutal.radius.chip,
         borderWidth: brutal.thinOutline, borderColor: colors.ink,
         backgroundColor: selected ? colors.ink : tone }}>
-      <Text style={{ fontFamily: typography.bodyBold, fontSize: 13,
+      <Text style={{ fontFamily: typography.bodyBold, fontSize: compact ? 12 : 13,
         color: selected ? colors.paper : colors.ink }}>{label}</Text>
     </Pressable>
   </Animated.View>;

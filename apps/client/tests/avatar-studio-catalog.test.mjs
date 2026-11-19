@@ -5,6 +5,7 @@ import { mkdtempSync, readFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { pythonBin } from './python-bin.mjs';
 import { normalizeAppearance } from '../src/api/character.ts';
 import { randomLook, wear, wearAccessory, studioCategories } from '../src/avatar/studio/catalog.ts';
 
@@ -117,7 +118,7 @@ function realCatalog() {
   const dir = mkdtempSync(path.join(tmpdir(), 'avatar-studio-catalog-'));
   const file = path.join(dir, 'catalog.json');
   try {
-    execFileSync(path.join(root, '.venv/bin/python'), ['-c',
+    execFileSync(pythonBin(root), ['-c',
       'import sys,json; sys.path.insert(0,sys.argv[1]); from app.modules.club.avatar_catalog import CATALOG; open(sys.argv[2],"w").write(json.dumps(CATALOG))',
       path.join(root, 'backend'), file], { stdio: 'inherit' });
     return JSON.parse(readFileSync(file, 'utf8'));

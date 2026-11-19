@@ -5,13 +5,14 @@ import { mkdtempSync, readFileSync, rmSync } from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { pythonBin } from './python-bin.mjs';
 
 const root = fileURLToPath(new URL('../../..', import.meta.url));
 test('every published v3 icon has a registered 256px PNG within 40 KB', () => {
   const dir = mkdtempSync(path.join(os.tmpdir(), 'avatar-icon-coverage-'));
   try {
     const file = path.join(dir, 'catalog.json');
-    execFileSync(path.join(root, '.venv/bin/python'), ['-c',
+    execFileSync(pythonBin(root), ['-c',
       'import sys,json; sys.path.insert(0,sys.argv[1]); from app.modules.club.avatar_catalog import CATALOG; open(sys.argv[2],"w").write(json.dumps(CATALOG))',
       path.join(root, 'backend'), file], { stdio: 'inherit' });
     const c = JSON.parse(readFileSync(file, 'utf8'));

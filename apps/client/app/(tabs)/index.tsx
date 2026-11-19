@@ -44,14 +44,16 @@ function mealWindow(now = new Date()) {
 /** Level and today's quest count; opens the Club Pass. */
 function QuestChip() {
   const { api } = useAuth(); const router = useRouter();
+  const { width } = useWindowDimensions();
+  const desktop = width >= 1040;
   const me = useResource(useCallback((s: AbortSignal) => api.progressMe(s), [api]));
   const quests = useResource(useCallback((s: AbortSignal) => api.quests(s), [api]));
   if (!me.data || !quests.data) return null;
   const done = quests.data.daily.filter(q => q.status !== 'active').length;
   return <Pressable accessibilityRole="button" accessibilityLabel={`Level ${me.data.level}, ${done} of ${quests.data.daily.length} quests done. Open Club Pass`}
     onPress={() => router.push('/progress')}
-    style={({ pressed }) => ({ paddingHorizontal: 14, paddingVertical: 10, borderRadius: 999, ...brutal.slab(3, pressed ? colors.neutral : colors.surface) })}>
-    <Text style={{ fontFamily: typography.monoBold, fontSize: 13, color: colors.text }}>LV {me.data.level} · {done}/{quests.data.daily.length} QUESTS</Text>
+    style={({ pressed }) => ({ paddingHorizontal: desktop ? 14 : 10, paddingVertical: desktop ? 10 : 7, borderRadius: 999, ...brutal.slab(3, pressed ? colors.neutral : colors.surface) })}>
+    <Text style={{ fontFamily: typography.monoBold, fontSize: desktop ? 13 : 11, color: colors.text }}>LV {me.data.level} · {done}/{quests.data.daily.length} QUESTS</Text>
   </Pressable>;
 }
 
@@ -153,17 +155,28 @@ export default function DiscoverScreen() {
   const window = mealWindow();
   const name = state.user?.display_name?.split(' ')[0];
   return <Screen wide>
-    <View style={{ flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between', alignItems: 'flex-end', gap: 12 }}>
-      <View style={{ gap: 4, flexShrink: 1 }}>
-        <Text style={{ fontFamily: typography.mono, fontSize: 12, letterSpacing: 2, color: colors.text }}>{window.label}</Text>
-        <Text accessibilityRole="header" style={{ fontFamily: typography.displayBold, color: colors.text,
-          fontSize: desktop ? 44 : 30, lineHeight: desktop ? 48 : 34 }}>{window.greeting}{name ? `, ${name}` : ''}?</Text>
+    {desktop ? (
+      <View style={{ flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between', alignItems: 'flex-end', gap: 12 }}>
+        <View style={{ gap: 4, flexShrink: 1 }}>
+          <Text style={{ fontFamily: typography.mono, fontSize: 12, letterSpacing: 2, color: colors.text }}>{window.label}</Text>
+          <Text accessibilityRole="header" style={{ fontFamily: typography.displayBold, color: colors.text,
+            fontSize: 44, lineHeight: 48 }}>{window.greeting}{name ? `, ${name}` : ''}?</Text>
+        </View>
+        <View style={layout.row}><ChatButton /><QuestChip /></View>
       </View>
-      <View style={layout.row}><ChatButton /><QuestChip /></View>
-    </View>
+    ) : (
+      <View style={{ gap: 6 }}>
+        <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
+          <Text style={{ fontFamily: typography.mono, fontSize: 11, letterSpacing: 1.5, color: colors.text }}>{window.label}</Text>
+          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}><ChatButton /><QuestChip /></View>
+        </View>
+        <Text accessibilityRole="header" style={{ fontFamily: typography.displayBold, color: colors.text,
+          fontSize: 26, lineHeight: 30 }}>{window.greeting}{name ? `, ${name}` : ''}?</Text>
+      </View>
+    )}
     <TutorialTarget id="bibi"><BibiSearch /></TutorialTarget>
-    <View style={{ flexDirection: desktop ? 'row' : 'column', gap: desktop ? 28 : 22, alignItems: 'flex-start' }}>
-      <View style={{ flex: desktop ? 2 : undefined, width: desktop ? undefined : '100%', minWidth: 0, gap: 16 }}>
+    <View style={{ flexDirection: desktop ? 'row' : 'column', gap: desktop ? 28 : 12, alignItems: 'flex-start' }}>
+      <View style={{ flex: desktop ? 2 : undefined, width: desktop ? undefined : '100%', minWidth: 0, gap: desktop ? 16 : 8 }}>
         {desktop ? <View style={layout.row}>
             <BiteChip label="All" selected={tag === undefined} onPress={() => applyFilters({ tag: undefined })} />
             {categories.map(cat => <BiteChip key={cat.value} label={cat.label} selected={tag === cat.value}
@@ -172,14 +185,14 @@ export default function DiscoverScreen() {
               onPress={() => { setMaxPrice(upTo100 ? '' : '100'); applyFilters({ max_price_twd: upTo100 ? undefined : 100 }); }} />
           <BiteChip label={showFilters ? 'Hide filters' : 'Filters · Sort'} selected={showFilters} tone={colors.neutral}
             onPress={() => setShowFilters(value => !value)} />
-        </View> : <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ marginHorizontal: -20 }}
-          contentContainerStyle={{ gap: 8, paddingHorizontal: 20, paddingVertical: 4 }}>
-            <BiteChip label="All" selected={tag === undefined} onPress={() => applyFilters({ tag: undefined })} />
-            {categories.map(cat => <BiteChip key={cat.value} label={cat.label} selected={tag === cat.value}
+        </View> : <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ marginHorizontal: -14 }}
+          contentContainerStyle={{ gap: 6, paddingHorizontal: 14, paddingVertical: 2 }}>
+            <BiteChip label="All" compact selected={tag === undefined} onPress={() => applyFilters({ tag: undefined })} />
+            {categories.map(cat => <BiteChip key={cat.value} compact label={cat.label} selected={tag === cat.value}
               onPress={() => toggleTag(cat.value)} />)}
-            <BiteChip label="Up to NT$ 100" selected={upTo100} tone={colors.background}
+            <BiteChip label="Up to NT$ 100" compact selected={upTo100} tone={colors.background}
               onPress={() => { setMaxPrice(upTo100 ? '' : '100'); applyFilters({ max_price_twd: upTo100 ? undefined : 100 }); }} />
-          <BiteChip label={showFilters ? 'Hide filters' : 'Filters · Sort'} selected={showFilters} tone={colors.neutral}
+          <BiteChip label={showFilters ? 'Hide filters' : 'Filters · Sort'} compact selected={showFilters} tone={colors.neutral}
             onPress={() => setShowFilters(value => !value)} />
         </ScrollView>}
         {showFilters && <Reveal><MotionView variant="reveal" style={{ gap: 16, padding: 18,
@@ -219,10 +232,9 @@ export default function DiscoverScreen() {
         {filterError && <Reveal><BiteError message={filterError} /></Reveal>}
         {dishes.loading && !dishes.data && <MenuSkeleton columns={desktop || width >= 650 ? 3 : 2} />}
         {dishes.error && <BiteError message={dishes.error} retry={dishes.reload} />}
-        {!desktop && <RightNow />}
         {dishes.data && <>
           <View style={layout.between}>
-            <Text accessibilityRole="header" style={{ fontFamily: typography.displayBold, fontSize: desktop ? 30 : 24, color: colors.text }}>Today’s menu</Text>
+            <Text accessibilityRole="header" style={{ fontFamily: typography.displayBold, fontSize: desktop ? 30 : 22, color: colors.text }}>Today’s menu</Text>
             {dishes.loading ? <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }} accessibilityLiveRegion="polite">
               <ActivityIndicator size="small" color={colors.primary} />
               <Text style={{ fontFamily: typography.mono, fontSize: 12, color: colors.text }}>FINDING DISHES…</Text>
@@ -233,10 +245,10 @@ export default function DiscoverScreen() {
           </View>
           {dishes.data.items.some(dish => dish.is_demo) && <Text style={layout.small}>DEMO menu · invented dishes and prices.</Text>}
           <View pointerEvents={dishes.loading ? 'none' : 'auto'} accessibilityState={{ busy: dishes.loading }}
-            style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 16, opacity: dishes.loading ? 0.4 : 1 }}>
+            style={{ flexDirection: 'row', flexWrap: 'wrap', gap: desktop ? 16 : 10, opacity: dishes.loading ? 0.4 : 1 }}>
             {dishes.data.items.map((dish, index) => <View key={dish.id} style={{
-              width: desktop ? '31.5%' : width >= 650 ? '31%' : '47.5%', minWidth: 0,
-            }}><DishCard dish={dish} enterKey={dishes.version} enterDelay={Math.min(index, 11) * 0.04} /></View>)}
+              width: desktop ? '31.5%' : width >= 650 ? '31%' : '48.5%', minWidth: 0,
+            }}><DishCard dish={dish} compact={!desktop} enterKey={dishes.version} enterDelay={Math.min(index, 11) * 0.04} /></View>)}
           </View>
           {dishes.data.items.length === 0 && <BiteEmptyState title="No dishes to show"
             message={canteens.data?.length === 0 ? 'Your local catalog is empty. Import a supplied or labeled demo catalog to get started.' :
@@ -254,7 +266,8 @@ export default function DiscoverScreen() {
         <DiscoverTables />
         <TodayQuests variant="receipt" />
         <PassportCard />
-      </View> : <View style={{ width: '100%', gap: 18 }}>
+      </View> : <View style={{ width: '100%', gap: 16, marginTop: 8 }}>
+        <RightNow />
         <TodayQuests variant="receipt" />
         <PassportCard />
       </View>}
