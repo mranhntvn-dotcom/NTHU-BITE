@@ -99,7 +99,7 @@ Rebuild native development clients after changing native dependencies/plugins.
 - Node mismatch: select the version pinned by `.nvmrc`; do not rewrite the lockfile.
 - Occupied ports: identify the current process before stopping it.
 - Empty catalog: import supplied data or explicitly labeled demo data; do not invent menus.
-- Browser refresh: web sessions are memory-only; sign in again.
+- Browser refresh: web sessions live in the tab's sessionStorage; a refresh keeps you signed in, closing the tab signs you out.
 
 [Historical run notes](archive/reports/RUNNING-before-club-refinement.md) preserve
 older observations and commands as evidence, not current setup guidance.

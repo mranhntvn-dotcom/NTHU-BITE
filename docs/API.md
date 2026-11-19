@@ -625,8 +625,8 @@ expiry enforced server-side. Login prunes expired sessions. No JWT signing secre
 or cloud account is required. Bounded process-local 10/IP/minute authentication
 limiter is tested separately; route integration is covered by FastAPI tests.
 
-Native client persists token/expiry only with Expo SecureStore; browser uses
-memory-only sessions and signs out on refresh. Network errors preserve a valid
+Native client persists token/expiry only with Expo SecureStore; browser keeps it in the
+tab's sessionStorage (memory if blocked): refresh stays signed in, closing the tab signs out. Network errors preserve a valid
 stored session for retry. Logout requires reachable server to revoke; expired
 or revoked sessions clear client auth. Stale responses cannot clear a newer token.
 
