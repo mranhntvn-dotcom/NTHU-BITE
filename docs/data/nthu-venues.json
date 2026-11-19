@@ -1,0 +1,819 @@
+{
+  "canteens": [
+    {
+      "id": 1001,
+      "name": "Xiao Chi Bu · 小吃部",
+      "area": "NTHU main campus",
+      "description": "Campus snack court, including McDonald's. Building GPS anchor; not an individual counter.",
+      "source": "https://oga.site.nthu.edu.tw/p/406-1524-252538,r10325.php?Lang=en",
+      "is_demo": false
+    },
+    {
+      "id": 1002,
+      "name": "Shuimu · 水木餐廳",
+      "area": "NTHU main campus",
+      "description": "Shuimu dining area / FamilyMart meeting point. Building GPS anchor; verify on site before assessed use.",
+      "source": "https://oga.site.nthu.edu.tw/p/406-1524-252538,r10325.php?Lang=en",
+      "is_demo": false
+    },
+    {
+      "id": 1003,
+      "name": "Fengyun · 風雲樓",
+      "area": "NTHU main campus",
+      "description": "Fengyun building dining area. Building GPS anchor; verify on site before assessed use.",
+      "source": "https://oga.site.nthu.edu.tw/p/406-1524-252538,r10325.php?Lang=en",
+      "is_demo": false
+    }
+  ],
+  "locations": [
+    {
+      "canteen_id": 1001,
+      "latitude": 24.7931395,
+      "longitude": 120.9931042,
+      "radius_m": 100,
+      "source": "https://goo.gl/maps/nsCnxDtBtgrFT4Vq8 | NTHU OGA dining map; Google place !3d/!4d, resolved 2026-10-15. Building anchor; field verification pending."
+    },
+    {
+      "canteen_id": 1002,
+      "latitude": 24.7921988,
+      "longitude": 120.9943571,
+      "radius_m": 100,
+      "source": "https://goo.gl/maps/6H5vBBmfezozYtbf7 | NTHU OGA dining map; Google place !3d/!4d, resolved 2026-10-15. Building anchor; field verification pending."
+    },
+    {
+      "canteen_id": 1003,
+      "latitude": 24.7922363,
+      "longitude": 120.9949011,
+      "radius_m": 100,
+      "source": "https://goo.gl/maps/VH1F6e3MXzc6GPW99 | NTHU OGA dining map; Google place !3d/!4d, resolved 2026-10-15. Building anchor; field verification pending."
+    }
+  ],
+  "shops": [
+    {
+      "id": 1001,
+      "canteen_id": 1001,
+      "name": "McDonald's",
+      "source": "https://yushan.site.nthu.edu.tw/p/412-1518-17642.php?Lang=zh-tw",
+      "is_demo": false,
+      "hours": {
+        "mon": "07:00-24:00",
+        "tue": "07:00-24:00",
+        "wed": "07:00-24:00",
+        "thu": "07:00-24:00",
+        "fri": "07:00-24:00",
+        "sat": "07:00-24:00",
+        "sun": "07:00-24:00"
+      }
+    },
+    {
+      "id": 1002,
+      "canteen_id": 1002,
+      "name": "FamilyMart Shuimu",
+      "source": "Leader-provided venue name, 2026-10-15; parent dining area: https://oga.site.nthu.edu.tw/p/406-1524-252538,r10325.php?Lang=en",
+      "is_demo": false,
+      "floor": "1F",
+      "hours": {
+        "mon": "07:00-24:00",
+        "tue": "07:00-24:00",
+        "wed": "07:00-24:00",
+        "thu": "07:00-24:00",
+        "fri": "07:00-24:00",
+        "sat": "07:00-24:00",
+        "sun": "07:00-24:00"
+      }
+    },
+    {
+      "id": 1101,
+      "canteen_id": 1001,
+      "name": "Haofu Curry",
+      "source": "NTHU campus food survey (backend/data/campus_food_catalog.json), 2026-11",
+      "is_demo": false,
+      "hours": {
+        "mon": "11:00-14:00,17:00-20:00",
+        "tue": "11:00-14:00,17:00-20:00",
+        "wed": "11:00-14:00,17:00-20:00",
+        "thu": "11:00-14:00,17:00-20:00",
+        "fri": "11:00-14:00,17:00-20:00",
+        "sat": "closed",
+        "sun": "11:00-14:00,17:00-20:00"
+      },
+      "hours_note": "In November closed every Saturday."
+    },
+    {
+      "id": 1102,
+      "canteen_id": 1001,
+      "name": "Ichi-Ban",
+      "source": "NTHU campus food survey (backend/data/campus_food_catalog.json), 2026-11",
+      "is_demo": false,
+      "hours": {
+        "mon": "11:00-14:00,17:00-20:00",
+        "tue": "11:00-14:00,17:00-20:00",
+        "wed": "11:00-14:00,17:00-20:00",
+        "thu": "11:00-14:00,17:00-20:00",
+        "fri": "11:00-14:00,17:00-20:00",
+        "sat": "11:00-14:00,17:00-20:00",
+        "sun": "closed"
+      },
+      "hours_note": "In November closed every Sunday."
+    },
+    {
+      "id": 1103,
+      "canteen_id": 1001,
+      "name": "Han Cheng Cuisine",
+      "source": "NTHU campus food survey (backend/data/campus_food_catalog.json), 2026-11",
+      "is_demo": false,
+      "hours": {
+        "mon": "11:00-20:00",
+        "tue": "11:00-20:00",
+        "wed": "11:00-20:00",
+        "thu": "11:00-20:00",
+        "fri": "11:00-20:00",
+        "sat": "11:00-20:00",
+        "sun": "closed"
+      },
+      "hours_note": "In November closed every Sunday."
+    },
+    {
+      "id": 1104,
+      "canteen_id": 1001,
+      "name": "Su Beef Noodles",
+      "source": "NTHU campus food survey (backend/data/campus_food_catalog.json), 2026-11",
+      "is_demo": false,
+      "hours": {
+        "mon": "11:00-14:00,17:00-20:00",
+        "tue": "11:00-14:00,17:00-20:00",
+        "wed": "11:00-14:00,17:00-20:00",
+        "thu": "11:00-14:00,17:00-20:00",
+        "fri": "11:00-14:00,17:00-20:00",
+        "sat": "closed",
+        "sun": "11:00-14:00,17:00-20:00"
+      },
+      "hours_note": "In November closed every Saturday."
+    },
+    {
+      "id": 1105,
+      "canteen_id": 1001,
+      "name": "Bao So Hard",
+      "source": "NTHU campus food survey (backend/data/campus_food_catalog.json), 2026-11",
+      "is_demo": false,
+      "hours": {
+        "mon": "07:30-19:30",
+        "tue": "07:30-19:30",
+        "wed": "07:30-19:30",
+        "thu": "07:30-19:30",
+        "fri": "07:30-19:30",
+        "sat": "closed",
+        "sun": "08:30-14:30"
+      },
+      "hours_note": "In November closed every Saturday. Holidays 08:30-14:30."
+    },
+    {
+      "id": 1106,
+      "canteen_id": 1001,
+      "name": "Bistro",
+      "source": "NTHU campus food survey (backend/data/campus_food_catalog.json), 2026-11",
+      "is_demo": false,
+      "hours": {
+        "mon": "07:00-14:00",
+        "tue": "07:00-14:00",
+        "wed": "07:00-14:00",
+        "thu": "07:00-14:00",
+        "fri": "07:00-14:00",
+        "sat": "07:00-14:00",
+        "sun": "closed"
+      },
+      "hours_note": "Closed every Sunday."
+    },
+    {
+      "id": 1107,
+      "canteen_id": 1001,
+      "name": "7-ELEVEN Xiao Chi Bu",
+      "source": "NTHU General Affairs restaurant & vendor list (ddfm.site.nthu.edu.tw/p/16-1494-256455.php), printed 2026-11-12",
+      "is_demo": false,
+      "hours": {
+        "mon": "00:00-24:00",
+        "tue": "00:00-24:00",
+        "wed": "00:00-24:00",
+        "thu": "00:00-24:00",
+        "fri": "00:00-24:00",
+        "sat": "00:00-24:00",
+        "sun": "00:00-24:00"
+      },
+      "hours_note": "Open 24 hours."
+    },
+    {
+      "id": 1108,
+      "canteen_id": 1001,
+      "name": "Jia Ming Fresh Tea · 珈名鮮茶",
+      "source": "NTHU General Affairs restaurant & vendor list (ddfm.site.nthu.edu.tw/p/16-1494-256455.php), printed 2026-11-12",
+      "is_demo": false,
+      "hours": {
+        "mon": "10:30-20:00",
+        "tue": "10:30-20:00",
+        "wed": "10:30-20:00",
+        "thu": "10:30-20:00",
+        "fri": "10:30-20:00",
+        "sat": "10:30-20:00",
+        "sun": "closed"
+      },
+      "closed_dates": [
+        {
+          "date": "2026-11-14",
+          "part": "all"
+        }
+      ],
+      "hours_note": "In November closed every Sunday. Closed on 11/14."
+    },
+    {
+      "id": 2101,
+      "canteen_id": 1002,
+      "name": "Sandwich Express",
+      "source": "Shuimu menu and storefront photos (data-intake/shuimu), 2026-11",
+      "is_demo": false,
+      "floor": "1F",
+      "hours": {
+        "mon": "06:30-13:30",
+        "tue": "06:30-13:30",
+        "wed": "06:30-13:30",
+        "thu": "06:30-13:30",
+        "fri": "06:30-13:30",
+        "sat": "closed",
+        "sun": "08:00-13:30"
+      },
+      "hours_note": "In November closed every Saturday. Holidays 08:00-13:30; winter/summer break 07:00-13:30."
+    },
+    {
+      "id": 2102,
+      "canteen_id": 1002,
+      "name": "Li Ze Japanese Cuisine · 利錚和食",
+      "source": "Shuimu menu and storefront photos (data-intake/shuimu), 2026-11",
+      "is_demo": false,
+      "floor": "1F",
+      "hours": {
+        "mon": "11:00-19:30",
+        "tue": "11:00-19:30",
+        "wed": "11:00-19:30",
+        "thu": "11:00-19:30",
+        "fri": "11:00-19:30",
+        "sat": "closed",
+        "sun": "11:00-19:30"
+      },
+      "hours_note": "In November closed every Saturday."
+    },
+    {
+      "id": 2103,
+      "canteen_id": 1002,
+      "name": "Han Zhan Hot Pot · 韓棧鍋物",
+      "source": "Shuimu menu and storefront photos (data-intake/shuimu), 2026-11",
+      "is_demo": false,
+      "floor": "1F",
+      "hours": {
+        "mon": "11:00-20:00",
+        "tue": "11:00-20:00",
+        "wed": "11:00-20:00",
+        "thu": "11:00-20:00",
+        "fri": "11:00-20:00",
+        "sat": "closed",
+        "sun": "11:00-20:00"
+      },
+      "hours_note": "In November closed every Saturday."
+    },
+    {
+      "id": 2104,
+      "canteen_id": 1002,
+      "name": "Yi Chuan Xiang · 奕川香",
+      "source": "Shuimu menu and storefront photos (data-intake/shuimu), 2026-11",
+      "is_demo": false,
+      "floor": "1F",
+      "hours": {
+        "mon": "11:00-19:30",
+        "tue": "11:00-19:30",
+        "wed": "11:00-19:30",
+        "thu": "11:00-19:30",
+        "fri": "11:00-19:30",
+        "sat": "closed",
+        "sun": "11:00-19:30"
+      },
+      "hours_note": "In November closed every Saturday."
+    },
+    {
+      "id": 2105,
+      "canteen_id": 1002,
+      "name": "Xiang Ling · 翔羚食堂",
+      "source": "Shuimu menu and storefront photos (data-intake/shuimu), 2026-11",
+      "is_demo": false,
+      "floor": "1F",
+      "hours": {
+        "mon": "10:30-20:00",
+        "tue": "10:30-20:00",
+        "wed": "10:30-20:00",
+        "thu": "10:30-20:00",
+        "fri": "10:30-20:00",
+        "sat": "closed",
+        "sun": "closed"
+      },
+      "hours_note": "Closed on weekends and national holidays."
+    },
+    {
+      "id": 2106,
+      "canteen_id": 1002,
+      "name": "Rong Cheng Wu Wontons · 蓉城吳抄手",
+      "source": "Shuimu menu and storefront photos (data-intake/shuimu), 2026-11",
+      "is_demo": false,
+      "floor": "1F",
+      "hours": {
+        "mon": "10:30-19:30",
+        "tue": "10:30-19:30",
+        "wed": "10:30-19:30",
+        "thu": "10:30-19:30",
+        "fri": "10:30-19:30",
+        "sat": "closed",
+        "sun": "10:30-19:30"
+      },
+      "hours_note": "In November closed every Saturday."
+    },
+    {
+      "id": 2107,
+      "canteen_id": 1002,
+      "name": "Lian Hao · 朕豪自助餐",
+      "source": "Shuimu menu and storefront photos (data-intake/shuimu), 2026-11",
+      "is_demo": false,
+      "floor": "1F",
+      "hours": {
+        "mon": "11:00-13:15,16:30-19:15",
+        "tue": "11:00-13:15,16:30-19:15",
+        "wed": "11:00-13:15,16:30-19:15",
+        "thu": "11:00-13:15,16:30-19:15",
+        "fri": "11:00-13:15,16:30-19:15",
+        "sat": "closed",
+        "sun": "closed"
+      },
+      "hours_note": "Closed on weekends and national holidays."
+    },
+    {
+      "id": 2108,
+      "canteen_id": 1002,
+      "name": "Ginzeng",
+      "source": "Shuimu menu and storefront photos (data-intake/shuimu), 2026-11",
+      "is_demo": false,
+      "floor": "1F",
+      "hours": {
+        "mon": "11:00-19:30",
+        "tue": "11:00-19:30",
+        "wed": "11:00-19:30",
+        "thu": "11:00-19:30",
+        "fri": "11:00-19:30",
+        "sat": "closed",
+        "sun": "11:00-19:30"
+      },
+      "hours_note": "In November closed every Saturday."
+    },
+    {
+      "id": 2109,
+      "canteen_id": 1002,
+      "name": "Cho Sen · 丘森茶室",
+      "source": "Shuimu menu and storefront photos (data-intake/shuimu), 2026-11",
+      "is_demo": false,
+      "floor": "1F",
+      "hours": {
+        "mon": "11:00-19:30",
+        "tue": "11:00-19:30",
+        "wed": "11:00-19:30",
+        "thu": "11:00-19:30",
+        "fri": "11:00-19:30",
+        "sat": "closed",
+        "sun": "11:00-19:30"
+      },
+      "hours_note": "In November closed every Saturday."
+    },
+    {
+      "id": 2110,
+      "canteen_id": 1002,
+      "name": "Fan Bing Bing Handmade Desserts · 販冰冰手作甜品",
+      "source": "Shuimu menu and storefront photos (data-intake/shuimu), 2026-11",
+      "is_demo": false,
+      "floor": "1F",
+      "hours": {
+        "mon": "12:00-19:30",
+        "tue": "12:00-19:30",
+        "wed": "12:00-19:30",
+        "thu": "12:00-19:30",
+        "fri": "12:00-19:30",
+        "sat": "closed",
+        "sun": "closed"
+      },
+      "hours_note": "Closed on weekends and national holidays."
+    },
+    {
+      "id": 2111,
+      "canteen_id": 1002,
+      "name": "A Hua Soup-Braised Food · A華加湯滷味",
+      "source": "Shuimu menu and storefront photos (data-intake/shuimu), 2026-11",
+      "is_demo": false,
+      "floor": "1F",
+      "hours": {
+        "mon": "11:00-21:00",
+        "tue": "11:00-21:00",
+        "wed": "11:00-21:00",
+        "thu": "11:00-21:00",
+        "fri": "11:00-21:00",
+        "sat": "closed",
+        "sun": "11:00-21:00"
+      },
+      "hours_note": "In November closed every Saturday."
+    },
+    {
+      "id": 2112,
+      "canteen_id": 1002,
+      "name": "Four Seas Dragon · 四海遊龍",
+      "source": "Shuimu menu and storefront photos (data-intake/shuimu), 2026-11",
+      "is_demo": false,
+      "floor": "1F",
+      "hours": {
+        "mon": "10:30-20:00",
+        "tue": "10:30-20:00",
+        "wed": "10:30-20:00",
+        "thu": "10:30-20:00",
+        "fri": "10:30-20:00",
+        "sat": "closed",
+        "sun": "10:30-20:00"
+      },
+      "hours_note": "In November closed every Saturday."
+    },
+    {
+      "id": 2113,
+      "canteen_id": 1002,
+      "name": "Zhen Zai Picnic · 朕在野餐",
+      "source": "NTHU General Affairs restaurant & vendor list (ddfm.site.nthu.edu.tw/p/16-1494-256455.php), printed 2026-11-12",
+      "is_demo": false,
+      "floor": "1F",
+      "hours": {
+        "mon": "11:00-13:00,16:30-19:00",
+        "tue": "11:00-13:00,16:30-19:00",
+        "wed": "11:00-13:00,16:30-19:00",
+        "thu": "11:00-13:00,16:30-19:00",
+        "fri": "11:00-13:00,16:30-19:00",
+        "sat": "closed",
+        "sun": "closed"
+      },
+      "hours_note": "Closed on weekends and national holidays. Summer break: weekdays 11:00-13:00."
+    },
+    {
+      "id": 2114,
+      "canteen_id": 1002,
+      "name": "Zhi Zhi Vietnamese · 芝芝越南料理",
+      "source": "NTHU General Affairs restaurant & vendor list (ddfm.site.nthu.edu.tw/p/16-1494-256455.php), printed 2026-11-12",
+      "is_demo": false,
+      "floor": "1F",
+      "hours": {
+        "mon": "10:30-20:00",
+        "tue": "10:30-20:00",
+        "wed": "10:30-20:00",
+        "thu": "10:30-20:00",
+        "fri": "10:30-20:00",
+        "sat": "closed",
+        "sun": "10:30-20:00"
+      },
+      "hours_note": "In November closed every Saturday. Delivery available."
+    },
+    {
+      "id": 2115,
+      "canteen_id": 1002,
+      "name": "Panda Coffee · 胖達咖啡",
+      "source": "NTHU General Affairs restaurant & vendor list (ddfm.site.nthu.edu.tw/p/16-1494-256455.php), printed 2026-11-12",
+      "is_demo": false,
+      "floor": "2F",
+      "hours": {
+        "mon": "11:00-20:00",
+        "tue": "11:00-20:00",
+        "wed": "11:00-20:00",
+        "thu": "11:00-20:00",
+        "fri": "11:00-20:00",
+        "sat": "closed",
+        "sun": "12:00-18:00"
+      },
+      "hours_note": "Closed every Saturday."
+    },
+    {
+      "id": 3101,
+      "canteen_id": 1003,
+      "name": "You Ji Fast Food · 友記快餐館",
+      "source": "NTHU Fengyun menu survey (Fengyun.csv), 2026-11",
+      "is_demo": false,
+      "floor": "2F",
+      "hours": {
+        "mon": "11:00-14:00,17:00-20:00",
+        "tue": "11:00-14:00,17:00-20:00",
+        "wed": "11:00-14:00,17:00-20:00",
+        "thu": "11:00-14:00,17:00-20:00",
+        "fri": "11:00-14:00,17:00-20:00",
+        "sat": "11:00-14:00,17:00-20:00",
+        "sun": "closed"
+      },
+      "closed_dates": [
+        {
+          "date": "2026-11-13",
+          "part": "dinner"
+        }
+      ],
+      "hours_note": "In November closed every Sunday. No dinner on 11/13."
+    },
+    {
+      "id": 3102,
+      "canteen_id": 1003,
+      "name": "Tong Shi Corner · 同食角落",
+      "source": "NTHU Fengyun menu survey (Fengyun.csv), 2026-11",
+      "is_demo": false,
+      "floor": "2F",
+      "hours": {
+        "mon": "09:30-15:30",
+        "tue": "09:30-15:30",
+        "wed": "09:30-15:30",
+        "thu": "09:30-15:30",
+        "fri": "09:30-15:30",
+        "sat": "closed",
+        "sun": "closed"
+      },
+      "hours_note": "Closed on weekends and national holidays."
+    },
+    {
+      "id": 3103,
+      "canteen_id": 1003,
+      "name": "Love Curry · 喜番咖哩",
+      "source": "NTHU Fengyun menu survey (Fengyun.csv), 2026-11",
+      "is_demo": false,
+      "floor": "2F",
+      "hours": {
+        "mon": "11:00-14:00,17:00-20:00",
+        "tue": "11:00-14:00,17:00-20:00",
+        "wed": "11:00-14:00,17:00-20:00",
+        "thu": "11:00-14:00,17:00-20:00",
+        "fri": "11:00-14:00,17:00-20:00",
+        "sat": "11:00-14:00,17:00-20:00",
+        "sun": "closed"
+      },
+      "closed_dates": [
+        {
+          "date": "2026-11-12",
+          "part": "lunch"
+        }
+      ],
+      "hours_note": "In November closed every Sunday. No lunch on 11/12."
+    },
+    {
+      "id": 3104,
+      "canteen_id": 1003,
+      "name": "Parson Pasta · 帕森義大利麵",
+      "source": "NTHU Fengyun menu survey (Fengyun.csv), 2026-11",
+      "is_demo": false,
+      "floor": "2F",
+      "hours": {
+        "mon": "11:00-14:00,17:00-20:00",
+        "tue": "11:00-14:00,17:00-20:00",
+        "wed": "11:00-14:00,17:00-20:00",
+        "thu": "11:00-14:00,17:00-20:00",
+        "fri": "11:00-14:00,17:00-20:00",
+        "sat": "11:00-14:00,17:00-20:00",
+        "sun": "closed"
+      },
+      "hours_note": "In November closed every Sunday."
+    },
+    {
+      "id": 3105,
+      "canteen_id": 1003,
+      "name": "Zhen Yu Pin Congee & Noodle · 珍御品粥麵館",
+      "source": "NTHU Fengyun menu survey (Fengyun.csv), 2026-11",
+      "is_demo": false,
+      "floor": "3F",
+      "hours": {
+        "mon": "10:30-20:00",
+        "tue": "10:30-20:00",
+        "wed": "10:30-20:00",
+        "thu": "10:30-20:00",
+        "fri": "10:30-20:00",
+        "sat": "10:30-20:00",
+        "sun": "closed"
+      },
+      "hours_note": "In November closed every Sunday."
+    },
+    {
+      "id": 3106,
+      "canteen_id": 1003,
+      "name": "Manikaba · 瑪尼卡巴",
+      "source": "NTHU Fengyun menu survey (Fengyun.csv), 2026-11",
+      "is_demo": false,
+      "floor": "3F",
+      "hours": {
+        "mon": "11:30-14:30,16:30-19:30",
+        "tue": "11:30-14:30,16:30-19:30",
+        "wed": "11:30-14:30,16:30-19:30",
+        "thu": "11:30-14:30,16:30-19:30",
+        "fri": "11:30-14:30,16:30-19:30",
+        "sat": "11:30-14:30,16:30-19:30",
+        "sun": "closed"
+      },
+      "hours_note": "In November closed every Sunday."
+    },
+    {
+      "id": 3107,
+      "canteen_id": 1003,
+      "name": "Miss Charcoal Grill · 碳烤小姐",
+      "source": "NTHU Fengyun menu survey (Fengyun.csv), 2026-11",
+      "is_demo": false,
+      "floor": "2F",
+      "hours": {
+        "mon": "11:00-14:00,17:00-20:00",
+        "tue": "11:00-14:00,17:00-20:00",
+        "wed": "11:00-14:00,17:00-20:00",
+        "thu": "11:00-14:00,17:00-20:00",
+        "fri": "11:00-14:00,17:00-20:00",
+        "sat": "11:00-14:00,17:00-20:00",
+        "sun": "closed"
+      },
+      "closed_dates": [
+        {
+          "date": "2026-11-12",
+          "part": "all"
+        }
+      ],
+      "hours_note": "In November closed every Sunday. Closed on 11/12. Delivery available."
+    },
+    {
+      "id": 3108,
+      "canteen_id": 1003,
+      "name": "Braised Ruyi Fang · 紅燒如意坊",
+      "source": "NTHU Fengyun menu survey (Fengyun.csv), 2026-11",
+      "is_demo": false,
+      "floor": "2F",
+      "hours": {
+        "mon": "11:00-14:00,17:00-19:30",
+        "tue": "11:00-14:00,17:00-19:30",
+        "wed": "11:00-14:00,17:00-19:30",
+        "thu": "11:00-14:00,17:00-19:30",
+        "fri": "11:00-14:00,17:00-19:30",
+        "sat": "11:00-14:00,17:00-19:30",
+        "sun": "closed"
+      },
+      "closed_dates": [
+        {
+          "date": "2026-11-23",
+          "part": "all"
+        },
+        {
+          "date": "2026-11-24",
+          "part": "all"
+        },
+        {
+          "date": "2026-11-25",
+          "part": "all"
+        },
+        {
+          "date": "2026-11-26",
+          "part": "all"
+        },
+        {
+          "date": "2026-11-27",
+          "part": "all"
+        },
+        {
+          "date": "2026-11-28",
+          "part": "all"
+        }
+      ],
+      "hours_note": "In November closed every Sunday. Closed 11/23-11/28."
+    },
+    {
+      "id": 3109,
+      "canteen_id": 1003,
+      "name": "MN Tea Time & Tea Lounge · 茗釀茶品",
+      "source": "NTHU Fengyun menu survey (Fengyun.csv), 2026-11",
+      "is_demo": false,
+      "floor": "2F",
+      "hours": {
+        "mon": "10:00-20:00",
+        "tue": "10:00-20:00",
+        "wed": "10:00-20:00",
+        "thu": "10:00-20:00",
+        "fri": "10:00-20:00",
+        "sat": "10:00-20:00",
+        "sun": "closed"
+      },
+      "closed_dates": [
+        {
+          "date": "2026-11-16",
+          "part": "all"
+        }
+      ],
+      "hours_note": "In November closed every Sunday. Closed on 11/16."
+    },
+    {
+      "id": 3110,
+      "canteen_id": 1003,
+      "name": "Moni Burritos · 墨尼捲餅",
+      "source": "NTHU Fengyun menu survey (Fengyun.csv), 2026-11",
+      "is_demo": false,
+      "floor": "3F",
+      "hours": {
+        "mon": "11:30-15:00,16:30-19:30",
+        "tue": "11:30-15:00,16:30-19:30",
+        "wed": "11:30-15:00,16:30-19:30",
+        "thu": "11:30-15:00,16:30-19:30",
+        "fri": "11:30-15:00,16:30-19:30",
+        "sat": "11:30-15:00,16:30-19:30",
+        "sun": "closed"
+      },
+      "hours_note": "In November closed every Sunday."
+    },
+    {
+      "id": 3111,
+      "canteen_id": 1003,
+      "name": "Touch Cafe",
+      "source": "NTHU General Affairs restaurant & vendor list (ddfm.site.nthu.edu.tw/p/16-1494-256455.php), printed 2026-11-12",
+      "is_demo": false,
+      "floor": "2F",
+      "hours": {
+        "mon": "10:00-20:00",
+        "tue": "10:00-20:00",
+        "wed": "10:00-20:00",
+        "thu": "10:00-20:00",
+        "fri": "10:00-20:00",
+        "sat": "10:00-20:00",
+        "sun": "closed"
+      },
+      "hours_note": "In November closed every Sunday."
+    },
+    {
+      "id": 3112,
+      "canteen_id": 1003,
+      "name": "Ding Sheng Vegetarian Buffet · 鼎盛蔬食",
+      "source": "NTHU General Affairs restaurant & vendor list (ddfm.site.nthu.edu.tw/p/16-1494-256455.php), printed 2026-11-12",
+      "is_demo": false,
+      "floor": "2F",
+      "hours": {
+        "mon": "11:00-13:15,17:00-19:15",
+        "tue": "11:00-13:15,17:00-19:15",
+        "wed": "11:00-13:15,17:00-19:15",
+        "thu": "11:00-13:15,17:00-19:15",
+        "fri": "11:00-13:15,17:00-19:15",
+        "sat": "closed",
+        "sun": "closed"
+      },
+      "hours_note": "In November closed on weekends."
+    },
+    {
+      "id": 3113,
+      "canteen_id": 1003,
+      "name": "Mr. Beef · 牛肉先生",
+      "source": "NTHU General Affairs restaurant & vendor list (ddfm.site.nthu.edu.tw/p/16-1494-256455.php), printed 2026-11-12",
+      "is_demo": false,
+      "floor": "3F",
+      "hours": {
+        "mon": "11:00-19:30",
+        "tue": "11:00-19:30",
+        "wed": "11:00-19:30",
+        "thu": "11:00-19:30",
+        "fri": "11:00-19:30",
+        "sat": "11:00-19:30",
+        "sun": "closed"
+      },
+      "hours_note": "In November closed every Sunday."
+    },
+    {
+      "id": 3114,
+      "canteen_id": 1003,
+      "name": "Ming Ye Brunch · 鳴野食蘋早午餐",
+      "source": "NTHU General Affairs restaurant & vendor list (ddfm.site.nthu.edu.tw/p/16-1494-256455.php), printed 2026-11-12",
+      "is_demo": false,
+      "floor": "3F",
+      "hours": {
+        "mon": "07:00-13:30",
+        "tue": "07:00-13:30",
+        "wed": "07:00-13:30",
+        "thu": "07:00-13:30",
+        "fri": "07:00-13:30",
+        "sat": "07:00-13:30",
+        "sun": "closed"
+      },
+      "hours_note": "In November closed every Sunday."
+    },
+    {
+      "id": 3115,
+      "canteen_id": 1003,
+      "name": "Tsing Hua Lakeside Restaurant · 清華湖漾餐廳",
+      "source": "NTHU General Affairs restaurant & vendor list (ddfm.site.nthu.edu.tw/p/16-1494-256455.php), printed 2026-11-12",
+      "is_demo": false,
+      "floor": "4F",
+      "hours": {
+        "mon": "10:00-14:00,16:00-20:00",
+        "tue": "10:00-14:00,16:00-20:00",
+        "wed": "10:00-14:00,16:00-20:00",
+        "thu": "10:00-14:00,16:00-20:00",
+        "fri": "10:00-14:00,16:00-20:00",
+        "sat": "10:00-14:00,16:00-20:00",
+        "sun": "closed"
+      },
+      "hours_note": "Closed every Sunday."
+    }
+  ],
+  "hours_source": "NTHU General Affairs restaurant & vendor list (ddfm.site.nthu.edu.tw/p/16-1494-256455.php), printed 2026-11-12"
+}

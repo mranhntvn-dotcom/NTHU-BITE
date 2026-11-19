@@ -1,0 +1,15 @@
+fastapi==0.115.12
+uvicorn==0.34.2
+SQLAlchemy==2.0.58
+alembic==1.15.2
+argon2-cffi==23.1.0
+pydantic-settings==2.8.1
+email-validator==2.2.0
+httpx==0.28.1
+pytest==8.3.5
+ruff==0.11.7
+Pillow==12.3.0
+qrcode==8.2
+imageio-ffmpeg==0.6.0
+numpy==2.5.4
+onnxruntime==1.31.1

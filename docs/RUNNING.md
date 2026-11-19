@@ -1,0 +1,105 @@
+# Run NTHU BITE locally
+
+Stack: Expo / React Native (exact versions in `apps/client/package.json`), Python FastAPI
+and SQLite. The schema head is the highest `backend/migrations/versions/vNNNN_*.py`.
+Use the exact runtimes in `.python-version` and `.nvmrc`. Install backend packages
+from `backend/requirements.txt` and client packages using `npm ci` in `apps/client`.
+The application requires no cloud service; Bibi defaults to local parsing.
+
+## Linux / macOS
+
+From the repository root, create a usable environment if this clone lacks one:
+
+```bash
+python3.13 -m venv backend/.venv
+backend/.venv/bin/python -m pip install -r backend/requirements.txt
+cd apps/client
+npm ci
+cd ../..
+```
+
+On a dual-boot clone where `backend/.venv` is a Windows venv, use a repo-root `.venv`
+instead (`python3.13 -m venv .venv`; the Makefile picks it up automatically). On NTFS mounts
+create it with the default symlinks, not `--copies` (uv-managed Python cannot find its stdlib).
+
+Do not recreate an existing working environment or overwrite `.env`. Copy the
+example environment files only when absent. With a current local database:
+
+```bash
+make dev
+```
+
+The launcher verifies the selected database before starting, checks occupied
+ports, then starts the API at http://localhost:8000 and web at
+http://localhost:8081. It does not upgrade/reset your database. It fails before
+claiming the app is ready if backend health fails. Development uses live reload.
+A different Python environment can be selected explicitly:
+
+```bash
+BITE_PYTHON=/absolute/path/to/python make dev
+```
+
+For an isolated database copy, provide absolute paths without editing `.env`:
+
+```bash
+DATABASE_URL=sqlite:////absolute/path/to/bite.db \
+MEDIA_DIRECTORY=/absolute/path/to/private_media \
+BITE_PYTHON=/absolute/path/to/python make dev
+```
+
+## Database setup and upgrades
+
+Check `python -m alembic current` against that head before starting. A fresh empty clone can initialize its own database
+with `python -m alembic upgrade head` from backend. Before upgrading saved data,
+stop its own server, select the intended database and use the backup/preservation
+helper `scripts/migrate_local.py` from backend with the configured environment.
+Never delete a DB to resolve a version mismatch. The old Club, Table/Profile and
+Profile-banner preview copies under `.local/` were removed on 2026-11-11; backups of
+the main database stay in `.local/db-backups/`.
+
+Import `docs/data/demo-catalog.json` explicitly with the existing
+`app.modules.food.import_catalog` module only when illustrative data is wanted.
+The import is insert-only and refuses occupied IDs. Demo prices/nutrition are
+not verified campus facts. Private images must remain outside public assets.
+
+## Windows
+
+Follow [Getting started](GETTING_STARTED.md) for the matching Python/Node setup.
+Use `scripts/run-local.ps1 -CheckOnly` first; normal startup supports the explicit
+backup/migration workflow. Its occupied-port check never kills unknown processes.
+Do not apply historical PID or schema instructions from archived reports.
+
+## Verification
+
+```bash
+make test        # disposable Python/API tests, script tests, Ruff, Node tests, types and lint
+make lint
+make check-db    # read-only check of the default saved DB; does not upgrade it
+```
+
+`make test` does not require a personal database. Use `npm run export:web` from
+apps/client for a build. `scripts/startup_smoke.py` tests real HTTP on disposable
+data; `apps/client/e2e/demo-journey.mjs` uses a disposable real FastAPI stdio bridge and
+an exported app. See [Verification](VERIFICATION.md) and current task handoffs
+for actual results. Browser output is not native device acceptance.
+
+## Phones, camera and location
+
+Native phones need the backend LAN address, matching CORS origins and explicit
+camera/location permission. Loopback web works with camera; plain HTTP LAN may
+not provide camera permission. Do not expose a local demo publicly.
+`TOGETHER_GPS_ENABLED=false` is the approved labeled dorm test mode: historical
+provenance remains intact and neither it nor party attendance proves presence.
+Rebuild native development clients after changing native dependencies/plugins.
+
+## Troubleshooting
+
+- Wrong schema: select the correct database; back it up before an explicit upgrade.
+- Missing Python packages: verify BITE_PYTHON and the installed environment.
+- Node mismatch: select the version pinned by `.nvmrc`; do not rewrite the lockfile.
+- Occupied ports: identify the current process before stopping it.
+- Empty catalog: import supplied data or explicitly labeled demo data; do not invent menus.
+- Browser refresh: web sessions are memory-only; sign in again.
+
+[Historical run notes](archive/reports/RUNNING-before-club-refinement.md) preserve
+older observations and commands as evidence, not current setup guidance.

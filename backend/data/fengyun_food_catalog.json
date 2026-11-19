@@ -1,0 +1,2250 @@
+{
+  "canteens": [
+    {
+      "id": 1003,
+      "name": "Fengyun · 風雲樓",
+      "area": "NTHU main campus",
+      "description": "Fengyun building dining area. Building GPS anchor; verify on site before assessed use.",
+      "source": "https://oga.site.nthu.edu.tw/p/406-1524-252538,r10325.php?Lang=en",
+      "is_demo": false
+    }
+  ],
+  "dishes": [
+    {
+      "id": 3001,
+      "canteen_id": 1003,
+      "name": "[You Ji Fast Food] Tenderloin Rice",
+      "description": "Vendor: You Ji Fast Food 友記快餐館 | 鐵路里肌肉飯 | Cuisine: Taiwanese | Category: rice",
+      "price_twd": 80,
+      "diet": "omnivore",
+      "tags": [
+        "rice"
+      ],
+      "available": true,
+      "source": "NTHU Fengyun menu survey, 2026-11 (Fengyun.csv)",
+      "is_demo": false
+    },
+    {
+      "id": 3002,
+      "canteen_id": 1003,
+      "name": "[You Ji Fast Food] Soy Sauce Chicken Drumstick Rice",
+      "description": "Vendor: You Ji Fast Food 友記快餐館 | 醬燒去骨雞腿飯 | Cuisine: Taiwanese | Category: rice",
+      "price_twd": 95,
+      "diet": "omnivore",
+      "tags": [
+        "rice"
+      ],
+      "available": true,
+      "source": "NTHU Fengyun menu survey, 2026-11 (Fengyun.csv)",
+      "is_demo": false
+    },
+    {
+      "id": 3003,
+      "canteen_id": 1003,
+      "name": "[You Ji Fast Food] Salad Sauce Chicken Chop Rice",
+      "description": "Vendor: You Ji Fast Food 友記快餐館 | 沙拉醬雞排飯 | Cuisine: Taiwanese | Category: rice",
+      "price_twd": 85,
+      "diet": "omnivore",
+      "tags": [
+        "rice"
+      ],
+      "available": true,
+      "source": "NTHU Fengyun menu survey, 2026-11 (Fengyun.csv)",
+      "is_demo": false
+    },
+    {
+      "id": 3004,
+      "canteen_id": 1003,
+      "name": "[You Ji Fast Food] Salad Sauce Chicken Thigh Rice",
+      "description": "Vendor: You Ji Fast Food 友記快餐館 | 沙拉醬雞腿飯 | Cuisine: Taiwanese | Category: rice",
+      "price_twd": 110,
+      "diet": "omnivore",
+      "tags": [
+        "rice"
+      ],
+      "available": true,
+      "source": "NTHU Fengyun menu survey, 2026-11 (Fengyun.csv)",
+      "is_demo": false
+    },
+    {
+      "id": 3005,
+      "canteen_id": 1003,
+      "name": "[You Ji Fast Food] Salad Sauce Boneless Chicken Chop Rice",
+      "description": "Vendor: You Ji Fast Food 友記快餐館 | 沙拉醬無骨雞排飯 | Cuisine: Taiwanese | Category: rice",
+      "price_twd": 110,
+      "diet": "omnivore",
+      "tags": [
+        "rice"
+      ],
+      "available": true,
+      "source": "NTHU Fengyun menu survey, 2026-11 (Fengyun.csv)",
+      "is_demo": false
+    },
+    {
+      "id": 3006,
+      "canteen_id": 1003,
+      "name": "[You Ji Fast Food] Sweet and Sour Chicken Rice",
+      "description": "Vendor: You Ji Fast Food 友記快餐館 | 糖醋無骨雞排飯 | Cuisine: Taiwanese | Category: rice",
+      "price_twd": 110,
+      "diet": "omnivore",
+      "tags": [
+        "rice"
+      ],
+      "available": true,
+      "source": "NTHU Fengyun menu survey, 2026-11 (Fengyun.csv)",
+      "is_demo": false
+    },
+    {
+      "id": 3007,
+      "canteen_id": 1003,
+      "name": "[You Ji Fast Food] Crispy Chicken Thigh Pieces Rice",
+      "description": "Vendor: You Ji Fast Food 友記快餐館 | 香酥雞腿塊飯 | Cuisine: Taiwanese | Category: rice",
+      "price_twd": 75,
+      "diet": "omnivore",
+      "tags": [
+        "rice"
+      ],
+      "available": true,
+      "source": "NTHU Fengyun menu survey, 2026-11 (Fengyun.csv)",
+      "is_demo": false
+    },
+    {
+      "id": 3008,
+      "canteen_id": 1003,
+      "name": "[You Ji Fast Food] Crispy Chicken Chop Rice",
+      "description": "Vendor: You Ji Fast Food 友記快餐館 | 香酥雞排飯 | Cuisine: Taiwanese | Category: rice",
+      "price_twd": 75,
+      "diet": "omnivore",
+      "tags": [
+        "rice"
+      ],
+      "available": true,
+      "source": "NTHU Fengyun menu survey, 2026-11 (Fengyun.csv)",
+      "is_demo": false
+    },
+    {
+      "id": 3009,
+      "canteen_id": 1003,
+      "name": "[You Ji Fast Food] Garlic Boneless Chicken Chop Rice",
+      "description": "Vendor: You Ji Fast Food 友記快餐館 | 蒜香無骨雞排飯 | Cuisine: Taiwanese | Category: rice",
+      "price_twd": 95,
+      "diet": "omnivore",
+      "tags": [
+        "rice"
+      ],
+      "available": true,
+      "source": "NTHU Fengyun menu survey, 2026-11 (Fengyun.csv)",
+      "is_demo": false
+    },
+    {
+      "id": 3010,
+      "canteen_id": 1003,
+      "name": "[You Ji Fast Food] Garlic Boneless Chicken Thigh Rice",
+      "description": "Vendor: You Ji Fast Food 友記快餐館 | 蒜香無骨雞腿飯 | Cuisine: Taiwanese | Category: rice",
+      "price_twd": 100,
+      "diet": "omnivore",
+      "tags": [
+        "rice"
+      ],
+      "available": true,
+      "source": "NTHU Fengyun menu survey, 2026-11 (Fengyun.csv)",
+      "is_demo": false
+    },
+    {
+      "id": 3011,
+      "canteen_id": 1003,
+      "name": "[You Ji Fast Food] Soy Sauce Fried Chicken Chop Rice",
+      "description": "Vendor: You Ji Fast Food 友記快餐館 | 醬燒無骨炸雞排飯 | Cuisine: Taiwanese | Category: rice",
+      "price_twd": 120,
+      "diet": "omnivore",
+      "tags": [
+        "rice"
+      ],
+      "available": true,
+      "source": "NTHU Fengyun menu survey, 2026-11 (Fengyun.csv)",
+      "is_demo": false
+    },
+    {
+      "id": 3012,
+      "canteen_id": 1003,
+      "name": "[You Ji Fast Food] Soy Sauce Fried Chicken Thigh Rice",
+      "description": "Vendor: You Ji Fast Food 友記快餐館 | 醬燒無骨炸雞腿飯 | Cuisine: Taiwanese | Category: rice",
+      "price_twd": 120,
+      "diet": "omnivore",
+      "tags": [
+        "rice"
+      ],
+      "available": true,
+      "source": "NTHU Fengyun menu survey, 2026-11 (Fengyun.csv)",
+      "is_demo": false
+    },
+    {
+      "id": 3013,
+      "canteen_id": 1003,
+      "name": "[You Ji Fast Food] Scallion Stir-Fried Chicken Rice",
+      "description": "Vendor: You Ji Fast Food 友記快餐館 | 蔥爆雞肉飯 | Cuisine: Taiwanese | Category: rice",
+      "price_twd": 95,
+      "diet": "omnivore",
+      "tags": [
+        "rice"
+      ],
+      "available": true,
+      "source": "NTHU Fengyun menu survey, 2026-11 (Fengyun.csv)",
+      "is_demo": false
+    },
+    {
+      "id": 3014,
+      "canteen_id": 1003,
+      "name": "[You Ji Fast Food] Scallion Stir-Fried Pork Rice",
+      "description": "Vendor: You Ji Fast Food 友記快餐館 | 蔥爆豬肉飯 | Cuisine: Taiwanese | Category: rice",
+      "price_twd": 95,
+      "diet": "omnivore",
+      "tags": [
+        "rice"
+      ],
+      "available": true,
+      "source": "NTHU Fengyun menu survey, 2026-11 (Fengyun.csv)",
+      "is_demo": false
+    },
+    {
+      "id": 3015,
+      "canteen_id": 1003,
+      "name": "[You Ji Fast Food] Scallion Cumin Stir-Fried Chicken Rice",
+      "description": "Vendor: You Ji Fast Food 友記快餐館 | 蔥爆孜然雞肉飯 | Cuisine: Taiwanese | Category: rice",
+      "price_twd": 110,
+      "diet": "omnivore",
+      "tags": [
+        "rice"
+      ],
+      "available": true,
+      "source": "NTHU Fengyun menu survey, 2026-11 (Fengyun.csv)",
+      "is_demo": false
+    },
+    {
+      "id": 3016,
+      "canteen_id": 1003,
+      "name": "[You Ji Fast Food] Scallion Cumin Stir-Fried Pork Rice",
+      "description": "Vendor: You Ji Fast Food 友記快餐館 | 蔥爆孜然豬肉飯 | Cuisine: Taiwanese | Category: rice",
+      "price_twd": 110,
+      "diet": "omnivore",
+      "tags": [
+        "rice"
+      ],
+      "available": true,
+      "source": "NTHU Fengyun menu survey, 2026-11 (Fengyun.csv)",
+      "is_demo": false
+    },
+    {
+      "id": 3017,
+      "canteen_id": 1003,
+      "name": "[You Ji Fast Food] Cumin Chicken Skewers Rice",
+      "description": "Vendor: You Ji Fast Food 友記快餐館 | 孜然雞肉串飯 | Cuisine: Taiwanese | Category: rice",
+      "price_twd": 95,
+      "diet": "omnivore",
+      "tags": [
+        "rice"
+      ],
+      "available": true,
+      "source": "NTHU Fengyun menu survey, 2026-11 (Fengyun.csv)",
+      "is_demo": false
+    },
+    {
+      "id": 3018,
+      "canteen_id": 1003,
+      "name": "[You Ji Fast Food] Egg Over Rice",
+      "description": "Vendor: You Ji Fast Food 友記快餐館 | 蛋蓋飯 | Cuisine: Taiwanese | Category: rice",
+      "price_twd": 75,
+      "diet": "vegetarian",
+      "tags": [
+        "rice"
+      ],
+      "available": true,
+      "source": "NTHU Fengyun menu survey, 2026-11 (Fengyun.csv)",
+      "is_demo": false
+    },
+    {
+      "id": 3019,
+      "canteen_id": 1003,
+      "name": "[You Ji Fast Food] Egg Over Rice with Chicken",
+      "description": "Vendor: You Ji Fast Food 友記快餐館 | 蛋蓋飯(雞肉) | Cuisine: Taiwanese | Category: rice",
+      "price_twd": 110,
+      "diet": "omnivore",
+      "tags": [
+        "rice"
+      ],
+      "available": true,
+      "source": "NTHU Fengyun menu survey, 2026-11 (Fengyun.csv)",
+      "is_demo": false
+    },
+    {
+      "id": 3020,
+      "canteen_id": 1003,
+      "name": "[You Ji Fast Food] Egg Over Rice with Pork",
+      "description": "Vendor: You Ji Fast Food 友記快餐館 | 蛋蓋飯(豬肉) | Cuisine: Taiwanese | Category: rice",
+      "price_twd": 110,
+      "diet": "omnivore",
+      "tags": [
+        "rice"
+      ],
+      "available": true,
+      "source": "NTHU Fengyun menu survey, 2026-11 (Fengyun.csv)",
+      "is_demo": false
+    },
+    {
+      "id": 3021,
+      "canteen_id": 1003,
+      "name": "[You Ji Fast Food] Egg Over Rice with Chicken Chop",
+      "description": "Vendor: You Ji Fast Food 友記快餐館 | 蛋蓋飯雞排 | Cuisine: Taiwanese | Category: rice",
+      "price_twd": 110,
+      "diet": "omnivore",
+      "tags": [
+        "rice"
+      ],
+      "available": true,
+      "source": "NTHU Fengyun menu survey, 2026-11 (Fengyun.csv)",
+      "is_demo": false
+    },
+    {
+      "id": 3022,
+      "canteen_id": 1003,
+      "name": "[You Ji Fast Food] Bibimbap with Chicken",
+      "description": "Vendor: You Ji Fast Food 友記快餐館 | 石鍋拌飯雞肉 | Cuisine: Korean | Category: rice",
+      "price_twd": 110,
+      "diet": "omnivore",
+      "tags": [
+        "rice"
+      ],
+      "available": true,
+      "source": "NTHU Fengyun menu survey, 2026-11 (Fengyun.csv)",
+      "is_demo": false
+    },
+    {
+      "id": 3023,
+      "canteen_id": 1003,
+      "name": "[You Ji Fast Food] Bibimbap with Pork",
+      "description": "Vendor: You Ji Fast Food 友記快餐館 | 石鍋拌飯豬肉 | Cuisine: Korean | Category: rice",
+      "price_twd": 110,
+      "diet": "omnivore",
+      "tags": [
+        "rice"
+      ],
+      "available": true,
+      "source": "NTHU Fengyun menu survey, 2026-11 (Fengyun.csv)",
+      "is_demo": false
+    },
+    {
+      "id": 3024,
+      "canteen_id": 1003,
+      "name": "[Tong Shi Corner] Rosemary Chicken Multigrain Rice Box",
+      "description": "Vendor: Tong Shi Corner 同食角落 | 迷迭香雞肉健康多穀飯餐盒 | Cuisine: Taiwanese | Category: rice",
+      "price_twd": 130,
+      "diet": "omnivore",
+      "tags": [
+        "rice"
+      ],
+      "available": true,
+      "source": "NTHU Fengyun menu survey, 2026-11 (Fengyun.csv)",
+      "is_demo": false
+    },
+    {
+      "id": 3025,
+      "canteen_id": 1003,
+      "name": "[Tong Shi Corner] Sesame Sauce Chicken Multigrain Rice Box",
+      "description": "Vendor: Tong Shi Corner 同食角落 | 胡麻醬雞肉健康多穀飯餐盒 | Cuisine: Taiwanese | Category: rice",
+      "price_twd": 130,
+      "diet": "omnivore",
+      "tags": [
+        "rice"
+      ],
+      "available": true,
+      "source": "NTHU Fengyun menu survey, 2026-11 (Fengyun.csv)",
+      "is_demo": false
+    },
+    {
+      "id": 3026,
+      "canteen_id": 1003,
+      "name": "[Tong Shi Corner] Japanese Sauce Chicken Multigrain Rice Box",
+      "description": "Vendor: Tong Shi Corner 同食角落 | 日式醬雞肉健康多穀飯餐盒 | Cuisine: Japanese | Category: rice",
+      "price_twd": 130,
+      "diet": "omnivore",
+      "tags": [
+        "rice"
+      ],
+      "available": true,
+      "source": "NTHU Fengyun menu survey, 2026-11 (Fengyun.csv)",
+      "is_demo": false
+    },
+    {
+      "id": 3027,
+      "canteen_id": 1003,
+      "name": "[Tong Shi Corner] Kimchi Chicken Multigrain Rice Box",
+      "description": "Vendor: Tong Shi Corner 同食角落 | 泡菜雞肉健康多穀飯餐盒 | Cuisine: Korean | Category: rice",
+      "price_twd": 140,
+      "diet": "omnivore",
+      "tags": [
+        "rice"
+      ],
+      "available": true,
+      "source": "NTHU Fengyun menu survey, 2026-11 (Fengyun.csv)",
+      "is_demo": false
+    },
+    {
+      "id": 3028,
+      "canteen_id": 1003,
+      "name": "[Tong Shi Corner] Sichuan Mala Chicken Multigrain Rice Box",
+      "description": "Vendor: Tong Shi Corner 同食角落 | 四川麻辣雞肉健康多穀飯餐盒 | Cuisine: Taiwanese | Category: rice",
+      "price_twd": 140,
+      "diet": "omnivore",
+      "tags": [
+        "rice"
+      ],
+      "available": true,
+      "source": "NTHU Fengyun menu survey, 2026-11 (Fengyun.csv)",
+      "is_demo": false
+    },
+    {
+      "id": 3029,
+      "canteen_id": 1003,
+      "name": "[Tong Shi Corner] Hakka Kumquat Sauce Chicken Multigrain Rice Box",
+      "description": "Vendor: Tong Shi Corner 同食角落 | 客家桔醬雞肉健康多穀飯餐盒 | Cuisine: Taiwanese | Category: rice",
+      "price_twd": 145,
+      "diet": "omnivore",
+      "tags": [
+        "rice"
+      ],
+      "available": true,
+      "source": "NTHU Fengyun menu survey, 2026-11 (Fengyun.csv)",
+      "is_demo": false
+    },
+    {
+      "id": 3030,
+      "canteen_id": 1003,
+      "name": "[Tong Shi Corner] Sesame Sauce Vegetarian Multigrain Rice Box",
+      "description": "Vendor: Tong Shi Corner 同食角落 | 胡麻醬蔬食健康多穀飯餐盒 | Cuisine: Taiwanese | Category: rice",
+      "price_twd": 110,
+      "diet": "vegetarian",
+      "tags": [
+        "rice"
+      ],
+      "available": true,
+      "source": "NTHU Fengyun menu survey, 2026-11 (Fengyun.csv)",
+      "is_demo": false
+    },
+    {
+      "id": 3031,
+      "canteen_id": 1003,
+      "name": "[Tong Shi Corner] Japanese Sauce Vegetarian Multigrain Rice Box",
+      "description": "Vendor: Tong Shi Corner 同食角落 | 日式醬蔬食健康多穀飯餐盒 | Cuisine: Japanese | Category: rice",
+      "price_twd": 110,
+      "diet": "vegetarian",
+      "tags": [
+        "rice"
+      ],
+      "available": true,
+      "source": "NTHU Fengyun menu survey, 2026-11 (Fengyun.csv)",
+      "is_demo": false
+    },
+    {
+      "id": 3032,
+      "canteen_id": 1003,
+      "name": "[Tong Shi Corner] Hakka Kumquat Sauce Vegetarian Multigrain Rice Box",
+      "description": "Vendor: Tong Shi Corner 同食角落 | 客家桔醬蔬食健康多穀飯餐盒 | Cuisine: Taiwanese | Category: rice",
+      "price_twd": 125,
+      "diet": "vegetarian",
+      "tags": [
+        "rice"
+      ],
+      "available": true,
+      "source": "NTHU Fengyun menu survey, 2026-11 (Fengyun.csv)",
+      "is_demo": false
+    },
+    {
+      "id": 3033,
+      "canteen_id": 1003,
+      "name": "[Tong Shi Corner] Sesame Sauce Shredded Chicken Konjac Noodle Box",
+      "description": "Vendor: Tong Shi Corner 同食角落 | 胡麻醬雞絲低卡蒟蒻麵餐盒 | Cuisine: Taiwanese | Category: noodle",
+      "price_twd": 145,
+      "diet": "omnivore",
+      "tags": [
+        "noodles"
+      ],
+      "available": true,
+      "source": "NTHU Fengyun menu survey, 2026-11 (Fengyun.csv)",
+      "is_demo": false
+    },
+    {
+      "id": 3034,
+      "canteen_id": 1003,
+      "name": "[Tong Shi Corner] Kimchi Shredded Chicken Konjac Noodle Box",
+      "description": "Vendor: Tong Shi Corner 同食角落 | 泡菜雞絲低卡蒟蒻麵餐盒 | Cuisine: Korean | Category: noodle",
+      "price_twd": 155,
+      "diet": "omnivore",
+      "tags": [
+        "noodles"
+      ],
+      "available": true,
+      "source": "NTHU Fengyun menu survey, 2026-11 (Fengyun.csv)",
+      "is_demo": false
+    },
+    {
+      "id": 3035,
+      "canteen_id": 1003,
+      "name": "[Tong Shi Corner] Sichuan Mala Shredded Chicken Konjac Noodle Box",
+      "description": "Vendor: Tong Shi Corner 同食角落 | 四川麻辣雞絲低卡蒟蒻麵餐盒 | Cuisine: Taiwanese | Category: noodle",
+      "price_twd": 155,
+      "diet": "omnivore",
+      "tags": [
+        "noodles"
+      ],
+      "available": true,
+      "source": "NTHU Fengyun menu survey, 2026-11 (Fengyun.csv)",
+      "is_demo": false
+    },
+    {
+      "id": 3036,
+      "canteen_id": 1003,
+      "name": "[Tong Shi Corner] Sesame Sauce Vegetarian Konjac Noodle Box",
+      "description": "Vendor: Tong Shi Corner 同食角落 | 胡麻醬蔬食低卡蒟蒻麵餐盒 | Cuisine: Taiwanese | Category: noodle",
+      "price_twd": 125,
+      "diet": "vegetarian",
+      "tags": [
+        "noodles"
+      ],
+      "available": true,
+      "source": "NTHU Fengyun menu survey, 2026-11 (Fengyun.csv)",
+      "is_demo": false
+    },
+    {
+      "id": 3037,
+      "canteen_id": 1003,
+      "name": "[Tong Shi Corner] Japanese Sauce Vegetarian Konjac Noodle Box",
+      "description": "Vendor: Tong Shi Corner 同食角落 | 日式醬蔬食低卡蒟蒻麵餐盒 | Cuisine: Japanese | Category: noodle",
+      "price_twd": 125,
+      "diet": "vegetarian",
+      "tags": [
+        "noodles"
+      ],
+      "available": true,
+      "source": "NTHU Fengyun menu survey, 2026-11 (Fengyun.csv)",
+      "is_demo": false
+    },
+    {
+      "id": 3038,
+      "canteen_id": 1003,
+      "name": "[Tong Shi Corner] Classic Earl Grey Spread Bagel",
+      "description": "Vendor: Tong Shi Corner 同食角落 | 經典伯爵抹醬貝果 | Cuisine: Western | Category: bread",
+      "price_twd": 65,
+      "diet": "vegetarian",
+      "tags": [],
+      "available": true,
+      "source": "NTHU Fengyun menu survey, 2026-11 (Fengyun.csv)",
+      "is_demo": false
+    },
+    {
+      "id": 3039,
+      "canteen_id": 1003,
+      "name": "[Tong Shi Corner] Original Butter Custard Spread Bagel",
+      "description": "Vendor: Tong Shi Corner 同食角落 | 原味奶酥抹醬貝果 | Cuisine: Western | Category: bread",
+      "price_twd": 60,
+      "diet": "vegetarian",
+      "tags": [],
+      "available": true,
+      "source": "NTHU Fengyun menu survey, 2026-11 (Fengyun.csv)",
+      "is_demo": false
+    },
+    {
+      "id": 3040,
+      "canteen_id": 1003,
+      "name": "[Tong Shi Corner] Matcha Butter Custard Spread Bagel",
+      "description": "Vendor: Tong Shi Corner 同食角落 | 抹茶奶酥抹醬貝果 | Cuisine: Western | Category: bread",
+      "price_twd": 60,
+      "diet": "vegetarian",
+      "tags": [],
+      "available": true,
+      "source": "NTHU Fengyun menu survey, 2026-11 (Fengyun.csv)",
+      "is_demo": false
+    },
+    {
+      "id": 3041,
+      "canteen_id": 1003,
+      "name": "[Tong Shi Corner] Earl Grey & Butter Custard Duo Spread Bagel",
+      "description": "Vendor: Tong Shi Corner 同食角落 | 伯爵奶酥雙拼抹醬貝果 | Cuisine: Western | Category: bread",
+      "price_twd": 65,
+      "diet": "vegetarian",
+      "tags": [],
+      "available": true,
+      "source": "NTHU Fengyun menu survey, 2026-11 (Fengyun.csv)",
+      "is_demo": false
+    },
+    {
+      "id": 3042,
+      "canteen_id": 1003,
+      "name": "[Tong Shi Corner] Multigrain Sesame Floss Spread Bagel",
+      "description": "Vendor: Tong Shi Corner 同食角落 | 穀芝酥鬆抹醬貝果 | Cuisine: Western | Category: bread",
+      "price_twd": 60,
+      "diet": "vegetarian",
+      "tags": [],
+      "available": true,
+      "source": "NTHU Fengyun menu survey, 2026-11 (Fengyun.csv)",
+      "is_demo": false
+    },
+    {
+      "id": 3043,
+      "canteen_id": 1003,
+      "name": "[Love Curry] Curry Rice",
+      "description": "Vendor: Love Curry 喜番咖哩 | 咖哩飯 | Cuisine: Japanese | Category: rice",
+      "price_twd": 70,
+      "diet": "omnivore",
+      "tags": [
+        "rice"
+      ],
+      "available": true,
+      "source": "NTHU Fengyun menu survey, 2026-11 (Fengyun.csv)",
+      "is_demo": false
+    },
+    {
+      "id": 3044,
+      "canteen_id": 1003,
+      "name": "[Love Curry] Chicken Curry Rice",
+      "description": "Vendor: Love Curry 喜番咖哩 | 嫩雞咖哩飯 | Cuisine: Japanese | Category: rice",
+      "price_twd": 95,
+      "diet": "omnivore",
+      "tags": [
+        "rice"
+      ],
+      "available": true,
+      "source": "NTHU Fengyun menu survey, 2026-11 (Fengyun.csv)",
+      "is_demo": false
+    },
+    {
+      "id": 3045,
+      "canteen_id": 1003,
+      "name": "[Love Curry] Marinated Pork Curry Rice",
+      "description": "Vendor: Love Curry 喜番咖哩 | 涮肉咖哩飯(豬) | Cuisine: Japanese | Category: rice",
+      "price_twd": 90,
+      "diet": "omnivore",
+      "tags": [
+        "rice"
+      ],
+      "available": true,
+      "source": "NTHU Fengyun menu survey, 2026-11 (Fengyun.csv)",
+      "is_demo": false
+    },
+    {
+      "id": 3046,
+      "canteen_id": 1003,
+      "name": "[Love Curry] Marinated Beef Curry Rice",
+      "description": "Vendor: Love Curry 喜番咖哩 | 涮肉咖哩飯(牛) | Cuisine: Japanese | Category: rice",
+      "price_twd": 95,
+      "diet": "omnivore",
+      "tags": [
+        "rice"
+      ],
+      "available": true,
+      "source": "NTHU Fengyun menu survey, 2026-11 (Fengyun.csv)",
+      "is_demo": false
+    },
+    {
+      "id": 3047,
+      "canteen_id": 1003,
+      "name": "[Love Curry] Fried Pork Loin Curry Rice",
+      "description": "Vendor: Love Curry 喜番咖哩 | 京都里肌排咖哩飯 | Cuisine: Japanese | Category: rice",
+      "price_twd": 90,
+      "diet": "omnivore",
+      "tags": [
+        "rice"
+      ],
+      "available": true,
+      "source": "NTHU Fengyun menu survey, 2026-11 (Fengyun.csv)",
+      "is_demo": false
+    },
+    {
+      "id": 3048,
+      "canteen_id": 1003,
+      "name": "[Love Curry] Fried Chicken Curry Rice",
+      "description": "Vendor: Love Curry 喜番咖哩 | 炸雞排咖哩飯 | Cuisine: Japanese | Category: rice",
+      "price_twd": 95,
+      "diet": "omnivore",
+      "tags": [
+        "rice"
+      ],
+      "available": true,
+      "source": "NTHU Fengyun menu survey, 2026-11 (Fengyun.csv)",
+      "is_demo": false
+    },
+    {
+      "id": 3049,
+      "canteen_id": 1003,
+      "name": "[Love Curry] Fried Pork Curry Rice",
+      "description": "Vendor: Love Curry 喜番咖哩 | 炸豬排咖哩飯 | Cuisine: Japanese | Category: rice",
+      "price_twd": 90,
+      "diet": "omnivore",
+      "tags": [
+        "rice"
+      ],
+      "available": true,
+      "source": "NTHU Fengyun menu survey, 2026-11 (Fengyun.csv)",
+      "is_demo": false
+    },
+    {
+      "id": 3050,
+      "canteen_id": 1003,
+      "name": "[Love Curry] Fried Fish Curry Rice",
+      "description": "Vendor: Love Curry 喜番咖哩 | 炸魚排咖哩飯 | Cuisine: Japanese | Category: rice",
+      "price_twd": 90,
+      "diet": "omnivore",
+      "tags": [
+        "rice"
+      ],
+      "available": true,
+      "source": "NTHU Fengyun menu survey, 2026-11 (Fengyun.csv)",
+      "is_demo": false
+    },
+    {
+      "id": 3051,
+      "canteen_id": 1003,
+      "name": "[Love Curry] MaPo Tofu Curry Rice",
+      "description": "Vendor: Love Curry 喜番咖哩 | 麻婆豆腐咖哩飯 | Cuisine: Japanese | Category: rice",
+      "price_twd": 105,
+      "diet": "omnivore",
+      "tags": [
+        "rice"
+      ],
+      "available": true,
+      "source": "NTHU Fengyun menu survey, 2026-11 (Fengyun.csv)",
+      "is_demo": false
+    },
+    {
+      "id": 3052,
+      "canteen_id": 1003,
+      "name": "[Love Curry] Mixed Meat Curry Rice",
+      "description": "Vendor: Love Curry 喜番咖哩 | 海陸雙拼咖哩飯 | Cuisine: Japanese | Category: rice",
+      "price_twd": 120,
+      "diet": "omnivore",
+      "tags": [
+        "rice"
+      ],
+      "available": true,
+      "source": "NTHU Fengyun menu survey, 2026-11 (Fengyun.csv)",
+      "is_demo": false
+    },
+    {
+      "id": 3053,
+      "canteen_id": 1003,
+      "name": "[Love Curry] Three Meat Curry Rice",
+      "description": "Vendor: Love Curry 喜番咖哩 | 涮肉三拼咖哩飯 | Cuisine: Japanese | Category: rice",
+      "price_twd": 140,
+      "diet": "omnivore",
+      "tags": [
+        "rice"
+      ],
+      "available": true,
+      "source": "NTHU Fengyun menu survey, 2026-11 (Fengyun.csv)",
+      "is_demo": false
+    },
+    {
+      "id": 3054,
+      "canteen_id": 1003,
+      "name": "[Love Curry] Chicken Omelet Curry Rice",
+      "description": "Vendor: Love Curry 喜番咖哩 | 嫩雞歐姆蛋咖哩飯 | Cuisine: Japanese | Category: rice",
+      "price_twd": 115,
+      "diet": "omnivore",
+      "tags": [
+        "rice"
+      ],
+      "available": true,
+      "source": "NTHU Fengyun menu survey, 2026-11 (Fengyun.csv)",
+      "is_demo": false
+    },
+    {
+      "id": 3055,
+      "canteen_id": 1003,
+      "name": "[Love Curry] Fried Pork Loin Omelet Curry Rice",
+      "description": "Vendor: Love Curry 喜番咖哩 | 京都里肌排歐姆蛋咖哩飯 | Cuisine: Japanese | Category: rice",
+      "price_twd": 110,
+      "diet": "omnivore",
+      "tags": [
+        "rice"
+      ],
+      "available": true,
+      "source": "NTHU Fengyun menu survey, 2026-11 (Fengyun.csv)",
+      "is_demo": false
+    },
+    {
+      "id": 3056,
+      "canteen_id": 1003,
+      "name": "[Love Curry] Mixed Meat Omelet Curry Rice",
+      "description": "Vendor: Love Curry 喜番咖哩 | 海陸雙拼歐姆蛋咖哩飯 | Cuisine: Japanese | Category: rice",
+      "price_twd": 140,
+      "diet": "omnivore",
+      "tags": [
+        "rice"
+      ],
+      "available": true,
+      "source": "NTHU Fengyun menu survey, 2026-11 (Fengyun.csv)",
+      "is_demo": false
+    },
+    {
+      "id": 3057,
+      "canteen_id": 1003,
+      "name": "[Love Curry] Mixed Rice Bowl (Fried Cutlet + Donburi)",
+      "description": "Vendor: Love Curry 喜番咖哩 | 激動牛飯 | Cuisine: Japanese | Category: rice",
+      "price_twd": 130,
+      "diet": "omnivore",
+      "tags": [
+        "rice"
+      ],
+      "available": true,
+      "source": "NTHU Fengyun menu survey, 2026-11 (Fengyun.csv)",
+      "is_demo": false
+    },
+    {
+      "id": 3058,
+      "canteen_id": 1003,
+      "name": "[Love Curry] Beef & Cheese Rice Bowl",
+      "description": "Vendor: Love Curry 喜番咖哩 | 牛肉起司丼飯 | Cuisine: Japanese | Category: rice",
+      "price_twd": 95,
+      "diet": "omnivore",
+      "tags": [
+        "rice"
+      ],
+      "available": true,
+      "source": "NTHU Fengyun menu survey, 2026-11 (Fengyun.csv)",
+      "is_demo": false
+    },
+    {
+      "id": 3059,
+      "canteen_id": 1003,
+      "name": "[Love Curry] Pork & Cheese Rice Bowl",
+      "description": "Vendor: Love Curry 喜番咖哩 | 豚肉起司丼飯 | Cuisine: Japanese | Category: rice",
+      "price_twd": 95,
+      "diet": "omnivore",
+      "tags": [
+        "rice"
+      ],
+      "available": true,
+      "source": "NTHU Fengyun menu survey, 2026-11 (Fengyun.csv)",
+      "is_demo": false
+    },
+    {
+      "id": 3060,
+      "canteen_id": 1003,
+      "name": "[Love Curry] Chicken & Cheese Rice Bowl",
+      "description": "Vendor: Love Curry 喜番咖哩 | 親子起司丼飯 | Cuisine: Japanese | Category: rice",
+      "price_twd": 95,
+      "diet": "omnivore",
+      "tags": [
+        "rice"
+      ],
+      "available": true,
+      "source": "NTHU Fengyun menu survey, 2026-11 (Fengyun.csv)",
+      "is_demo": false
+    },
+    {
+      "id": 3061,
+      "canteen_id": 1003,
+      "name": "[Love Curry] MaPo Tofu Rice Bowl",
+      "description": "Vendor: Love Curry 喜番咖哩 | 麻婆豆腐丼飯 | Cuisine: Japanese | Category: rice",
+      "price_twd": 90,
+      "diet": "omnivore",
+      "tags": [
+        "rice"
+      ],
+      "available": true,
+      "source": "NTHU Fengyun menu survey, 2026-11 (Fengyun.csv)",
+      "is_demo": false
+    },
+    {
+      "id": 3134,
+      "canteen_id": 1003,
+      "name": "[Zhen Yu Pin Congee & Noodle] Creamy Crab Meat Congee",
+      "description": "Vendor: Zhen Yu Pin Congee & Noodle 珍御品粥麵館 | 奶油蟹肉粥 | Cuisine: Taiwanese | Category: rice",
+      "price_twd": 90,
+      "diet": "omnivore",
+      "tags": [
+        "rice"
+      ],
+      "available": true,
+      "source": "NTHU Fengyun menu survey, 2026-11 (Fengyun.csv)",
+      "is_demo": false
+    },
+    {
+      "id": 3135,
+      "canteen_id": 1003,
+      "name": "[Zhen Yu Pin Congee & Noodle] Fresh Beef Congee",
+      "description": "Vendor: Zhen Yu Pin Congee & Noodle 珍御品粥麵館 | 生滾牛肉粥 | Cuisine: Cantonese | Category: rice",
+      "price_twd": 90,
+      "diet": "omnivore",
+      "tags": [
+        "rice"
+      ],
+      "available": true,
+      "source": "NTHU Fengyun menu survey, 2026-11 (Fengyun.csv)",
+      "is_demo": false
+    },
+    {
+      "id": 3136,
+      "canteen_id": 1003,
+      "name": "[Zhen Yu Pin Congee & Noodle] Signature Congee",
+      "description": "Vendor: Zhen Yu Pin Congee & Noodle 珍御品粥麵館 | 招牌粥 | Cuisine: Taiwanese | Category: rice",
+      "price_twd": 90,
+      "diet": "omnivore",
+      "tags": [
+        "rice"
+      ],
+      "available": true,
+      "source": "NTHU Fengyun menu survey, 2026-11 (Fengyun.csv)",
+      "is_demo": false
+    },
+    {
+      "id": 3137,
+      "canteen_id": 1003,
+      "name": "[Zhen Yu Pin Congee & Noodle] Abalone Congee",
+      "description": "Vendor: Zhen Yu Pin Congee & Noodle 珍御品粥麵館 | 鮑魚粥 | Cuisine: Taiwanese | Category: rice",
+      "price_twd": 90,
+      "diet": "omnivore",
+      "tags": [
+        "rice"
+      ],
+      "available": true,
+      "source": "NTHU Fengyun menu survey, 2026-11 (Fengyun.csv)",
+      "is_demo": false
+    },
+    {
+      "id": 3138,
+      "canteen_id": 1003,
+      "name": "[Zhen Yu Pin Congee & Noodle] Fish Slices Congee",
+      "description": "Vendor: Zhen Yu Pin Congee & Noodle 珍御品粥麵館 | 魚片粥 | Cuisine: Taiwanese | Category: rice",
+      "price_twd": 90,
+      "diet": "omnivore",
+      "tags": [
+        "rice"
+      ],
+      "available": true,
+      "source": "NTHU Fengyun menu survey, 2026-11 (Fengyun.csv)",
+      "is_demo": false
+    },
+    {
+      "id": 3139,
+      "canteen_id": 1003,
+      "name": "[Zhen Yu Pin Congee & Noodle] Cantonese Congee",
+      "description": "Vendor: Zhen Yu Pin Congee & Noodle 珍御品粥麵館 | 廣東粥 | Cuisine: Cantonese | Category: rice",
+      "price_twd": 80,
+      "diet": "omnivore",
+      "tags": [
+        "rice"
+      ],
+      "available": true,
+      "source": "NTHU Fengyun menu survey, 2026-11 (Fengyun.csv)",
+      "is_demo": false
+    },
+    {
+      "id": 3140,
+      "canteen_id": 1003,
+      "name": "[Zhen Yu Pin Congee & Noodle] Seafood Congee",
+      "description": "Vendor: Zhen Yu Pin Congee & Noodle 珍御品粥麵館 | 海鮮粥 | Cuisine: Taiwanese | Category: rice",
+      "price_twd": 80,
+      "diet": "omnivore",
+      "tags": [
+        "rice"
+      ],
+      "available": true,
+      "source": "NTHU Fengyun menu survey, 2026-11 (Fengyun.csv)",
+      "is_demo": false
+    },
+    {
+      "id": 3141,
+      "canteen_id": 1003,
+      "name": "[Zhen Yu Pin Congee & Noodle] Squid and Lean Pork Congee",
+      "description": "Vendor: Zhen Yu Pin Congee & Noodle 珍御品粥麵館 | 花枝瘦肉粥 | Cuisine: Taiwanese | Category: rice",
+      "price_twd": 80,
+      "diet": "omnivore",
+      "tags": [
+        "rice"
+      ],
+      "available": true,
+      "source": "NTHU Fengyun menu survey, 2026-11 (Fengyun.csv)",
+      "is_demo": false
+    },
+    {
+      "id": 3142,
+      "canteen_id": 1003,
+      "name": "[Zhen Yu Pin Congee & Noodle] Shrimp and Lean Pork Congee",
+      "description": "Vendor: Zhen Yu Pin Congee & Noodle 珍御品粥麵館 | 蝦仁瘦肉粥 | Cuisine: Taiwanese | Category: rice",
+      "price_twd": 80,
+      "diet": "omnivore",
+      "tags": [
+        "rice"
+      ],
+      "available": true,
+      "source": "NTHU Fengyun menu survey, 2026-11 (Fengyun.csv)",
+      "is_demo": false
+    },
+    {
+      "id": 3143,
+      "canteen_id": 1003,
+      "name": "[Zhen Yu Pin Congee & Noodle] Whitebait and Lean Pork Congee",
+      "description": "Vendor: Zhen Yu Pin Congee & Noodle 珍御品粥麵館 | 吻仔魚瘦肉粥 | Cuisine: Taiwanese | Category: rice",
+      "price_twd": 80,
+      "diet": "omnivore",
+      "tags": [
+        "rice"
+      ],
+      "available": true,
+      "source": "NTHU Fengyun menu survey, 2026-11 (Fengyun.csv)",
+      "is_demo": false
+    },
+    {
+      "id": 3144,
+      "canteen_id": 1003,
+      "name": "[Zhen Yu Pin Congee & Noodle] Pork Liver and Lean Pork Congee",
+      "description": "Vendor: Zhen Yu Pin Congee & Noodle 珍御品粥麵館 | 豬肝瘦肉粥 | Cuisine: Taiwanese | Category: rice",
+      "price_twd": 80,
+      "diet": "omnivore",
+      "tags": [
+        "rice"
+      ],
+      "available": true,
+      "source": "NTHU Fengyun menu survey, 2026-11 (Fengyun.csv)",
+      "is_demo": false
+    },
+    {
+      "id": 3145,
+      "canteen_id": 1003,
+      "name": "[Zhen Yu Pin Congee & Noodle] Preserved Egg and Lean Pork Congee",
+      "description": "Vendor: Zhen Yu Pin Congee & Noodle 珍御品粥麵館 | 皮蛋瘦肉粥 | Cuisine: Cantonese | Category: rice",
+      "price_twd": 80,
+      "diet": "omnivore",
+      "tags": [
+        "rice"
+      ],
+      "available": true,
+      "source": "NTHU Fengyun menu survey, 2026-11 (Fengyun.csv)",
+      "is_demo": false
+    },
+    {
+      "id": 3146,
+      "canteen_id": 1003,
+      "name": "[Zhen Yu Pin Congee & Noodle] Sweet Corn and Lean Pork Congee",
+      "description": "Vendor: Zhen Yu Pin Congee & Noodle 珍御品粥麵館 | 玉米瘦肉粥 | Cuisine: Taiwanese | Category: rice",
+      "price_twd": 80,
+      "diet": "omnivore",
+      "tags": [
+        "rice"
+      ],
+      "available": true,
+      "source": "NTHU Fengyun menu survey, 2026-11 (Fengyun.csv)",
+      "is_demo": false
+    },
+    {
+      "id": 3147,
+      "canteen_id": 1003,
+      "name": "[Zhen Yu Pin Congee & Noodle] Mushroom and Lean Pork Congee",
+      "description": "Vendor: Zhen Yu Pin Congee & Noodle 珍御品粥麵館 | 香菇瘦肉粥 | Cuisine: Taiwanese | Category: rice",
+      "price_twd": 80,
+      "diet": "omnivore",
+      "tags": [
+        "rice"
+      ],
+      "available": true,
+      "source": "NTHU Fengyun menu survey, 2026-11 (Fengyun.csv)",
+      "is_demo": false
+    },
+    {
+      "id": 3148,
+      "canteen_id": 1003,
+      "name": "[Zhen Yu Pin Congee & Noodle] Vegetable and Lean Pork Congee",
+      "description": "Vendor: Zhen Yu Pin Congee & Noodle 珍御品粥麵館 | 蔬菜瘦肉粥 | Cuisine: Taiwanese | Category: rice",
+      "price_twd": 80,
+      "diet": "omnivore",
+      "tags": [
+        "rice"
+      ],
+      "available": true,
+      "source": "NTHU Fengyun menu survey, 2026-11 (Fengyun.csv)",
+      "is_demo": false
+    },
+    {
+      "id": 3149,
+      "canteen_id": 1003,
+      "name": "[Zhen Yu Pin Congee & Noodle] Beef Pot-au-feu Noodle Soup",
+      "description": "Vendor: Zhen Yu Pin Congee & Noodle 珍御品粥麵館 | 牛肉鍋燒麵 | Cuisine: Taiwanese | Category: noodle",
+      "price_twd": 90,
+      "diet": "omnivore",
+      "tags": [
+        "noodles"
+      ],
+      "available": true,
+      "source": "NTHU Fengyun menu survey, 2026-11 (Fengyun.csv)",
+      "is_demo": false
+    },
+    {
+      "id": 3150,
+      "canteen_id": 1003,
+      "name": "[Zhen Yu Pin Congee & Noodle] Seafood Pot-au-feu Noodle Soup",
+      "description": "Vendor: Zhen Yu Pin Congee & Noodle 珍御品粥麵館 | 海鮮鍋燒麵 | Cuisine: Taiwanese | Category: noodle",
+      "price_twd": 90,
+      "diet": "omnivore",
+      "tags": [
+        "noodles"
+      ],
+      "available": true,
+      "source": "NTHU Fengyun menu survey, 2026-11 (Fengyun.csv)",
+      "is_demo": false
+    },
+    {
+      "id": 3151,
+      "canteen_id": 1003,
+      "name": "[Zhen Yu Pin Congee & Noodle] Pork Pot-au-feu Noodle Soup",
+      "description": "Vendor: Zhen Yu Pin Congee & Noodle 珍御品粥麵館 | 豬肉鍋燒麵 | Cuisine: Taiwanese | Category: noodle",
+      "price_twd": 90,
+      "diet": "omnivore",
+      "tags": [
+        "noodles"
+      ],
+      "available": true,
+      "source": "NTHU Fengyun menu survey, 2026-11 (Fengyun.csv)",
+      "is_demo": false
+    },
+    {
+      "id": 3152,
+      "canteen_id": 1003,
+      "name": "[Zhen Yu Pin Congee & Noodle] Kimchi Pot-au-feu Noodle Soup",
+      "description": "Vendor: Zhen Yu Pin Congee & Noodle 珍御品粥麵館 | 泡菜鍋燒麵 | Cuisine: Korean | Category: noodle",
+      "price_twd": 90,
+      "diet": "omnivore",
+      "tags": [
+        "noodles"
+      ],
+      "available": true,
+      "source": "NTHU Fengyun menu survey, 2026-11 (Fengyun.csv)",
+      "is_demo": false
+    },
+    {
+      "id": 3153,
+      "canteen_id": 1003,
+      "name": "[Zhen Yu Pin Congee & Noodle] Pork Liver Pot-au-feu Noodle Soup",
+      "description": "Vendor: Zhen Yu Pin Congee & Noodle 珍御品粥麵館 | 豬肝鍋燒麵 | Cuisine: Taiwanese | Category: noodle",
+      "price_twd": 90,
+      "diet": "omnivore",
+      "tags": [
+        "noodles"
+      ],
+      "available": true,
+      "source": "NTHU Fengyun menu survey, 2026-11 (Fengyun.csv)",
+      "is_demo": false
+    },
+    {
+      "id": 3154,
+      "canteen_id": 1003,
+      "name": "[Zhen Yu Pin Congee & Noodle] Shacha / Garlic Fried Beef Noodles",
+      "description": "Vendor: Zhen Yu Pin Congee & Noodle 珍御品粥麵館 | 沙茶/蒜味 牛肉炒麵 | Cuisine: Taiwanese | Category: noodle",
+      "price_twd": 85,
+      "diet": "omnivore",
+      "tags": [
+        "noodles"
+      ],
+      "available": true,
+      "source": "NTHU Fengyun menu survey, 2026-11 (Fengyun.csv)",
+      "is_demo": false
+    },
+    {
+      "id": 3155,
+      "canteen_id": 1003,
+      "name": "[Zhen Yu Pin Congee & Noodle] Shacha / Garlic Fried Pork Noodles",
+      "description": "Vendor: Zhen Yu Pin Congee & Noodle 珍御品粥麵館 | 沙茶/蒜味 豬肉炒麵 | Cuisine: Taiwanese | Category: noodle",
+      "price_twd": 85,
+      "diet": "omnivore",
+      "tags": [
+        "noodles"
+      ],
+      "available": true,
+      "source": "NTHU Fengyun menu survey, 2026-11 (Fengyun.csv)",
+      "is_demo": false
+    },
+    {
+      "id": 3156,
+      "canteen_id": 1003,
+      "name": "[Zhen Yu Pin Congee & Noodle] Shacha / Garlic Fried Pork Liver Noodles",
+      "description": "Vendor: Zhen Yu Pin Congee & Noodle 珍御品粥麵館 | 沙茶/蒜味 豬肝炒麵 | Cuisine: Taiwanese | Category: noodle",
+      "price_twd": 85,
+      "diet": "omnivore",
+      "tags": [
+        "noodles"
+      ],
+      "available": true,
+      "source": "NTHU Fengyun menu survey, 2026-11 (Fengyun.csv)",
+      "is_demo": false
+    },
+    {
+      "id": 3178,
+      "canteen_id": 1003,
+      "name": "[Miss Charcoal Grill] Charcoal Grilled Chicken Cutlet Bento",
+      "description": "Vendor: Miss Charcoal Grill 碳烤小姐 | 碳烤雞排便當 | Cuisine: Taiwanese | Category: rice",
+      "price_twd": 95,
+      "diet": "omnivore",
+      "tags": [
+        "rice"
+      ],
+      "available": true,
+      "source": "NTHU Fengyun menu survey, 2026-11 (Fengyun.csv)",
+      "is_demo": false
+    },
+    {
+      "id": 3179,
+      "canteen_id": 1003,
+      "name": "[Miss Charcoal Grill] Charcoal Grilled Chicken Leg Bento",
+      "description": "Vendor: Miss Charcoal Grill 碳烤小姐 | 碳烤雞腿便當 | Cuisine: Taiwanese | Category: rice",
+      "price_twd": 110,
+      "diet": "omnivore",
+      "tags": [
+        "rice"
+      ],
+      "available": true,
+      "source": "NTHU Fengyun menu survey, 2026-11 (Fengyun.csv)",
+      "is_demo": false
+    },
+    {
+      "id": 3180,
+      "canteen_id": 1003,
+      "name": "[Miss Charcoal Grill] Charcoal Grilled Pork Rib Bento",
+      "description": "Vendor: Miss Charcoal Grill 碳烤小姐 | 碳烤排骨便當 | Cuisine: Taiwanese | Category: rice",
+      "price_twd": 90,
+      "diet": "omnivore",
+      "tags": [
+        "rice"
+      ],
+      "available": true,
+      "source": "NTHU Fengyun menu survey, 2026-11 (Fengyun.csv)",
+      "is_demo": false
+    },
+    {
+      "id": 3181,
+      "canteen_id": 1003,
+      "name": "[Miss Charcoal Grill] Grilled Chicken Tender Bento",
+      "description": "Vendor: Miss Charcoal Grill 碳烤小姐 | 烤雞柳便當 | Cuisine: Taiwanese | Category: rice",
+      "price_twd": 100,
+      "diet": "omnivore",
+      "tags": [
+        "rice"
+      ],
+      "available": true,
+      "source": "NTHU Fengyun menu survey, 2026-11 (Fengyun.csv)",
+      "is_demo": false
+    },
+    {
+      "id": 3182,
+      "canteen_id": 1003,
+      "name": "[Miss Charcoal Grill] Grilled Pork Belly Bento",
+      "description": "Vendor: Miss Charcoal Grill 碳烤小姐 | 烤五花肉便當 | Cuisine: Taiwanese | Category: rice",
+      "price_twd": 95,
+      "diet": "omnivore",
+      "tags": [
+        "rice"
+      ],
+      "available": true,
+      "source": "NTHU Fengyun menu survey, 2026-11 (Fengyun.csv)",
+      "is_demo": false
+    },
+    {
+      "id": 3183,
+      "canteen_id": 1003,
+      "name": "[Miss Charcoal Grill] Grilled Traditional Handmade Sausage Bento",
+      "description": "Vendor: Miss Charcoal Grill 碳烤小姐 | 烤古早味手工香腸便當 | Cuisine: Taiwanese | Category: rice",
+      "price_twd": 90,
+      "diet": "omnivore",
+      "tags": [
+        "rice"
+      ],
+      "available": true,
+      "source": "NTHU Fengyun menu survey, 2026-11 (Fengyun.csv)",
+      "is_demo": false
+    },
+    {
+      "id": 3184,
+      "canteen_id": 1003,
+      "name": "[Miss Charcoal Grill] Grilled Mackerel Bento",
+      "description": "Vendor: Miss Charcoal Grill 碳烤小姐 | 烤鯖魚便當 | Cuisine: Taiwanese | Category: rice",
+      "price_twd": 95,
+      "diet": "omnivore",
+      "tags": [
+        "rice"
+      ],
+      "available": true,
+      "source": "NTHU Fengyun menu survey, 2026-11 (Fengyun.csv)",
+      "is_demo": false
+    },
+    {
+      "id": 3186,
+      "canteen_id": 1003,
+      "name": "[Braised Ruyi Fang] Pork Neck Rice",
+      "description": "Vendor: Braised Ruyi Fang 紅燒如意坊 | 松阪豬肉飯 | Cuisine: Taiwanese | Category: rice",
+      "price_twd": 80,
+      "diet": "omnivore",
+      "tags": [
+        "rice"
+      ],
+      "available": true,
+      "source": "NTHU Fengyun menu survey, 2026-11 (Fengyun.csv)",
+      "is_demo": false
+    },
+    {
+      "id": 3187,
+      "canteen_id": 1003,
+      "name": "[Braised Ruyi Fang] Grilled Scallion Pork Rice",
+      "description": "Vendor: Braised Ruyi Fang 紅燒如意坊 | 蔥燒豬肉飯 | Cuisine: Taiwanese | Category: rice",
+      "price_twd": 90,
+      "diet": "omnivore",
+      "tags": [
+        "rice"
+      ],
+      "available": true,
+      "source": "NTHU Fengyun menu survey, 2026-11 (Fengyun.csv)",
+      "is_demo": false
+    },
+    {
+      "id": 3188,
+      "canteen_id": 1003,
+      "name": "[Braised Ruyi Fang] Basil Chili Pork Rice",
+      "description": "Vendor: Braised Ruyi Fang 紅燒如意坊 | 打拋豬肉飯 | Cuisine: Thai | Category: rice",
+      "price_twd": 90,
+      "diet": "omnivore",
+      "tags": [
+        "rice"
+      ],
+      "available": true,
+      "source": "NTHU Fengyun menu survey, 2026-11 (Fengyun.csv)",
+      "is_demo": false
+    },
+    {
+      "id": 3189,
+      "canteen_id": 1003,
+      "name": "[Braised Ruyi Fang] Shacha Onion Pork Rice",
+      "description": "Vendor: Braised Ruyi Fang 紅燒如意坊 | 沙茶洋蔥豬肉飯 | Cuisine: Taiwanese | Category: rice",
+      "price_twd": 90,
+      "diet": "omnivore",
+      "tags": [
+        "rice"
+      ],
+      "available": true,
+      "source": "NTHU Fengyun menu survey, 2026-11 (Fengyun.csv)",
+      "is_demo": false
+    },
+    {
+      "id": 3190,
+      "canteen_id": 1003,
+      "name": "[Braised Ruyi Fang] Braised Pork Rice",
+      "description": "Vendor: Braised Ruyi Fang 紅燒如意坊 | 紅糟赤肉飯 | Cuisine: Taiwanese | Category: rice",
+      "price_twd": 100,
+      "diet": "omnivore",
+      "tags": [
+        "rice"
+      ],
+      "available": true,
+      "source": "NTHU Fengyun menu survey, 2026-11 (Fengyun.csv)",
+      "is_demo": false
+    },
+    {
+      "id": 3191,
+      "canteen_id": 1003,
+      "name": "[Braised Ruyi Fang] Milkfish over Rice",
+      "description": "Vendor: Braised Ruyi Fang 紅燒如意坊 | 虱目魚蓋飯 | Cuisine: Taiwanese | Category: rice",
+      "price_twd": 75,
+      "diet": "omnivore",
+      "tags": [
+        "rice"
+      ],
+      "available": true,
+      "source": "NTHU Fengyun menu survey, 2026-11 (Fengyun.csv)",
+      "is_demo": false
+    },
+    {
+      "id": 3192,
+      "canteen_id": 1003,
+      "name": "[Braised Ruyi Fang] Sauteed Salmon Rice",
+      "description": "Vendor: Braised Ruyi Fang 紅燒如意坊 | 嫩煎鮭魚飯 | Cuisine: Japanese | Category: rice",
+      "price_twd": 100,
+      "diet": "omnivore",
+      "tags": [
+        "rice"
+      ],
+      "available": true,
+      "source": "NTHU Fengyun menu survey, 2026-11 (Fengyun.csv)",
+      "is_demo": false
+    },
+    {
+      "id": 3193,
+      "canteen_id": 1003,
+      "name": "[Braised Ruyi Fang] Teriyaki Salmon Rice",
+      "description": "Vendor: Braised Ruyi Fang 紅燒如意坊 | 照燒鮭魚飯 | Cuisine: Japanese | Category: rice",
+      "price_twd": 100,
+      "diet": "omnivore",
+      "tags": [
+        "rice"
+      ],
+      "available": true,
+      "source": "NTHU Fengyun menu survey, 2026-11 (Fengyun.csv)",
+      "is_demo": false
+    },
+    {
+      "id": 3194,
+      "canteen_id": 1003,
+      "name": "[Braised Ruyi Fang] Garlic Grilled Salmon Rice",
+      "description": "Vendor: Braised Ruyi Fang 紅燒如意坊 | 蒜燒鮭魚飯 | Cuisine: Japanese | Category: rice",
+      "price_twd": 100,
+      "diet": "omnivore",
+      "tags": [
+        "rice"
+      ],
+      "available": true,
+      "source": "NTHU Fengyun menu survey, 2026-11 (Fengyun.csv)",
+      "is_demo": false
+    },
+    {
+      "id": 3195,
+      "canteen_id": 1003,
+      "name": "[Braised Ruyi Fang] Signature Rice (Pork / Chicken / Duck)",
+      "description": "Vendor: Braised Ruyi Fang 紅燒如意坊 | 招牌飯(豬肉、雞肉、鴨肉) | Cuisine: Taiwanese | Category: rice",
+      "price_twd": 130,
+      "diet": "omnivore",
+      "tags": [
+        "rice"
+      ],
+      "available": true,
+      "source": "NTHU Fengyun menu survey, 2026-11 (Fengyun.csv)",
+      "is_demo": false
+    },
+    {
+      "id": 3196,
+      "canteen_id": 1003,
+      "name": "[Braised Ruyi Fang] Braised Chicken Thigh Rice",
+      "description": "Vendor: Braised Ruyi Fang 紅燒如意坊 | 滷雞腿飯 | Cuisine: Taiwanese | Category: rice",
+      "price_twd": 95,
+      "diet": "omnivore",
+      "tags": [
+        "rice"
+      ],
+      "available": true,
+      "source": "NTHU Fengyun menu survey, 2026-11 (Fengyun.csv)",
+      "is_demo": false
+    },
+    {
+      "id": 3197,
+      "canteen_id": 1003,
+      "name": "[Braised Ruyi Fang] Hainanese Chicken Thigh Rice",
+      "description": "Vendor: Braised Ruyi Fang 紅燒如意坊 | 海南雞腿飯 | Cuisine: Singaporean | Category: rice",
+      "price_twd": 95,
+      "diet": "omnivore",
+      "tags": [
+        "rice"
+      ],
+      "available": true,
+      "source": "NTHU Fengyun menu survey, 2026-11 (Fengyun.csv)",
+      "is_demo": false
+    },
+    {
+      "id": 3198,
+      "canteen_id": 1003,
+      "name": "[Braised Ruyi Fang] Chicken Thigh with Chili Sauce Rice",
+      "description": "Vendor: Braised Ruyi Fang 紅燒如意坊 | 椒麻雞腿飯 | Cuisine: Thai | Category: rice",
+      "price_twd": 95,
+      "diet": "omnivore",
+      "tags": [
+        "rice"
+      ],
+      "available": true,
+      "source": "NTHU Fengyun menu survey, 2026-11 (Fengyun.csv)",
+      "is_demo": false
+    },
+    {
+      "id": 3199,
+      "canteen_id": 1003,
+      "name": "[Braised Ruyi Fang] Roasted Chicken Thigh Rice",
+      "description": "Vendor: Braised Ruyi Fang 紅燒如意坊 | 烤雞腿飯 | Cuisine: Taiwanese | Category: rice",
+      "price_twd": 95,
+      "diet": "omnivore",
+      "tags": [
+        "rice"
+      ],
+      "available": true,
+      "source": "NTHU Fengyun menu survey, 2026-11 (Fengyun.csv)",
+      "is_demo": false
+    },
+    {
+      "id": 3200,
+      "canteen_id": 1003,
+      "name": "[Braised Ruyi Fang] Lemon Chicken Rice",
+      "description": "Vendor: Braised Ruyi Fang 紅燒如意坊 | 檸檬嫩雞飯 | Cuisine: Taiwanese | Category: rice",
+      "price_twd": 95,
+      "diet": "omnivore",
+      "tags": [
+        "rice"
+      ],
+      "available": true,
+      "source": "NTHU Fengyun menu survey, 2026-11 (Fengyun.csv)",
+      "is_demo": false
+    },
+    {
+      "id": 3201,
+      "canteen_id": 1003,
+      "name": "[Braised Ruyi Fang] Sweet and Sour Chicken Fillet Rice",
+      "description": "Vendor: Braised Ruyi Fang 紅燒如意坊 | 糖醋雞柳飯 | Cuisine: Taiwanese | Category: rice",
+      "price_twd": 85,
+      "diet": "omnivore",
+      "tags": [
+        "rice"
+      ],
+      "available": true,
+      "source": "NTHU Fengyun menu survey, 2026-11 (Fengyun.csv)",
+      "is_demo": false
+    },
+    {
+      "id": 3202,
+      "canteen_id": 1003,
+      "name": "[Braised Ruyi Fang] Onion Chicken Rice",
+      "description": "Vendor: Braised Ruyi Fang 紅燒如意坊 | 洋蔥炒雞丁飯 | Cuisine: Taiwanese | Category: rice",
+      "price_twd": 100,
+      "diet": "omnivore",
+      "tags": [
+        "rice"
+      ],
+      "available": true,
+      "source": "NTHU Fengyun menu survey, 2026-11 (Fengyun.csv)",
+      "is_demo": false
+    },
+    {
+      "id": 3203,
+      "canteen_id": 1003,
+      "name": "[Braised Ruyi Fang] New Orleans Chicken Thigh Rice",
+      "description": "Vendor: Braised Ruyi Fang 紅燒如意坊 | 紐奧良腿排飯 | Cuisine: Western | Category: rice",
+      "price_twd": 90,
+      "diet": "omnivore",
+      "tags": [
+        "rice"
+      ],
+      "available": true,
+      "source": "NTHU Fengyun menu survey, 2026-11 (Fengyun.csv)",
+      "is_demo": false
+    },
+    {
+      "id": 3204,
+      "canteen_id": 1003,
+      "name": "[Braised Ruyi Fang] Oil-Poached Chicken Breast Rice",
+      "description": "Vendor: Braised Ruyi Fang 紅燒如意坊 | 古早味油雞胸飯 | Cuisine: Taiwanese | Category: rice",
+      "price_twd": 90,
+      "diet": "omnivore",
+      "tags": [
+        "rice"
+      ],
+      "available": true,
+      "source": "NTHU Fengyun menu survey, 2026-11 (Fengyun.csv)",
+      "is_demo": false
+    },
+    {
+      "id": 3205,
+      "canteen_id": 1003,
+      "name": "[Braised Ruyi Fang] Thai Hot & Sour Chicken Chop Rice",
+      "description": "Vendor: Braised Ruyi Fang 紅燒如意坊 | 泰式酸辣雞排飯 | Cuisine: Thai | Category: rice",
+      "price_twd": 90,
+      "diet": "omnivore",
+      "tags": [
+        "rice"
+      ],
+      "available": true,
+      "source": "NTHU Fengyun menu survey, 2026-11 (Fengyun.csv)",
+      "is_demo": false
+    },
+    {
+      "id": 3206,
+      "canteen_id": 1003,
+      "name": "[Braised Ruyi Fang] Crispy Chicken Cutlet with Rice",
+      "description": "Vendor: Braised Ruyi Fang 紅燒如意坊 | 脆皮雞排飯 | Cuisine: Taiwanese | Category: rice",
+      "price_twd": 100,
+      "diet": "omnivore",
+      "tags": [
+        "rice"
+      ],
+      "available": true,
+      "source": "NTHU Fengyun menu survey, 2026-11 (Fengyun.csv)",
+      "is_demo": false
+    },
+    {
+      "id": 3207,
+      "canteen_id": 1003,
+      "name": "[Braised Ruyi Fang] Grilled Scallion Beef Rice",
+      "description": "Vendor: Braised Ruyi Fang 紅燒如意坊 | 蔥燒牛肉飯 | Cuisine: Taiwanese | Category: rice",
+      "price_twd": 100,
+      "diet": "omnivore",
+      "tags": [
+        "rice"
+      ],
+      "available": true,
+      "source": "NTHU Fengyun menu survey, 2026-11 (Fengyun.csv)",
+      "is_demo": false
+    },
+    {
+      "id": 3208,
+      "canteen_id": 1003,
+      "name": "[Braised Ruyi Fang] Shacha Onion Beef Rice",
+      "description": "Vendor: Braised Ruyi Fang 紅燒如意坊 | 沙茶洋蔥牛肉飯 | Cuisine: Taiwanese | Category: rice",
+      "price_twd": 100,
+      "diet": "omnivore",
+      "tags": [
+        "rice"
+      ],
+      "available": true,
+      "source": "NTHU Fengyun menu survey, 2026-11 (Fengyun.csv)",
+      "is_demo": false
+    },
+    {
+      "id": 3209,
+      "canteen_id": 1003,
+      "name": "[Braised Ruyi Fang] Beef Chow Mein / Pho",
+      "description": "Vendor: Braised Ruyi Fang 紅燒如意坊 | 牛肉炒麵/河粉 | Cuisine: Taiwanese | Category: noodle",
+      "price_twd": 100,
+      "diet": "omnivore",
+      "tags": [
+        "noodles"
+      ],
+      "available": true,
+      "source": "NTHU Fengyun menu survey, 2026-11 (Fengyun.csv)",
+      "is_demo": false
+    },
+    {
+      "id": 3210,
+      "canteen_id": 1003,
+      "name": "[Braised Ruyi Fang] Milkfish Noodle / Pho",
+      "description": "Vendor: Braised Ruyi Fang 紅燒如意坊 | 虱目魚湯麵/河粉 | Cuisine: Taiwanese | Category: noodle",
+      "price_twd": 70,
+      "diet": "omnivore",
+      "tags": [
+        "noodles"
+      ],
+      "available": true,
+      "source": "NTHU Fengyun menu survey, 2026-11 (Fengyun.csv)",
+      "is_demo": false
+    },
+    {
+      "id": 3211,
+      "canteen_id": 1003,
+      "name": "[Braised Ruyi Fang] Beef Pho",
+      "description": "Vendor: Braised Ruyi Fang 紅燒如意坊 | 牛肉湯河粉 | Cuisine: Southeast Asian | Category: noodle",
+      "price_twd": 100,
+      "diet": "omnivore",
+      "tags": [
+        "noodles"
+      ],
+      "available": true,
+      "source": "NTHU Fengyun menu survey, 2026-11 (Fengyun.csv)",
+      "is_demo": false
+    },
+    {
+      "id": 3212,
+      "canteen_id": 1003,
+      "name": "[Braised Ruyi Fang] Pork Pho",
+      "description": "Vendor: Braised Ruyi Fang 紅燒如意坊 | 豬肉湯河粉 | Cuisine: Southeast Asian | Category: noodle",
+      "price_twd": 90,
+      "diet": "omnivore",
+      "tags": [
+        "noodles"
+      ],
+      "available": true,
+      "source": "NTHU Fengyun menu survey, 2026-11 (Fengyun.csv)",
+      "is_demo": false
+    },
+    {
+      "id": 3213,
+      "canteen_id": 1003,
+      "name": "[Braised Ruyi Fang] Hot Pot Noodles with Beef",
+      "description": "Vendor: Braised Ruyi Fang 紅燒如意坊 | 牛肉鍋燒意麵 | Cuisine: Taiwanese | Category: noodle",
+      "price_twd": 90,
+      "diet": "omnivore",
+      "tags": [
+        "noodles"
+      ],
+      "available": true,
+      "source": "NTHU Fengyun menu survey, 2026-11 (Fengyun.csv)",
+      "is_demo": false
+    },
+    {
+      "id": 3214,
+      "canteen_id": 1003,
+      "name": "[Braised Ruyi Fang] Hot Pot Noodles with Pork",
+      "description": "Vendor: Braised Ruyi Fang 紅燒如意坊 | 豬肉鍋燒意麵 | Cuisine: Taiwanese | Category: noodle",
+      "price_twd": 90,
+      "diet": "omnivore",
+      "tags": [
+        "noodles"
+      ],
+      "available": true,
+      "source": "NTHU Fengyun menu survey, 2026-11 (Fengyun.csv)",
+      "is_demo": false
+    },
+    {
+      "id": 3215,
+      "canteen_id": 1003,
+      "name": "[Braised Ruyi Fang] Hot Pot Noodles with Egg",
+      "description": "Vendor: Braised Ruyi Fang 紅燒如意坊 | 蛋鍋燒意麵 | Cuisine: Taiwanese | Category: noodle",
+      "price_twd": 60,
+      "diet": "omnivore",
+      "tags": [
+        "noodles"
+      ],
+      "available": true,
+      "source": "NTHU Fengyun menu survey, 2026-11 (Fengyun.csv)",
+      "is_demo": false
+    },
+    {
+      "id": 3216,
+      "canteen_id": 1003,
+      "name": "[MN Tea Time & Tea Lounge] Barley tea",
+      "description": "Vendor: MN Tea Time & Tea Lounge 茗釀茶品 | 大麥茶 | Cuisine: Taiwanese | Category: drinks",
+      "price_twd": 25,
+      "diet": "vegetarian",
+      "tags": [],
+      "available": true,
+      "source": "NTHU Fengyun menu survey, 2026-11 (Fengyun.csv)",
+      "is_demo": false
+    },
+    {
+      "id": 3217,
+      "canteen_id": 1003,
+      "name": "[MN Tea Time & Tea Lounge] Classic old time black tea(sugar half)",
+      "description": "Vendor: MN Tea Time & Tea Lounge 茗釀茶品 | 拾光紅茶(甜度固定) | Cuisine: Taiwanese | Category: drinks",
+      "price_twd": 25,
+      "diet": "vegetarian",
+      "tags": [],
+      "available": true,
+      "source": "NTHU Fengyun menu survey, 2026-11 (Fengyun.csv)",
+      "is_demo": false
+    },
+    {
+      "id": 3218,
+      "canteen_id": 1003,
+      "name": "[MN Tea Time & Tea Lounge] Earl grey tea",
+      "description": "Vendor: MN Tea Time & Tea Lounge 茗釀茶品 | 伯爵紅茶 | Cuisine: Taiwanese | Category: drinks",
+      "price_twd": 30,
+      "diet": "vegetarian",
+      "tags": [],
+      "available": true,
+      "source": "NTHU Fengyun menu survey, 2026-11 (Fengyun.csv)",
+      "is_demo": false
+    },
+    {
+      "id": 3219,
+      "canteen_id": 1003,
+      "name": "[MN Tea Time & Tea Lounge] Ceylon black tea",
+      "description": "Vendor: MN Tea Time & Tea Lounge 茗釀茶品 | 錫蘭紅茶 | Cuisine: Taiwanese | Category: drinks",
+      "price_twd": 30,
+      "diet": "vegetarian",
+      "tags": [],
+      "available": true,
+      "source": "NTHU Fengyun menu survey, 2026-11 (Fengyun.csv)",
+      "is_demo": false
+    },
+    {
+      "id": 3220,
+      "canteen_id": 1003,
+      "name": "[MN Tea Time & Tea Lounge] Jasmine green tea",
+      "description": "Vendor: MN Tea Time & Tea Lounge 茗釀茶品 | 高山綠茶 | Cuisine: Taiwanese | Category: drinks",
+      "price_twd": 30,
+      "diet": "vegetarian",
+      "tags": [],
+      "available": true,
+      "source": "NTHU Fengyun menu survey, 2026-11 (Fengyun.csv)",
+      "is_demo": false
+    },
+    {
+      "id": 3221,
+      "canteen_id": 1003,
+      "name": "[MN Tea Time & Tea Lounge] Mountain Green tea",
+      "description": "Vendor: MN Tea Time & Tea Lounge 茗釀茶品 | 四季青茶 | Cuisine: Taiwanese | Category: drinks",
+      "price_twd": 30,
+      "diet": "vegetarian",
+      "tags": [],
+      "available": true,
+      "source": "NTHU Fengyun menu survey, 2026-11 (Fengyun.csv)",
+      "is_demo": false
+    },
+    {
+      "id": 3222,
+      "canteen_id": 1003,
+      "name": "[MN Tea Time & Tea Lounge] Oolong tea",
+      "description": "Vendor: MN Tea Time & Tea Lounge 茗釀茶品 | 凍頂烏龍 | Cuisine: Taiwanese | Category: drinks",
+      "price_twd": 30,
+      "diet": "vegetarian",
+      "tags": [],
+      "available": true,
+      "source": "NTHU Fengyun menu survey, 2026-11 (Fengyun.csv)",
+      "is_demo": false
+    },
+    {
+      "id": 3223,
+      "canteen_id": 1003,
+      "name": "[MN Tea Time & Tea Lounge] sweetened white gourd drink",
+      "description": "Vendor: MN Tea Time & Tea Lounge 茗釀茶品 | 冬瓜茶 | Cuisine: Taiwanese | Category: drinks",
+      "price_twd": 30,
+      "diet": "vegetarian",
+      "tags": [],
+      "available": true,
+      "source": "NTHU Fengyun menu survey, 2026-11 (Fengyun.csv)",
+      "is_demo": false
+    },
+    {
+      "id": 3224,
+      "canteen_id": 1003,
+      "name": "[MN Tea Time & Tea Lounge] white gourd herbal tea",
+      "description": "Vendor: MN Tea Time & Tea Lounge 茗釀茶品 | 冬瓜仙草茶 | Cuisine: Taiwanese | Category: drinks",
+      "price_twd": 40,
+      "diet": "vegetarian",
+      "tags": [],
+      "available": true,
+      "source": "NTHU Fengyun menu survey, 2026-11 (Fengyun.csv)",
+      "is_demo": false
+    },
+    {
+      "id": 3225,
+      "canteen_id": 1003,
+      "name": "[MN Tea Time & Tea Lounge] white gourd Paochong tea",
+      "description": "Vendor: MN Tea Time & Tea Lounge 茗釀茶品 | 冬瓜青茶 | Cuisine: Taiwanese | Category: drinks",
+      "price_twd": 40,
+      "diet": "vegetarian",
+      "tags": [],
+      "available": true,
+      "source": "NTHU Fengyun menu survey, 2026-11 (Fengyun.csv)",
+      "is_demo": false
+    },
+    {
+      "id": 3226,
+      "canteen_id": 1003,
+      "name": "[MN Tea Time & Tea Lounge] white gourd lemon",
+      "description": "Vendor: MN Tea Time & Tea Lounge 茗釀茶品 | 冬瓜檸檬 | Cuisine: Taiwanese | Category: drinks",
+      "price_twd": 45,
+      "diet": "vegetarian",
+      "tags": [],
+      "available": true,
+      "source": "NTHU Fengyun menu survey, 2026-11 (Fengyun.csv)",
+      "is_demo": false
+    },
+    {
+      "id": 3227,
+      "canteen_id": 1003,
+      "name": "[MN Tea Time & Tea Lounge] aiyu jelly white gourd lemon",
+      "description": "Vendor: MN Tea Time & Tea Lounge 茗釀茶品 | 小紫蘇愛玉 | Cuisine: Taiwanese | Category: drinks",
+      "price_twd": 50,
+      "diet": "vegetarian",
+      "tags": [],
+      "available": true,
+      "source": "NTHU Fengyun menu survey, 2026-11 (Fengyun.csv)",
+      "is_demo": false
+    },
+    {
+      "id": 3228,
+      "canteen_id": 1003,
+      "name": "[MN Tea Time & Tea Lounge] Black tea Milk Cap",
+      "description": "Vendor: MN Tea Time & Tea Lounge 茗釀茶品 | 茗釀奶蓋紅茶 | Cuisine: Taiwanese | Category: drinks",
+      "price_twd": 50,
+      "diet": "vegetarian",
+      "tags": [],
+      "available": true,
+      "source": "NTHU Fengyun menu survey, 2026-11 (Fengyun.csv)",
+      "is_demo": false
+    },
+    {
+      "id": 3229,
+      "canteen_id": 1003,
+      "name": "[MN Tea Time & Tea Lounge] Herbal tea",
+      "description": "Vendor: MN Tea Time & Tea Lounge 茗釀茶品 | 仙草甘茶 | Cuisine: Taiwanese | Category: drinks",
+      "price_twd": 40,
+      "diet": "vegetarian",
+      "tags": [],
+      "available": true,
+      "source": "NTHU Fengyun menu survey, 2026-11 (Fengyun.csv)",
+      "is_demo": false
+    },
+    {
+      "id": 3230,
+      "canteen_id": 1003,
+      "name": "[MN Tea Time & Tea Lounge] Plum Jasmine Green tea",
+      "description": "Vendor: MN Tea Time & Tea Lounge 茗釀茶品 | 脆梅冰釀 | Cuisine: Taiwanese | Category: drinks",
+      "price_twd": 50,
+      "diet": "vegetarian",
+      "tags": [],
+      "available": true,
+      "source": "NTHU Fengyun menu survey, 2026-11 (Fengyun.csv)",
+      "is_demo": false
+    },
+    {
+      "id": 3231,
+      "canteen_id": 1003,
+      "name": "[MN Tea Time & Tea Lounge] Honey Green tea",
+      "description": "Vendor: MN Tea Time & Tea Lounge 茗釀茶品 | 蜂蜜綠茶 | Cuisine: Taiwanese | Category: drinks",
+      "price_twd": 40,
+      "diet": "vegetarian",
+      "tags": [],
+      "available": true,
+      "source": "NTHU Fengyun menu survey, 2026-11 (Fengyun.csv)",
+      "is_demo": false
+    },
+    {
+      "id": 3232,
+      "canteen_id": 1003,
+      "name": "[MN Tea Time & Tea Lounge] Honey lemon water",
+      "description": "Vendor: MN Tea Time & Tea Lounge 茗釀茶品 | 蜂蜜檸檬 | Cuisine: Taiwanese | Category: drinks",
+      "price_twd": 50,
+      "diet": "vegetarian",
+      "tags": [],
+      "available": true,
+      "source": "NTHU Fengyun menu survey, 2026-11 (Fengyun.csv)",
+      "is_demo": false
+    },
+    {
+      "id": 3233,
+      "canteen_id": 1003,
+      "name": "[MN Tea Time & Tea Lounge] Honey Aloe Vera lemon water",
+      "description": "Vendor: MN Tea Time & Tea Lounge 茗釀茶品 | 蜂蜜檸檬蘆薈 | Cuisine: Taiwanese | Category: drinks",
+      "price_twd": 55,
+      "diet": "vegetarian",
+      "tags": [],
+      "available": true,
+      "source": "NTHU Fengyun menu survey, 2026-11 (Fengyun.csv)",
+      "is_demo": false
+    },
+    {
+      "id": 3234,
+      "canteen_id": 1003,
+      "name": "[MN Tea Time & Tea Lounge] Passion fruit coconut jelly&pearl green tea",
+      "description": "Vendor: MN Tea Time & Tea Lounge 茗釀茶品 | 百香雙Q綠 | Cuisine: Taiwanese | Category: drinks",
+      "price_twd": 60,
+      "diet": "vegetarian",
+      "tags": [],
+      "available": true,
+      "source": "NTHU Fengyun menu survey, 2026-11 (Fengyun.csv)",
+      "is_demo": false
+    },
+    {
+      "id": 3235,
+      "canteen_id": 1003,
+      "name": "[MN Tea Time & Tea Lounge] Orange Green tea",
+      "description": "Vendor: MN Tea Time & Tea Lounge 茗釀茶品 | 柳丁青/綠茶 | Cuisine: Taiwanese | Category: drinks",
+      "price_twd": 50,
+      "diet": "vegetarian",
+      "tags": [],
+      "available": true,
+      "source": "NTHU Fengyun menu survey, 2026-11 (Fengyun.csv)",
+      "is_demo": false
+    },
+    {
+      "id": 3236,
+      "canteen_id": 1003,
+      "name": "[MN Tea Time & Tea Lounge] Pink Grapefruit Green/Black tea",
+      "description": "Vendor: MN Tea Time & Tea Lounge 茗釀茶品 | 葡萄柚綠/紅茶 | Cuisine: Taiwanese | Category: drinks",
+      "price_twd": 50,
+      "diet": "vegetarian",
+      "tags": [],
+      "available": true,
+      "source": "NTHU Fengyun menu survey, 2026-11 (Fengyun.csv)",
+      "is_demo": false
+    },
+    {
+      "id": 3237,
+      "canteen_id": 1003,
+      "name": "[MN Tea Time & Tea Lounge] Passion fruit Green/Black tea",
+      "description": "Vendor: MN Tea Time & Tea Lounge 茗釀茶品 | 百香綠/紅茶 | Cuisine: Taiwanese | Category: drinks",
+      "price_twd": 55,
+      "diet": "vegetarian",
+      "tags": [],
+      "available": true,
+      "source": "NTHU Fengyun menu survey, 2026-11 (Fengyun.csv)",
+      "is_demo": false
+    },
+    {
+      "id": 3238,
+      "canteen_id": 1003,
+      "name": "[MN Tea Time & Tea Lounge] Lemon Green /Black tea",
+      "description": "Vendor: MN Tea Time & Tea Lounge 茗釀茶品 | 檸檬綠/紅茶 | Cuisine: Taiwanese | Category: drinks",
+      "price_twd": 50,
+      "diet": "vegetarian",
+      "tags": [],
+      "available": true,
+      "source": "NTHU Fengyun menu survey, 2026-11 (Fengyun.csv)",
+      "is_demo": false
+    },
+    {
+      "id": 3239,
+      "canteen_id": 1003,
+      "name": "[MN Tea Time & Tea Lounge] Aiyu jelly Lemon water",
+      "description": "Vendor: MN Tea Time & Tea Lounge 茗釀茶品 | 檸檬愛玉 | Cuisine: Taiwanese | Category: drinks",
+      "price_twd": 50,
+      "diet": "vegetarian",
+      "tags": [],
+      "available": true,
+      "source": "NTHU Fengyun menu survey, 2026-11 (Fengyun.csv)",
+      "is_demo": false
+    },
+    {
+      "id": 3241,
+      "canteen_id": 1003,
+      "name": "[MN Tea Time & Tea Lounge] Orange Passion fruit Green tea",
+      "description": "Vendor: MN Tea Time & Tea Lounge 茗釀茶品 | 百香柳丁青茶 | Cuisine: Taiwanese | Category: drinks",
+      "price_twd": 60,
+      "diet": "vegetarian",
+      "tags": [],
+      "available": true,
+      "source": "NTHU Fengyun menu survey, 2026-11 (Fengyun.csv)",
+      "is_demo": false
+    },
+    {
+      "id": 3242,
+      "canteen_id": 1003,
+      "name": "[MN Tea Time & Tea Lounge] Yakult Green tea",
+      "description": "Vendor: MN Tea Time & Tea Lounge 茗釀茶品 | 多多綠茶 | Cuisine: Taiwanese | Category: drinks",
+      "price_twd": 45,
+      "diet": "vegetarian",
+      "tags": [],
+      "available": true,
+      "source": "NTHU Fengyun menu survey, 2026-11 (Fengyun.csv)",
+      "is_demo": false
+    },
+    {
+      "id": 3243,
+      "canteen_id": 1003,
+      "name": "[MN Tea Time & Tea Lounge] Yakult Lemon/Pink Grapefruit juice/Passion fruit juice",
+      "description": "Vendor: MN Tea Time & Tea Lounge 茗釀茶品 | 檸檬/葡萄柚/百香多多 | Cuisine: Taiwanese | Category: drinks",
+      "price_twd": 50,
+      "diet": "vegetarian",
+      "tags": [],
+      "available": true,
+      "source": "NTHU Fengyun menu survey, 2026-11 (Fengyun.csv)",
+      "is_demo": false
+    },
+    {
+      "id": 3244,
+      "canteen_id": 1003,
+      "name": "[MN Tea Time & Tea Lounge] Calpis Passion fruit juice/orange juice/ Pink Grape juice",
+      "description": "Vendor: MN Tea Time & Tea Lounge 茗釀茶品 | 百香/柳丁/葡萄柚可爾必思 | Cuisine: Taiwanese | Category: drinks",
+      "price_twd": 50,
+      "diet": "vegetarian",
+      "tags": [],
+      "available": true,
+      "source": "NTHU Fengyun menu survey, 2026-11 (Fengyun.csv)",
+      "is_demo": false
+    },
+    {
+      "id": 3245,
+      "canteen_id": 1003,
+      "name": "[MN Tea Time & Tea Lounge] Calpis green tea",
+      "description": "Vendor: MN Tea Time & Tea Lounge 茗釀茶品 | 綠茶可爾必思 | Cuisine: Taiwanese | Category: drinks",
+      "price_twd": 45,
+      "diet": "vegetarian",
+      "tags": [],
+      "available": true,
+      "source": "NTHU Fengyun menu survey, 2026-11 (Fengyun.csv)",
+      "is_demo": false
+    },
+    {
+      "id": 3246,
+      "canteen_id": 1003,
+      "name": "[MN Tea Time & Tea Lounge] Yakult Aloe Vera Grape juice",
+      "description": "Vendor: MN Tea Time & Tea Lounge 茗釀茶品 | 紫蘇點點 | Cuisine: Taiwanese | Category: drinks",
+      "price_twd": 60,
+      "diet": "vegetarian",
+      "tags": [],
+      "available": true,
+      "source": "NTHU Fengyun menu survey, 2026-11 (Fengyun.csv)",
+      "is_demo": false
+    },
+    {
+      "id": 3247,
+      "canteen_id": 1003,
+      "name": "[MN Tea Time & Tea Lounge] Milk tea",
+      "description": "Vendor: MN Tea Time & Tea Lounge 茗釀茶品 | 皇家奶茶 | Cuisine: Taiwanese | Category: drinks",
+      "price_twd": 45,
+      "diet": "vegetarian",
+      "tags": [],
+      "available": true,
+      "source": "NTHU Fengyun menu survey, 2026-11 (Fengyun.csv)",
+      "is_demo": false
+    },
+    {
+      "id": 3248,
+      "canteen_id": 1003,
+      "name": "[MN Tea Time & Tea Lounge] Boba/Pearl milk tea",
+      "description": "Vendor: MN Tea Time & Tea Lounge 茗釀茶品 | 波霸奶茶 | Cuisine: Taiwanese | Category: drinks",
+      "price_twd": 50,
+      "diet": "vegetarian",
+      "tags": [],
+      "available": true,
+      "source": "NTHU Fengyun menu survey, 2026-11 (Fengyun.csv)",
+      "is_demo": false
+    },
+    {
+      "id": 3249,
+      "canteen_id": 1003,
+      "name": "[MN Tea Time & Tea Lounge] Coconut jelly & Pearl milk tea",
+      "description": "Vendor: MN Tea Time & Tea Lounge 茗釀茶品 | 雙Q奶茶 | Cuisine: Taiwanese | Category: drinks",
+      "price_twd": 50,
+      "diet": "vegetarian",
+      "tags": [],
+      "available": true,
+      "source": "NTHU Fengyun menu survey, 2026-11 (Fengyun.csv)",
+      "is_demo": false
+    },
+    {
+      "id": 3250,
+      "canteen_id": 1003,
+      "name": "[MN Tea Time & Tea Lounge] Pudding & Pearl milk tea",
+      "description": "Vendor: MN Tea Time & Tea Lounge 茗釀茶品 | 珍珠布丁奶茶 | Cuisine: Taiwanese | Category: drinks",
+      "price_twd": 50,
+      "diet": "vegetarian",
+      "tags": [],
+      "available": true,
+      "source": "NTHU Fengyun menu survey, 2026-11 (Fengyun.csv)",
+      "is_demo": false
+    },
+    {
+      "id": 3251,
+      "canteen_id": 1003,
+      "name": "[MN Tea Time & Tea Lounge] Chocolate milk tea (sweetness level is fixed)",
+      "description": "Vendor: MN Tea Time & Tea Lounge 茗釀茶品 | 巧克力奶茶[糖度限定] | Cuisine: Taiwanese | Category: drinks",
+      "price_twd": 55,
+      "diet": "vegetarian",
+      "tags": [],
+      "available": true,
+      "source": "NTHU Fengyun menu survey, 2026-11 (Fengyun.csv)",
+      "is_demo": false
+    },
+    {
+      "id": 3252,
+      "canteen_id": 1003,
+      "name": "[MN Tea Time & Tea Lounge] Pure Chocolate drink (sweetness level is fixed)",
+      "description": "Vendor: MN Tea Time & Tea Lounge 茗釀茶品 | 濃濃巧克力[糖度限定] | Cuisine: Taiwanese | Category: drinks",
+      "price_twd": 55,
+      "diet": "vegetarian",
+      "tags": [],
+      "available": true,
+      "source": "NTHU Fengyun menu survey, 2026-11 (Fengyun.csv)",
+      "is_demo": false
+    },
+    {
+      "id": 3253,
+      "canteen_id": 1003,
+      "name": "[MN Tea Time & Tea Lounge] Sugarcane Paochong tea",
+      "description": "Vendor: MN Tea Time & Tea Lounge 茗釀茶品 | 甘蔗青茶 | Cuisine: Taiwanese | Category: drinks",
+      "price_twd": 50,
+      "diet": "vegetarian",
+      "tags": [],
+      "available": true,
+      "source": "NTHU Fengyun menu survey, 2026-11 (Fengyun.csv)",
+      "is_demo": false
+    },
+    {
+      "id": 3254,
+      "canteen_id": 1003,
+      "name": "[MN Tea Time & Tea Lounge] Sugarcane lemon",
+      "description": "Vendor: MN Tea Time & Tea Lounge 茗釀茶品 | 甘蔗檸檬 | Cuisine: Taiwanese | Category: drinks",
+      "price_twd": 50,
+      "diet": "vegetarian",
+      "tags": [],
+      "available": true,
+      "source": "NTHU Fengyun menu survey, 2026-11 (Fengyun.csv)",
+      "is_demo": false
+    },
+    {
+      "id": 3255,
+      "canteen_id": 1003,
+      "name": "[MN Tea Time & Tea Lounge] Sugarcane passion fruit juice",
+      "description": "Vendor: MN Tea Time & Tea Lounge 茗釀茶品 | 甘蔗百香 | Cuisine: Taiwanese | Category: drinks",
+      "price_twd": 55,
+      "diet": "vegetarian",
+      "tags": [],
+      "available": true,
+      "source": "NTHU Fengyun menu survey, 2026-11 (Fengyun.csv)",
+      "is_demo": false
+    },
+    {
+      "id": 3256,
+      "canteen_id": 1003,
+      "name": "[MN Tea Time & Tea Lounge] Sugarcane orange juice",
+      "description": "Vendor: MN Tea Time & Tea Lounge 茗釀茶品 | 甘蔗柳丁 | Cuisine: Taiwanese | Category: drinks",
+      "price_twd": 50,
+      "diet": "vegetarian",
+      "tags": [],
+      "available": true,
+      "source": "NTHU Fengyun menu survey, 2026-11 (Fengyun.csv)",
+      "is_demo": false
+    },
+    {
+      "id": 3257,
+      "canteen_id": 1003,
+      "name": "[MN Tea Time & Tea Lounge] Sugarcane milk",
+      "description": "Vendor: MN Tea Time & Tea Lounge 茗釀茶品 | 甘蔗拿鐵 | Cuisine: Taiwanese | Category: drinks",
+      "price_twd": 55,
+      "diet": "vegetarian",
+      "tags": [],
+      "available": true,
+      "source": "NTHU Fengyun menu survey, 2026-11 (Fengyun.csv)",
+      "is_demo": false
+    },
+    {
+      "id": 3258,
+      "canteen_id": 1003,
+      "name": "[MN Tea Time & Tea Lounge] Fresh milk Black tea",
+      "description": "Vendor: MN Tea Time & Tea Lounge 茗釀茶品 | 紅茶拿鐵 | Cuisine: Taiwanese | Category: drinks",
+      "price_twd": 50,
+      "diet": "vegetarian",
+      "tags": [],
+      "available": true,
+      "source": "NTHU Fengyun menu survey, 2026-11 (Fengyun.csv)",
+      "is_demo": false
+    },
+    {
+      "id": 3259,
+      "canteen_id": 1003,
+      "name": "[MN Tea Time & Tea Lounge] White gourd Fresh milk",
+      "description": "Vendor: MN Tea Time & Tea Lounge 茗釀茶品 | 冬瓜鮮奶 | Cuisine: Taiwanese | Category: drinks",
+      "price_twd": 55,
+      "diet": "vegetarian",
+      "tags": [],
+      "available": true,
+      "source": "NTHU Fengyun menu survey, 2026-11 (Fengyun.csv)",
+      "is_demo": false
+    },
+    {
+      "id": 3260,
+      "canteen_id": 1003,
+      "name": "[MN Tea Time & Tea Lounge] Chocolate Fresh milk",
+      "description": "Vendor: MN Tea Time & Tea Lounge 茗釀茶品 | 巧克力拿鐵[糖度限定] | Cuisine: Taiwanese | Category: drinks",
+      "price_twd": 60,
+      "diet": "vegetarian",
+      "tags": [],
+      "available": true,
+      "source": "NTHU Fengyun menu survey, 2026-11 (Fengyun.csv)",
+      "is_demo": false
+    },
+    {
+      "id": 3261,
+      "canteen_id": 1003,
+      "name": "[MN Tea Time & Tea Lounge] Herbal jelly Fresh milk",
+      "description": "Vendor: MN Tea Time & Tea Lounge 茗釀茶品 | 仙草凍拿鐵 | Cuisine: Taiwanese | Category: drinks",
+      "price_twd": 55,
+      "diet": "vegetarian",
+      "tags": [],
+      "available": true,
+      "source": "NTHU Fengyun menu survey, 2026-11 (Fengyun.csv)",
+      "is_demo": false
+    },
+    {
+      "id": 3262,
+      "canteen_id": 1003,
+      "name": "[MN Tea Time & Tea Lounge] Boba Fresh milk Black tea",
+      "description": "Vendor: MN Tea Time & Tea Lounge 茗釀茶品 | 波霸鮮奶茶 | Cuisine: Taiwanese | Category: drinks",
+      "price_twd": 60,
+      "diet": "vegetarian",
+      "tags": [],
+      "available": true,
+      "source": "NTHU Fengyun menu survey, 2026-11 (Fengyun.csv)",
+      "is_demo": false
+    }
+  ]
+}
