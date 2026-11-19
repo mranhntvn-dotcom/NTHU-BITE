@@ -92,6 +92,10 @@ not provide camera permission. Do not expose a local demo publicly.
 provenance remains intact and neither it nor party attendance proves presence.
 Rebuild native development clients after changing native dependencies/plugins.
 
+## Demo data
+
+With the backend running, `.venv/bin/python scripts/demo_photos.py` downloads licence-safe food photos from Wikimedia Commons (credits in `backend/data/demo-photos/CREDITS.md`; coloured placeholders if offline). Then `.venv/bin/python scripts/seed_demo.py` creates eight `demo.*` accounts ("Demo account ·" bios) with 3D avatars, profile photos, about 16 posts, likes, comments, votes, chats, two open tables and logged meals, all through the local API. Re-running creates nothing new. Passwords live in `.local/demo-accounts.json` (git-ignored) and are never printed.
+
 ## Troubleshooting
 
 - Wrong schema: select the correct database; back it up before an explicit upgrade.

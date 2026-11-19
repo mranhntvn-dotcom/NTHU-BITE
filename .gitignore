@@ -47,3 +47,4 @@ promo-video/.thumbnails/
 promo-video/.hyperframes/
 .cache/run/
 .local/
+backend/data/demo-photos/
