@@ -84,3 +84,7 @@ Meetings: [Week 7](SHARED-WEEK-7-MEETING-NOTES.md), [2026-10-23](SHARED-ACCOUNT-
 - [TUTOR-HOLE-01](TUTOR-HOLE-01.md): tutorial spotlight is rounded to match the gold ring (2026-11-19).
 - [CROP-01](CROP-01.md): photo crop with drag, pinch, wheel and a zoom slider instead of zoom buttons (2026-11-19).
 - [BIBI-COLLAPSE-01](BIBI-COLLAPSE-01.md): collapse and expand Bibi's answer panel (2026-11-19).
+- [CODEX-AVATAR-HAIR-REDO](CODEX-AVATAR-HAIR-REDO.md): boy and Special hair rebuilt as chunky rounded clumps with full scalp coverage (2026-11-19).
+- [CODEX-AVATAR-OUTFIT-REDO](CODEX-AVATAR-OUTFIT-REDO.md): base wardrobe and Special outfit details, clean shoes and hems (2026-11-19).
+- [CODEX-AVATAR-SWORDSMAN-REF](CODEX-AVATAR-SWORDSMAN-REF.md): Black Swordsman after the team sheet, swordsman boots, hip fix (2026-11-19).
+- [AVATAR-RETIRE-SPECIALS-01](AVATAR-RETIRE-SPECIALS-01.md): three unfinished Specials retired; all 57 Studio icons regenerated (2026-11-19).
