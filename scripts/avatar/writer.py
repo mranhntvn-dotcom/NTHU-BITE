@@ -25,11 +25,13 @@ class Writer:
                                  {'magFilter': 9729, 'minFilter': 9987, 'wrapS': 10497, 'wrapT': 33071},
                                  {'magFilter': 9729, 'minFilter': 9987, 'wrapS': 10497, 'wrapT': 10497}]}
 
-    def view(self, data, target=None):
+    def view(self, data, target=None, stride=None):
         self.binary.extend(b'\0' * (-len(self.binary) % 4))
         entry = {'buffer': 0, 'byteOffset': len(self.binary), 'byteLength': len(data)}
         if target:
             entry['target'] = target
+        if stride:
+            entry['byteStride'] = stride
         self.doc['bufferViews'].append(entry)
         self.binary.extend(data)
         return len(self.doc['bufferViews']) - 1
@@ -63,6 +65,21 @@ class Writer:
         self.doc['accessors'].append({'componentType': 5126, 'count': len(shift), 'type': 'VEC3', 'min': lo, 'max': hi,
                                       'sparse': {'count': len(hot), 'indices': {'bufferView': idx, 'componentType': 5125 if big else 5123},
                                                  'values': {'bufferView': val}}})
+        return len(self.doc['accessors']) - 1
+
+    def normals_i8(self, rows):
+        """NORMAL as normalized signed bytes, padded to a 4-byte stride (KHR_mesh_quantization)."""
+        packed = []
+        for n in rows:
+            packed += [max(-127, min(127, round(v * 127))) for v in n] + [0]
+        data = struct.pack('<' + 'b' * len(packed), *packed)
+        self.doc.setdefault('extensionsUsed', [])
+        self.doc.setdefault('extensionsRequired', [])
+        for key in ('extensionsUsed', 'extensionsRequired'):
+            if 'KHR_mesh_quantization' not in self.doc[key]:
+                self.doc[key].append('KHR_mesh_quantization')
+        self.doc['accessors'].append({'bufferView': self.view(data, 34962, 4), 'componentType': 5120, 'normalized': True,
+                                      'count': len(rows), 'type': 'VEC3'})
         return len(self.doc['accessors']) - 1
 
     def zeros(self, count):
@@ -135,7 +152,7 @@ class Writer:
                 sj.append(tuple(j for j, _ in top)); sw.append(tuple(q))
             big = len(positions) > 65535
             attributes = {'POSITION': self.accessor(positions, 'VEC3', target=34962, bounds=True),
-                          'NORMAL': self.accessor(normal, 'VEC3', target=34962),
+                          'NORMAL': self.normals_i8(normal),
                           'TEXCOORD_0': self.accessor(uv, 'VEC2', target=34962),
                           'JOINTS_0': self.accessor(sj, 'VEC4', 5121, 34962),
                           'WEIGHTS_0': self.accessor(sw, 'VEC4', 5121, 34962, normalized=True)}

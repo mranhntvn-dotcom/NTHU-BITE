@@ -2,7 +2,7 @@
 
 Mesh names are a contract with the catalog (docs/agent-prompts/CODEX-AVATAR-BODY-SETS.md):
 Outer_sorcerer, Outer_vessel, Outer_black_coat, Dress_curse_robe, Dress_white_knight,
-Acc_blindfold, Acc_curse_marks, Acc_black_sword, Acc_rapier. Hair lives in special_hair.py.
+Acc_blindfold, Acc_black_sword, Acc_rapier. Curse King's markings live in Face_curse_king. Hair lives in special_hair.py.
 """
 import math
 
@@ -238,35 +238,6 @@ def acc_blindfold(body, fit):
     return [('SpecialCloth', merge([band, knot]))]
 
 
-def acc_curse_marks(body, fit):
-    """Bold dark face markings: a second pair of eye slits under the eyes, two tapered stripes on each cheek
-    and two short marks on the forehead."""
-    w = {BONES['head']: 1.}
-    r = body.head_r
-    C = body.head_c
-    parts = []
-
-    def mark(x0, y0, x1, y1, h, lift=.0035, n=10, shape=.6):
-        """Tapered band from (x0, y0) to (x1, y1) on the face; h = thickness at the middle."""
-        top, bot = [], []
-        for k in range(n):
-            t = k / (n - 1)
-            x, yc = lerp(x0, x1, t), lerp(y0, y1, t)
-            hh = h * max(.25, math.sin(PI * t)) ** shape
-            for row, dy in ((top, hh / 2), (bot, -hh / 2)):
-                z = body.front_z(x, yc + dy)
-                row.append((x, yc + dy, (z if z is not None else C[2] + r * .8) + lift))
-        return strip(top, bot, w, (0., 0., 1.))
-    ey = eye_y(body)
-    for s in (1, -1):
-        ex = s * .38 * r
-        parts.append(mark(ex - s * .14 * r, ey - .21 * r, ex + s * .14 * r, ey - .19 * r, .075 * r, shape=1.2))
-        parts.append(mark(s * .18 * r, ey - .34 * r, s * .66 * r, ey - .46 * r, .11 * r, shape=.35))
-        parts.append(mark(s * .22 * r, ey - .5 * r, s * .62 * r, ey - .6 * r, .1 * r, shape=.35))
-        parts.append(mark(s * .06 * r, ey + .6 * r, s * .32 * r, ey + .7 * r, .08 * r, shape=.35))
-    return [('SpecialSash', merge(parts))]
-
-
 def acc_black_sword(body, fit):
     """Black longsword worn across the back: hilt over the right shoulder, guard and dark blade."""
     w = body.skin((0., level(body, .7), 0.))
@@ -306,7 +277,7 @@ def acc_rapier(body, fit):
 GARMENTS = {
     'Outer_sorcerer': outer_sorcerer, 'Outer_vessel': outer_vessel, 'Outer_black_coat': outer_black_coat,
     'Dress_curse_robe': dress_curse_robe, 'Dress_white_knight': dress_white_knight,
-    'Acc_blindfold': acc_blindfold, 'Acc_curse_marks': acc_curse_marks, 'Acc_black_sword': acc_black_sword,
+    'Acc_blindfold': acc_blindfold, 'Acc_black_sword': acc_black_sword,
     'Acc_rapier': acc_rapier,
 }
 

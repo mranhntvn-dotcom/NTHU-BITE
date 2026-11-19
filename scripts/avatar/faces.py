@@ -15,7 +15,7 @@ from PIL import Image, ImageDraw
 from rig import BONES
 
 CELL, SS = 512, 4
-COLS, ROWS = 5, 2
+COLS, ROWS = 5, 3
 INK = (38, 26, 30, 255)
 PUPIL = (24, 16, 20, 255)
 WHITE = (255, 255, 255, 255)
@@ -41,7 +41,15 @@ FACES = {
     'sparkle': dict(base=dict(GIRL, shine='star'), eyes=('open', 'open'), brow='raised', mouth='o', blush='oval'),
     'cheeky':  dict(base=GIRL, eyes=('open', 'wink'), brow='soft', mouth='cat', blush='oval'),
     'shy':     dict(base=dict(GIRL, look=.018), eyes=('open', 'open'), brow='worried', mouth='wobble', blush='lines'),
+    # special collection (one face per costume; extras drawn by _extras)
+    'sorcerer':        dict(base=dict(BOY, rx=.088, ry=.118, shine='star'), eyes=('open', 'open'), brow='raised', mouth='smirk',
+                            blush='none', brow_col=(214, 217, 228, 255)),
+    'curse_king':      dict(base=BOY, eyes=('half', 'half'), brow='angled', mouth='fangs', blush='none'),
+    'vessel':          dict(base=dict(BOY, rx=.086, ry=.115), eyes=('open', 'open'), brow='angled', mouth='grin', blush='oval'),
+    'black_swordsman': dict(base=BOY, eyes=('open', 'open'), brow='angled', mouth='smirk', blush='none'),
+    'flash_knight':    dict(base=dict(GIRL, shine='star'), eyes=('open', 'open'), brow='soft', mouth='smile', blush='oval'),
 }
+SPECIAL_FACES = ['sorcerer', 'curse_king', 'vessel', 'black_swordsman', 'flash_knight']
 BOY_FACES = ['bright', 'grin', 'cool', 'wink', 'sleepy']
 GIRL_FACES = ['sweet', 'joy', 'sparkle', 'cheeky', 'shy']
 EYE_X, EYE_Y, MOUTH_Y, BLUSH_Y = .25, .42, .71, .6
@@ -159,6 +167,47 @@ def _eye(cv, side_sign, kind, o):
             cv.stroke([pts[0], (pts[0][0] + .02 * outer, pts[0][1] - .016)], lid * .7)
 
 
+def _band(cv, a, b, w0, w1, col=INK):
+    """Filled tapered band from a to b, half-widths w0 at a and w1 at b."""
+    dx, dy = b[0] - a[0], b[1] - a[1]
+    L = math.hypot(dx, dy) or 1.
+    nx, ny = -dy / L, dx / L
+    pts = [(a[0] + nx * w0, a[1] + ny * w0), (b[0] + nx * w1, b[1] + ny * w1),
+           (b[0] - nx * w1, b[1] - ny * w1), (a[0] - nx * w0, a[1] - ny * w0)]
+    cv.poly(pts, col)
+    cv.ellipse(a[0], a[1], w0, w0, col)
+    cv.ellipse(b[0], b[1], max(w1, .002), max(w1, .002), col)
+
+
+def _extras(cv, name, o):
+    """Character details drawn into the ink layer of special faces."""
+    if name == 'sorcerer':
+        for s in (-1, 1):  # long pale lashes
+            cx, cy = .5 + s * EYE_X, EYE_Y
+            for k, (ang, ln) in enumerate([(-.2, .05), (.15, .055), (.5, .045)]):
+                x0 = cx + s * o['rx'] * (.3 + .3 * k)
+                y0 = cy - o['ry'] * (1.05 - .2 * k)
+                cv.stroke([(x0, y0), (x0 + s * ln * math.sin(ang + .6), y0 - ln * math.cos(ang + .6))], .007, (214, 217, 228, 255))
+    elif name == 'curse_king':
+        for s in (-1, 1):
+            cx = .5 + s * EYE_X
+            # second pair of eyes right under the real eyes
+            ey = EYE_Y + .17
+            cv.poly(_bezier((cx - .06, ey), (cx, ey - .045), (cx + .06, ey)) + _bezier((cx + .06, ey), (cx, ey + .03), (cx - .06, ey)), INK)
+            cv.ellipse(cx, ey - .002, .016, .014, (150, 32, 44, 255))
+            # two thick cheek stripes running out toward the ears
+            _band(cv, (.5 + s * .17, .655), (.5 + s * .38, .615), .028, .012)
+            _band(cv, (.5 + s * .19, .735), (.5 + s * .37, .705), .024, .01)
+            # forehead marks above the brows
+            _band(cv, (.5 + s * .06, .2), (.5 + s * .22, .16), .012, .004)
+    elif name == 'vessel':
+        for s in (-1, 1):  # small marks under the eyes
+            cx = .5 + s * EYE_X
+            for k in range(2):
+                x = cx + s * (.02 + .03 * k)
+                cv.stroke([(x, EYE_Y + .14), (x - s * .006, EYE_Y + .175)], .008)
+
+
 def _brow(cv, side_sign, kind, o):
     cx, cy = .5 + side_sign * EYE_X, EYE_Y - o['ry'] - .07
     w = o['rx'] * .8
@@ -173,7 +222,7 @@ def _brow(cv, side_sign, kind, o):
         pts = _bezier((inner, cy - .016), (cx, cy - .01), (outer, cy + .01))
     else:
         pts = _bezier((inner, cy + .004), (cx, cy), (outer, cy + .004))
-    cv.stroke(pts, .011)
+    cv.stroke(pts, .011, o.get('brow_col', INK))
 
 
 def _mouth(cv, kind):
@@ -195,6 +244,15 @@ def _mouth(cv, kind):
     elif kind == 'tongue':
         cv.ellipse(cx + .012, cy + .03, .016, .02, TONGUE)
         cv.stroke(_bezier((cx - .045, cy + .004), (cx, cy + .03), (cx + .045, cy + .004)), .011, MOUTH)
+    elif kind == 'fangs':
+        w = .085
+        outline = _bezier((cx - w, cy - .006), (cx, cy + .02), (cx + w, cy - .006)) + _bezier((cx + w, cy - .006), (cx, cy + .085), (cx - w, cy - .006))
+        cv.poly(outline, MOUTH)
+        teeth = []
+        for i in range(9):
+            x = cx - w * .85 + w * 1.7 * i / 8
+            teeth += [(x, cy + .004), (x + w * .1, cy + .03 if i in (1, 7) else cy + .018)]
+        cv.poly([(cx - w * .9, cy - .002)] + teeth + [(cx + w * .9, cy - .002)], WHITE)
     elif kind == 'wobble':
         pts = [(cx - .04 + .08 * i / 24, cy + .012 + .008 * math.sin(i / 24 * 3 * math.pi)) for i in range(25)]
         cv.stroke(pts, .01, MOUTH)
@@ -217,10 +275,13 @@ def draw_face(name):
     o = dict(spec['base'])
     cv = Canvas()
     _blush(cv, spec['blush'])
+    if 'brow_col' in spec:
+        o['brow_col'] = spec['brow_col']
     for s, kind in zip((-1, 1), spec['eyes']):
         _eye(cv, s, kind, o)
         _brow(cv, s, spec['brow'], o)
     _mouth(cv, spec['mouth'])
+    _extras(cv, name, o)
 
     def finish(img):
         img = img.resize((CELL, CELL), Image.Resampling.LANCZOS)
