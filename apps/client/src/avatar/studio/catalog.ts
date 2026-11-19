@@ -14,8 +14,11 @@ const fitsBody = (item: { set?: StyleSet }, bodyType: BodyType) =>
   !item.set || item.set === 'both' || item.set === (bodyType === 'female' ? 'girl' : 'boy');
 export const forBody = <T extends { set?: StyleSet },>(items: T[], bodyType: BodyType) =>
   items.filter(item => fitsBody(item, bodyType));
+/** Hide retired entries from pickers, but keep the one currently worn so it can be switched away from. */
+export const offered = <T extends { id: string; retired?: boolean },>(items: T[], selectedId?: string) =>
+  items.filter(item => !item.retired || item.id === selectedId);
 const available = (c: WardrobeCatalog, slot: Slot, bodyType: BodyType) =>
-  forBody(c.items, bodyType).filter(i => i.slot === slot && i.colors.length);
+  forBody(c.items, bodyType).filter(i => i.slot === slot && i.colors.length && !i.retired);
 
 export function applyPreset(draft: Appearance, preset: SpecialOutfit): Appearance {
   if (!fitsBody(preset, draft.body_type)) return draft;
@@ -141,8 +144,8 @@ export function randomLook(c: WardrobeCatalog, draft: Appearance): Appearance {
     if (item && !(slot === 'neck' && clothing.dress) && Math.random() < 0.4) choose(item);
   }
   const shoes = option('shoes'); if (shoes) choose(shoes);
-  return { ...draft, skin: pick(c.skins)?.id ?? draft.skin, face: pick(forBody(c.faces, bodyType))?.id ?? draft.face,
-    hair: { style: pick(forBody(c.hair.styles, bodyType))?.id ?? draft.hair.style, color: pick(c.hair.colors)?.id ?? draft.hair.color },
+  return { ...draft, skin: pick(c.skins)?.id ?? draft.skin, face: pick(offered(forBody(c.faces, bodyType)))?.id ?? draft.face,
+    hair: { style: pick(offered(forBody(c.hair.styles, bodyType)))?.id ?? draft.hair.style, color: pick(c.hair.colors)?.id ?? draft.hair.color },
     eyes: { color: pick(c.eyes.colors)?.id ?? draft.eyes.color }, clothing, accessories: [],
   };
 }

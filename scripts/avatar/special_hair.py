@@ -1,8 +1,8 @@
 """Special collection hair (original styles), built on both bodies with the shared hair kit.
 
 Hair_sorcerer        tall white spikes standing up and back, loose locks over a blindfold
-Hair_curse_king      short swept-back spikes over a dark cropped base
-Hair_vessel          choppy forward crop with a two-tone undercut
+Hair_curse_king      short swept-back spikes with a matching fade
+Hair_vessel          choppy forward crop with a centre-parted fringe
 Hair_black_swordsman layered medium cut, heavy side-swept fringe, locks over the ears, jagged nape
 Hair_flash_knight    long flared layers, parted fringe, face-framing locks and a half-up crown braid
 """
@@ -10,96 +10,117 @@ import math
 
 from garments import tube
 from geom import add, lerp, merge, mul, norm, smoothstep, sub
-from hair import PI, Kit, _fringe, _ring
-
-UP = (0., 1., 0.)
-BACK = (0., 0., -1.)
+from hair import PI, Kit, _ring, layered_back, legacy_uv, sculpted_fringe
 
 
-def _radial(k, th):
-    return k.horizontal(th)
+def spike(k, alpha, theta, size, flow, width, tone):
+    """Lift the root away from the skull before sweeping the tip in the style's direction."""
+    root = k.S(alpha, theta, .006)
+    lift = mul(norm(sub(root, k.C)), size)
+    sweep = mul(norm(flow), size)
+    ctrl = [k.S(alpha - .23, theta, .004), root,
+            add(root, add(mul(lift, .25), mul(sweep, .14))),
+            add(root, add(mul(lift, .39), mul(sweep, .55))),
+            add(root, add(mul(lift, .39), mul(sweep, .93)))]
+    return k.clump(ctrl, width, width * .91, taper=.20, root=.28, twist=.16, tone=tone,
+                   outward=k.horizontal(theta), tip_power=.91)
 
 
-def _dir(*terms):
-    out = (0., 0., 0.)
-    for v, w in terms:
-        out = add(out, mul(v, w))
-    return norm(out)
+def cropped_base(k, front, temple, tone):
+    """Close-cropped hair from the crown to the nape, including the arch above each ear."""
+    k.covers_ears = True
+    line = k.scalp_line(front, temple, k.b.chin + .027)
+
+    def shade(th, f):
+        fade = smoothstep(.64, 1., f) * smoothstep(.65, 1.25, abs(th))
+        grain = math.cos(24 * th + 3 * f) * smoothstep(.48, .85, f)
+        return lerp(tone[1], tone[0], fade) + .024 * grain
+
+    return k.cap(line, off=.007, bulge=.026, shade=shade, cols=80)
 
 
-def spike(k, a, th, length, d, width=.06, thick=.018, off=.006, lift=.012, bend=None):
-    """Pointed lock rooted on the scalp at (a, th), shooting along d. bend: extra drift at the tip."""
-    root = k.S(a, th, off)
-    n = norm(sub(root, k.C))
-    mid = add(root, add(mul(n, lift + length * .12), mul(d, length * .45)))
-    tip = add(root, add(mul(n, lift * .5), mul(d, length)))
-    if bend:
-        tip = add(tip, bend)
-    ctrl = [root, add(root, mul(n, lift)), mid, tip]
-    return k.lock(ctrl, width + k.j(.004), thick, taper=.24, root=.65, flat=.55, margin=.003, tip=1.2, rows=8)
-
-
-# --- styles -----------------------------------------------------------------------------------------------
 def style_sorcerer(k):
-    """An irregular crown of white spikes with smaller locks above the blindfold."""
-    parts = [k.cap(k.hairline(front=.43, temple=.29, sideburn=-.10, ear=-.03, behind=-.38))]
-    for r_i, (a, n, height) in enumerate(((2.91, 6, .148), (2.60, 10, .131), (2.19, 12, .099))):
-        for i in range(n):
-            th = -PI + 2 * PI * (i + .5 * (r_i % 2)) / n + k.j(.095)
-            back = smoothstep(1.5, PI, abs(th))
-            d = _dir((UP, 1.1 - r_i * .18), (_radial(k, th), .23 + .16 * r_i), (BACK, .17 + .24 * back))
-            parts.append(spike(k, a + k.j(.09), th, height + k.j(.031) - .026 * back, d,
-                               width=.045 + k.j(.01), thick=.017, bend=(.019, .006, -.008)))
-    for th, length in ((-.62, .014), (-.35, -.024), (-.06, .01), (.26, -.013), (.60, -.007)):
-        ctrl = k.bang(th, k.Y(.26) + length, sweep=.13, root_a=2.72, vol=.016, lift=.01)
-        parts.append(k.lock(ctrl, .037, .014, taper=.37, root=.63, tip=1.25, rows=14))
+    """A tall cluster of white flame-shaped spikes with shorter locks over the blindfold."""
+    pale = (.71, 1.)
+    parts = [cropped_base(k, -.07, -.12, (.79, .96))]
+    for alpha, th, size, width in (
+            (2.87, .09, .268, .061), (2.75, -1.33, .223, .052), (2.70, 1.29, .207, .053),
+            (2.63, -2.53, .201, .052), (2.64, 2.53, .194, .052), (2.45, -.60, .203, .053),
+            (2.46, .64, .179, .049), (2.45, -1.99, .155, .045), (2.36, 1.99, .142, .045),
+            (2.45, 3.08, .161, .045)):
+        x, _, z = k.horizontal(th)
+        parts.append(spike(k, alpha, th, size, (.17 * x + .10, 1., -.34 + .08 * z), width, pale))
+    for th, height, sweep in ((-.76, -.10, -.10), (-.34, -.13, .09), (.13, -.17, .12), (.51, -.096, .10),
+                              (.80, -.13, .12)):
+        ctrl = k.bang(th - sweep, k.Y(height), sweep, root_a=2.46, vol=.019, lift=.028)
+        parts.append(k.clump(ctrl, .040, .014, root=.53, tone=pale))
+    for th in (-2.92, -2.24, -1.55, 1.39, 2.04, 2.68):
+        end = k.Y(-.17 - .07 * smoothstep(1.65, PI, abs(th)))
+        ctrl = k.strand(th, end, root_a=2.40, vol=.017, swing=.11, lift_end=.025, stop_a=1.08)
+        parts.append(k.clump(ctrl, .044, .014, root=.53, tone=pale))
     return merge(parts)
 
 
 def style_curse_king(k):
-    """Low swept-back locks that leave the forehead sigil clear."""
-    root = k.cap(k.hairline(front=.50, temple=.22, sideburn=-.07, ear=-.10, behind=-.39))
-    parts = [k.cap(k.hairline(front=.53, temple=.41, sideburn=.25, ear=.23, behind=.23, nape=k.Y(.075)), off=.012)]
-    for ring, (a, count, span, length) in enumerate(((2.28, 9, 1.62, .091), (2.57, 9, 2.20, .103), (2.84, 7, PI, .093))):
-        for i in range(count):
-            th = lerp(-span, span, (i + .25 * (ring % 2)) / count) + k.j(.065)
-            d = _dir((BACK, 1.), (UP, .58 - .12 * ring), (_radial(k, th), .23))
-            parts.append(spike(k, a + k.j(.07), th, length + k.j(.018), d, width=.050,
-                               thick=.023, lift=.014, bend=(.016, -.013, -.022)))
-    return {'hair': merge(parts), 'root': root}
+    """Gelled pink spikes sweep backward over a short fade, leaving the sigil clear."""
+    parts = [cropped_base(k, .52, .31, (.65, .94))]
+    for alpha, th, size, width in (
+            (2.43, -.21, .123, .052), (2.62, .38, .120, .047), (2.82, -1.19, .106, .045),
+            (2.72, 1.30, .095, .046), (2.28, -.89, .088, .044), (2.27, .85, .080, .044),
+            (2.36, -1.75, .080, .042), (2.33, 1.68, .074, .041), (2.51, -2.46, .078, .042),
+            (2.47, 2.41, .074, .042), (2.61, 3.02, .077, .042)):
+        x, _, z = k.horizontal(th)
+        flow = (.20 * x + .08, .82 + .10 * z, -1.)
+        parts.append(spike(k, alpha, th, size, flow, width, (.53, 1.)))
+    return merge(parts)
 
 
 def style_vessel(k):
-    """A cropped rose crown leaning forward, with a short dark fade."""
-    root = k.cap(k.hairline(front=.43, temple=.30, sideburn=-.04, ear=-.05, behind=-.38))
-    parts = [k.cap(k.hairline(front=.46, temple=.35, sideburn=.23, ear=.24, behind=.28, nape=k.Y(.16)), off=.011)]
-    for r_i, (a, n, length) in enumerate(((2.92, 5, .084), (2.65, 9, .076), (2.35, 12, .068))):
-        for i in range(n):
-            th = -PI + 2 * PI * (i + .5 * (r_i % 2)) / n + k.j(.09)
-            d = _dir((UP, .66), (BACK, -.46), (_radial(k, th), .24 + .10 * r_i))
-            parts.append(spike(k, a + k.j(.07), th, length + k.j(.018), d,
-                               width=.044, thick=.018, lift=.009, bend=(-.009, -.013, .007)))
-    parts += _fringe(k, 7, .70, lambda i, th: k.Y(.22 + .07 * (i % 3) + k.j(.03)),
-                     sweep=lambda th: -.17 + .1 * th, width=.039, vol=.018, lift=.010, taper=.4, tip=1.1)
-    return {'hair': merge(parts), 'root': root}
+    """A shorter forward-pitched crown with two centre-parted bangs and a faded nape."""
+    parts = [cropped_base(k, .44, .25, (.65, .94))]
+    for alpha, th, size, width in (
+            (2.84, -.45, .082, .044), (2.73, .78, .080, .044), (2.72, -1.70, .077, .043),
+            (2.57, .23, .071, .043), (2.44, -1.10, .077, .041), (2.40, 1.34, .072, .043),
+            (2.38, -2.20, .070, .041), (2.56, 2.05, .074, .045), (2.40, 2.80, .067, .041),
+            (2.41, -2.93, .069, .041)):
+        x, _, z = k.horizontal(th)
+        flow = (.20 * x - .05, 1. - .08 * z, .59)
+        parts.append(spike(k, alpha, th, size, flow, width, (.49, 1.)))
+    parts += sculpted_fringe(k, [(-.33, .16, -.21), (.29, .115, .20)], .033, .013)
+    return merge(parts)
 
 
 def style_black_swordsman(k):
-    """Layered dark hair with a swept fringe and a short tapered nape."""
+    """Tousled crown, staggered fringe and pointed cheek and nape locks."""
     k.covers_ears = True
-    parts = [k.cap(k.hairline(front=.54, temple=.16, sideburn=-.25, ear=-.33, behind=-.52), off=.009)]
-    for layer, (n, vol, scale, width) in enumerate(((17, .012, 1., .051), (13, .023, .73, .049))):
-        for th in _ring(k, n, .5 + .33 * layer, .62):
-            a = abs(th)
-            end = k.Y(lerp(-.32, -.69, (a - .6) / .7)) if a < 1.3 else lerp(k.Y(-.69), k.b.chin - .012, smoothstep(1.3, PI, a))
-            end = lerp(k.Y(.3), end, scale) + k.j(.018)
-            ctrl = k.strand(th, end, vol=vol + k.j(.004), swing=k.j(.12), out=.012 * scale, curl=-.014 * scale,
-                            stop_a=1.5, lift_end=.012)
-            parts.append(k.lock(ctrl, width + k.j(.006), .013, taper=.38, tip=1.18, rows=12))
-    for th, end, sweep in ((-.77, -.35, -.18), (-.55, -.20, -.17), (-.34, -.08, -.13),
-                           (-.06, -.24, .22), (.17, -.16, .28), (.39, -.29, .24), (.64, -.43, .20)):
-        ctrl = k.bang(th, k.Y(end), sweep=sweep, root_a=2.79, vol=.016, lift=.013)
-        parts.append(k.lock(ctrl, .046, .014, taper=.46, root=.65, tip=1.32, rows=15))
+    line = k.scalp_line(.49, .31, k.b.chin + .038)
+    parts = [k.cap(line, off=.008, bulge=.014, shade=lambda th, f: lerp(.82, .55, f))]
+    for theta, height, sweep, width in (
+            (-1.09, -.86, -.16, .030), (-.78, -.53, -.26, .033),
+            (-.53, -.15, -.37, .036), (-.25, -.29, -.26, .034),
+            (.075, -.53, .34, .034), (.31, -.09, .34, .031),
+            (.63, -.43, .33, .034), (.87, -.67, .31, .029),
+            (1.16, -.89, .26, .032)):
+        ctrl = k.bang(theta - sweep, k.Y(height), sweep, root_a=2.84,
+                      vol=.021, lift=.013, mid=.53)
+        parts.append(k.clump(ctrl, width, .015, taper=.31, root=.68,
+                             twist=.24 * math.copysign(1, sweep), tip_power=.77))
+    for i, theta in enumerate((-2.96, -2.62, -2.23, -1.89, -1.57, -1.29,
+                               1.35, 1.71, 2.02, 2.38, 2.77, 3.10)):
+        end = k.b.chin + (.016, .051, .032, .071)[i % 4]
+        if abs(theta) < 1.6:
+            end += .048
+        ctrl = k.strand(theta, end, root_a=2.95 - .12 * (i % 3), vol=.017 + .004 * (i % 2),
+                        swing=.19 - .10 * (i % 3), lift_end=.014, stop_a=1.19,
+                        out=.005, curl=.006 - .017 * (i % 3 == 1))
+        parts.append(k.clump(ctrl, .041 + .004 * (i % 3), .015, taper=.37, root=.62,
+                             twist=.23, tip_power=.74))
+    for alpha, theta, size, flow, width in (
+            (2.94, -.89, .065, (-1., .37, -.12), .028),
+            (2.78, 1.31, .067, (1., -.30, -.27), .030),
+            (2.48, -1.82, .052, (-1., -.54, -.28), .026),
+            (2.36, 2.04, .065, (1., -.64, -.39), .028)):
+        parts.append(spike(k, alpha, theta, size, flow, width, (.23, .99)))
     return merge(parts)
 
 
@@ -180,8 +201,8 @@ def hair_meshes(body):
     for name, fn in STYLES.items():
         res = fn(Kit(body, 'special-hair-' + name))
         hair, tie = (res['hair'], res.get('tie')) if isinstance(res, dict) else (res, None)
-        groups = [('Hair', hair)] + ([('HairTie', tie)] if tie else [])
-        if isinstance(res, dict) and 'root' in res:
-            groups.append(('SpecialSash', res['root']))
+        groups = [('Hair', legacy_uv(hair) if name == 'flash_knight' else hair)]
+        if tie:
+            groups.append(('HairTie', tie))
         out.append(('Hair_' + name, groups))
     return out

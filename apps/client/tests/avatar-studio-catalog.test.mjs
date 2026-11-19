@@ -8,7 +8,7 @@ import { fileURLToPath } from 'node:url';
 import { pythonBin } from './python-bin.mjs';
 import { normalizeAppearance } from '../src/api/character.ts';
 import { resolveLook } from '../src/avatar/resolveLook.ts';
-import { randomLook, wear, wearAccessory, studioCategories, forBody, applyPreset } from '../src/avatar/studio/catalog.ts';
+import { randomLook, wear, wearAccessory, studioCategories, forBody, applyPreset, offered } from '../src/avatar/studio/catalog.ts';
 
 const swatch = { id: 'future-color', label: 'Future color', color: '#123456' };
 const item = (id, slot) => ({ id, slot, label: id, collection: 'basic', set: 'both', meshes: [id], tint: {}, requires: null, icon: id, colors: [swatch], description: '' });
@@ -175,30 +175,60 @@ test('the current body lists matching and shared styles only', () => {
 test('special presets apply their full look and preserve draft metadata', () => {
   const c = realCatalog();
   const draft = { ...normalizeAppearance(null), pose: 'Wave', revision: 9 };
-  assert.equal(forBody(c.presets, 'male').length, 4);
+  assert.deepEqual(c.presets.map(p => p.id), ['black_swordsman', 'lightning_knight']);
+  assert.equal(forBody(c.presets, 'male').length, 1);
   assert.equal(forBody(c.presets, 'female').length, 1);
-  const blindfold = c.presets.find(p => p.id === 'blindfold_sorcerer');
-  const next = applyPreset(draft, blindfold);
-  assert.deepEqual(next.hair, { style: 'sorcerer', color: 'white' });
-  assert.deepEqual(next.clothing.bottom, { item: 'straight_pants', color: 'black' });
-  assert.deepEqual(next.accessories, [{ item: 'blindfold', point: 'face', color: 'black' }]);
+  const next = applyPreset(draft, c.presets.find(p => p.id === 'black_swordsman'));
   assert.equal(next.body, draft.body);
-  assert.equal(next.face, 'sorcerer');
-  assert.equal(next.eyes.color, '#4FB3F2');
-  assert.equal(next.skin, 'tone_1');
   assert.equal(next.pose, draft.pose);
   assert.equal(next.revision, draft.revision);
   assert.deepEqual(applyPreset(next, c.presets.find(p => p.id === 'lightning_knight')), next);
-  const rookie = applyPreset(next, c.presets.find(p => p.id === 'rookie_sorcerer'));
-  assert.equal(rookie.clothing.top.item, 'tee');
-  assert.deepEqual(rookie.accessories, []);
-  const rookieLook = resolveLook(rookie, c);
-  assert.equal(rookieLook.colors.Shoes, '#A63D4D');
-  assert.equal(rookieLook.meshColors.Hair_vessel.SpecialSash, '#3D303B');
-  const swordsman = applyPreset(draft, c.presets.find(p => p.id === 'black_swordsman'));
-  const swordLook = resolveLook(swordsman, c);
+  const swordLook = resolveLook(next, c);
+  assert.equal(swordLook.meshColors.Outer_black_coat.SpecialCoat, '#15151A');
+  assert.equal(swordLook.meshColors.Outer_black_coat.SpecialTrim, '#9EA3AD');
+  assert.equal(swordLook.meshColors.Outer_black_coat.SpecialMetal, '#7C818C');
+  assert.equal(swordLook.meshColors.Shoes_swordsman_boots.SpecialMetal, '#7C818C');
+  assert.equal(swordLook.colors.Hair, '#1B1B22');
+  assert.equal(swordLook.meshColors.Acc_black_sword.SpecialMetal, '#7C818C');
   assert.notEqual(swordLook.meshColors.Acc_black_sword.SpecialCoat,
     swordLook.meshColors.Outer_black_coat.SpecialCoat);
+});
+
+test('retired Specials are hidden from pickers and Randomize but still render when worn', () => {
+  const c = realCatalog();
+  const ids = list => offered(list).map(e => e.id);
+  assert.ok(!ids(c.faces).includes('curse_king') && !ids(c.hair.styles).includes('curse_king'));
+  assert.ok(!ids(c.items).includes('curse_robe') && !ids(c.accessories.items).includes('blindfold'));
+  assert.ok(ids(c.faces).includes('black_swordsman'));
+  assert.ok(offered(c.faces, 'curse_king').some(f => f.id === 'curse_king'));
+  const draft = normalizeAppearance(null);
+  const old = { ...draft, face: 'curse_king', hair: { style: 'curse_king', color: 'white' },
+    clothing: { ...draft.clothing, top: null, bottom: null, dress: { item: 'curse_robe', color: 'white' } } };
+  const look = resolveLook(old, c);
+  assert.ok(look.meshes.includes('Face_curse_king') && look.meshes.includes('Dress_curse_robe'));
+  for (let i = 0; i < 200; i++) {
+    const r = randomLook(c, draft);
+    assert.ok(!['sorcerer', 'curse_king', 'vessel'].includes(r.face));
+    assert.ok(!['sorcerer', 'curse_king', 'vessel'].includes(r.hair.style));
+    assert.ok(!Object.values(r.clothing).some(w => ['sorcerer_coat', 'curse_robe', 'vessel_jacket'].includes(w?.item)));
+  }
+});
+
+test('standard cargo swatches pair each trouser color with a darker pocket accent', () => {
+  const c = realCatalog();
+  const cargo = c.items.find(item => item.id === 'cargo_pants');
+  const draft = normalizeAppearance(null);
+  for (const { id, color, accent } of cargo.colors) {
+    const clothing = { ...draft.clothing, bottom: { item: cargo.id, color: id } };
+    const look = resolveLook({ ...draft, clothing }, c);
+    assert.equal(look.colors.Bottom, color);
+    assert.equal(look.colors.BottomAccent, accent);
+    for (const i of [1, 3, 5]) {
+      const base = Number.parseInt(color.slice(i, i + 2), 16);
+      const pocket = Number.parseInt(accent.slice(i, i + 2), 16);
+      assert.ok(pocket < base && pocket >= base * 0.8, id);
+    }
+  }
 });
 
 test('Lightning Knight equips the complete face, hair and outfit on the girl rig', () => {

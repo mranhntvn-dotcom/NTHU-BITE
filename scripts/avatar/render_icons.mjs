@@ -66,7 +66,7 @@ function jobs(c) {
     all.push(make(hair.icon, body, { ...a, hair: { ...a.hair, style: hair.id } }, [hair.mesh, c.faces.find(f => f.id === a.face).mesh]));
   }
   for (const item of c.items) {
-    const body = 'boy', a = base(body);
+    const body = item.set === 'girl' ? 'girl' : 'boy', a = base(body);
     // Keep the body and neutral underlayers visible around the isolated garment.
     const look = resolveLook(a, c);
     look.meshes = ['Body', 'Under_top', 'Under_shorts', ...item.meshes];

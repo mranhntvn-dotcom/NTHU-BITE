@@ -7,7 +7,7 @@ radial table (`Body.head_point`), so one definition fits the boy and the girl.
 
 UVs: u follows the angle around the head (the hair texture repeats in u); v follows height, which puts
 the texture's shine band on one ring across all locks, and the flat underside of each lock samples the
-darker lower half of the texture so clumps read as separate.
+darker end of the texture. Sculpted clumps instead use a grayscale ramp in the same atlas.
 """
 import math
 import random
@@ -82,8 +82,7 @@ def _interp(table, x):
 
 
 def shine_texture(size=512):
-    """Greyscale multiplier for the Hair material (Pillow image). u wraps around the head, v runs from
-    the crown (0) down. A soft broken highlight ring near v = .2, faint strand streaks, darker below."""
+    """Greyscale Hair atlas with the original strand texture above the clump shading ramp."""
     from PIL import Image
     img = Image.new('L', (size, size))
     px = []
@@ -102,7 +101,22 @@ def shine_texture(size=512):
             g = g + (255 - g) * .85 * shine
             px.append(max(0, min(255, round(g))))
     img.putdata(px)
-    return img.convert('RGBA')
+    atlas = Image.new('L', (size, size * 2))
+    atlas.paste(img)
+    ramp = Image.new('L', (1, size))
+    ramp.putdata([round(56 + 199 * y / (size - 1)) for y in range(size)])
+    atlas.paste(ramp.resize((size, size)), (0, size))
+    return atlas.convert('RGBA')
+
+
+def shade_uv(light):
+    return .5, .502 + .496 * clamp01(light)
+
+
+def legacy_uv(surface):
+    """Place the original styles on the strand texture, inside the atlas seam."""
+    points, tris, uv, weights = surface
+    return points, tris, [(u, .001 + .498 * v) for u, v in uv], weights
 
 
 class Kit:
@@ -116,6 +130,7 @@ class Kit:
         ear = [p for p in body.points if abs(p[0]) > body.ear_x * .96 and p[1] > body.chin]
         self.ear_c = (max(abs(p[0]) for p in ear) - .022, (min(p[1] for p in ear) + max(p[1] for p in ear)) / 2 + .01,
                       (min(p[2] for p in ear) + max(p[2] for p in ear)) / 2)
+        self.ear_top = max(p[1] for p in ear if body._is_ear(p))
         self.ear_r = (.036, .055, .042)
         self.top_y = max(p[1] for p in body.points)
         self.span = 2.1 * self.r
@@ -227,28 +242,78 @@ class Kit:
         uv.append(uvs[0][0])
         return points, tris, uv[:len(points)], weights
 
-    def cap(self, hairline, off=.006, rows=11, cols=56):
+    def clump(self, ctrl, width, depth=.010, taper=.35, root=.55, twist=.18, tone=(.19, 1.), outward=None,
+              tip_power=.50):
+        """Sculpt a full, softly tapered lock with a transported elliptical section."""
+        rows, sides, dense = 10, 10, 1.55
+        pts = [self.clear(p, .006) for p in _resample(_catmull(ctrl), rows, dense)]
+        tangents = [norm(sub(pts[min(i + 1, rows - 1)], pts[max(0, i - 1)])) for i in range(rows)]
+        mid = rows // 2
+        direction = outward if outward is not None else sub(pts[mid], self.C)
+        T = tangents[mid]
+        normals = [None] * rows
+        normals[mid] = norm(sub(direction, mul(T, dot(direction, T))))
+        # Propagate from the middle so locks that turn away from the head keep a stable section.
+        for indices, step in ((range(mid - 1, -1, -1), 1), (range(mid + 1, rows), -1)):
+            for i in indices:
+                N, T = normals[i + step], tangents[i]
+                normals[i] = norm(sub(N, mul(T, dot(N, T))))
+
+        rings, uvs = [], []
+        for i, (p, T, N) in enumerate(zip(pts[:-1], tangents, normals)):
+            s = _station(i, rows, dense)
+            B = cross(T, N)
+            c, sn = math.cos(twist * s), math.sin(twist * s)
+            B, N = add(mul(B, c), mul(N, sn)), sub(mul(N, c), mul(B, sn))
+            tip = max(0., (s - taper) / (1. - taper))
+            profile = lerp(root, 1., smoothstep(0., .3, s)) * (1 - tip ** 1.55) ** tip_power
+            ring, uv = [], []
+            for j in range(sides):
+                a = 2 * PI * j / sides
+                across, dome = math.cos(a), math.sin(a)
+                thickness = depth if dome >= 0 else depth * .66
+                offset = mul(add(mul(B, width * across), mul(N, thickness * dome)), profile)
+                q = self.clear(add(p, offset), .005)
+                ring.append((q, self.weights(q)))
+                gleam = smoothstep(-.42, .91, dome) * lerp(.89, 1., smoothstep(.07, .35, s)) * (1 - .17 * s)
+                uv.append(shade_uv(lerp(*tone, gleam)))
+            rings.append(ring)
+            uvs.extend(uv + uv[:1])
+        points, tris, _, weights = _orient_caps(grid(rings, pts, cap_start=True),
+                                               (len(rings) - 1) * sides * 6, [mul(tangents[0], -1)])
+        uvs.append(shade_uv(tone[0]))
+        tip_index = len(points)
+        points.append(pts[-1])
+        weights.append(self.weights(pts[-1]))
+        uvs.append(shade_uv(lerp(*tone, .58)))
+        last_ring = (len(rings) - 1) * (sides + 1)
+        for j in range(sides):
+            tris.extend((tip_index, last_ring + j, last_ring + j + 1))
+        return _orient_caps((points, tris, uvs, weights), len(tris) - sides * 3, [tangents[-1]])
+
+    def cap(self, hairline, off=.006, rows=11, cols=56, shade=None, bulge=0.):
         """Scalp cover from the crown down to hairline(theta) -> height."""
         rings, centers, uvs = [], [], []
         for jj in range(rows):
             f = (jj + 1) / rows
+            lift = off + bulge * (1 - smoothstep(.28, .70, f))
             ring, uv = [], []
             for i in range(cols):
                 th = 2 * PI * i / cols
                 th_s = _wrap(th)
                 a_h = self.A(hairline(th_s), th_s, off)
                 a = PI - .03 - f ** 1.1 * (PI - .03 - a_h)
-                q = self.S(a, th_s, off)
+                q = self.S(a, th_s, lift)
                 ring.append((q, self.weights(q)))
-                uv.append((th / (2 * PI), self.v_of(q[1])))
+                uv.append(shade_uv(shade(th_s, f)) if shade else (th / (2 * PI), self.v_of(q[1])))
             rings.append(ring); uvs.append(uv)
             centers.append((self.C[0], sum(p[1] for p, _ in ring) / cols, self.C[2]))
         points, tris, _, weights = _orient_caps(grid(rings, centers, cap_start=True), (rows - 1) * cols * 6, [(0., 1., 0.)])
-        points[-1] = self.S(PI - .001, 0., off)
+        points[-1] = self.S(PI - .001, 0., off + bulge)
         uv = []
         for row in uvs:
-            uv += row + [(1., row[0][1])]
-        uv.append((.5, 0.))
+            uv += row + [row[0] if shade else (1., row[0][1])]
+        uv.append(shade_uv(shade(0., 0.)) if shade else (.5, 0.))
         return points, tris, uv, weights
 
     def blob(self, center, radii, rows=9, segs=16):
@@ -347,6 +412,14 @@ class Kit:
                  (2.05, self.Y(behind)), (PI, nape_y)]
         return lambda th: _interp(table, abs(th))
 
+    def scalp_line(self, front, temple, nape_y):
+        """Run down the temple, arch over the ear, then wrap down to the nape."""
+        ear = math.atan2(self.ear_c[0], self.ear_c[2] - self.C[2])
+        table = [(0., self.Y(front)), (.68, self.Y(temple)),
+                 (ear - .32, self.ear_top - .008), (ear, self.ear_top + .005),
+                 (ear + .34, self.ear_top - .018), (2.64, nape_y + .009), (PI, nape_y)]
+        return lambda th: _interp(table, abs(th))
+
 
 # --- styles --------------------------------------------------------------------------------------------
 def _ring(k, n, phase, lo=.6):
@@ -370,68 +443,83 @@ def _fringe(k, n, half, tip_y, sweep=0., width=.08, vol=.016, lift=.006, taper=.
     return parts
 
 
+def sculpted_fringe(k, tips, width, depth=.012):
+    """Each tip specifies its angle, height and the amount of sweep from the root."""
+    parts = []
+    for i, (theta, height, sweep) in enumerate(tips):
+        lift = .012 + .003 * (i % 2)
+        alpha = 2.86 - .045 * (i % 3)
+        ctrl = k.bang(theta - sweep, k.Y(height), sweep, root_a=alpha,
+                      vol=.028 + .006 * (i % 2), lift=lift, mid=.47)
+        ctrl[0] = k.S(alpha, (theta - sweep) * .5 - sweep * .2, .021)
+        parts.append(k.clump(ctrl, width + .004 * (i % 2), depth, root=.6, twist=.27 * math.copysign(1, sweep)))
+    return parts
+
+
+def layered_back(k, short, nape_y, sweep):
+    """Close over the ears, then lengthen around the back into a few separate nape tips."""
+    k.covers_ears = True
+    line = k.scalp_line(front=.47, temple=.18, nape_y=nape_y + .012)
+    parts = [k.cap(line, off=.009, bulge=.022, shade=lambda th, f: lerp(.87, .56, f))]
+    for i, th in enumerate(_ring(k, 14, .5, .74)):
+        azimuth = abs(th)
+        rear = smoothstep(1.65, 2.68, azimuth)
+        end = lerp(k.Y(.045 if short else -.27), nape_y + .021 * (i % 2), rear)
+        temple = smoothstep(.99, 1.29, azimuth) * (1 - smoothstep(1.70, 2.10, azimuth))
+        end = lerp(end, line(th) + .007, .74 * temple)
+        ctrl = k.strand(th, end, root_a=2.93 - .05 * (i % 3), vol=.019 + .004 * (i % 2),
+                        swing=sweep + k.j(.075), lift_end=.009, stop_a=1.16, out=.002, curl=.013)
+        parts.append(k.clump(ctrl, .046 if short else .049, .012, taper=.44, root=.63, twist=.21))
+    for th in (-2.86, -2.02, 1.88, 2.67):
+        ctrl = k.strand(th, k.Y(.20 if short else -.04), root_a=2.99, vol=.027, swing=sweep + .10,
+                        lift_end=.009, stop_a=1.20)
+        parts.append(k.clump(ctrl, .040, .011, taper=.39, root=.51, twist=.30))
+    return parts
+
+
 def style_short(k):
-    """Soft tousled short cut: puffy crown, a heavy fringe with separated tips, ears showing, nape flicks."""
-    parts = [k.cap(k.hairline(front=.45, temple=.2, sideburn=-.12, ear=-.1, behind=-.5))]
-    for layer, (n, vol, scale, width) in enumerate([(18, .026, 1., .072), (13, .04, .62, .066)]):
-        for th in _ring(k, n, .5 + .5 * layer, .55):
-            a = abs(th)
-            if a < 1.25:
-                end = k.Y(lerp(-.05, -.32, (a - .55) / .7))
-            elif a < 1.9:
-                end = k.Y(-.18)
-            else:
-                end = lerp(k.Y(-.45), k.b.chin + .05, (a - 1.9) / (PI - 1.9))
-            end = lerp(k.Y(.35), end, scale) + k.j(.012)
-            ctrl = k.strand(th, end, vol=vol + k.j(.004), swing=k.j(.1), lift_end=.014 + k.j(.005) + .008 * layer, stop_a=.2)
-            parts.append(k.lock(ctrl, width + k.j(.006), .016, taper=.42, tip=1.5))
-    parts += _fringe(k, 7, .58, lambda i, th: k.Y(.04 + .09 * (i % 2) + k.j(.025) + .12 * smoothstep(.35, .6, abs(th))),
-                     sweep=lambda th: .12 + k.j(.05), width=.085, vol=.02, lift=.008, taper=.45, tip=1.5)
-    for th in (-.32, .02, .34):
-        parts.append(k.lock(k.bang(th, k.Y(.38 + k.j(.04)), .1, root_a=2.8, vol=.03, lift=.02), .07, .014, taper=.4, tip=1.5))
-    parts.append(ahoge(k, .5, 1.))
+    """Cloud-shaped tousle with a swept fringe, small temple tips and one crown tuft."""
+    parts = layered_back(k, True, k.b.chin + .051, .07)
+    parts += sculpted_fringe(k, [(-.96, -.17, -.10), (-.70, .15, .20), (-.48, .07, .22),
+                                 (-.22, .09, .26), (.03, .035, .24), (.27, .13, .29),
+                                 (.53, .21, .31), (.91, -.15, .26)], .035)
+    for th, end in ((-.31, .56), (.34, .50)):
+        ctrl = k.bang(th - .32, k.Y(end), .32, root_a=3.02, vol=.035, lift=.023)
+        ctrl[0] = k.S(3.02, th * .5 - .224, .021)
+        parts.append(k.clump(ctrl, .036, .012, twist=.29))
+    base = k.S(2.99, -.62, .020)
+    ctrl = [base, add(base, (.004, .039, .003)), add(base, (-.013, .061, .008)),
+            add(base, (-.040, .062, .010))]
+    parts.append(k.clump(ctrl, .013, .009, taper=.25, root=.91, outward=(0., 0., 1.)))
     return merge(parts)
 
 
 def style_messy(k):
-    """Layered wolf cut: big crown, long side-swept fringe, chunky tips flicked out, a longer nape."""
-    k.covers_ears = True
-    parts = [k.cap(k.hairline(front=.45, temple=.15, sideburn=-.3, ear=-.35, behind=-.6))]
-    for layer, (n, vol, scale, width) in enumerate([(18, .02, 1., .066), (14, .034, .74, .062), (10, .046, .45, .06)]):
-        for th in _ring(k, n, .5 + .33 * layer, .6):
-            a = abs(th)
-            if a < 1.3:
-                end = k.Y(lerp(-.35, -.8, (a - .6) / .7))
-            else:
-                end = lerp(k.Y(-.8), k.b.chin - .07, smoothstep(1.3, PI, a))
-            end = lerp(k.Y(.3), end, scale) + k.j(.015)
-            ctrl = k.strand(th, end, vol=vol + k.j(.004), swing=k.j(.14), out=.014 * scale, curl=-.024 * scale,
-                            stop_a=1.5, lift_end=.02)
-            parts.append(k.lock(ctrl, width + k.j(.006), .015, taper=.42, tip=1.4))
-    parts += _fringe(k, 8, .62, lambda i, th: k.Y(-.12 + .1 * (i % 3 == 1) + k.j(.04) + .15 * smoothstep(.4, .62, abs(th))),
-                     sweep=lambda th: .26 - .1 * abs(th) + k.j(.05), width=.08, vol=.022, lift=.012, taper=.42, tip=1.4)
-    for th in (-.25, .12):
-        parts.append(k.lock(k.bang(th, k.Y(.3), .2, root_a=2.85, vol=.04, lift=.024), .07, .015, taper=.38, tip=1.5))
-    parts.append(ahoge(k, .4, 1.2, scale=1.1))
+    """Layered shag with a centre-left part, cheekbone locks and a few skimming nape wisps."""
+    parts = layered_back(k, False, k.b.chin + .011, .10)
+    parts += sculpted_fringe(k, [(-1.01, -.49, -.23), (-.76, -.29, -.30), (-.49, -.12, -.28),
+                                 (-.22, -.035, -.18), (.04, -.10, .22), (.32, -.13, .33),
+                                 (.58, -.05, .31), (.86, -.36, .29), (1.04, -.53, .27)], .036, .014)
+    for th, end in ((-.45, .28), (.34, .23), (.86, .11)):
+        sweep = math.copysign(.31, th)
+        ctrl = k.bang(th - sweep, k.Y(end), sweep, root_a=2.97, vol=.034, lift=.022)
+        ctrl[0] = k.S(2.97, th * .5 - .7 * sweep, .021)
+        parts.append(k.clump(ctrl, .035, .013, twist=.32))
     return merge(parts)
 
 
 def style_part(k):
-    """Curtain fringe from a centre parting, neat taper at the sides and back."""
-    parts = [k.cap(k.hairline(front=.5, temple=.25, sideburn=-.15, ear=-.12, behind=-.5))]
-    for layer, (n, vol, scale) in enumerate([(20, .022, 1.), (14, .034, .6)]):
-        for th in _ring(k, n, .5 + .5 * layer, .5):
-            a = abs(th)
-            end = k.Y(-.15 + k.j(.03)) if a < 1.9 else lerp(k.Y(-.45), k.b.chin + .05, (a - 1.9) / (PI - 1.9))
-            end = lerp(k.Y(.35), end, scale)
-            ctrl = k.strand(th, end, vol=vol, swing=k.j(.05), lift_end=.007, stop_a=.2,
-                            root_theta=math.copysign(max(.15, a * .7), th) if a < 1.3 else None)
-            parts.append(k.lock(ctrl, .07, .015, taper=.5, tip=1.8))
-    for s in (1, -1):
-        for d, (th, tip) in enumerate([(.06, .04), (.2, -.06), (.36, -.12), (.52, -.04)]):
-            ctrl = [k.S(2.78, s * .03, .034), k.S(2.4, s * (th * .6), .03), k.S(k.A(k.Y(.3), s * th, .024), s * (th + .12), .024),
-                    k.S(k.A(k.Y(tip), s * (th + .3), .014), s * (th + .32), .014)]
-            parts.append(k.lock(ctrl, .078, .015, taper=.5, root=.95, tip=1.7))
+    """A 7:3 part with a small temple sweep and three broad locks across the forehead."""
+    parts = layered_back(k, True, k.b.chin + .059, .17)
+    for theta, height, root_theta, alpha, width in (
+            (-.83, .12, -.49, 2.76, .046), (.20, .10, -.42, 2.62, .046),
+            (.48, .16, -.46, 2.78, .050), (.82, .22, -.48, 2.97, .052)):
+        off = .020
+        ctrl = [k.S(alpha, root_theta, .022),
+                k.S(lerp(alpha, k.A(k.Y(height), theta, off), .42), lerp(root_theta, theta, .46), .041),
+                k.S(k.A(k.Y(height + .13), theta - .11, .025), theta - .11, .025),
+                k.S(k.A(k.Y(height), theta, off), theta, off)]
+        parts.append(k.clump(ctrl, width, .013, taper=.48, root=.49, twist=.35))
     return merge(parts)
 
 
@@ -555,16 +643,6 @@ def style_bun(k):
     return merge(parts)
 
 
-def ahoge(k, th, bend=1., scale=1.):
-    base = k.S(2.95, th, .03)
-    up = norm(sub(base, k.C))
-    fwd = k.horizontal(th)
-    c1 = add(base, add(mul(up, .03 * scale), mul(fwd, .01 * bend * scale)))
-    c2 = add(base, add(mul(up, .05 * scale), mul(fwd, .03 * bend * scale)))
-    c3 = add(base, add(mul(up, .045 * scale), mul(fwd, .055 * bend * scale)))
-    return k.lock([base, c1, c2, c3], .016 * scale, .006 * scale, taper=.35, root=1., flat=.6, margin=.0, rows=9)
-
-
 STYLES = {'short': style_short, 'messy': style_messy, 'part': style_part, 'bob': style_bob, 'long': style_long,
           'twintails': style_twintails, 'bun': style_bun}
 
@@ -575,7 +653,7 @@ def hair_meshes(body):
     for name, fn in STYLES.items():
         res = fn(Kit(body, 'hair-' + name))
         hair, tie = (res['hair'], res['tie']) if isinstance(res, dict) else (res, None)
-        groups = [('Hair', hair)]
+        groups = [('Hair', hair if name in ('short', 'messy', 'part') else legacy_uv(hair))]
         if tie:
             groups.append(('HairTie', tie))
         out.append(('Hair_' + name, groups))

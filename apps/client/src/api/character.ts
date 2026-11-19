@@ -34,7 +34,7 @@ export type OutfitSlot = { slot: 1 | 2 | 3; name: string; code: string; outfit: 
 export type Swatch = { id: string; label: string; color: string; accent?: string };
 export type AccessoryPoint = 'head' | 'face' | 'neck' | 'back' | 'waist' | 'hand' | 'tail';
 type Rarity = 'Common' | 'Rare' | 'Epic' | 'Legendary' | 'Seasonal';
-type CatalogIcon = { icon: string; fallback_icon?: string };
+type CatalogIcon = { icon: string; fallback_icon?: string; retired?: boolean };
 export type AccessoryItem = CatalogIcon & { id: string; point: AccessoryPoint; label: string; collection: 'special';
   rarity: Rarity; mesh: string; tint: Record<string, Tint>; colors: Swatch[]; description: string };
 /** How a worn item colours its materials: swatch colour, swatch accent, contrast print, or a fixed hex. */
