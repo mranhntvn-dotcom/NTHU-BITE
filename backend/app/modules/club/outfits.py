@@ -1,4 +1,4 @@
-"""Three private JSON slots and bounded, checksummed catalog-index outfit codes."""
+"""Three private JSON slots and bounded, checksummed outfit codes."""
 import binascii
 import re
 import time
@@ -33,8 +33,15 @@ from app.modules.club.avatar_catalog import (
 router = APIRouter(prefix='/outfits', tags=['saved-outfits'])
 ALPHABET = '0123456789ABCDEFGHJKMNPQRSTVWXYZ'
 CODE_ERROR = 'This outfit code is not valid.'
-# Keep the exact v7 format for legacy looks. V8 widens hair and adds accessories.
-CODE_LAYOUTS = {7: (105, 14, 28), 8: (138, 18, 32)}
+# V9 keeps the v8 indices and adds tags for each optional 24-bit RGB.
+MAX_CUSTOM_VALUES = 2 + 2 * len(SLOTS) + MAX_ACCESSORIES
+CODE_LAYOUTS = {(7, 0): (105, 14, 28), (8, 0): (138, 18, 32)}
+for count in range(1, MAX_CUSTOM_VALUES + 1):
+    bits = 138 + MAX_CUSTOM_VALUES + 24 * count
+    payload_bytes = (bits + 7) // 8
+    groups = ((payload_bytes + 2) * 8 + 19) // 20
+    CODE_LAYOUTS[9, count] = (bits, payload_bytes, groups * 4)
+CODE_LENGTHS = {4 + digits // 4 * 5: key for key, (_, _, digits) in CODE_LAYOUTS.items()}
 V7_HAIR_COUNT, V7_HAIR_COLOR_COUNT, V7_ITEM_COUNT = 7, 6, 22
 CODE_PATTERN = re.compile(r'BITE-[0-9A-HJKMNP-TV-Z]{4}(?:-[0-9A-HJKMNP-TV-Z]{4})+')
 SlotNumber = Annotated[int, Path(ge=1, le=3)]
@@ -44,35 +51,54 @@ def catalog_index(catalog, selected):
     return next(index for index, entry in enumerate(catalog) if entry['id'] == selected)
 
 
-def equipment_indices(equipped, catalog):
-    if equipped is None:
-        return 0, 0
-    index = catalog_index(catalog, equipped.item)
-    return index + 1, catalog_index(catalog[index]['colors'], equipped.color)
-
-
 def encode_code(value: dict | Outfit) -> str:
     outfit = value if isinstance(value, Outfit) else Outfit.model_validate(value)
     hair = catalog_index(HAIR_STYLES, outfit.hair.style)
-    hair_color = catalog_index(HAIR_COLORS, outfit.hair.color)
-    clothes = [equipment_indices(getattr(outfit.clothing, slot), ITEMS) for slot in SLOTS]
-    extended = (bool(outfit.accessories) or hair >= V7_HAIR_COUNT
-                or hair_color >= V7_HAIR_COLOR_COUNT
-                or any(index > V7_ITEM_COUNT for index, _ in clothes))
-    version = 8 if extended else 7
-    _, payload_bytes, digit_count = CODE_LAYOUTS[version]
+    clothes = [getattr(outfit.clothing, slot) for slot in SLOTS]
+    rgb_count = sum(entry.color.startswith('#') for entry in (
+        outfit.hair, outfit.eyes, *outfit.accessories, *(item for item in clothes if item)))
+    rgb_count += sum(item.accent is not None for item in clothes if item)
+    version = 9 if rgb_count else 7
+    if version == 7 and (outfit.accessories or hair >= V7_HAIR_COUNT
+                         or catalog_index(HAIR_COLORS, outfit.hair.color) >= V7_HAIR_COLOR_COUNT
+                         or any(catalog_index(ITEMS, item.item) >= V7_ITEM_COUNT
+                                for item in clothes if item)):
+        version = 8
+    extended = version >= 8
+    _, payload_bytes, digit_count = CODE_LAYOUTS[version, rgb_count]
     fields = [(version, 4), (int(outfit.body_type == 'female'), 1)]
+
+    def color_fields(value, palette, width):
+        custom = value is not None and value.startswith('#')
+        index = catalog_index(palette, value) if value is not None and not custom else 0
+        fields.append((index, width))
+        if version == 9:
+            fields.append((int(custom), 1))
+            if custom:
+                fields.append((int(value[1:], 16), 24))
+
+    def equipment_fields(equipped, catalog, width):
+        index = catalog_index(catalog, equipped.item) + 1 if equipped else 0
+        fields.append((index, width))
+        color_fields(equipped.color if equipped else None,
+                     catalog[index - 1]['colors'] if index else (), 4)
+
     fields += [(getattr(outfit.body, key), 7) for key in MORPHS]
     fields += [(catalog_index(SKINS, outfit.skin), 3), (catalog_index(FACES, outfit.face), 4),
-               (hair, 4 if extended else 3), (hair_color, 3),
-               (catalog_index(EYE_COLORS, outfit.eyes.color), 3)]
-    for index, color in clothes:
-        fields += [(index, 5), (color, 4)]
+               (hair, 4 if extended else 3)]
+    color_fields(outfit.hair.color, HAIR_COLORS, 3)
+    color_fields(outfit.eyes.color, EYE_COLORS, 3)
+    for item in clothes:
+        equipment_fields(item, ITEMS, 5)
+        if version == 9:
+            accent = item.accent if item else None
+            fields.append((int(accent is not None), 1))
+            if accent is not None:
+                fields.append((int(accent[1:], 16), 24))
     if extended:
-        entries = [equipment_indices(accessory, ACCESSORIES) for accessory in outfit.accessories]
-        entries += [(0, 0)] * (MAX_ACCESSORIES - len(entries))
-        for index, color in entries:
-            fields += [(index, 4), (color, 4)]
+        accessories = [*outfit.accessories, *([None] * (MAX_ACCESSORIES - len(outfit.accessories)))]
+        for accessory in accessories:
+            equipment_fields(accessory, ACCESSORIES, 4)
     packed = 0
     for selected, width in fields:
         if selected >= 1 << width:
@@ -87,10 +113,12 @@ def encode_code(value: dict | Outfit) -> str:
 
 def decode_code(code: str) -> dict:
     """Reject old versions, aliases, padding, checksum/indices and invalid looks."""
-    if not isinstance(code, str) or len(code) not in (39, 44) or not CODE_PATTERN.fullmatch(code):
+    if (not isinstance(code, str) or len(code) not in CODE_LENGTHS
+            or not CODE_PATTERN.fullmatch(code)):
         raise ValueError(CODE_ERROR)
-    expected = 7 if len(code) == 39 else 8
-    payload_bits, payload_bytes, _ = CODE_LAYOUTS[expected]
+    layout = CODE_LENGTHS[len(code)]
+    expected, _ = layout
+    payload_bits, payload_bytes, _ = CODE_LAYOUTS[layout]
     try:
         number = 0
         for char in code[5:].replace('-', ''):
@@ -109,33 +137,49 @@ def decode_code(code: str) -> dict:
             remaining -= width
             return (packed >> remaining) & ((1 << width) - 1)
 
-        def equipment(catalog, width):
-            index, color = take(width), take(4)
-            if index == 0:
-                if color:
+        def color(palette, width):
+            index = take(width)
+            if expected == 9 and take(1):
+                if index or not palette:
+                    raise ValueError(CODE_ERROR)
+                return f'#{take(24):06X}'
+            if palette:
+                return palette[index]['id']
+            if index:
+                raise ValueError(CODE_ERROR)
+            return None
+
+        def equipment(catalog, width, *, garment=False):
+            index = take(width)
+            entry = catalog[index - 1] if index else None
+            selected_color = color(entry['colors'] if entry else (), 4)
+            accent = f'#{take(24):06X}' if expected == 9 and garment and take(1) else None
+            if entry is None:
+                if accent is not None:
                     raise ValueError(CODE_ERROR)
                 return None
-            entry = catalog[index - 1]
-            selected = {'item': entry['id'], 'color': entry['colors'][color]['id']}
+            selected = {'item': entry['id'], 'color': selected_color}
+            if accent is not None:
+                selected['accent'] = accent
             if 'point' in entry:
                 selected['point'] = entry['point']
             return selected
 
         if take(4) != expected:
             raise ValueError(CODE_ERROR)
-        extended = expected == 8
+        extended = expected >= 8
         value = {'model_id': MODEL_ID, 'body_type': ('male', 'female')[take(1)],
                  'body': {key: take(7) for key in MORPHS}}
         value['skin'] = SKINS[take(3)]['id']
         value['face'] = FACES[take(4)]['id']
         value['hair'] = {'style': HAIR_STYLES[take(4 if extended else 3)]['id'],
-                         'color': HAIR_COLORS[take(3)]['id']}
-        value['eyes'] = {'color': EYE_COLORS[take(3)]['id']}
-        value['clothing'] = {slot: equipment(ITEMS, 5) for slot in SLOTS}
+                         'color': color(HAIR_COLORS, 3)}
+        value['eyes'] = {'color': color(EYE_COLORS, 3)}
+        value['clothing'] = {slot: equipment(ITEMS, 5, garment=True) for slot in SLOTS}
         value['accessories'] = ([entry for _ in range(MAX_ACCESSORIES)
                                  if (entry := equipment(ACCESSORIES, 4))] if extended else [])
         validated = Outfit.model_validate(value)
-        if encode_code(validated) != code:
+        if remaining or encode_code(validated) != code:
             raise ValueError(CODE_ERROR)
         return validated.model_dump()
     except (IndexError, OverflowError, TypeError, ValueError, ValidationError) as exc:

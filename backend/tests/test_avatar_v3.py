@@ -127,7 +127,7 @@ INVALID = [
     (('body', 'height_cm'), 201), (('body', 'height_cm'), 170.5),
     (('body', 'height_cm'), None), (('body', 'height'), 10), (('body', 'extra'), 0),
     (('skin',), '#FFFFFF'), (('face',), 'smile'), (('hair', 'style'), 'crop'),
-    (('hair', 'color'), '#000000'), (('hair', 'extra'), 'x'),
+    (('hair', 'color'), '#00000'), (('hair', 'extra'), 'x'),
     (('eyes', 'color'), 'gray'), (('eyes', 'style'), 'lash'), (('eyes',), {}),
     (('clothing', 'top', 'item'), 'shorts'), (('clothing', 'top', 'item'), 'unknown'),
     (('clothing', 'top', 'color'), 'purple'), (('clothing', 'top', 'extra'), 'x'),

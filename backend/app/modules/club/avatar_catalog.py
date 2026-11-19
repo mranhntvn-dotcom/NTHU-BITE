@@ -1,8 +1,25 @@
 """Local v3 wardrobe, strict validation and read-time legacy conversion."""
+import re
 from copy import deepcopy
 from typing import Literal
 
-from pydantic import BaseModel, ConfigDict, Field, model_validator
+from pydantic import BaseModel, ConfigDict, Field, model_serializer, model_validator
+
+HEX_COLOR = re.compile(r'#[0-9A-Fa-f]{6}')
+
+
+def checked_hex(value, label):
+    if not HEX_COLOR.fullmatch(value):
+        raise ValueError(f'Enter a {label} as #RRGGBB with six hexadecimal digits')
+    return value.upper()
+
+
+def selected_color(value, choices, label):
+    if value.startswith('#'):
+        return checked_hex(value, label)
+    if not any(swatch['id'] == value for swatch in choices):
+        raise ValueError(f'Choose a catalog swatch or enter a {label} as #RRGGBB')
+    return value
 
 
 def swatch(identifier, color, label=None, accent=None, *, rarity="Common"):
@@ -392,14 +409,25 @@ class Body(Sliders):
     height: int = Field(ge=0, le=100, strict=True)
 
 
+class Garment(Equipped):
+    accent: str | None = Field(default=None, max_length=40)
+
+    @model_serializer(mode='wrap')
+    def omit_absent_accent(self, serialize):
+        value = serialize(self)
+        if self.accent is None:
+            value.pop('accent', None)
+        return value
+
+
 class Clothing(StrictModel):
-    top: Equipped | None
-    neck: Equipped | None
-    outer: Equipped | None
-    bottom: Equipped | None
-    dress: Equipped | None
-    legwear: Equipped | None
-    shoes: Equipped
+    top: Garment | None
+    neck: Garment | None
+    outer: Garment | None
+    bottom: Garment | None
+    dress: Garment | None
+    legwear: Garment | None
+    shoes: Garment
 
 
 class EquippedAccessory(Equipped):
@@ -420,11 +448,11 @@ class AvatarLook(StrictModel):
         for selected, choices, label in [
             (self.skin, SKINS, 'skin tone'), (self.face, FACES, 'face'),
             (self.hair.style, HAIR_STYLES, 'hair style'),
-            (self.hair.color, HAIR_COLORS, 'hair color'),
-            (self.eyes.color, EYE_COLORS, 'eye color'),
         ]:
             if selected not in {s['id'] for s in choices}:
                 raise ValueError(f'Choose a {label} from the catalog')
+        self.hair.color = selected_color(self.hair.color, HAIR_COLORS, 'hair color')
+        self.eyes.color = selected_color(self.eyes.color, EYE_COLORS, 'eye color')
         hair = HAIR_BY_ID[self.hair.style]
         if hair.get('collection') == 'special' and wrong_body(hair, self.body_type):
             raise ValueError(body_error(hair))
@@ -437,8 +465,7 @@ class AvatarLook(StrictModel):
                 raise ValueError(f'{entry["label"]} belongs on the {entry["point"]}')
             if selected.point in points:
                 raise ValueError(f'Wear only one accessory on the {selected.point}')
-            if selected.color not in {c['id'] for c in entry['colors']}:
-                raise ValueError(f'Choose a catalog color for {entry["label"]}')
+            selected.color = selected_color(selected.color, entry['colors'], 'color')
             points.add(selected.point)
         clothes = self.clothing
         if clothes.dress is not None:
@@ -455,8 +482,11 @@ class AvatarLook(StrictModel):
                 raise ValueError(f'Choose a catalog item for the {slot} slot')
             if entry['collection'] == 'special' and wrong_body(entry, self.body_type):
                 raise ValueError(body_error(entry))
-            if selected.color not in {c['id'] for c in entry['colors']}:
-                raise ValueError(f'Choose a catalog color for {entry["label"]}')
+            selected.color = selected_color(selected.color, entry['colors'], 'color')
+            if selected.accent is not None:
+                if not selected.color.startswith('#') or 'accent' not in entry['tint'].values():
+                    raise ValueError('Accent color requires a custom base and an accent material')
+                selected.accent = checked_hex(selected.accent, 'custom accent color')
             requires = entry['requires']
             if requires:
                 other = getattr(clothes, requires['slot'])

@@ -7,11 +7,12 @@ export const SLOTS: Slot[] = ['top', 'neck', 'outer', 'bottom', 'dress', 'legwea
 export type BodySlider = 'width' | 'head' | 'proportions';
 export type Body = Record<BodySlider, number> & { height_cm: number | null; height: number };
 export type Equipped = { item: string; color: string };
+export type Garment = Equipped & { accent?: string };
 export type EquippedAccessory = Equipped & { point: AccessoryPoint };
 /** The face picks lashes and shape; only the eye colour is separate (tints material Iris). */
 export type Eyes = { color: string };
-export type Clothing = { top: Equipped | null; neck: Equipped | null; outer: Equipped | null; bottom: Equipped | null;
-  dress: Equipped | null; legwear: Equipped | null; shoes: Equipped };
+export type Clothing = { top: Garment | null; neck: Garment | null; outer: Garment | null; bottom: Garment | null;
+  dress: Garment | null; legwear: Garment | null; shoes: Garment };
 export type Appearance = {
   model_id: 'bite_avatar_v3';
   body_type: BodyType;

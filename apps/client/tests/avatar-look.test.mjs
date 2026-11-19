@@ -98,3 +98,24 @@ test('an older GLB skips missing meshes and keeps underlayers for a missing dres
   assert.deepEqual([...shown], ['Body', 'Under_top', 'Under_shorts']);
   assert.deepEqual(missing, ['Dress_white_knight', 'Acc_rapier']);
 });
+
+test('custom hex resolves on hair, eyes, clothing and accessories', () => {
+  const draft = look({ top: { item: 'shirt', color: '#ffffff' }, shoes: { item: 'sneakers', color: '#000000' } });
+  draft.hair.color = '#000000';
+  draft.eyes.color = '#12abef';
+  draft.accessories = [{ item: 'rapier', point: 'waist', color: '#010203' }];
+  const c = { ...catalog, accessories: { points: ['waist'], items: [
+    { id: 'rapier', point: 'waist', mesh: 'Acc_rapier', tint: { SpecialMetal: 'color' }, colors: [W] },
+  ] } };
+  const resolved = resolveLook(draft, c);
+  assert.equal(resolved.colors.Hair, '#000000');
+  assert.equal(resolved.colors.Iris, '#12ABEF');
+  assert.equal(resolved.colors.Skin, '#CA946E');
+  assert.equal(resolved.colors.Top, '#FFFFFF');
+  assert.equal(resolved.colors.TopAccent, '#BFBFBF');
+  assert.equal(resolved.meshColors.Acc_rapier.SpecialMetal, '#010203');
+  draft.clothing.top.color = '#000000';
+  assert.equal(resolveLook(draft, c).colors.TopAccent, '#404040');
+  draft.clothing.top.accent = '#a1b2c3';
+  assert.equal(resolveLook(draft, c).colors.TopAccent, '#A1B2C3');
+});

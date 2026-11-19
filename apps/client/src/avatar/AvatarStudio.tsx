@@ -13,6 +13,7 @@ import { createStudioSession } from './studio/session';
 import { applyPreset, forBody, framingFor, MAX_ACCESSORIES, randomLook, removeWear, selectBodyType, studioCategories, wear, wearAccessory } from './studio/catalog';
 import type { Category } from './studio/catalog';
 import { OptionCard as Card, OptionGrid, Swatches } from './studio/StudioOptions';
+import { ColorOptions } from './studio/CustomColors';
 import { StudioSheet } from './studio/StudioSheet';
 import { colorLocks, lockMap, wornLocked } from '../progress/locks';
 import { RarityTag } from '../progress/ProgressParts';
@@ -137,8 +138,9 @@ function OpenStudio({ value, onClose, onSaved }: StudioProps) {
       </OptionGrid>
       {selected && current && selected.colors.length > 0 && <View style={{ gap: 6 }}>
         <Text style={layout.heading}>{selected.label} color</Text>
-        <Swatches label={selected.label + ' color'} items={selected.colors} value={current.color} disabled={busy} locks={colorLocks(locks, selected.id)}
-          onChange={color => change(d => ({ ...d, clothing: wear(c, d.clothing, selected, color, d.body_type) }))} />
+        <ColorOptions key={selected.id} label={selected.label + ' color'} items={selected.colors} value={current.color}
+          accent={current.accent} hasAccent={Object.values(selected.tint).includes('accent')} disabled={busy} locks={colorLocks(locks, selected.id)}
+          onChange={(color, accent) => change(d => ({ ...d, clothing: wear(c, d.clothing, selected, color, d.body_type, accent) }))} />
       </View>}
       {selected && !!selected.description && <Text style={layout.small}>{selected.description}</Text>}
     </View>;
@@ -187,10 +189,10 @@ function OpenStudio({ value, onClose, onSaved }: StudioProps) {
               <Card key={s.id} label={s.label} icon={s.icon} fallbackIcon={s.fallback_icon} disabled={busy}
                 selected={draft.hair.style === s.id} onPress={() => change(d => ({ ...d, hair: { ...d.hair, style: s.id } }))} />)}</OptionGrid>}
             <Text style={layout.heading}>Eye color</Text>
-            {!c.eyes.colors.length ? empty : <Swatches label="Eye color" items={c.eyes.colors} value={draft.eyes.color} disabled={busy}
+            {!c.eyes.colors.length ? empty : <ColorOptions label="Eye color" items={c.eyes.colors} value={draft.eyes.color} disabled={busy}
               onChange={color => change(d => ({ ...d, eyes: { color } }))} />}
             <Text style={layout.heading}>Hair color</Text>
-            {!c.hair.colors.length ? empty : <Swatches label="Hair color" items={c.hair.colors} value={draft.hair.color} disabled={busy}
+            {!c.hair.colors.length ? empty : <ColorOptions label="Hair color" items={c.hair.colors} value={draft.hair.color} disabled={busy}
               onChange={color => change(d => ({ ...d, hair: { ...d.hair, color } }))} />}
             <Text style={layout.heading}>Skin tone</Text>
             {!c.skins.length ? empty : <Swatches label="Skin tone" items={c.skins} value={draft.skin} disabled={busy} onChange={skin => change(d => ({ ...d, skin }))} />}
@@ -209,7 +211,7 @@ function OpenStudio({ value, onClose, onSaved }: StudioProps) {
                   onPress={() => change(d => ({ ...d, accessories: d.accessories.some(w => w.item === item.id)
                     ? d.accessories.filter(w => w.point !== point) : wearAccessory(d.accessories, item) }))} />)}</OptionGrid>
                 {full && <Text style={layout.small}>Take an accessory off to use this spot.</Text>}
-                {selected && worn && <Swatches label={selected.label + ' color'} items={selected.colors} value={worn.color} disabled={busy} locks={colorLocks(locks, selected.id)}
+                {selected && worn && <ColorOptions key={selected.id} label={selected.label + ' color'} items={selected.colors} value={worn.color} disabled={busy} locks={colorLocks(locks, selected.id)}
                   onChange={color => change(d => ({ ...d, accessories: wearAccessory(d.accessories, selected, color) }))} />}
               </View>;
             })}

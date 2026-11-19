@@ -65,7 +65,7 @@ prior catalog data are preserved. No upgrade was applied to the original saved D
 | club_preferences | user FK PK; nullable self-declared faculty; leaderboard_opt_in defaults false in service. No imported ranking consent. |
 | meal_parties | UUID PK; unique conversation FK to canonical group; owner/canteen FKs; unique(owner_id,client_key); title/note/time; capacity check2–5; status open/cancelled. Owner/time indexes. |
 | party_attendance | Composite party/user FK PK; checked_at server timestamp. Idempotent self-confirmation, never GPS proof. |
-| character_profiles | User FK PK, model_id, allowlisted avatar appearance JSON, revision >=1 and server updated_at. V3 JSON holds clothing, up to four equipped accessories and three private saved-outfit slots. An absent row reads as the default avatar at revision 0. See [Avatar API](API.md#club--current-additive-contract-2026-11-08). |
+| character_profiles | User FK PK, model_id, validated avatar appearance JSON, revision >=1 and server updated_at. V3 JSON holds clothing, up to four equipped accessories and three private saved-outfit slots. Clothing, accessories, hair and eyes store a swatch ID or uppercase `#RRGGBB` in `color`. Accent-capable clothing with a custom base can also store an uppercase hex `accent`; omitted accents have no stored key. Existing swatch-only JSON loads as before. An absent row reads as the default avatar at revision 0. See [Avatar API](API.md#club--current-additive-contract-2026-11-08). |
 
 CP, levels, badges, trends and heatmaps are derived by Python; no client-owned
 score table or new auth implementation. Photo credit uses Social's module-facing

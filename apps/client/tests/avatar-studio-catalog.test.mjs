@@ -90,6 +90,17 @@ test('unavailable items, colours and tie prerequisites leave the look unchanged'
   assert.deepEqual(wear(c, clothing, c.items[0], 'not-a-color'), clothing);
 });
 
+test('clothing edits retain a custom accent until a different color is chosen', () => {
+  const c = catalog();
+  const shirt = { ...item('future-shirt', 'top'), tint: { Top: 'color', TopAccent: 'accent' } };
+  c.items = [shirt];
+  const clothing = wear(c, normalizeAppearance(null).clothing, shirt, '#123abc', 'male', '#def123');
+  assert.deepEqual(clothing.top, { item: shirt.id, color: '#123ABC', accent: '#DEF123' });
+  assert.deepEqual(wear(c, clothing, shirt), clothing);
+  assert.deepEqual(wear(c, clothing, shirt, '#123ABC').top, { item: shirt.id, color: '#123ABC' });
+  assert.deepEqual(wear(c, clothing, shirt, swatch.id).top, { item: shirt.id, color: swatch.id });
+});
+
 test('random looks obey the real v3 catalog and keep body type, height, pose and revision', async () => {
   const c = realCatalog();
   for (const bodyType of c.body_types) {
@@ -100,6 +111,8 @@ test('random looks obey the real v3 catalog and keep body type, height, pose and
       assert.deepEqual(next.body, draft.body);
       assert.equal(next.pose, draft.pose); assert.equal(next.revision, draft.revision);
       assert.deepEqual(Object.keys(next.eyes), ['color']);
+      assert.ok(c.eyes.colors.some(s => s.id === next.eyes.color));
+      assert.ok(c.hair.colors.some(s => s.id === next.hair.color));
       assert.equal(c.faces.find(f => f.id === next.face).set, bodyType.asset);
       assert.ok([bodyType.asset, 'both'].includes(c.hair.styles.find(h => h.id === next.hair.style).set));
       if (next.clothing.dress) for (const slot of ['top', 'bottom', 'neck']) assert.equal(next.clothing[slot], null);

@@ -1,4 +1,5 @@
 import type { AccessoryItem, Appearance, BodyType, CatalogItem, Clothing, Slot, SpecialOutfit, StyleSet, WardrobeCatalog } from '../../api/character';
+import { parseHex } from '../hexColor.ts';
 
 export type Category = 'body' | 'face' | Slot | 'accessories' | 'outfits';
 export const studioCategories = (c?: WardrobeCatalog | null): { id: Category; label: string }[] => [
@@ -79,13 +80,19 @@ function clearInvalidNeck(c: WardrobeCatalog, clothing: Clothing) {
   }
 }
 
-/** Catalog-only selections; prerequisites are resolved before changing the draft. */
-export function wear(c: WardrobeCatalog, clothing: Clothing, candidate: CatalogItem, color?: string, bodyType: BodyType = 'male'): Clothing {
+/** Resolve prerequisites before changing the draft. */
+export function wear(c: WardrobeCatalog, clothing: Clothing, candidate: CatalogItem, color?: string, bodyType: BodyType = 'male', accent?: string): Clothing {
   const item = available(c, candidate.slot, bodyType).find(i => i.id === candidate.id);
   if (!item) return clothing;
-  const swatch = color ?? (clothing[item.slot]?.item === item.id ? clothing[item.slot]!.color : item.colors[0]?.id);
-  if (!item.colors.some(s => s.id === swatch)) return clothing;
-  let next = { ...clothing, [item.slot]: { item: item.id, color: swatch! } };
+  const current = clothing[item.slot];
+  const sameItem = current?.item === item.id;
+  const value = color ?? (sameItem ? current.color : item.colors[0]?.id);
+  const hex = parseHex(value);
+  const swatch = hex ?? item.colors.find(s => s.id === value)?.id;
+  if (!swatch) return clothing;
+  const customAccent = hex && parseHex(color === undefined && sameItem ? current.accent : accent);
+  let next = { ...clothing, [item.slot]: { item: item.id, color: swatch,
+    ...(customAccent && Object.values(item.tint).includes('accent') ? { accent: customAccent } : {}) } };
   if (item.slot === 'dress') { next.top = null; next.bottom = null; next.neck = null; }
   if (item.requires && !item.requires.items.includes(next[item.requires.slot]?.item ?? '')) {
     const required = available(c, item.requires.slot, bodyType).find(i => i.id === item.requires!.items[0]);
@@ -111,10 +118,11 @@ export function removeWear(c: WardrobeCatalog, clothing: Clothing, slot: Slot, b
 
 export function wearAccessory(worn: Appearance['accessories'], item: AccessoryItem, color?: string): Appearance['accessories'] {
   const current = worn.find(w => w.point === item.point);
-  const swatch = color ?? (current?.item === item.id ? current.color : item.colors[0]?.id);
-  if (!item.colors.some(s => s.id === swatch)) return worn;
+  const value = color ?? (current?.item === item.id ? current.color : item.colors[0]?.id);
+  const swatch = parseHex(value) ?? item.colors.find(s => s.id === value)?.id;
+  if (!swatch) return worn;
   const others = worn.filter(w => w.point !== item.point);
-  return others.length >= MAX_ACCESSORIES ? worn : [...others, { item: item.id, point: item.point, color: swatch! }];
+  return others.length >= MAX_ACCESSORIES ? worn : [...others, { item: item.id, point: item.point, color: swatch }];
 }
 
 export function randomLook(c: WardrobeCatalog, draft: Appearance): Appearance {
