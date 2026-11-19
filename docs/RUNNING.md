@@ -96,6 +96,8 @@ Rebuild native development clients after changing native dependencies/plugins.
 
 With the backend running, `.venv/bin/python scripts/demo_photos.py` downloads licence-safe food photos from Wikimedia Commons (credits in `backend/data/demo-photos/CREDITS.md`; coloured placeholders if offline). Then `.venv/bin/python scripts/seed_demo.py` creates eight `demo.*` accounts ("Demo account ·" bios) with 3D avatars, profile photos, about 16 posts, likes, comments, votes, chats, two open tables and logged meals, all through the local API. Re-running creates nothing new. Passwords live in `.local/demo-accounts.json` (git-ignored) and are never printed.
 
+Optional live bots: `.venv/bin/python scripts/demo_bots.py` (Ctrl+C to stop; `--no-ambient` disables the timed posts) makes the demo accounts react to real users through the local API only: likes, comments and votes on new posts, friend/follow accepts, direct-message replies, joining a new table and welcoming people at their tables. It refuses non-local APIs and keeps its memory in `.local/demo-bots-state.json` (git-ignored) so a restart never repeats a reaction. Start it before the demo; events that happened before the first start are ignored.
+
 ## Troubleshooting
 
 - Wrong schema: select the correct database; back it up before an explicit upgrade.
