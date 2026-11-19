@@ -249,7 +249,6 @@ def outer_vessel(body, fit):
 
 def outer_black_coat(body, fit):
     """Fitted riding coat with separately skinned tails and a centre back vent."""
-    from wardrobe import on_tube
     waist = level(body, .27)
     join = level(body, .64)
     hem = body.ankle + .029
@@ -257,13 +256,10 @@ def outer_black_coat(body, fit):
     end = body.wrist_d - .008
     loose = arm_loose(body, .008, -.008)
     trunk = trunk_weights(body)
-    tee_spec = (level(body, .47), level(body, .06), .014, .02, .006, None)
 
     def gap(y):
         return (.115 + .24 * smoothstep(waist + .08, body.neck_y, y)
-                + .64 * smoothstep(waist + .017, waist - .034, y)
-                - .31 * smoothstep(waist - .052, waist - .16, y)
-                + .14 * smoothstep(waist - .13, hem, y))
+                + .56 * smoothstep(waist - .015, hem + .20, y))
 
     def opening(p):
         return abs(p[0]) - (p[2] - fit.center_z(p[1])) * math.tan(gap(p[1]))
@@ -276,29 +272,26 @@ def outer_black_coat(body, fit):
     collar = stand_collar(fit, .031, body.chin - body.neck_y + .024,
                           flare=.026, gap=.49, segs=38, turn=.008)
     cuff_trim = body.shell([arm_between(body, end - .008, end)], sleeve_offset, loose)
-    spec = (join, hem, off + .006, .063, None, None)
 
     def panel_point(y, phi, lift=0.):
         if y > join:
             return fit.at(y, phi, off + lift)
-        p = on_tube(fit, spec, y, phi, lift - .014 * smoothstep(join - .031, join, y))
-        z = fit.center_z(max(y, body.crotch + .04))
-        r = math.hypot(p[0], p[2] - z)
-        shirt_hem = tee_spec[1]
-        # The tee's rolled hem clears the full trouser envelope, including the wide fit.
-        if shirt_hem - .077 < y < tee_spec[0]:
-            tee_y = max(y, shirt_hem)
-            tee = on_tube(fit, tee_spec, tee_y, phi)
-            rz = fit.center_z(max(tee_y, body.crotch + .04))
-            clearance = math.hypot(tee[0], tee[2] - rz) + .013 + lift
-            blend = smoothstep(shirt_hem - .077, shirt_hem - .006, y) * smoothstep(tee_spec[0], waist, y)
-            r = lerp(r, max(r, clearance), blend)
-        front = max(0., math.cos(phi))
-        rear = max(0., -math.cos(phi))
-        ease = smoothstep(waist + .027, waist - .035, y)
-        kicking = smoothstep(body.crotch - .032, body.knee + .022, y)
-        r += ease * (.035 + .054 * front * (1 - kicking) + .064 * rear * kicking)
-        return (r * math.sin(phi), y, z + r * math.cos(phi))
+        # Carry the upper hip hull down through the tails so the waist has no shelf.
+        hull_y = max(y, waist + .030)
+        sine, cosine = math.sin(phi), math.cos(phi)
+        z = fit.center_z(hull_y)
+        r = fit.hull(hull_y, phi) + off + lift
+        r += .006 - .014 * smoothstep(join - .031, join, y)
+        rear = max(0., -cosine)
+        hip_allowance = .020 + .006 * abs(sine) + .019 * rear
+        r += hip_allowance * smoothstep(waist + .045, waist - .064, y)
+        # Ease over the tee hem while leaving room for the hanging hands below it.
+        tee_clearance = smoothstep(waist + .048, waist - .020, y) * smoothstep(waist - .060, waist - .026, y)
+        r += .009 * sine ** 2 * tee_clearance
+        r += .008 * max(0., cosine) * smoothstep(waist - .028, waist - .13, y)
+        r += (.087 + .032 * rear) * smoothstep(waist - .078, hem, y)
+        z -= .021 * sine ** 4 * smoothstep(waist + .024, waist - .075, y)
+        return (r * sine, y, z + r * cosine)
 
     tails, piping = [], [cuff_trim]
     heights = sorted({join, join - .019, waist, waist - .016, body.crotch + .033,
@@ -314,16 +307,21 @@ def outer_black_coat(body, fit):
         x, y, z = p
         center = fit.center_z(max(y, body.crotch + .04))
         direction = norm((x, 0., z - center))[2]
-        front = smoothstep(-.15, .65, direction)
-        rear = smoothstep(.22, -.62, direction)
-        lead = .047 * front * smoothstep(waist + .005, waist - .028, y)
+        front = smoothstep(.485, .87, direction)
+        rear = smoothstep(.92, -.14, direction)
+        lead = .010 * front * smoothstep(waist + .005, waist - .028, y)
         regular = body.skin((side * .05, y - lead, z))
-        # The back stays at the seat and hangs behind the shin as the front rides over the thigh.
+        # The front follows the lap while the back hangs from the seat toward the shin.
         bend = smoothstep(body.knee + .10, body.ankle + .037, y)
         shin = BONES['lower_leg_L' if side > 0 else 'lower_leg_R']
         drape = {BONES['hips']: 1 - bend, shin: bend}
         t = rear * smoothstep(waist + .01, body.crotch - .03, y)
-        return {j: lerp(regular.get(j, 0.), drape.get(j, 0.), t) for j in regular.keys() | drape.keys()}
+        front_follow = smoothstep(waist + .059, body.knee, y) ** .77
+        forward = {BONES['hips']: 1 - front_follow, shin: front_follow}
+        front *= smoothstep(waist + .11, waist + .05, y)
+        return {j: lerp(lerp(regular.get(j, 0.), drape.get(j, 0.), t),
+                        forward.get(j, 0.), front)
+                for j in regular.keys() | drape.keys()}
 
     for side in (1, -1):
         grid = []
@@ -350,17 +348,6 @@ def outer_black_coat(body, fit):
     buckle = box(add(buckle_p, (0., -.011, 0.)), add(buckle_p, (0., .011, 0.)),
                  (1., 0., 0.), .021, .004, trunk(buckle_p))
 
-    tabs = []
-    for side in (1, -1):
-        points = [[panel_point(y, side * (max(angle, gap(y) + .05) + d), .011)
-                   for d in (-.078, .078)]
-                  for y, angle in ((belt_y + .004, 1.08), (waist - .022, .92),
-                                   (waist - .054, .74), (waist - .071, .62))]
-        weight = lambda p: tail_weight(p, side)
-        tabs.append(surface(points, weight, closed=False, outward=(0., 0., 1.)))
-        outline = [row[0] for row in points] + [row[1] for row in reversed(points)]
-        piping.append(tube([radial(p, .0055) for p in outline], .0025, weight, segs=6))
-
     pocket_bottom = body.armpit + .012
     pocket_top = pocket_bottom + .038
     pocket = patch(fit, .057, .114, pocket_bottom, pocket_top, off + .009,
@@ -378,7 +365,7 @@ def outer_black_coat(body, fit):
     gloves = body.shell([arm_between(body, end - .014, body.wrist_d + .022)], .006)
     straps, hardware = sword_harness(body, fit, belt_y, panel_point)
     return [('SpecialCoat', merge([shell, collar, *tails, pocket])),
-            ('SpecialSash', merge([belt, *tabs, straps])),
+            ('SpecialSash', merge([belt, straps])),
             ('DetailDark', merge([gloves, pauldron])),
             ('SpecialTrim', merge(piping)),
             ('SpecialMetal', merge([buckle, rim, hardware]))]

@@ -58,6 +58,14 @@ Reviewed the coat opening, collar, shoulder disc, chest clasp, buckle, gloves, b
 
 Native devices, Chromium Studio, loopback HTTP outside the sandbox, and exhaustive clearance measurements across all body-slider values, layer combinations, and interpolated frames were unverified.
 
+## Hip fix
+
+Removed the diagonal waist tabs and eased the coat opening outward below the hips. The double piping follows the new curve, and the front panel weights keep the cloth draped over the lap in Sit. The final bundles are 9,451,844 bytes and 227,104 triangles for boy and 9,229,532 bytes and 221,042 triangles for girl. All 61 other mesh payloads per bundle match the pre-fix exports. [Build](../../.cache/swordsman-ref/hip-fix/build.log) · [Asset verification](../../.cache/swordsman-ref/hip-fix/assets.log)
+
+`check_poses.py` and the sampled front-edge profile check passed. The coat cleared the legs, straight trousers and boots across all 36 default-body keyframes. Some hand intersections remain, primarily at the boy's lap in Sit. [Pose check](../../.cache/swordsman-ref/hip-fix/check-poses.log) · [Profile check](../../.cache/swordsman-ref/hip-fix/profile.log) · [Intersection check](../../.cache/swordsman-ref/hip-fix/clearance.log)
+
+The close-up, turnaround and Sit review use the rebuilt GLB rendered with Mesa llvmpipe. Chromium launch was blocked by the sandbox. The backend and client suites, native UI and non-default body sliders were outside this follow-up's verification. [Hip close-up](../../.cache/swordsman-ref/hip-fix/hip.png) · [Full turnaround](../../.cache/swordsman-ref/hip-fix/full.png) · [Sit](../../.cache/swordsman-ref/hip-fix/sit.png)
+
 ## PR description draft
 
 Rebuild the Black Swordsman preset on the BITE rig with a jagged fringe, a silver-trimmed open coat, a chest harness, gloves, banded boots, and a sheathed back accessory. Append the Special boots and preserve existing outfit-code indices. Both GLBs meet the asset budgets. The pose script and default-slider coat clearance checks passed. The sandbox restricted Chromium and the client localhost test. Linked software renders cover the full turnaround, head, and seated drape.
