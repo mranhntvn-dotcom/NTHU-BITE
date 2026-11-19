@@ -80,7 +80,7 @@ export function Ticket({ party, selected, onOpen, onJoin }: {
         <Text style={{ fontFamily: typography.monoBold, fontSize: 11, color: invited ? colors.terracotta : party.joined ? colors.primary : colors.secondary }}>{tag(party)}</Text>
         {party.visibility === 'private' && <Text style={{ fontFamily: typography.mono, fontSize: 11, color: colors.secondary }}>PRIVATE</Text>}
       </View>
-      <Text pointerEvents="none" numberOfLines={1} style={{ fontFamily: typography.displayBold, fontSize: 19, color: colors.text }}>{party.title}</Text>
+      <Text pointerEvents="none" numberOfLines={2} style={{ fontFamily: typography.displayBold, fontSize: 19, color: colors.text }}>{party.title}</Text>
       <Text pointerEvents="none" numberOfLines={1} style={{ fontFamily: typography.body, fontSize: 13, color: colors.secondary }}>
         {party.canteen_name} · {party.own ? 'hosted by you' : 'host ' + party.host_name}</Text>
       <View pointerEvents="box-none" style={[layout.between, { marginTop: 2 }]}>

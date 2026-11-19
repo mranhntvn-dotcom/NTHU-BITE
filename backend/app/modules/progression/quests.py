@@ -5,7 +5,6 @@ from datetime import date, datetime, time, timedelta
 
 from fastapi import HTTPException
 
-from app.modules.notifications.interface import emit_progress
 from app.modules.progression import rules
 from app.modules.progression.evidence import TAIPEI, local_day
 from app.modules.progression.models import QuestClaim
@@ -106,7 +105,6 @@ def settle_quests(db, user_id, now):
                     record = QuestClaim(user_id=user_id, quest_id=view["id"], completed_at=now)
                     db.add(record)
                     db.flush()
-                    emit_progress(db, user_id, "quest_completed", view["id"])
                 if end <= now and record.claimed_at is None:
                     reward = rules.QUEST_REWARDS[period]
                     grant(
@@ -164,7 +162,6 @@ def claim(db, user_id, identifier, now=None):
     if record is None:
         record = QuestClaim(user_id=user_id, quest_id=identifier, completed_at=now)
         db.add(record)
-        emit_progress(db, user_id, "quest_completed", identifier)
     reward = rules.QUEST_REWARDS[period]
     grant(db, user_id, "quest", identifier, reward["xp"], coins=reward["coins"], at=now)
     record.claimed_at = now

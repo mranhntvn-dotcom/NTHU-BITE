@@ -6,6 +6,7 @@ import { useAuth } from '../auth/AuthProvider';
 import { useResource } from '../hooks/useResource';
 import { MotionView } from '../motion/MotionView';
 import { MealFinder } from './MealFinder';
+import { dateLabel } from '../table/format';
 import { colors, typography } from './tokens';
 import { BiteButton, BiteEmptyState, BiteError, BiteInput, BiteLoadingState, BiteSheet, layout } from './ui';
 
@@ -74,7 +75,7 @@ export function MealJournal({ date, plannedDishes = [], future = false, requeste
         setOpen(true); setDish(null); setSpend(''); setError(null);
       }} />
     </View>
-    <Text style={layout.small}>Private journal · {date}. Planned meals appear here only after you record them.</Text>
+    <Text style={layout.small}>Private journal · {dateLabel(date)}. Planned meals appear here only after you record them.</Text>
     {future && <Text style={layout.small}>You can record actual meals on this date once it arrives in Taiwan.</Text>}
     {logs.loading && <BiteLoadingState />}
     {logs.error && <BiteError message={logs.error} retry={logs.reload} />}
@@ -103,7 +104,7 @@ export function MealJournal({ date, plannedDishes = [], future = false, requeste
         disabled={busy} onPress={() => { setRemoving(item.id); setError(null); }} /></View>
     </View>)}
     <BiteSheet title="Record a meal" visible={open} onClose={() => { if (!busy) setOpen(false); }}>
-      <Text style={layout.small}>Record a meal you ate on {date}. Catalog nutrition is an estimate; actual spending is optional.</Text>
+      <Text style={layout.small}>Record a meal you ate on {dateLabel(date)}. Catalog nutrition is an estimate; actual spending is optional.</Text>
       {!dish ? <>
         {plannedDishes.length > 0 && <>
           <Text style={layout.heading}>Choose from your plan</Text>

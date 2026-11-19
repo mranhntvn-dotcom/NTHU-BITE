@@ -7,10 +7,10 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { pythonBin } from './python-bin.mjs';
 import { normalizeAppearance } from '../src/api/character.ts';
-import { randomLook, wear, wearAccessory, studioCategories } from '../src/avatar/studio/catalog.ts';
+import { randomLook, wear, wearAccessory, studioCategories, forBody, applyPreset } from '../src/avatar/studio/catalog.ts';
 
 const swatch = { id: 'future-color', label: 'Future color', color: '#123456' };
-const item = (id, slot) => ({ id, slot, label: id, collection: 'basic', meshes: [id], tint: {}, requires: null, icon: id, colors: [swatch], description: '' });
+const item = (id, slot) => ({ id, slot, label: id, collection: 'basic', set: 'both', meshes: [id], tint: {}, requires: null, icon: id, colors: [swatch], description: '' });
 const catalog = () => ({
   slots: [{ id: 'top', label: 'Catalog tops' }, { id: 'shoes', label: 'Catalog footwear' }],
   body_types: [], body: { height_cm: { min: 145, max: 200, default: 170 }, sliders: [] },
@@ -100,6 +100,8 @@ test('random looks obey the real v3 catalog and keep body type, height, pose and
       assert.deepEqual(next.body, draft.body);
       assert.equal(next.pose, draft.pose); assert.equal(next.revision, draft.revision);
       assert.deepEqual(Object.keys(next.eyes), ['color']);
+      assert.equal(c.faces.find(f => f.id === next.face).set, bodyType.asset);
+      assert.ok([bodyType.asset, 'both'].includes(c.hair.styles.find(h => h.id === next.hair.style).set));
       if (next.clothing.dress) for (const slot of ['top', 'bottom', 'neck']) assert.equal(next.clothing[slot], null);
       else assert.ok(next.clothing.top && next.clothing.bottom);
       assert.ok(next.clothing.shoes);
@@ -107,6 +109,7 @@ test('random looks obey the real v3 catalog and keep body type, height, pose and
         const worn = next.clothing[slot.id]; if (!worn) continue;
         const item = c.items.find(i => i.id === worn.item && i.slot === slot.id);
         assert.ok(item); assert.ok(item.colors.some(s => s.id === worn.color));
+        assert.ok([bodyType.asset, 'both'].includes(item.set), worn.item);
         if (item.requires) assert.ok(item.requires.items.includes(next.clothing[item.requires.slot]?.item));
       }
     }
@@ -133,28 +136,53 @@ test('body switching applies only untouched defaults and preserves owner height/
   assert.equal(girl.face, expected.face); assert.deepEqual(girl.clothing, expected.clothing);
   assert.equal(girl.body.height_cm, a.body.height_cm); assert.equal(girl.pose, a.pose); assert.equal(girl.revision, a.revision);
   assert.deepEqual(selectBodyType(c, girl, 'male'), a);
-  for (const custom of [{ ...a, skin: 'tone_6' }, { ...a, body: { ...a.body, width: 80 } },
-    { ...a, hair: { ...a.hair, color: 'white' } }]) {
-    assert.deepEqual(selectBodyType(c, custom, 'female'), { ...custom, body_type: 'female' });
-  }
+  const custom = { ...girl, skin: 'tone_6', body: { ...girl.body, width: 80 },
+    hair: { style: 'long', color: 'white' },
+    clothing: { ...girl.clothing, bottom: { item: 'ruffle_skirt', color: 'black' },
+      shoes: { item: 'boots', color: 'black' } } };
+  const boy = selectBodyType(c, custom, 'male');
+  assert.equal(boy.skin, 'tone_6');
+  assert.equal(boy.body.width, 80);
+  assert.equal(boy.face, 'bright');
+  assert.deepEqual(boy.hair, { style: 'long', color: 'white' });
+  assert.equal(boy.clothing.bottom.item, 'wide_pants');
+  assert.deepEqual(boy.clothing.shoes, custom.clothing.shoes);
   assert.deepEqual(selectBodyType(c, a, 'missing'), a);
 });
 
-test('style sets put the current body first without restricting either body', async () => {
-  const { styleGroups } = await import('../src/avatar/studio/catalog.ts');
+test('the current body lists matching and shared styles only', () => {
   const c = realCatalog();
-  for (const type of ['male', 'female']) for (const items of [c.faces, c.hair.styles]) {
-    const groups = styleGroups(items, type);
-    assert.equal(groups[0].label, type === 'male' ? 'Boy styles' : 'Girl styles');
-    assert.deepEqual(groups.flatMap(g => g.items).map(i => i.id).sort(), items.map(i => i.id).sort());
-  }
+  assert.deepEqual(forBody(c.hair.styles, 'female').map(h => h.id),
+    ['bob', 'long', 'twintails', 'bun', 'flash_knight']);
+  const boyBottoms = forBody(c.items, 'male').filter(i => i.slot === 'bottom').map(i => i.id);
+  assert.deepEqual(boyBottoms, ['wide_pants', 'straight_pants', 'cargo_pants', 'shorts']);
+});
+
+test('special presets apply their full look and preserve draft metadata', () => {
+  const c = realCatalog();
+  const draft = { ...normalizeAppearance(null), pose: 'Wave', revision: 9 };
+  assert.equal(forBody(c.presets, 'male').length, 4);
+  assert.equal(forBody(c.presets, 'female').length, 1);
+  const blindfold = c.presets.find(p => p.id === 'blindfold_sorcerer');
+  const next = applyPreset(draft, blindfold);
+  assert.deepEqual(next.hair, { style: 'sorcerer', color: 'white' });
+  assert.deepEqual(next.clothing.bottom, { item: 'straight_pants', color: 'black' });
+  assert.deepEqual(next.accessories, [{ item: 'blindfold', point: 'face', color: 'black' }]);
+  assert.equal(next.body, draft.body);
+  assert.equal(next.face, draft.face);
+  assert.equal(next.pose, draft.pose);
+  assert.equal(next.revision, draft.revision);
+  assert.deepEqual(applyPreset(next, c.presets.find(p => p.id === 'lightning_knight')), next);
+  const rookie = applyPreset(next, c.presets.find(p => p.id === 'rookie_sorcerer'));
+  assert.equal(rookie.clothing.top.item, 'tee');
+  assert.deepEqual(rookie.accessories, []);
 });
 
 test('None restores separates after a dress, clears optional layers and never removes shoes', async () => {
   const { removeWear } = await import('../src/avatar/studio/catalog.ts');
   const c = realCatalog(); const a = normalizeAppearance(null);
-  const dressed = wear(c, a.clothing, c.items.find(i => i.slot === 'dress'));
-  const bare = removeWear(c, dressed, 'dress');
+  const dressed = wear(c, a.clothing, c.items.find(i => i.slot === 'dress'), undefined, 'female');
+  const bare = removeWear(c, dressed, 'dress', 'female');
   assert.equal(bare.dress, null); assert.ok(bare.top && bare.bottom && bare.shoes);
   assert.deepEqual(removeWear(c, bare, 'shoes'), bare);
   assert.deepEqual(removeWear(c, bare, 'top'), bare);

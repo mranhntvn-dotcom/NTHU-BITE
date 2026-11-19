@@ -8,13 +8,14 @@ import type { CameraPhoto } from './CameraCapture';
 import { ShopPicker, VenuePicker } from './VenuePicker';
 import { BiteButton, BiteChip, BiteError, BiteInput, Reveal, layout } from './ui';
 
-export function PostComposer({ reference, onCreated }: {
+export function PostComposer({ reference, initialPurpose = 'blog', onCreated }: {
+  initialPurpose?: PostPurpose;
   reference?: { dish_id: number; canteen_id: number; name: string } | null;
   onCreated: () => void;
 }) {
   const { api, state } = useAuth();
   const notifications = useNotifications();
-  const [purpose, setPurpose] = useState<PostPurpose>('blog');
+  const [purpose, setPurpose] = useState<PostPurpose>(initialPurpose);
   const [caption, setCaption] = useState('');
   const [audience, setAudience] = useState<Audience>(state.user?.preferences?.default_post_visibility ?? 'private');
   const [canteen, setCanteen] = useState<number | undefined>(reference?.canteen_id);

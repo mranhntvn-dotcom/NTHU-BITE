@@ -128,15 +128,15 @@ def test_outfit_code_random_round_trips_and_checksum():
     from app.modules.club.avatar_catalog import CATALOG
     from app.modules.club.outfits import ALPHABET, decode_code, encode_code
     rng = random.Random(20261110)
-    items = CATALOG['items']
+    items = CATALOG['items'][:22]
     for _ in range(1000):
         value = outfit()
         value['body_type'] = rng.choice(['male', 'female'])
         value['body'] = {key: rng.randrange(101) for key in ('width', 'head', 'proportions')}
         value['skin'] = rng.choice(CATALOG['skins'])['id']
         value['face'] = rng.choice(CATALOG['faces'])['id']
-        value['hair'] = {'style': rng.choice(CATALOG['hair']['styles'])['id'],
-                         'color': rng.choice(CATALOG['hair']['colors'])['id']}
+        value['hair'] = {'style': rng.choice(CATALOG['hair']['styles'][:7])['id'],
+                         'color': rng.choice(CATALOG['hair']['colors'][:6])['id']}
         value['eyes'] = {'color': rng.choice(CATALOG['eyes']['colors'])['id']}
         dress = rng.choice([False, True])
         for slot in ('top', 'neck', 'outer', 'bottom', 'dress', 'legwear', 'shoes'):
@@ -218,6 +218,9 @@ def test_every_catalog_item_color_round_trips():
     for entry in CATALOG['items']:
         for color in entry['colors']:
             value = outfit()
+            if entry['set'] == 'boy':
+                value['body_type'] = 'male'
+                value['clothing']['bottom'] = {'item': 'straight_pants', 'color': 'black'}
             slot = entry['slot']
             if slot == 'dress':
                 value['clothing'].update(top=None, bottom=None, neck=None)

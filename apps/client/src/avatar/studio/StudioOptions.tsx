@@ -18,11 +18,11 @@ export function OptionGrid({ children }: { children: ReactNode }) {
 }
 
 /** Equal-height cards keep selection visible without relying on color alone. */
-export function OptionCard({ label, icon, selected, disabled = false, onPress }: {
-  label: string; icon?: string; selected: boolean; disabled?: boolean; onPress: () => void;
+export function OptionCard({ label, icon, fallbackIcon, selected, disabled = false, onPress }: {
+  label: string; icon?: string; fallbackIcon?: string; selected: boolean; disabled?: boolean; onPress: () => void;
 }) {
   const [focused, setFocused] = useState(false);
-  const source = icon ? ITEM_ICONS[icon] : undefined;
+  const source = ITEM_ICONS[icon ?? ''] ?? ITEM_ICONS[fallbackIcon ?? ''];
   return <Pressable accessibilityRole="button" accessibilityLabel={label} accessibilityState={{ selected, disabled }}
     disabled={disabled} onPress={onPress} onFocus={() => setFocused(isFocusVisible())} onBlur={() => setFocused(false)}
     style={({ pressed }) => ({ width: '100%', minHeight: 124, padding: 6, gap: 4, alignItems: 'center',

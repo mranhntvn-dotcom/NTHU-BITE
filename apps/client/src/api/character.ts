@@ -7,6 +7,7 @@ export const SLOTS: Slot[] = ['top', 'neck', 'outer', 'bottom', 'dress', 'legwea
 export type BodySlider = 'width' | 'head' | 'proportions';
 export type Body = Record<BodySlider, number> & { height_cm: number | null; height: number };
 export type Equipped = { item: string; color: string };
+export type EquippedAccessory = Equipped & { point: AccessoryPoint };
 /** The face picks lashes and shape; only the eye colour is separate (tints material Iris). */
 export type Eyes = { color: string };
 export type Clothing = { top: Equipped | null; neck: Equipped | null; outer: Equipped | null; bottom: Equipped | null;
@@ -20,7 +21,7 @@ export type Appearance = {
   hair: { style: string; color: string };
   eyes: Eyes;
   clothing: Clothing;
-  accessories: { item: string; color: string; point: string }[];
+  accessories: EquippedAccessory[];
   pose: Pose;
   revision: number;
 };
@@ -31,17 +32,23 @@ export type Outfit = Omit<Appearance, 'model_id' | 'revision' | 'pose' | 'body'>
 export type OutfitSlot = { slot: 1 | 2 | 3; name: string; code: string; outfit: Outfit; updated_at: number };
 export type Swatch = { id: string; label: string; color: string; accent?: string };
 export type AccessoryPoint = 'head' | 'face' | 'neck' | 'back' | 'waist' | 'hand' | 'tail';
-export type AccessoryItem = { id: string; point: AccessoryPoint; label: string; collection: 'basic' | 'nthu'; mesh: string; icon: string; colors: Swatch[]; description: string };
+type Rarity = 'Common' | 'Rare' | 'Epic' | 'Legendary' | 'Seasonal';
+type CatalogIcon = { icon: string; fallback_icon?: string };
+export type AccessoryItem = CatalogIcon & { id: string; point: AccessoryPoint; label: string; collection: 'special';
+  rarity: Rarity; mesh: string; tint: Record<string, Tint>; colors: Swatch[]; description: string };
 /** How a worn item colours its materials: swatch colour, swatch accent, contrast print, or a fixed hex. */
 export type Tint = 'color' | 'accent' | 'print' | `#${string}`;
-export type CatalogItem = {
-  id: string; slot: Slot; label: string; collection: 'basic' | 'nthu';
-  meshes: string[]; tint: Record<string, Tint>; colors: Swatch[]; icon: string; description: string;
+export type CatalogItem = CatalogIcon & {
+  id: string; slot: Slot; label: string; collection: 'basic' | 'nthu' | 'special'; set: StyleSet; rarity: Rarity;
+  meshes: string[]; tint: Record<string, Tint>; colors: Swatch[]; description: string;
   requires: { slot: Slot; items: string[] } | null;
 };
-export type StyleSet = 'boy' | 'girl';
-export type FaceOption = { id: string; label: string; icon: string; mesh: string; set: StyleSet };
-export type HairStyle = { id: string; label: string; mesh: string; icon: string; set: StyleSet };
+export type StyleSet = 'boy' | 'girl' | 'both';
+export type FaceOption = CatalogIcon & { id: string; label: string; mesh: string; set: Exclude<StyleSet, 'both'> };
+export type HairStyle = CatalogIcon & { id: string; label: string; mesh: string; set: StyleSet; collection?: 'special'; rarity?: Rarity };
+export type SpecialOutfit = Pick<Appearance, 'hair' | 'clothing' | 'accessories'> & {
+  id: string; label: string; set: StyleSet; collection: 'special'; rarity: Rarity;
+};
 export type WardrobeCatalog = {
   model_id: 'bite_avatar_v3'; version: number;
   body_types: { id: BodyType; label: string; asset: 'boy' | 'girl'; default: Outfit }[];
@@ -53,6 +60,7 @@ export type WardrobeCatalog = {
   slots: { id: Slot; label: string; required: boolean }[];
   items: CatalogItem[];
   accessories: { points: AccessoryPoint[]; items: AccessoryItem[] };
+  presets: SpecialOutfit[];
   poses: Pose[];
 };
 export type AppearanceInput = Omit<Appearance, 'model_id' | 'body'> & { body: Record<BodySlider, number> & { height_cm: number } };

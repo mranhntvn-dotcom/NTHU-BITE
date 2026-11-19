@@ -9,6 +9,7 @@ import { BiteIcon } from '../components/BiteIcon';
 import { brutal, colors, typography } from '../components/tokens';
 import { BiteButton, BiteError, BiteLoadingState, BiteSheet, layout } from '../components/ui';
 import { toast } from '../components/Toast';
+import { useSeenNotifications } from '../notifications/useSeenNotifications';
 import { LobbyStage } from './LobbyStage';
 import { InviteFriends, MemberActions, RoomCode } from './TableSocial';
 import { SeatRow } from './TableCard';
@@ -60,6 +61,7 @@ export function TableDetails({ partyId, onClose, onChanged, inline = false, star
   useEffect(() => { setTab('seats'); setShow3d(false); setError(''); setConfirmation(startWith?.action ?? null); }, [partyId, startWith]);
   const details = useResource(useCallback((signal: AbortSignal) => partyId ? api.partyDetails(partyId, signal) : Promise.resolve(null), [api, partyId]), { revision, retainData: true });
   const party = details.data?.id === partyId ? details.data : null;
+  useSeenNotifications('party', details.error ? undefined : party?.id);
   const lobby = useResource(useCallback((signal: AbortSignal) => partyId && party?.joined ? api.partyLobby(partyId, signal) : Promise.resolve(null), [api, partyId, party?.joined]), { revision });
   const close = () => { if (!busy) { setConfirmation(null); setError(''); onClose(); } };
   const chat = (p: MealParty) => { if (p.conversation_id) { onClose(); router.push({ pathname: '/chat', params: { id: p.conversation_id } }); } };

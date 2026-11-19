@@ -1,7 +1,7 @@
 import { useFocusEffect, useLocalSearchParams, useRouter } from 'expo-router';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Pressable, Text, View, useWindowDimensions } from 'react-native';
-import type { Audience, BoardTab, ConnectionGroup, Post } from '../../src/api/types';
+import type { Audience, BoardTab, ConnectionGroup, Post, PostPurpose } from '../../src/api/types';
 import { useAuth } from '../../src/auth/AuthProvider';
 import { ConnectionsPanel } from '../../src/components/ConnectionsPanel';
 import { NotificationBell } from '../../src/components/NotificationBell';
@@ -28,6 +28,7 @@ export default function SocialScreen() {
   const params = useLocalSearchParams<{ dishId?: string; canteenId?: string; dishName?: string;
     connections?: ConnectionGroup; personId?: string; notificationId?: string }>();
   const [composer, setComposer] = useState(false);
+  const [composerPurpose, setComposerPurpose] = useState<PostPurpose>('blog');
   const { complete } = useTutorial();
   useEffect(() => { if (composer) complete('feed-open'); }, [composer, complete]);
   const [photobooth, setPhotobooth] = useState(false);
@@ -73,7 +74,7 @@ export default function SocialScreen() {
   useEffect(() => {
     if (params.dishId && params.canteenId && /^\d+$/.test(params.dishId) && /^\d+$/.test(params.canteenId)) {
       setReference({ dish_id: Number(params.dishId), canteen_id: Number(params.canteenId), name: params.dishName ?? 'Selected dish' });
-      setComposer(true);
+      setComposerPurpose('blog'); setComposer(true);
     }
   }, [params.dishId, params.canteenId, params.dishName]);
   useEffect(() => { if (params.connections) setConnections(true); }, [params.connections, params.notificationId]);
@@ -99,7 +100,7 @@ export default function SocialScreen() {
       <MotionView variant="hero" style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 10, padding: 16, borderRadius: 16, ...brutal.slab(4, colors.surface) }}>
         <Text style={{ flexBasis: '100%', fontFamily: typography.monoBold, fontSize: 12, letterSpacing: 2, color: colors.secondary }}>PRINT A RECEIPT</Text>
         <BiteButton title="Snap your tray" variant="primary" onPress={() => setPhotobooth(true)} />
-        <TutorialTarget id="feed-ask"><BiteButton title="Ask the campus" onPress={() => setComposer(true)} /></TutorialTarget>
+        <TutorialTarget id="feed-ask"><BiteButton title="Ask the campus" onPress={() => { setComposerPurpose('question'); setComposer(true); }} /></TutorialTarget>
       </MotionView>
       <RightNow />
       <View style={layout.between}>
@@ -119,7 +120,7 @@ export default function SocialScreen() {
     {posts.data?.length === 0 && <View style={{ padding: 16, gap: 12 }}>
       <BiteEmptyState title="Nothing on the board yet"
         message={tab === 'friends' ? 'Add friends at a table, or follow back the people who follow you.' : 'Be the first to print a receipt for the campus.'} />
-      <BiteButton title="Create a post" variant="primary" onPress={() => setComposer(true)} />
+      <BiteButton title="Create a post" variant="primary" onPress={() => { setComposerPurpose('blog'); setComposer(true); }} />
     </View>}
     <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 20, alignItems: 'flex-start' }}>
       {posts.data?.map(post => <MotionView key={post.id} variant="card" style={{
@@ -137,9 +138,9 @@ export default function SocialScreen() {
     <BiteSheet title="Connections" visible={connections} onClose={() => setConnections(false)}>
       {connections && <ConnectionsPanel initialGroup={params.connections} focusUserId={params.personId} notificationId={params.notificationId} onOpenProfile={() => setConnections(false)} />}
     </BiteSheet>
-    <BiteSheet title="Create a post" visible={composer} onClose={() => { setComposer(false); complete('feed-close'); }}>
-      {composer && <PostComposer reference={reference} onCreated={() => {
-        setComposer(false); setReference(null); toast('Posted to the board.'); showFresh();
+    <BiteSheet title="Create a post" visible={composer} onClose={() => { setComposer(false); setComposerPurpose('blog'); complete('feed-close'); }}>
+      {composer && <PostComposer reference={reference} initialPurpose={composerPurpose} onCreated={() => {
+        setComposer(false); setComposerPurpose('blog'); setReference(null); toast('Posted to the board.'); showFresh();
       }} />}
     </BiteSheet>
     <BiteSheet title="The BITE photobooth" visible={photobooth} onClose={() => setPhotobooth(false)}>

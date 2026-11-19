@@ -18,7 +18,9 @@ from app.modules.club.avatar_catalog import (
     WardrobeCatalog,
     convert_legacy,
     default_value,
+    legacy_body_error,
     normalized_value,
+    previous_looks,
 )
 from app.modules.club.outfits import _slots
 from app.modules.club.outfits import router as outfits_router
@@ -78,6 +80,9 @@ def equip(data: AppearanceInput | V1AppearanceInput | LegacyAppearanceInput,
         value = convert_legacy(data.model_dump())
     else:
         value = data.appearance_value()
+        error = legacy_body_error(value, previous_looks(row.appearance) if row else ())
+        if error:
+            raise HTTPException(422, error)
     from app.modules.progression.interface import require_unlocked
     require_unlocked(db, user_id, value)
     if row is None:

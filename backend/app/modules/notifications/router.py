@@ -3,7 +3,7 @@ from typing import Annotated, Literal
 
 from fastapi import APIRouter, Depends, Query
 from pydantic import BaseModel, ConfigDict, Field
-from sqlalchemy import and_, func, or_, select
+from sqlalchemy import and_, func, or_, select, update
 
 from app.core.database import get_db
 from app.core.security import current_user
@@ -26,7 +26,6 @@ router = APIRouter(prefix="/notifications", tags=["notifications"])
 
 def visible(user_id):
     ordinary = or_(
-            and_(Notification.target_type == "progress", Notification.actor_id == user_id),
             and_(
                 Notification.target_type.in_(["conversation", "group"]),
                 community_activity_expression(
@@ -51,6 +50,7 @@ def visible(user_id):
             ),
         )
     return and_(Notification.recipient_id == user_id,
+        Notification.actor_id != Notification.recipient_id,
         Notification.invalidated_at.is_(None), or_(
             and_(unblocked_expression(user_id, Notification.actor_id), ordinary),
             and_(Notification.target_type == "reconnection",
@@ -194,6 +194,29 @@ class ReadAllInput(BaseModel):
     model_config = ConfigDict(extra="forbid")
     watermark: int = Field(ge=0, le=2**63 - 1, strict=True)
     group: Literal["social", "together"] | None = None
+
+
+class ReadTargetInput(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    target_type: str = Field(min_length=1, max_length=16, strict=True)
+    target_id: str = Field(min_length=1, max_length=100, strict=True)
+
+
+@router.post("/read-target", response_model=Summary)
+def mark_target(data: ReadTargetInput, db=Depends(get_db), user=Depends(current_user)):
+    db.execute(
+        update(Notification)
+        .where(
+            visible(user.id),
+            Notification.target_type == data.target_type,
+            Notification.target_id == data.target_id,
+            Notification.read_at.is_(None),
+        )
+        .values(read_at=int(time.time()))
+        .execution_options(synchronize_session=False)
+    )
+    db.commit()
+    return summary(db, user.id)
 
 
 @router.post("/read", response_model=Summary)

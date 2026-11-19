@@ -7,6 +7,8 @@ export type LookPose = 'Idle' | 'Wave' | 'Cheer' | 'Sit';
 export type Look = {
   bodyType: BodyType; meshes: string[]; colors: Record<string, string>;
   morphs: Record<BodySlider, number>; scale: number; pose: LookPose;
+  meshColors?: Record<string, Record<string, string>>;
+  dressMeshes?: string[];
 };
 
 /** Materials that never come from a catalog item (docs/features/SHARED-AVATAR-V3.md). */
@@ -25,6 +27,18 @@ export function tintColor(rule: Tint, swatch: Swatch): string {
   if (rule === 'accent') return swatch.accent ?? shade(swatch.color, isLight(swatch.color) ? 0.86 : 1.25);
   if (rule === 'print') return isLight(swatch.color) ? '#6B2C91' : '#FFFFFF';
   return rule;
+}
+
+export function visibleMeshes(look: Look, known: ReadonlySet<string>, onMissing: (mesh: string) => void): Set<string> {
+  const shown = new Set<string>();
+  for (const name of look.meshes) {
+    if (known.has(name)) shown.add(name);
+    else onMissing(name);
+  }
+  if (look.dressMeshes?.length && !look.dressMeshes.some(name => shown.has(name))) {
+    for (const name of ['Under_top', 'Under_shorts']) if (known.has(name)) shown.add(name);
+  }
+  return shown;
 }
 
 /** True only for a complete v3 catalog; anything else (older server, stale state, partial) is ignored. */
@@ -46,6 +60,8 @@ export function resolveLook(input: Appearance, maybeCatalog: WardrobeCatalog | n
   const morphs = Object.fromEntries(SLIDERS.map(s => [s, a.body?.[s] ?? 50])) as Record<BodySlider, number>;
   const base = { bodyType: a.body_type, morphs, scale: heightScale(a.body?.height ?? 45), pose: pose ?? a.pose };
   const colors: Record<string, string> = { ...FIXED_COLORS };
+  const meshColors: NonNullable<Look['meshColors']> = {};
+  let dressMeshes: string[] | undefined;
   const meshes = ['Body'];
   const faceMesh = catalog?.faces.find(f => f.id === a.face)?.mesh ?? 'Face_' + a.face;
   const hairMesh = catalog?.hair.styles.find(h => h.id === a.hair.style)?.mesh ?? 'Hair_' + a.hair.style;
@@ -62,7 +78,21 @@ export function resolveLook(input: Appearance, maybeCatalog: WardrobeCatalog | n
     if (item.requires && !item.requires.items.includes(worn[item.requires.slot]?.item ?? '')) continue;
     const swatch = item.colors.find(s => s.id === equipped.color) ?? item.colors[0];
     meshes.push(...item.meshes);
-    if (swatch) for (const [material, rule] of Object.entries(item.tint)) colors[material] = tintColor(rule, swatch);
+    if (slot === 'dress') dressMeshes = item.meshes;
+    if (swatch) {
+      const tints = Object.fromEntries(Object.entries(item.tint).map(([material, rule]) => [material, tintColor(rule, swatch)]));
+      if (item.collection === 'special') {
+        for (const mesh of item.meshes) meshColors[mesh] = tints;
+      } else Object.assign(colors, tints);
+    }
+  }
+  for (const equipped of a.accessories) {
+    const item = catalog?.accessories?.items.find(i => i.id === equipped.item && i.point === equipped.point);
+    const swatch = item?.colors.find(s => s.id === equipped.color);
+    if (!item || !swatch) continue;
+    meshes.push(item.mesh);
+    meshColors[item.mesh] = Object.fromEntries(
+      Object.entries(item.tint).map(([material, rule]) => [material, tintColor(rule, swatch)]));
   }
   if (!worn.top && !worn.dress) meshes.push('Under_top');
   if (!worn.bottom && !worn.dress) meshes.push('Under_shorts');
@@ -71,7 +101,7 @@ export function resolveLook(input: Appearance, maybeCatalog: WardrobeCatalog | n
     const d = DEFAULT_MESHES[a.body_type];
     return { ...base, meshes: ['Body', faceMesh, hairMesh, ...d], colors: { ...colors, ...DEFAULT_COLORS } };
   }
-  return { ...base, meshes, colors };
+  return { ...base, meshes, colors, meshColors, dressMeshes };
 }
 
 const DEFAULT_MESHES: Record<BodyType, string[]> = {

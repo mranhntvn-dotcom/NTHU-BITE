@@ -1,6 +1,6 @@
 import { useCallback, useMemo, useRef, useState } from 'react';
 import { useFocusEffect, useLocalSearchParams, useRouter } from 'expo-router';
-import { Platform, Pressable, ScrollView, Text, View, useWindowDimensions } from 'react-native';
+import { Platform, ScrollView, Text, View, useWindowDimensions } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import type { ConnectionGroup } from '../../src/api/types';
 import { normalizeAppearance } from '../../src/api/character';
@@ -18,7 +18,7 @@ import { AvatarStudio } from '../../src/avatar/AvatarStudio';
 import { useWardrobeCatalog } from '../../src/avatar/look';
 import { BiteAvatar } from '../../src/components/BiteAvatar';
 import { AvatarEditor } from '../../src/components/AvatarEditor';
-import { BitePhoto } from '../../src/components/BitePhoto';
+import { ProfilePostTile } from '../../src/profile/ProfilePostTile';
 import { ClubAction, ClubMenuRow, ClubTabs } from '../../src/components/ClubControls';
 import { ClubProfile } from '../../src/components/ClubProfile';
 import { FoodPassport } from '../../src/components/FoodPassport';
@@ -90,6 +90,8 @@ export default function ProfileScreen() {
     finally { pending.current = false; setBusy(false); }
   }
   const tabs: { id: Section; label: string }[] = [{ id: 'posts', label: 'Posts' }, { id: 'tables', label: 'Tables' }, { id: 'locker', label: 'Locker' }, { id: 'private', label: 'Only you' }];
+  const columns = viewport.width < 600 ? 2 : 3;
+  const visiblePosts = posts.data?.filter(p => !preview || p.visibility !== 'private') ?? [];
   const shown: Section = preview && section === 'private' ? 'posts' : section;
   const socialBento = <SocialTotalsBento totals={totals.data} onOpen={key => { setConnectionsGroup(key); setConnections(true); }} />;
 
@@ -142,9 +144,9 @@ export default function ProfileScreen() {
               <View style={layout.section}>
                 {posts.loading && <BiteLoadingState />}{posts.error && <BiteError message={posts.error} retry={posts.reload} />}
                 {posts.data?.length === 0 && <Text style={layout.small}>Your food stories will appear here.</Text>}
-                <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 4 }}>{posts.data?.filter(p => !preview || p.visibility !== 'private').map(post => <View key={post.id} style={{ width: '32%', minHeight: 48 }}>
-                  {post.image_path ? <BitePhoto path={post.image_path} label={post.caption} square actionLabel={'Open your post: ' + post.caption} onPress={() => router.push({ pathname: '/post', params: { id: post.id } })} />
-                    : <Pressable accessibilityRole="button" accessibilityLabel={'Open your post: ' + post.caption} onPress={() => router.push({ pathname: '/post', params: { id: post.id } })} style={[layout.card, { aspectRatio: 1 }]}><Text numberOfLines={4} style={layout.small}>{post.caption}</Text></Pressable>}
+                {!!posts.data?.length && <Text style={layout.heading}>Posts · {visiblePosts.length}</Text>}
+                <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 10 }}>{visiblePosts.map(post => <View key={post.id} style={{ width: columns === 2 ? '48%' : '31.5%', flexGrow: 0 }}>
+                  <ProfilePostTile post={post} columns={columns} isOwner={!preview} onOpen={() => router.push({ pathname: '/post', params: { id: post.id } })} />
                 </View>)}</View>
               </View>
             </>}

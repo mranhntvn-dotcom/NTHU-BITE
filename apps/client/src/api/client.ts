@@ -190,6 +190,8 @@ export function createApiClient(options: ApiOptions) {
     notificationSummary: (signal?: AbortSignal) => request<ActivitySummary>('/notifications/summary', { signal }),
     readNotifications: (ids: number[]) => request<ActivitySummary>('/notifications/read',
       { method: 'POST', body: JSON.stringify({ ids }) }),
+    readNotificationTarget: (target_type: string, target_id: string) => request<ActivitySummary>(
+      '/notifications/read-target', { method: 'POST', body: JSON.stringify({ target_type, target_id }) }),
     readAllNotifications: (watermark: number) => request<ActivitySummary>('/notifications/read-all',
       { method: 'POST', body: JSON.stringify({ watermark }) }),
     deletePost: (id: string) => request<void>('/social/posts/' + encodeURIComponent(id),

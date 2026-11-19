@@ -20,7 +20,7 @@ export function RightNow() {
   return <View style={{ gap: 10 }}>
     <View style={layout.between}>
       <Text style={{ fontFamily: typography.monoBold, fontSize: 12, letterSpacing: 2, color: colors.text }}>RIGHT NOW · OPEN TABLES</Text>
-      <Pressable accessibilityRole="link" onPress={() => open()} hitSlop={8}>
+      <Pressable accessibilityRole="link" onPress={() => open()} hitSlop={{ top: 14, bottom: 14, left: 8, right: 8 }}>
         <Text style={{ fontFamily: typography.bodyBold, fontSize: 13, color: colors.primary }}>All tables</Text>
       </Pressable>
     </View>
@@ -31,11 +31,11 @@ export function RightNow() {
     <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 12, paddingBottom: 6, paddingRight: 6 }}>
       {tables.map(p => <Pressable key={p.id} accessibilityRole="button" onPress={() => open(p)}
         accessibilityLabel={`${p.invited ? 'Invitation: ' : ''}${p.title} at ${p.canteen_name}, ${dayAndTime(p.scheduled_at)}, ${p.member_count} of ${p.capacity} seats`}
-        style={({ pressed }) => ({ width: 220, padding: 14, gap: 6, borderRadius: 14, ...brutal.slab(3, p.invited ? colors.amber : colors.surface),
+        style={({ pressed }) => ({ width: 260, padding: 14, gap: 6, borderRadius: 14, ...brutal.slab(3, p.invited ? colors.amber : colors.surface),
           transform: [{ translateY: pressed ? 2 : 0 }] })}>
         <Text style={{ fontFamily: typography.monoBold, fontSize: 11, letterSpacing: 1, color: p.invited ? colors.onAccent : colors.terracotta }}>
           {p.invited ? 'YOU ARE INVITED' : p.joined ? 'YOUR TABLE' : relativeTime(p.scheduled_at).toUpperCase()}</Text>
-        <Text numberOfLines={1} style={{ fontFamily: typography.displayBold, fontSize: 18, color: p.invited ? colors.onAccent : colors.text }}>{p.title}</Text>
+        <Text numberOfLines={2} style={{ fontFamily: typography.displayBold, fontSize: 18, color: p.invited ? colors.onAccent : colors.text }}>{p.title}</Text>
         <Text numberOfLines={1} style={[layout.small, p.invited && { color: colors.onAccent }]}>{p.canteen_name} · {dayAndTime(p.scheduled_at)}</Text>
         <Text style={{ fontFamily: typography.mono, fontSize: 12, color: p.invited ? colors.onAccent : colors.text }}>
           {p.member_count}/{p.capacity} seated{p.visibility === 'private' ? ' · private' : ''}</Text>
