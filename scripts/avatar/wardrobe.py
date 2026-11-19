@@ -17,6 +17,8 @@ from garments import (PI, Fit, TROUSER_RISE_F, leg_straight, trouser_seat, hem_t
 from geom import add, lerp, merge, mul, smoothstep
 from hair import hair_meshes, shine_texture
 import faces
+import special
+import special_hair
 from rig import BONES
 import textures
 
@@ -554,6 +556,7 @@ def materials(writer):
             label, make, repeat = TEXTURED[name]
             tex = writer.texture(label, make(), repeat=repeat)
         writer.material(name, color, tex, mask=name == 'Print', double_sided=name in DOUBLE)
+    special.materials(writer)
 
 
 def attachments(writer, body):
@@ -566,6 +569,8 @@ def meshes(body):
     out = [('Body', [('Skin', body.surface())]), ('Under_top', [('Underwear', top)]), ('Under_shorts', [('Underwear', shorts)])]
     out += faces.face_meshes(body)
     out += hair_meshes(body)
+    out += special_hair.hair_meshes(body)
     for name, fn in GARMENTS.items():
         out.append((name, fn(body, fit)))
+    out += special.meshes(body, fit)
     return out
