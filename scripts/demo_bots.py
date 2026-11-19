@@ -105,7 +105,9 @@ class Bots:
             try:
                 fn(*args)
             except ProvisionError as error:
-                log(args[0], f"FAILED {fn.__name__}: {error}")
+                log(args[0] if args else "bots", f"FAILED {fn.__name__}: {error}")
+            except Exception as error:  # one bad action must never stop the bots mid-demo
+                log(args[0] if args else "bots", f"ERROR {fn.__name__}: {type(error).__name__}: {error}")
         self.save()
 
     # ---- actions (each logs one line)
@@ -176,7 +178,7 @@ class Bots:
                  {"client_key": key("bot-table", bot, pid, text[:12]), "kind": "text", "text": text})
         log(bot, f"said in table chat {pid[:8]}: {text}")
 
-    def do_ambient(self):
+    def do_ambient(self, _bot=None):
         blogs = [p for p in POSTS if p[1] == "blog"]
         author, _, caption, dish_id, _, _, verdict = self.rng.choice(blogs)
         bot = self.rng.choice([n for n in NAMES if n != NAMES[author]])

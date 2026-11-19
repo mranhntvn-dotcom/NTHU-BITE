@@ -137,3 +137,11 @@ def test_bibi_pick_cached_and_fallback(tmp_path):
     assert "Random Dish" in bots.answer_text("demo.linh", "another question")
     reply = bots.reply_text("demo.linh", "noodles under 80?", "r", first=True)
     assert "Noodles" in reply and "demo account" in reply  # fallback dish list, greeting once
+
+
+def test_scheduled_actions_never_crash_the_loop(tmp_path):
+    bots = make(tmp_path, Fake())
+    bots.plan(0, 0, bots.do_ambient, db.NAMES[0])  # the shape poll() schedules ambient posts with
+    bots.plan(0, 0, lambda _bot: 1 / 0, db.NAMES[0])  # an unexpected bug is logged, not raised
+    advance(bots, 1)
+    assert not bots.queue
