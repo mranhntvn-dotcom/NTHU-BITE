@@ -59,10 +59,12 @@ export function createApiClient(options: ApiOptions) {
     if (protectedRequest && !token) throw new ApiError('Please sign in again', 401, '401');
     const controller = new AbortController();
     let timedOut = false;
+    // Photo uploads (base64 JSON) can take well over 10 s on a phone hotspot; a timeout here only hides a request the server still completes.
+    const upload = typeof init.body === 'string' && init.body.length > 100_000;
     const timer = setTimeout(() => {
       timedOut = true;
       controller.abort();
-    }, timeoutMs);
+    }, upload ? Math.max(timeoutMs, 90_000) : timeoutMs);
     const cancel = () => controller.abort();
     if (init.signal?.aborted) controller.abort();
     else init.signal?.addEventListener('abort', cancel, { once: true });

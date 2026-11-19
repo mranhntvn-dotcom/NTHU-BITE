@@ -11,7 +11,7 @@ import { BiteIcon } from './BiteIcon';
 import { DishArt } from './DishArt';
 import { DishSheet } from './DishCard';
 import { brutal, colors, palette, typography } from './tokens';
-import { BiteError, Reveal } from './ui';
+import { BiteError, IconButton, Reveal } from './ui';
 
 const MAX_PROMPT = 1000;
 const DESKTOP_IDEAS = ['Noodles under 100', 'Something vegetarian', 'Comfort food', 'Surprise me'];
@@ -89,7 +89,7 @@ function DishLine({ dish, onOpen }: { dish: Dish; onOpen: () => void }) {
 
 export function BibiSearch() {
   const { api } = useAuth();
-  const { complete } = useTutorial();
+  const { complete, target } = useTutorial();
   const params = useLocalSearchParams<{ focusSearch?: string }>();
   const field = useRef<TextInputInstance>(null);
   useEffect(() => { if (params.focusSearch) field.current?.focus(); }, [params.focusSearch]);
@@ -99,6 +99,7 @@ export function BibiSearch() {
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [open, setOpen] = useState<Dish | null>(null);
+  const [collapsed, setCollapsed] = useState(false);
   const current = useRef<AbortController | null>(null);
   useEffect(() => () => current.current?.abort(), []);
 
@@ -107,7 +108,7 @@ export function BibiSearch() {
     if (!text || busy) return;
     const controller = new AbortController();
     current.current = controller;
-    setAsked(text); setPrompt(''); setBusy(true); setError(null); setResult(null);
+    setCollapsed(false); setAsked(text); setPrompt(''); setBusy(true); setError(null); setResult(null);
     try {
       const [response] = await Promise.all([api.bibiSearch(text, controller.signal), wait(THINK_MS)]);
       if (!controller.signal.aborted) {
@@ -175,6 +176,18 @@ export function BibiSearch() {
     {!wide && chips}
 
     {(!!asked || busy || !!error) && <View style={{ backgroundColor: colors.background, borderWidth: 2, borderColor: colors.ink, borderRadius: 14, padding: 14, gap: 12 }}>
+      {collapsed && <Pressable accessibilityRole="button" accessibilityLabel="Show Bibi's answer" accessibilityState={{ expanded: false }}
+        onPress={() => setCollapsed(false)} style={{ flexDirection: 'row', alignItems: 'center', gap: 10, minHeight: 48 }}>
+        <Text numberOfLines={1} style={{ flex: 1, minWidth: 0, fontFamily: typography.bodyBold, fontSize: 14, color: colors.text }}>{asked}</Text>
+        {!!result && <Text style={{ fontFamily: typography.mono, fontSize: 12, color: colors.secondary }}>
+          {result.dishes.length} {result.dishes.length === 1 ? 'dish' : 'dishes'}</Text>}
+        <BiteIcon name="chevron-down" size={22} color={colors.text} />
+      </Pressable>}
+      {/* Hidden, not unmounted: the answer stays as is and Reveal does not scroll again. */}
+      <View style={{ display: collapsed ? 'none' : 'flex', gap: 12 }}>
+      {target !== 'bibi-dish' && <View style={{ alignSelf: 'flex-end' }}>
+        <View accessibilityState={{ expanded: true }}><IconButton title="Hide Bibi's answer" name="chevron-up" onPress={() => setCollapsed(true)} /></View>
+      </View>}
       {!!asked && <View style={bubble(true)}>
         <Text style={{ fontFamily: typography.body, fontSize: 15, color: colors.paper }}>{asked}</Text>
       </View>}
@@ -203,6 +216,7 @@ export function BibiSearch() {
         <Text style={{ fontFamily: typography.mono, fontSize: 11, lineHeight: 16, color: colors.secondary }}>
           {result.intent.order === 'best_match' ? 'Ranked by best match · ' : ''}{result.provider === 'gemini' ? 'Understood with Gemini · ' : result.provider === 'agy' ? 'Understood by AI (Gemini Flash via Antigravity) · ' : ''}Only real catalog dishes.{result.dishes.some(d => d.is_demo) ? ' Demo entries are illustrative.' : ''}</Text>
       </Reveal>}
+      </View>
     </View>}
     {open && <DishSheet dish={open} visible onClose={() => { setOpen(null); complete('dish-close'); }} />}
   </View>;

@@ -166,8 +166,8 @@ export default function DiscoverScreen() {
       </View>
     ) : (
       <View style={{ gap: 6 }}>
-        <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
-          <Text style={{ fontFamily: typography.mono, fontSize: 11, letterSpacing: 1.5, color: colors.text }}>{window.label}</Text>
+        <View style={{ flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between', alignItems: 'center', gap: 8 }}>
+          <Text style={{ fontFamily: typography.mono, fontSize: 11, letterSpacing: 1.5, color: colors.text, flexShrink: 1, minWidth: 0 }}>{window.label}</Text>
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}><ChatButton /><QuestChip /></View>
         </View>
         <Text accessibilityRole="header" style={{ fontFamily: typography.displayBold, color: colors.text,

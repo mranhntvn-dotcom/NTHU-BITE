@@ -7,6 +7,7 @@ import { UnreadBadge } from './UnreadBadge';
 export function NotificationBell() {
   const { summary } = useNotifications();
   const router = useRouter();
-  return <View><IconButton name="notifications-outline" title={'Notifications, ' + summary.total + ' unread'}
+  // alignSelf: in the desktop rail the wrapper would stretch and push the badge to the far edge.
+  return <View style={{ alignSelf: 'flex-start' }}><IconButton name="notifications-outline" title={'Notifications, ' + summary.total + ' unread'}
     onPress={() => router.push('/notifications')} /><UnreadBadge count={summary.total} /></View>;
 }

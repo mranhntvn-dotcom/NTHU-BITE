@@ -174,17 +174,25 @@ function Guide({ inSheet }: { inSheet: boolean }) {
   // Next and Later only count where the step's own control is on screen, not on a detour back to it.
   const onStep = fullDim || target === step.target;
   const position = stopPosition(progress);
-  const dim: ViewStyle = { position: 'absolute', backgroundColor: inSheet ? SHEET_DIM : DIM };
+  const dimColor = inSheet ? SHEET_DIM : DIM;
+  const dim: ViewStyle = { position: 'absolute', backgroundColor: dimColor };
+  const block: ViewStyle = { position: 'absolute' }; // transparent: only swallows touches outside the hole
+  const B = bounds ? Math.max(bounds.width, bounds.height) + 100 : 0;
   const ink = palette.ink;
 
   return <View ref={ref} collapsable={false} pointerEvents="box-none"
     style={{ position: 'absolute', top: 0, left: 0, right: 0, bottom: 0 }}>
     {fullDim && <View style={[dim, { top: 0, left: 0, right: 0, bottom: 0 }]} />}
     {h && <>
-      <View style={[dim, { top: 0, left: 0, right: 0, height: h.y }]} />
-      <View style={[dim, { top: h.bottom, left: 0, right: 0, bottom: 0 }]} />
-      <View style={[dim, { top: h.y, left: 0, width: h.x, height: h.bottom - h.y }]} />
-      <View style={[dim, { top: h.y, left: h.right, right: 0, height: h.bottom - h.y }]} />
+      <View style={[block, { top: 0, left: 0, right: 0, height: h.y }]} />
+      <View style={[block, { top: h.bottom, left: 0, right: 0, bottom: 0 }]} />
+      <View style={[block, { top: h.y, left: 0, width: h.x, height: h.bottom - h.y }]} />
+      <View style={[block, { top: h.y, left: h.right, right: 0, height: h.bottom - h.y }]} />
+      {/* Huge border = dim with a rounded hole whose inner edge (radius 14) meets the ring. */}
+      <View pointerEvents="none" style={{ position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, overflow: 'hidden' }}>
+        <View style={{ position: 'absolute', top: h.y - B, left: h.x - B, width: h.right - h.x + 2 * B,
+          height: h.bottom - h.y + 2 * B, borderWidth: B, borderColor: dimColor, borderRadius: 14 + B }} />
+      </View>
       <Animated.View pointerEvents="none" style={[{ position: 'absolute', top: h.y, left: h.x, width: h.right - h.x,
         height: h.bottom - h.y, borderRadius: 16, borderWidth: 3, borderColor: palette.amber }, ringMotion]} />
       <View pointerEvents="none" style={{ position: 'absolute', top: h.y, left: h.x, width: h.right - h.x,

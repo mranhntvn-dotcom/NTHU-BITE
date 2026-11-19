@@ -79,3 +79,8 @@ Meetings: [Week 7](SHARED-WEEK-7-MEETING-NOTES.md), [2026-10-23](SHARED-ACCOUNT-
 [CP-04](CP-04.md), [CP-04A](CP-04A.md), [CP-04B](CP-04B.md), [CP-05](CP-05.md), [CP-06](CP-06.md), [CP-06A](CP-06A.md)
 - [CHAT-COMPOSER](CHAT-COMPOSER.md): chat message box focus ring on the pill and auto-growing input (2026-11-13).
 - [BIBI-RANK](BIBI-RANK.md): Bibi best-match ranking, price ranges, preferences and reasons (2026-11-14).
+- [COLOR-PICKER](COLOR-PICKER.md): Avatar Studio drag-to-pick colour square and hue bar replace hue/lightness strips (2026-11-19).
+- [NATIVE-01](NATIVE-01.md): Android/Expo Go fixes: public profile stamps crash, Feed tutorial scroll fight, chat keyboard (2026-11-19).
+- [TUTOR-HOLE-01](TUTOR-HOLE-01.md): tutorial spotlight is rounded to match the gold ring (2026-11-19).
+- [CROP-01](CROP-01.md): photo crop with drag, pinch, wheel and a zoom slider instead of zoom buttons (2026-11-19).
+- [BIBI-COLLAPSE-01](BIBI-COLLAPSE-01.md): collapse and expand Bibi's answer panel (2026-11-19).

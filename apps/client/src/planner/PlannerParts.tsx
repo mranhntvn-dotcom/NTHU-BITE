@@ -38,7 +38,7 @@ export function WeekStrip({ days, summaries, disabled, onSelect, onPrev, onNext,
     <Pressable accessibilityRole="button" accessibilityLabel={title} disabled={disabled} onPress={onPress}
       style={({ pressed }) => ({ width: brutal.touchTarget, height: brutal.touchTarget, alignItems: 'center', justifyContent: 'center',
         ...brutal.slab(pressed ? 1 : 3), borderRadius: brutal.radius.button,
-        transform: pressed ? [{ translateX: 2 }, { translateY: 2 }] : undefined })}>
+        transform: [{ translateX: pressed ? 2 : 0 }, { translateY: pressed ? 2 : 0 }] })}>
       <BiteIcon name={icon} size={20} color={colors.text} />
     </Pressable>;
   return <View testID="planner-week" style={{ gap: 12 }}>

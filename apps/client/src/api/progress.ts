@@ -46,7 +46,7 @@ export type Visibility = {
 };
 export type PublicProgress = {
   level?: number; frame?: Rarity | null; collection?: { unlocked: number; total: number };
-  stamps?: { dishes: number; venues: number; gold: number }; badges?: Achievement[];
+  stamps?: { dishes: number; venues: { canteen_id: string; name: string; tier: string }[]; gold: number }; badges?: Achievement[];
   streaks?: { partner_name: string | null; count: number }[];
 };
 

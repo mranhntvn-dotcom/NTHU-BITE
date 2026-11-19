@@ -1,8 +1,8 @@
 import { manipulateAsync, SaveFormat } from 'expo-image-manipulator';
-import { useMemo, useState } from 'react';
-import { Image, Text, View, useWindowDimensions } from 'react-native';
-import { Gesture, GestureDetector } from 'react-native-gesture-handler';
-import Animated, { useAnimatedStyle, useSharedValue } from 'react-native-reanimated';
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { Image, Platform, Text, View, useWindowDimensions } from 'react-native';
+import { Gesture, GestureDetector, GestureHandlerRootView } from 'react-native-gesture-handler';
+import Animated, { runOnJS, useAnimatedReaction, useAnimatedStyle, useSharedValue, withDelay, withTiming } from 'react-native-reanimated';
 import { BiteButton, BiteError, layout } from './ui';
 import { colors } from './tokens';
 import { imageFitsUpload } from '../imagePolicy';
@@ -36,27 +36,73 @@ export function PhotoCropEditor({ source, aspect, circular = false, onSave, onCa
   const startX = useSharedValue(0);
   const startY = useSharedValue(0);
   const startZoom = useSharedValue(1);
+  const grid = useSharedValue(0);
+  const [level, setLevel] = useState(1);
+  const frameRef = useRef<unknown>(null);
+  const maxX = (z: number) => { 'worklet'; return (sourceWidth * baseScale * z - frameWidth) / 2; };
+  const maxY = (z: number) => { 'worklet'; return (sourceHeight * baseScale * z - frameHeight) / 2; };
+  const showGrid = () => { 'worklet'; grid.set(1); };
+  const fadeGrid = () => { 'worklet'; grid.set(withDelay(500, withTiming(0, { duration: 400 }))); };
+  // Zoom keeping the point (fx, fy), measured from the frame centre, fixed under the finger or cursor.
+  const zoomAround = (next: number, fx: number, fy: number) => {
+    'worklet';
+    const z = Math.max(1, Math.min(4, next));
+    const ratio = z / zoom.get();
+    zoom.set(z);
+    x.set(bound(fx - (fx - x.get()) * ratio, maxX(z)));
+    y.set(bound(fy - (fy - y.get()) * ratio, maxY(z)));
+  };
+  useAnimatedReaction(() => Math.round(zoom.get() * 4) / 4, v => runOnJS(setLevel)(v));
   const gesture = useMemo(() => Gesture.Simultaneous(
-    Gesture.Pan().enabled(!busy).onStart(() => { startX.set(x.get()); startY.set(y.get()); })
+    Gesture.Pan().enabled(!busy).onStart(() => { startX.set(x.get()); startY.set(y.get()); showGrid(); })
       .onUpdate(event => {
-        x.set(bound(startX.get() + event.translationX, (sourceWidth * baseScale * zoom.get() - frameWidth) / 2));
-        y.set(bound(startY.get() + event.translationY, (sourceHeight * baseScale * zoom.get() - frameHeight) / 2));
-      }),
-    Gesture.Pinch().enabled(!busy).onStart(() => startZoom.set(zoom.get())).onUpdate(event => {
-      zoom.set(Math.max(1, Math.min(4, startZoom.get() * event.scale)));
-      x.set(bound(x.get(), (sourceWidth * baseScale * zoom.get() - frameWidth) / 2));
-      y.set(bound(y.get(), (sourceHeight * baseScale * zoom.get() - frameHeight) / 2));
-    }),
-  ), [busy, x, y, startX, startY, zoom, startZoom, sourceWidth, sourceHeight, baseScale, frameWidth, frameHeight]);
+        x.set(bound(startX.get() + event.translationX, maxX(zoom.get())));
+        y.set(bound(startY.get() + event.translationY, maxY(zoom.get())));
+      }).onFinalize(fadeGrid),
+    Gesture.Pinch().enabled(!busy).onStart(() => { startZoom.set(zoom.get()); showGrid(); }).onUpdate(event => {
+      zoomAround(startZoom.get() * event.scale, event.focalX - frameWidth / 2, event.focalY - frameHeight / 2);
+    }).onFinalize(fadeGrid),
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  ), [busy, sourceWidth, sourceHeight, baseScale, frameWidth, frameHeight]);
+  const sliderGesture = useMemo(() => Gesture.Pan().enabled(!busy).minDistance(0)
+    .onBegin(showGrid).onFinalize(fadeGrid).onUpdate(event => {
+      zoomAround(1 + 3 * Math.max(0, Math.min(1, event.x / frameWidth)), 0, 0);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    }), [busy, sourceWidth, sourceHeight, baseScale, frameWidth, frameHeight]);
   const imageStyle = useAnimatedStyle(() => ({ transform: [
     { translateX: x.get() }, { translateY: y.get() }, { scale: zoom.get() }, { rotate: rotation + 'deg' },
   ] }));
+  const gridStyle = useAnimatedStyle(() => ({ opacity: grid.get() }));
+  const thumbStyle = useAnimatedStyle(() => ({ left: ((zoom.get() - 1) / 3) * (frameWidth - 20) }));
   function reset() { zoom.set(1); x.set(0); y.set(0); }
-  function adjustZoom(delta: number) {
-    const next = Math.max(1, Math.min(4, zoom.get() + delta));
-    zoom.set(next);
-    x.set(bound(x.get(), (sourceWidth * baseScale * next - frameWidth) / 2));
-    y.set(bound(y.get(), (sourceHeight * baseScale * next - frameHeight) / 2));
+  function adjustZoom(delta: number) { zoomAround(zoom.get() + delta, 0, 0); }
+  // Web only: wheel / trackpad pinch (ctrlKey) zooms around the cursor; grab cursor while dragging.
+  useEffect(() => {
+    const el = frameRef.current as unknown as HTMLElement | null;
+    if (Platform.OS !== 'web' || !el) return;
+    const onWheel = (event: WheelEvent) => {
+      event.preventDefault();
+      const box = el.getBoundingClientRect();
+      zoomAround(zoom.get() * Math.exp(-event.deltaY * (event.ctrlKey ? 0.01 : 0.002)),
+        event.clientX - box.left - frameWidth / 2, event.clientY - box.top - frameHeight / 2);
+      showGrid(); fadeGrid();
+    };
+    const down = () => { el.style.cursor = 'grabbing'; };
+    const up = () => { el.style.cursor = 'grab'; };
+    el.style.cursor = 'grab';
+    el.addEventListener('wheel', onWheel, { passive: false });
+    el.addEventListener('pointerdown', down);
+    window.addEventListener('pointerup', up);
+    return () => {
+      el.removeEventListener('wheel', onWheel); el.removeEventListener('pointerdown', down);
+      window.removeEventListener('pointerup', up);
+    };
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [sourceWidth, sourceHeight, baseScale, frameWidth, frameHeight]);
+  function onSliderKey(event: { key: string; preventDefault: () => void }) {
+    const delta = event.key === 'ArrowRight' || event.key === 'ArrowUp' ? 0.25
+      : event.key === 'ArrowLeft' || event.key === 'ArrowDown' ? -0.25 : 0;
+    if (delta) { event.preventDefault(); adjustZoom(delta); }
   }
   async function save() {
     if (busy) return;
@@ -82,27 +128,44 @@ export function PhotoCropEditor({ source, aspect, circular = false, onSave, onCa
     } catch (reason) { setError(reason instanceof Error ? reason.message : 'Could not save this crop.'); }
     finally { setBusy(false); }
   }
-  return <View style={{ gap: 12 }}>
-    <Text style={layout.subtitle}>Drag to position. Pinch or use + / − to zoom.</Text>
+  const thirds = { position: 'absolute', backgroundColor: 'rgba(255,255,255,0.7)' } as const;
+  return <GestureHandlerRootView style={{ gap: 12 }}>
+    <Text style={layout.subtitle}>Drag to move. Pinch, scroll or use the slider to zoom.</Text>
     <GestureDetector gesture={gesture}>
-      <View accessible accessibilityLabel={circular ? 'Circular avatar crop preview' : 'Photo crop preview'}
-        style={{ alignSelf: 'center', width: frameWidth, height: frameHeight, overflow: 'hidden',
-          borderRadius: circular ? frameWidth / 2 : 12, backgroundColor: colors.neutral }}>
+      <View ref={frameRef as never} accessible accessibilityLabel={circular ? 'Circular avatar crop preview' : 'Photo crop preview'}
+        style={[{ alignSelf: 'center', width: frameWidth, height: frameHeight, overflow: 'hidden',
+          borderRadius: circular ? frameWidth / 2 : 12, backgroundColor: colors.neutral },
+        Platform.OS === 'web' ? { touchAction: 'none', userSelect: 'none' } as object : null]}>
         <Animated.View style={[{ position: 'absolute',
           left: (frameWidth - source.width * baseScale) / 2,
           top: (frameHeight - source.height * baseScale) / 2 }, imageStyle]}>
           <Image source={{ uri: source.uri }} style={{ width: source.width * baseScale, height: source.height * baseScale }} />
         </Animated.View>
+        <Animated.View pointerEvents="none" style={[{ position: 'absolute', inset: 0 }, gridStyle]}>
+          {[1, 2].map(i => <View key={'v' + i} style={[thirds, { left: (frameWidth * i) / 3, top: 0, bottom: 0, width: 1 }]} />)}
+          {[1, 2].map(i => <View key={'h' + i} style={[thirds, { top: (frameHeight * i) / 3, left: 0, right: 0, height: 1 }]} />)}
+        </Animated.View>
+      </View>
+    </GestureDetector>
+    <GestureDetector gesture={sliderGesture}>
+      <View accessible focusable accessibilityRole="adjustable" accessibilityLabel="Zoom"
+        accessibilityValue={{ text: level + ' times' }}
+        accessibilityActions={[{ name: 'increment' }, { name: 'decrement' }]}
+        onAccessibilityAction={event => adjustZoom(event.nativeEvent.actionName === 'increment' ? 0.25 : -0.25)}
+        {...(Platform.OS === 'web' ? { onKeyDown: onSliderKey } as object : null)}
+        style={[{ alignSelf: 'center', width: frameWidth, height: 32, justifyContent: 'center' },
+          Platform.OS === 'web' ? { touchAction: 'none', cursor: 'pointer' } as object : null]}>
+        <View style={{ height: 4, borderRadius: 2, backgroundColor: colors.neutral }} />
+        <Animated.View style={[{ position: 'absolute', width: 20, height: 20, borderRadius: 10,
+          backgroundColor: colors.ink, top: 6 }, thumbStyle]} />
       </View>
     </GestureDetector>
     <View style={layout.row}>
-      <BiteButton title="− Zoom out" disabled={busy} onPress={() => adjustZoom(-0.25)} />
-      <BiteButton title="+ Zoom in" disabled={busy} onPress={() => adjustZoom(0.25)} />
       <BiteButton title="Rotate" disabled={busy} onPress={() => { setRotation(v => (v + 90) % 360); reset(); }} />
       <BiteButton title="Reset crop" disabled={busy} onPress={() => { setRotation(0); reset(); }} />
     </View>
     {error && <BiteError message={error} />}
     <BiteButton title={busy ? 'Saving…' : 'Use this photo'} variant="primary" disabled={busy} onPress={() => { void save(); }} />
     <BiteButton title="Cancel crop" disabled={busy} onPress={onCancel} />
-  </View>;
+  </GestureHandlerRootView>;
 }

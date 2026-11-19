@@ -37,7 +37,9 @@ export function AvatarCanvas({ children, position = FRAMING.body.position, targe
     return () => { live = false; };
   }, [settled]);
   if (!settled) return null;
-  return <Canvas frameloop="demand" {...(Platform.OS === 'web' ? { dpr: [1, 1.5] } : {})} camera={{ position, fov }} gl={{ antialias: true, alpha: true }}>
+  // Native: expo-gl flickered on Android with on-demand frames; render every tick there (the idle pose animates anyway).
+  // Tight near/far: Android GL often has a 16-bit depth buffer, and layered garments a few mm apart z-fight with the default 0.1-1000 range.
+  return <Canvas frameloop={Platform.OS === 'web' ? 'demand' : 'always'} {...(Platform.OS === 'web' ? { dpr: [1, 1.5] } : {})} camera={{ position, fov, near: 0.3, far: 12 }} gl={{ antialias: true, alpha: true }}>
     <CameraRig position={position} target={target} />
     <hemisphereLight args={['#FFFDF6', '#C9BFA8', 1.5]} />
     <directionalLight position={[2.5, 4, 3]} intensity={2.0} />

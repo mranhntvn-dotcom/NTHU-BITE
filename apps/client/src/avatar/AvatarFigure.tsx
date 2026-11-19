@@ -2,7 +2,7 @@
 /* eslint-disable react/no-unknown-property */
 import { useEffect, useLayoutEffect, useMemo, useRef } from 'react';
 import { Asset } from 'expo-asset';
-import { AnimationMixer, CanvasTexture, DataTexture, LoopRepeat, Mesh, MeshBasicMaterial, MeshToonMaterial, NearestFilter, RedFormat, SkinnedMesh } from 'three';
+import { AnimationMixer, CanvasTexture, DataTexture, LoopRepeat, Mesh, MeshBasicMaterial, MeshToonMaterial, NearestFilter, RGBAFormat, SkinnedMesh } from 'three';
 import type { AnimationAction, AnimationClip, Material, MeshStandardMaterial, Object3D } from 'three';
 import { clone } from 'three/examples/jsm/utils/SkeletonUtils.js';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
@@ -62,7 +62,8 @@ const materialsOf = (mesh: Mesh) => (Array.isArray(mesh.material) ? mesh.materia
 let ramp: DataTexture | null = null;
 function toonRamp() {
   if (!ramp) {
-    ramp = new DataTexture(new Uint8Array([120, 195, 255]), 3, 1, RedFormat);
+    // RGBA, not RedFormat: single-channel textures are not reliable on Android expo-gl.
+    ramp = new DataTexture(new Uint8Array([120, 120, 120, 255, 195, 195, 195, 255, 255, 255, 255, 255]), 3, 1, RGBAFormat);
     ramp.minFilter = ramp.magFilter = NearestFilter; ramp.generateMipmaps = false; ramp.needsUpdate = true;
   }
   return ramp;
@@ -98,7 +99,8 @@ export function AvatarFigure({ look, position = [0, 0, 0], rotation = 0, animate
   const gltf = readAvatarAsset(look.bodyType);
   const object = useMemo<Object3D>(() => {
     const copy = clone(gltf.scene);
-    copy.traverse(node => { if (node instanceof Mesh) { const own = materialsOf(node).map(toToon); node.material = Array.isArray(node.material) ? own : own[0]; } });
+    // frustumCulled off: skinned/morphed parts keep bind-pose bounds, and a wrong cull made pieces blink on device.
+    copy.traverse(node => { if (node instanceof Mesh) { node.frustumCulled = false; const own = materialsOf(node).map(toToon); node.material = Array.isArray(node.material) ? own : own[0]; } });
     return copy;
   }, [gltf]);
   const known = useMemo(() => new Set((gltf.parser.json.meshes ?? []).map(m => m.name ?? '')), [gltf]);

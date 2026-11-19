@@ -227,7 +227,7 @@ export function PublicProgressCard({ data }: { data: import('../api/progress').P
         CLOSET {data.collection.unlocked}/{data.collection.total}</Text>}
     </View>
     {data.stamps && <Text style={{ fontFamily: typography.mono, color: colors.text, fontSize: 12 }}>
-      {data.stamps.dishes} DISH · {data.stamps.venues} VENUE · {data.stamps.gold} GOLD STAMPS</Text>}
+      {data.stamps.dishes} DISH · {data.stamps.venues.length} VENUE · {data.stamps.gold} GOLD STAMPS</Text>}
     {data.streaks?.map((s, i) => <Text key={i} style={{ fontFamily: typography.mono, color: colors.text, fontSize: 12 }}>
       STREAK {s.count}{s.partner_name ? ` WITH ${s.partner_name.toUpperCase()}` : ''}</Text>)}
     {!!data.badges?.length && <AchievementShelf items={data.badges.filter(b => b.tier)} />}

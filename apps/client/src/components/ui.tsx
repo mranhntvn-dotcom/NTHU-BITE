@@ -1,4 +1,4 @@
-import { useContext, useEffect, useRef, useState } from 'react';
+import { useContext, useEffect, useMemo, useRef, useState } from 'react';
 import type { PropsWithChildren, ReactNode } from 'react';
 import {
   ActivityIndicator, KeyboardAvoidingView, Modal, Platform, Pressable, ScrollView,
@@ -60,13 +60,14 @@ export function Screen({ children, wide = false, maxWidth = 760, edgeToEdge = fa
   const { width } = useWindowDimensions();
   const desktop = width >= 1040;
   const scroll = useRef<ScrollViewInstance>(null); const content = useRef<ViewInstance>(null);
+  const area = useMemo(() => ({ scroll, content }), []);
   return <SafeAreaView style={layout.screen} edges={['top', 'left', 'right']}>
     <KeyboardAvoidingView style={layout.screen} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
       <ScrollView ref={scroll} contentContainerStyle={[layout.content, { maxWidth: wide ? 1306 : maxWidth },
         !desktop && { padding: 14, paddingBottom: 36, gap: 16 },
         edgeToEdge && { paddingHorizontal: 0 }]}
         keyboardShouldPersistTaps="handled" contentInsetAdjustmentBehavior="automatic">
-        <ScrollArea.Provider value={{ scroll, content }}>
+        <ScrollArea.Provider value={area}>
           <View ref={content} collapsable={false} style={{ width: '100%' }}>
             <MotionView active={focused} style={{ gap: desktop ? 28 : 16, width: '100%' }}>{children}</MotionView>
           </View>
@@ -83,7 +84,7 @@ export function Screen({ children, wide = false, maxWidth = 760, edgeToEdge = fa
  * Without `trigger` it scrolls on mount; with one, only when the trigger changes.
  */
 export function Reveal({ children, trigger, style }: PropsWithChildren<{ trigger?: unknown; style?: object }>) {
-  const area = useContext(ScrollArea); const node = useRef<ViewInstance>(null); const reduced = useReducedMotion();
+  const area = useContext(ScrollArea); const areaContent = area?.content; const areaScroll = area?.scroll; const node = useRef<ViewInstance>(null); const reduced = useReducedMotion();
   const mounted = useRef(false);
   useEffect(() => {
     // With a trigger, only later changes scroll: a page that just opened stays where it is.
@@ -94,10 +95,10 @@ export function Reveal({ children, trigger, style }: PropsWithChildren<{ trigger
       const frame = requestAnimationFrame(() => target.scrollIntoView?.({ block: 'nearest', behavior: reduced ? 'auto' : 'smooth' }));
       return () => cancelAnimationFrame(frame);
     }
-    const parent = area?.content.current;
+    const parent = areaContent?.current;
     if (!parent || !node.current) return;
-    node.current.measureLayout(parent, (_x: number, y: number) => area?.scroll.current?.scrollTo({ y: Math.max(0, y - 24), animated: !reduced }), () => {});
-  }, [trigger, area, reduced]);
+    node.current.measureLayout(parent, (_x: number, y: number) => areaScroll?.current?.scrollTo({ y: Math.max(0, y - 24), animated: !reduced }), () => {});
+  }, [trigger, areaContent, areaScroll, reduced]);
   return <View ref={node} collapsable={false} style={style}>{children}</View>;
 }
 
@@ -238,10 +239,11 @@ export function BiteSheet({ title, visible, onClose, children, footer, scrollKey
   const close = <IconButton title="Close" name="close-outline" onPress={onClose} />;
   const closeButton = guide ? <TutorialTarget id="sheet-close">{close}</TutorialTarget> : close;
   const scroll = useRef<ScrollViewInstance>(null); const content = useRef<ViewInstance>(null);
+  const area = useMemo(() => ({ scroll, content }), []);
   useEffect(() => { scroll.current?.scrollTo({ y: 0, animated: false }); }, [scrollKey]);
   useSheetToastPresence(visible);
   return <Modal visible={visible} transparent animationType="none" onRequestClose={onClose}>
-    <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined}
+    <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
       style={{ flex: 1, backgroundColor: 'rgba(27,27,27,0.55)', justifyContent: 'center', padding: 16 }}>
       <SafeAreaView accessibilityViewIsModal style={{ ...brutal.slab(6, colors.paper), borderRadius: receipt ? 8 : 22,
         maxHeight: '92%', width: '100%', maxWidth: 600, alignSelf: 'center', overflow: 'hidden' }}>
@@ -253,7 +255,7 @@ export function BiteSheet({ title, visible, onClose, children, footer, scrollKey
           </View> : <PageHeader title={title} action={closeButton} />}
         </MotionView>
         <ScrollView ref={scroll} keyboardShouldPersistTaps="handled" contentContainerStyle={{ padding: 20, paddingTop: 0 }}>
-          <ScrollArea.Provider value={{ scroll, content }}>
+          <ScrollArea.Provider value={area}>
             <View ref={content} collapsable={false} style={{ gap: 16 }}>{children}</View>
           </ScrollArea.Provider>
         </ScrollView>

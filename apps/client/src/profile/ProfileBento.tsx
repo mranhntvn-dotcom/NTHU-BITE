@@ -71,7 +71,7 @@ export function SocialTotalsBento({ totals, onOpen }: {
       }
       return <Pressable key={key} accessibilityRole="button" accessibilityLabel={title + ', ' + (count ?? 'unavailable')}
         onPress={() => onOpen(key)} style={({ pressed }) => ({ flex: 1,
-          transform: pressed ? [{ translateX: 2 }, { translateY: 2 }] : undefined })}>
+          transform: [{ translateX: pressed ? 2 : 0 }, { translateY: pressed ? 2 : 0 }] })}>
         <BentoTile tone={tone}>{body}</BentoTile>
       </Pressable>;
     })}
@@ -89,7 +89,7 @@ export function AvatarTile({ stage, onCustomize, flex = 1 }: {
     <View style={{ flex: 1, borderRadius: brutal.radius.card, overflow: 'hidden', justifyContent: 'center' }}>{stage}</View>
     {onCustomize && <Pressable accessibilityRole="button" accessibilityLabel="Customize avatar" onPress={onCustomize}
       style={({ pressed }) => ({ alignSelf: 'center', minHeight: brutal.touchTarget, justifyContent: 'center',
-        transform: pressed ? [{ translateX: 1 }, { translateY: 1 }] : undefined })}>
+        transform: [{ translateX: pressed ? 1 : 0 }, { translateY: pressed ? 1 : 0 }] })}>
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6, paddingVertical: 6, paddingHorizontal: 12,
         borderRadius: brutal.radius.chip, borderWidth: brutal.thinOutline, borderColor: colors.ink,
         backgroundColor: palette.surface, ...brutal.shadow(2) }}>

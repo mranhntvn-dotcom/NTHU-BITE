@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useFocusEffect, useRouter } from 'expo-router';
-import { AppState, KeyboardAvoidingView, Platform, Pressable, ScrollView, Text, TextInput, View } from 'react-native';
+import { AppState, Keyboard, KeyboardAvoidingView, Platform, Pressable, ScrollView, Text, TextInput, View } from 'react-native';
 import type { ScrollViewInstance } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import type { BibiActivity, Conversation, MealEvent, MessageInput, MessagePage } from '../api/together';
@@ -75,6 +75,8 @@ export function ChatView({ id, embedded = false }: { id: string; embedded?: bool
   const divider = useRef<number | null>(null);
   const scroller = useRef<ScrollViewInstance>(null);
   const pending = useRef<MessageInput | null>(null);
+  // The list shrinks when the keyboard opens; keep the newest message in view.
+  useEffect(() => { const sub = Keyboard.addListener('keyboardDidShow', () => scroller.current?.scrollToEnd({ animated: true })); return () => sub.remove(); }, []);
   const generation = useRef(0);
   const clearConversation = useCallback(() => {
     setConversation(null); setPerson(null); setPage(null); setMeals([]); setActivities([]);
@@ -154,7 +156,7 @@ export function ChatView({ id, embedded = false }: { id: string; embedded?: bool
 
   const Shell = embedded ? View : SafeAreaView;
   return <Shell style={layout.screen} {...(embedded ? {} : { edges: ['top', 'left', 'right', 'bottom'] as const })}>
-    <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
+    <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'ios' ? 'padding' : 'height'}>
       <View style={{ flex: 1, width: '100%', maxWidth: 760, alignSelf: 'center' }}>
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10, paddingHorizontal: 12, paddingVertical: 10, borderBottomWidth: 2, borderColor: colors.ink, backgroundColor: colors.background }}>
           {!embedded && <IconButton title="Back" name="arrow-back" onPress={back} />}

@@ -114,6 +114,18 @@ test('timeout cancels transport and returns actionable error', async () => {
   await assert.rejects(api.health(), error => error.code === 'timeout');
 });
 
+test('large photo uploads outlive the normal timeout', async () => {
+  const api = createApiClient({
+    baseUrl, timeoutMs: 10, getToken: async () => 'token',
+    transport: async () => {
+      await new Promise(resolve => setTimeout(resolve, 50));
+      return new Response(JSON.stringify({ id: 'p1' }), { status: 201, headers: { 'content-type': 'application/json' } });
+    },
+  });
+  const post = await api.createPost({ text: 'hi', photo_base64: 'a'.repeat(200_000) });
+  assert.equal(post.id, 'p1');
+});
+
 test('caller cancellation is distinct from timeout', async () => {
   const controller = new AbortController();
   const api = createApiClient({
