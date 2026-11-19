@@ -399,6 +399,12 @@ ACCESSORIES = [
 RETIRED_ACCESSORIES = {'curse_marks'}
 ACCESSORY_BY_ID = {
     entry['id']: entry for entry in ACCESSORIES if entry['id'] not in RETIRED_ACCESSORIES}
+# Hidden Specials stay in the catalog (same position) so old looks and outfit codes decode.
+HIDDEN_SPECIALS = {'sorcerer', 'curse_king', 'vessel', 'sorcerer_coat', 'curse_robe',
+                   'vessel_jacket', 'blindfold'}
+for _entry in [*FACES, *HAIR_STYLES, *ITEMS, *ACCESSORIES]:
+    if _entry['id'] in HIDDEN_SPECIALS:
+        _entry['retired'] = True
 
 
 def active_accessories(entries):
@@ -631,6 +637,7 @@ class FaceOption(CatalogOption):
     collection: Literal['special'] | None = None
     rarity: Rarity | None = None
     fallback_icon: str | None = None
+    retired: bool = False
 
 
 class HairStyle(FaceOption):
@@ -663,6 +670,7 @@ class CatalogItem(CatalogOption):
     set: BodySet
     collection: Literal['basic', 'nthu', 'special']
     fallback_icon: str | None = None
+    retired: bool = False
     meshes: list[str]
     tint: dict[str, str]
     icon: str
@@ -700,6 +708,7 @@ class AccessoryItem(CatalogOption):
     tint: dict[str, str]
     icon: str
     fallback_icon: str
+    retired: bool = False
     colors: list[Swatch]
     description: str
 
@@ -734,17 +743,6 @@ def special_outfit(identifier, label, body_set, hair, shoes, *,
 
 
 PRESETS = [
-    special_outfit('blindfold_sorcerer', 'Blindfold Sorcerer', 'boy',
-                   ('sorcerer', 'white'), ('boots', 'black'), face='sorcerer', eyes='#4FB3F2',
-                   top=('tee', 'black'), outer=('sorcerer_coat', 'navy'),
-                   bottom=('straight_pants', 'black'), accessories=('blindfold',)),
-    special_outfit('curse_king', 'Curse King', 'boy', ('curse_king', 'rose'), ('loafers', 'black'),
-                   face='curse_king', eyes='#B3202E', dress=('curse_robe', 'white')),
-    special_outfit('rookie_sorcerer', 'Rookie Sorcerer', 'boy',
-                   ('vessel', 'rose'), ('sneakers', '#A63D4D'), shoe_accent='#FFFFFF',
-                   face='vessel', eyes='#6B3A2A', skin='tone_2',
-                   top=('tee', 'black'), outer=('vessel_jacket', 'navy'),
-                   bottom=('straight_pants', 'navy')),
     special_outfit('black_swordsman', 'Black Swordsman', 'boy',
                    ('black_swordsman', '#1B1B22'), ('swordsman_boots', 'black'),
                    face='black_swordsman', eyes='black',

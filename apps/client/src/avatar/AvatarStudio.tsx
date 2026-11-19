@@ -10,7 +10,7 @@ import { BiteButton, BiteEmptyState, BiteError, BiteInput, BiteLoadingState, Ico
 import { CharacterStage } from './CharacterStage';
 import { heightFromCm, useWardrobeCatalog } from './look';
 import { createStudioSession } from './studio/session';
-import { applyPreset, forBody, framingFor, MAX_ACCESSORIES, randomLook, removeWear, selectBodyType, studioCategories, wear, wearAccessory } from './studio/catalog';
+import { applyPreset, forBody, offered, framingFor, MAX_ACCESSORIES, randomLook, removeWear, selectBodyType, studioCategories, wear, wearAccessory } from './studio/catalog';
 import type { Category } from './studio/catalog';
 import { OptionCard as Card, OptionGrid, Swatches } from './studio/StudioOptions';
 import { ColorOptions } from './studio/CustomColors';
@@ -126,14 +126,15 @@ function OpenStudio({ value, onClose, onSaved }: StudioProps) {
     if (!c) return null;
     const items = forBody(c.items, draft.body_type).filter(i => i.slot === slot); const current = draft.clothing[slot];
     const selected = items.find(i => i.id === current?.item);
+    const shown = offered(items, current?.item);
     return <View style={layout.section}>
       {slot === 'dress' && <Text style={layout.small}>A dress replaces your top, bottom and neckwear.</Text>}
       {(slot === 'top' || slot === 'bottom') && <Text style={layout.small}>A top and bottom are required unless you wear a dress.</Text>}
-      {!items.length && empty}<OptionGrid>
+      {!shown.length && empty}<OptionGrid>
         {c.slots.find(s => s.id === slot)?.required === false && <Card label="None" selected={!current}
           disabled={busy || ((slot === 'top' || slot === 'bottom') && !draft.clothing.dress)}
           onPress={() => change(d => ({ ...d, clothing: removeWear(c, d.clothing, slot, d.body_type) }))} />}
-        {items.map(item => <Card key={item.id} label={item.label} icon={item.icon} fallbackIcon={item.fallback_icon} disabled={busy || !item.colors.length}
+        {shown.map(item => <Card key={item.id} label={item.label} icon={item.icon} fallbackIcon={item.fallback_icon} disabled={busy || !item.colors.length}
           selected={current?.item === item.id} onPress={() => change(d => ({ ...d, clothing: wear(c, d.clothing, item, undefined, d.body_type) }))} />)}
       </OptionGrid>
       {selected && current && selected.colors.length > 0 && <View style={{ gap: 6 }}>
@@ -181,11 +182,11 @@ function OpenStudio({ value, onClose, onSaved }: StudioProps) {
           </View>}
           {activeCategory === 'face' && <View style={layout.section}>
             <Text style={layout.heading}>Face</Text>
-            {!c.faces.length ? empty : <OptionGrid>{forBody(c.faces, draft.body_type).map(f =>
+            {!c.faces.length ? empty : <OptionGrid>{offered(forBody(c.faces, draft.body_type), draft.face).map(f =>
               <Card key={f.id} label={f.label} icon={f.icon} fallbackIcon={f.fallback_icon} selected={draft.face === f.id} disabled={busy}
                 onPress={() => change(d => ({ ...d, face: f.id }))} />)}</OptionGrid>}
             <Text style={layout.heading}>Hair</Text>
-            {!c.hair.styles.length ? empty : <OptionGrid>{forBody(c.hair.styles, draft.body_type).map(s =>
+            {!c.hair.styles.length ? empty : <OptionGrid>{offered(forBody(c.hair.styles, draft.body_type), draft.hair.style).map(s =>
               <Card key={s.id} label={s.label} icon={s.icon} fallbackIcon={s.fallback_icon} disabled={busy}
                 selected={draft.hair.style === s.id} onPress={() => change(d => ({ ...d, hair: { ...d.hair, style: s.id } }))} />)}</OptionGrid>}
             <Text style={layout.heading}>Eye color</Text>
@@ -201,8 +202,9 @@ function OpenStudio({ value, onClose, onSaved }: StudioProps) {
           {activeCategory === 'accessories' && (!c.accessories?.items?.length ? <BiteEmptyState title="Accessories" message="Accessories are coming soon." /> : <View style={layout.section}>
             <Text style={layout.small}>Tap a worn item to take it off. {draft.accessories.length}/{MAX_ACCESSORIES} accessories worn.</Text>
             {c.accessories.points.map(point => {
-              const items = c.accessories.items.filter(i => i.point === point); if (!items.length) return null;
-              const worn = draft.accessories.find(w => w.point === point); const selected = items.find(i => i.id === worn?.item);
+              const all = c.accessories.items.filter(i => i.point === point);
+              const worn = draft.accessories.find(w => w.point === point); const selected = all.find(i => i.id === worn?.item);
+              const items = offered(all, worn?.item); if (!items.length) return null;
               const full = !worn && draft.accessories.length >= MAX_ACCESSORIES;
               return <View key={point} style={{ gap: 8 }}>
                 <Text style={layout.heading}>{point.charAt(0).toUpperCase() + point.slice(1)}</Text>

@@ -257,9 +257,8 @@ def test_special_presets_save_and_reject_the_other_body(client, headers):
 
     catalog = client.get('/api/v1/club/wardrobe', headers=headers).json()
     presets = catalog['presets']
-    assert [(p['label'], p['set']) for p in presets] == [
-        ('Blindfold Sorcerer', 'boy'), ('Curse King', 'boy'), ('Rookie Sorcerer', 'boy'),
-        ('Black Swordsman', 'boy'), ('Lightning Knight', 'girl')]
+    assert [(p['id'], p['set']) for p in presets] == [
+        ('black_swordsman', 'boy'), ('lightning_knight', 'girl')]
     for preset in presets:
         body = 'male' if preset['set'] == 'boy' else 'female'
         look = default_outfit(body)
@@ -270,8 +269,7 @@ def test_special_presets_save_and_reject_the_other_body(client, headers):
                             json={'name': preset['label'], 'outfit': look})
         assert result.status_code == 200, result.text
         code = result.json()['code']
-        lengths = {'lightning_knight': 64, 'rookie_sorcerer': 69}
-        assert len(code) == lengths.get(preset['id'], 54)
+        assert len(code) == {'lightning_knight': 64}.get(preset['id'], 54)
         assert client.post('/api/v1/club/outfits/decode', headers=headers,
                            json={'code': code}).json() == {'outfit': look}
         opposite = 'female' if body == 'male' else 'male'
@@ -279,3 +277,23 @@ def test_special_presets_save_and_reject_the_other_body(client, headers):
         result = client.put('/api/v1/club/outfits/1', headers=headers,
                             json={'name': preset['label'], 'outfit': invalid})
         assert result.status_code == 422, result.text
+
+
+def test_retired_specials_stay_in_catalog_and_old_looks_still_decode(client, headers):
+    from app.modules.club.avatar_catalog import CATALOG, default_outfit
+    from app.modules.club.outfits import decode_code, encode_code
+
+    catalog = client.get('/api/v1/club/wardrobe', headers=headers).json()
+    retired = {e['id'] for e in [*catalog['faces'], *catalog['hair']['styles'], *catalog['items'],
+                                 *catalog['accessories']['items']] if e.get('retired')}
+    assert retired == {'sorcerer', 'curse_king', 'vessel', 'sorcerer_coat', 'curse_robe',
+                       'vessel_jacket', 'blindfold'}
+    look = default_outfit()
+    look['face'] = 'curse_king'
+    look['hair'] = {'style': 'curse_king', 'color': 'white'}
+    look['clothing'].update(top=None, bottom=None, dress={'item': 'curse_robe', 'color': 'white'})
+    assert decode_code(encode_code(look)) == look
+    result = client.put('/api/v1/club/outfits/1', headers=headers,
+                        json={'name': 'Old king', 'outfit': look})
+    assert result.status_code == 200, result.text
+    assert CATALOG['presets'] and all(p['id'] != 'curse_king' for p in CATALOG['presets'])
