@@ -251,7 +251,7 @@ def test_special_presets_save_and_reject_the_other_body(client, headers):
                             json={'name': preset['label'], 'outfit': look})
         assert result.status_code == 200, result.text
         code = result.json()['code']
-        lengths = {'black_swordsman': 44, 'lightning_knight': 64, 'rookie_sorcerer': 64}
+        lengths = {'black_swordsman': 44, 'lightning_knight': 64, 'rookie_sorcerer': 69}
         assert len(code) == lengths.get(preset['id'], 54)
         assert client.post('/api/v1/club/outfits/decode', headers=headers,
                            json={'code': code}).json() == {'outfit': look}

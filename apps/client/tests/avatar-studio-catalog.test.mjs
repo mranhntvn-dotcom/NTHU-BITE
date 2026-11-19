@@ -189,16 +189,47 @@ test('special presets apply their full look and preserve draft metadata', () => 
   assert.equal(next.pose, draft.pose);
   assert.equal(next.revision, draft.revision);
   assert.deepEqual(applyPreset(next, c.presets.find(p => p.id === 'lightning_knight')), next);
+  const blindfoldLook = resolveLook(next, c);
+  assert.equal(blindfoldLook.meshColors.Acc_blindfold.DetailDark, '#1B1B22');
+  assert.equal(blindfoldLook.meshColors.Outer_sorcerer.SpecialCoat, '#1E2340');
+  assert.equal(blindfoldLook.colors.Bottom, '#1B1B22');
+  assert.equal(blindfoldLook.colors.ShoesAccent, '#1B1B22');
+  const curse = applyPreset(next, c.presets.find(p => p.id === 'curse_king'));
+  const curseTints = resolveLook(curse, c).meshColors.Dress_curse_robe;
+  assert.equal(curseTints.SpecialRobe, '#F2EEE6');
+  assert.equal(curseTints.SpecialTrim, '#D9CFBE');
   const rookie = applyPreset(next, c.presets.find(p => p.id === 'rookie_sorcerer'));
   assert.equal(rookie.clothing.top.item, 'tee');
   assert.deepEqual(rookie.accessories, []);
   const rookieLook = resolveLook(rookie, c);
   assert.equal(rookieLook.colors.Shoes, '#A63D4D');
+  assert.equal(rookieLook.colors.ShoesAccent, '#FFFFFF');
+  assert.equal(rookieLook.colors.Bottom, '#1E2340');
+  assert.equal(rookieLook.meshColors.Outer_vessel.SpecialCoat, '#1E2340');
   assert.equal(rookieLook.meshColors.Hair_vessel.SpecialSash, '#3D303B');
   const swordsman = applyPreset(draft, c.presets.find(p => p.id === 'black_swordsman'));
   const swordLook = resolveLook(swordsman, c);
+  assert.equal(swordLook.meshColors.Outer_black_coat.SpecialCoat, '#15151A');
+  assert.equal(swordLook.meshColors.Acc_black_sword.DetailDark, '#49434F');
   assert.notEqual(swordLook.meshColors.Acc_black_sword.SpecialCoat,
     swordLook.meshColors.Outer_black_coat.SpecialCoat);
+});
+
+test('standard cargo swatches pair each trouser color with a darker pocket accent', () => {
+  const c = realCatalog();
+  const cargo = c.items.find(item => item.id === 'cargo_pants');
+  const draft = normalizeAppearance(null);
+  for (const { id, color, accent } of cargo.colors) {
+    const clothing = { ...draft.clothing, bottom: { item: cargo.id, color: id } };
+    const look = resolveLook({ ...draft, clothing }, c);
+    assert.equal(look.colors.Bottom, color);
+    assert.equal(look.colors.BottomAccent, accent);
+    for (const i of [1, 3, 5]) {
+      const base = Number.parseInt(color.slice(i, i + 2), 16);
+      const pocket = Number.parseInt(accent.slice(i, i + 2), 16);
+      assert.ok(pocket < base && pocket >= base * 0.8, id);
+    }
+  }
 });
 
 test('Lightning Knight equips the complete face, hair and outfit on the girl rig', () => {

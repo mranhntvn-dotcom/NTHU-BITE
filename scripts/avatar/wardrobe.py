@@ -11,10 +11,11 @@ import math
 
 from PIL import Image, ImageDraw
 
-from garments import (PI, Fit, TROUSER_RISE_F, leg_straight, trouser_seat, hem_tube, over_skirt, trunk_above, tube_point, above, arm_between, arm_loose, below, blob, combine, disc_ring, foot_sole, hem_flare,
-                      leg_wide, level, neckline, no_arms, only_arms, patch, skirt, skirt_weights, sleeves, strip,
-                      surface, trunk_weights, tube, v_open)
-from geom import add, lerp, merge, mul, smoothstep
+from garments import (PI, TROUSER_RISE_F, Fit, above, arm_between, arm_loose, below, blob, combine, disc_ring,
+                      hem_tube, leg_straight, leg_wide, level, neckline, no_arms, only_arms, patch, shoe_shell,
+                      skirt, skirt_weights, sleeves, strip, surface, trouser_radius, trouser_seat, trunk_above,
+                      trunk_weights, tube, tube_point, turned_edges, v_open)
+from geom import add, lerp, merge, mul, norm, smoothstep, sub
 from hair import hair_meshes, shine_texture
 import faces
 import special
@@ -142,27 +143,12 @@ def tie(fit, off, y_end_f=.25):
     return merge([body_strip, knot])
 
 
-def hood(fit, off):
-    """Hood lying folded behind the neck, open toward the front."""
-    b = fit.b
-    path = []
-    n = 16
-    for k in range(n + 1):
-        phi = lerp(PI - 1.5, PI + 1.5, k / n)
-        a = abs(((phi + PI) % (2 * PI)) - PI)
-        y = b.neck_y - .034 + .026 * smoothstep(1.6, PI, a)
-        r = fit.hull(y - .01, phi) + off + .006 + .016 * smoothstep(1.6, PI, a)
-        path.append((r * math.sin(phi), y, fit.center_z(y) + r * math.cos(phi)))
-    w = trunk_weights(b)
-    return tube(path, lambda t: .005 + .026 * math.sin(PI * t) ** .6, w, segs=10)
-
-
 def drawstrings(fit, off):
     b = fit.b
     out = []
     for s in (1, -1):
         x = s * .022
-        pts = [(x, b.neck_y - .03 - .02 * k, fit.front(x, b.neck_y - .03 - .02 * k) + off + .004) for k in range(5)]
+        pts = [(x, b.neck_y - .035 - .021 * k, fit.front(x, b.neck_y - .035 - .021 * k) + off + .004) for k in range(5)]
         out.append(tube(pts, .0028, trunk_weights(b), segs=6))
         out.append(blob(add(pts[-1], (0., -.004, 0.)), (.004, .006, .004), trunk_weights(b)(pts[-1])))
     return merge(out)
@@ -180,17 +166,37 @@ def legs_from(body, y_top, y_bottom):
 SPLIT = .42          # tops: fitted shell above this level, ring-built hem tube below
 
 
-def top_parts(body, fit, neck, sleeve_len, off, hem_f, flare, arm_push, margin=.006, uv=None, gap=0., gap_from=None, env_floor=None):
+def top_parts(body, fit, neck, sleeve_len, off, hem_f, flare, arm_push, margin=.006, uv=None, gap=0., gap_from=None, env_floor=None, turn=0.):
     """(shell above SPLIT with sleeves, hem tube from just above SPLIT down to level hem_f, tube spec)."""
     shell = body.shell([trunk_above(body, level(body, SPLIT)), neck, sleeves(body, sleeve_len)], off, arm_push)
     spec = (level(body, SPLIT + .05), level(body, hem_f), off + .001, flare, margin, env_floor)
-    tube_ = hem_tube(fit, *spec[:5], env_floor=env_floor, uv=uv, gap=gap, gap_from=gap_from)
+    tube_ = hem_tube(fit, *spec[:5], env_floor=env_floor, uv=uv, gap=gap, gap_from=gap_from, turn=turn, segs=40 if turn else 72)
     return shell, tube_, spec
 
 
 def on_tube(fit, spec, y, phi, extra=0.):
     *head, floor = spec if len(spec) == 6 else (*spec, None)
     return tube_point(fit, *head, y, phi, extra, env_floor=floor)
+
+
+def tube_band(fit, spec, y_top, y_bot, extra=.003, gap=0., segs=40, weight=None):
+    """Rounded welt following a garment tube, including the turned-back edge."""
+    profile = ((y_top, 0.), (lerp(y_top, y_bot, .58), extra), (y_bot, extra * .5), (y_bot + .002, -.001))
+    count = segs + bool(gap)
+    rows = [[on_tube(fit, spec, y, lerp(gap, 2 * PI - gap, i / segs), lift)
+             for i in range(count)] for y, lift in profile]
+    return surface(rows, weight or trunk_weights(fit.b), closed=not gap,
+                   outward=(math.sin(gap), 0., math.cos(gap)))
+
+
+def sleeve_welt(body, end, width, off, push):
+    band = cuff(body, end - width, end + .001,
+                lambda p: off + .003 + .003 * math.sin(PI * smoothstep(end - width, end, body.arm_s(p))), push)
+
+    def inset(p):
+        _, _, center = body._arm_measure(p)
+        return add(p, mul(norm(sub(center, p)), .006))
+    return turned_edges(band, inset, lambda p: body.arm_s(p) > end - width * .58)
 
 
 def tube_buttons(fit, spec, ys, lift, radius=.0055):
@@ -207,40 +213,52 @@ def tube_buttons(fit, spec, ys, lift, radius=.0055):
 
 def top_tee(body, fit):
     neck = neckline(body, .004, .012, .07)
-    shell, tube_, _ = top_parts(body, fit, neck, .075, .013, .06, .02, arm_loose(body, .008))
-    band = body.shell([below(body.neck_y - .002), above(body.neck_y - .016), neck, no_arms(body)], .0135)
-    return [('Top', merge([shell, tube_])), ('TopAccent', band)]
+    end, off = .075, .013
+    loose = arm_loose(body, .008)
+    shell, tube_, _ = top_parts(body, fit, neck, end, off, .06, .02, loose, turn=.005)
+    band = body.shell([below(body.neck_y - .002), above(body.neck_y - .016), neck, no_arms(body)], off + .003)
+    return [('Top', merge([shell, tube_, sleeve_welt(body, end, .012, off, loose)])), ('TopAccent', band)]
 
 
 def top_shirt(body, fit):
-    """Oversized short-sleeve school shirt with a turn-down collar, placket buttons and a chest pocket."""
-    shell, tube_, spec = top_parts(body, fit, neckline(body, .006, .045, .045), .09, .012, .1, .022, arm_loose(body, .016, .006), .008)
-    pocket = patch(fit, .022, .062, level(body, .66), level(body, .86), .016, trunk_weights(body)((0., level(body, .75), 0.)), nx=5, ny=5,
-                   bulge=.002)
-    btn = tube_buttons(fit, spec, [level(body, f) for f in (.72, .5, .28, .12)], .016)
-    return [('Top', merge([shell, tube_, collar(fit, .014)])), ('TopAccent', pocket), ('Button', btn)]
+    """Oversized school shirt with a turnover collar, sewn placket and welt pocket."""
+    end, off = .09, .012
+    loose = arm_loose(body, .016, .006)
+    shell, tube_, spec = top_parts(body, fit, neckline(body, .006, .045, .045), end, off, .1, .022, loose, .008, turn=.005)
+    weight = trunk_weights(body)
+    y0, y1 = level(body, .65), level(body, .84)
+    pocket = patch(fit, .027, .067, y0, y1, .016, weight, nx=5, ny=5, bulge=.003,
+                   shape=lambda u, v: (.5 + (u - .5) * (.76 + .24 * v), v))
+    welt = patch(fit, .026, .068, y1 - .008, y1, .020, weight, nx=5, ny=2, bulge=.001)
+    placket = special.front_seam(body, fit, spec, body.neck_y - .046, level(body, .135), .019, half=.008)
+    btn = tube_buttons(fit, spec, [level(body, f) for f in (.72, .5, .28, .15)], .025)
+    return [('Top', merge([shell, tube_, collar(fit, .019), placket, sleeve_welt(body, end, .011, off, loose)])),
+            ('TopAccent', merge([pocket, welt])), ('Button', btn)]
 
 
 def top_hoodie(body, fit):
-    """Relaxed hoodie: dropped long sleeves with ribbed cuffs, folded hood, strings, pocket and NTHU print."""
-    loose = arm_loose(body, .02, .004)
-    shell, tube_, spec = top_parts(body, fit, neckline(body, -.004, .01, .07), body.wrist_d - .012, .016, -.06, .02, loose, .006)
+    """Relaxed hoodie with a folded hood, flat cords, rolled ribs and a kangaroo pocket."""
+    loose = arm_loose(body, .022, -.006)
+    end, off = body.wrist_d - .017, .016
+    shell, tube_, spec = top_parts(body, fit, neckline(body, -.004, .01, .07), end, off, -.06, .02, loose, .006, turn=.005)
     y_hem = level(body, -.06)
-    band = hem_tube(fit, lerp(y_hem, level(body, SPLIT), .14), y_hem, .0, 0., 0., rows=2)
-    band = (([on_tube(fit, spec, p[1], math.atan2(p[0], p[2] - fit.center_z(max(p[1], body.crotch + .04))), .004) for p in band[0]],) + band[1:])
-    cuffs = cuff(body, body.wrist_d - .04, body.wrist_d - .01, .018, arm_loose(body, .012))
-    y0, y1 = level(body, .08), level(body, .36)
+    band = tube_band(fit, spec, y_hem + .023, y_hem, .004)
+    cuffs = sleeve_welt(body, end + .007, .028, off, loose)
     rows = []
-    for j in range(5):
-        y = lerp(y1, y0, j / 4)
-        half = lerp(.05, .075, j / 4)
-        rows.append([on_tube(fit, spec, y, math.asin(max(-.95, min(.95, x / .16))), .004 + .002 * math.sin(PI * j / 4))
-                     for x in (lerp(-half, half, i / 8) for i in range(9))])
-    pocket = surface(rows, trunk_weights(body)((0., level(body, .2), 0.)), closed=False, outward=(0., 0., 1.))
-    print_ = patch(fit, -.068, .068, level(body, .54), level(body, .76), .035,
-                   trunk_weights(body)((0., level(body, .6), 0.)), nx=10, ny=4, bulge=.003)
-    return [('Top', merge([shell, tube_, hood(fit, .02), pocket])), ('TopAccent', merge([band, cuffs, drawstrings(fit, .03)])),
-            ('Print', print_)]
+    for j in range(6):
+        t = j / 5
+        y = level(body, lerp(.36, .055, t))
+        half = lerp(.33, .53, smoothstep(0., .78, t))
+        rows.append([on_tube(fit, spec, y, half * lerp(-1., 1., i / 10),
+                             .005 + .010 * math.sin(PI * i / 10) * math.sin(PI * t)) for i in range(11)])
+    weight = trunk_weights(body)
+    pocket = surface(rows, weight, closed=False, outward=(0., 0., 1.))
+    pocket = turned_edges(pocket, lambda p: add(p, (0., 0., -.005)))
+    entries = [tube([row[k] for row in rows[1:5]], .0028, weight, segs=5) for k in (0, -1)]
+    print_ = patch(fit, -.068, .068, level(body, .72), level(body, .95), .023,
+                   weight, nx=10, ny=4, bulge=.002)
+    return [('Top', merge([shell, tube_, special.big_hood(fit, off), pocket])),
+            ('TopAccent', merge([band, cuffs, drawstrings(fit, .022), *entries])), ('Print', print_)]
 
 
 def top_stripe(body, fit):
@@ -283,50 +301,55 @@ def lapels(fit, off, y_top, y_point, half_top):
             notch = .012 * smoothstep(.12, .18, t) * (1 - smoothstep(.18, .26, t))
             x0, x1 = s * hx, s * (hx + wl - notch)
             inner.append((x0, y, fit.front(x0, y) + off + .002))
-            outer.append((x1, y, fit.front(x1, y) + off + .006))
-        out.append(strip(inner, outer, trunk_weights(b), (0., 0., 1.)))
+            outer.append((x1, y, fit.front(x1, y) + off + .011))
+        lapel = strip(inner, outer, trunk_weights(b), (0., 0., 1.))
+        out.append(turned_edges(lapel, lambda p: add(p, (0., 0., -.006))))
     return merge(out)
 
 
 def outer_blazer(body, fit):
     """Single-breasted blazer: open V front with notched lapels, long sleeves, accent cuff lines."""
-    y_top, y_point = body.neck_y - .02, level(body, .38)
-    half = .05
-    shell, tube_, spec = top_parts(body, fit, neckline(body, -.008, .0, .07), body.wrist_d - .006, .024, -.2, .022,
-                                   arm_loose(body, .01), .03, gap=.16, gap_from=level(body, .06), env_floor=level(body, .06))
+    y_top, y_point = body.neck_y - .025, level(body, .40)
+    half = .041
+    shell, tube_, spec = top_parts(body, fit, neckline(body, -.008, .0, .07), body.wrist_d - .006, .029, -.2, .022,
+                                   arm_loose(body, .01), .03, gap=.16, gap_from=level(body, .06), env_floor=level(body, .06), turn=.006)
     shell = body.shell([trunk_above(body, level(body, SPLIT)), neckline(body, -.008, .0, .07), sleeves(body, body.wrist_d - .006),
-                        v_open(fit, y_top, y_point, half)], .024, arm_loose(body, .01))
-    cuff_line = cuff(body, body.wrist_d - .022, body.wrist_d - .013, .024, arm_loose(body, .016))
+                        v_open(fit, y_top, y_point, half)], .029, arm_loose(body, .01))
+    end = body.wrist_d - .006
+    cuff_line = sleeve_welt(body, end, .018, .029, arm_loose(body, .01))
+    weight = trunk_weights(body)
     flaps = []
     for s in (1, -1):
-        rows = [[on_tube(fit, spec, y, s * a, .003) for a in (.5, .62, .74, .86, .98)] for y in (level(body, .1), level(body, .05))]
-        flaps.append(surface(rows, trunk_weights(body)((0., level(body, .08), 0.)), closed=False, outward=(s * .5, 0., 1.)))
-    btn = tube_buttons(fit, spec, [level(body, .28)], .026, .006)
-    return [('Outer', merge([shell, tube_, lapels(fit, .024, y_top, y_point, half)] + flaps)), ('OuterTrim', cuff_line), ('DetailDark', btn)]
+        profile = ((.14, .003), (.095, .010), (.055, .007), (.064, .002))
+        rows = [[on_tube(fit, spec, level(body, y), s * a, lift)
+                 for a in (.53, .64, .75, .86, .97)] for y, lift in profile]
+        flaps.append(surface(rows, weight, closed=False, outward=(s * .5, 0., 1.)))
+    btn = tube_buttons(fit, spec, [level(body, .29)], .035, .006)
+    return [('Outer', merge([shell, tube_, lapels(fit, .031, y_top, y_point, half), *flaps])),
+            ('OuterTrim', cuff_line), ('DetailDark', btn)]
 
 
 def outer_varsity(body, fit):
     """Varsity jacket: body and contrast sleeves, striped rib collar, cuffs and hem, snap front."""
-    loose = arm_loose(body, .014, .004)
+    loose = arm_loose(body, .017, -.006)
     neck = neckline(body, -.006, .03, .05)
     y_hem = level(body, -.02)
-    trunk = body.shell([trunk_above(body, level(body, SPLIT)), neck, no_arms(body), v_open(fit, body.neck_y, level(body, .82), .03)],
+    trunk = body.shell([trunk_above(body, level(body, SPLIT)), neck, no_arms(body), v_open(fit, body.neck_y, level(body, 1.00), .023)],
                        .024, loose)
     spec = (level(body, SPLIT + .05), y_hem, .025, .02, .02, level(body, .06))
-    tube_ = hem_tube(fit, *spec[:5], env_floor=spec[5])
+    tube_ = hem_tube(fit, *spec[:5], env_floor=spec[5], turn=.005, segs=48)
     arms = body.shell([only_arms(body), sleeves(body, body.wrist_d - .03)], .024, loose)
 
-    def band(y0, y1, extra, rows=2):
-        surf = hem_tube(fit, y0, y1, 0., 0., 0., rows=rows)
-        pts = [on_tube(fit, spec, p[1], math.atan2(p[0], p[2] - fit.center_z(max(p[1], body.crotch + .04))), extra) for p in surf[0]]
-        return (pts,) + surf[1:]
     h = level(body, .06) - y_hem
-    rib = merge([band(y_hem + h, y_hem, .005), cuff(body, body.wrist_d - .034, body.wrist_d - .006, .02, arm_loose(body, .008)),
-                 body.shell([below(body.neck_y + .006), above(body.neck_y - .018), v_open(fit, body.neck_y + .01, level(body, .82), .03)], .02)])
-    stripe = merge([band(y_hem + h * .62, y_hem + h * .38, .0075),
-                    cuff(body, body.wrist_d - .025, body.wrist_d - .019, .0215, arm_loose(body, .008))])
-    snaps = tube_buttons(fit, spec, [level(body, f) for f in (.72, .52, .32, .12)], .028, .0055)
-    return [('Outer', merge([trunk, tube_])), ('OuterAccent', merge([arms, stripe])), ('OuterRib', rib), ('DetailWhite', snaps)]
+    end = body.wrist_d - .008
+    rib = merge([tube_band(fit, spec, y_hem + h, y_hem, .004),
+                 sleeve_welt(body, end, .033, .025, loose),
+                 special.stand_collar(fit, .026, .023, gap=.72, segs=26, turn=.005)])
+    stripe = tube_band(fit, spec, y_hem + h * .62, y_hem + h * .38, .008)
+    placket = special.front_seam(body, fit, spec, level(body, .98), y_hem + h, .031, half=.009)
+    pockets = special.welt_pockets(body, fit, spec, y_hem + .068)
+    snaps = tube_buttons(fit, spec, [level(body, f) for f in (.72, .52, .32, .12)], .036, .0055)
+    return [('Outer', merge([trunk, tube_, placket])), ('OuterAccent', merge([arms, stripe])), ('OuterRib', merge([rib, pockets])), ('DetailWhite', snaps)]
 
 
 # --- bottoms --------------------------------------------------------------------------------------------
@@ -355,7 +378,7 @@ def pants(body, fit, wide, hem_y, top_f=.3, off=.008, extra=None, straight=None)
         # high-rise seat (ring-built, no pinch) + straight legs from the crotch down; the returned y_top
         # is None so callers skip the old ring waistband and use the fitted band below instead
         rise = level(body, TROUSER_RISE_F)
-        seat = trouser_seat(fit, straight, off)
+        seat = trouser_seat(fit, straight, off, rows=7, segs=44)
         legs = body.shell(legs_from(body, body.crotch + .03, hem_y), off, combine(leg_straight(fit, straight), extra))
         band = body.shell([below(rise + .002), above(rise - .016), no_arms(body)], off + .003)
         return merge([seat, legs, band]), None
@@ -364,37 +387,73 @@ def pants(body, fit, wide, hem_y, top_f=.3, off=.008, extra=None, straight=None)
     return shell, y_top
 
 
+def trouser_welt(body, top, bottom, push):
+    return body.shell(legs_from(body, top, bottom),
+                      lambda p: .011 + .002 * math.sin(PI * smoothstep(bottom, top, p[1])), push)
+
+
 def bottom_wide(body, fit):
-    """Wide-leg trousers breaking over the shoes."""
+    """Wide-leg trousers with a high waistband and a broad stitched hem."""
     amount = lambda y: lerp(.014, .05, smoothstep(body.crotch, body.ankle, y))
-    shell, y_top = pants(body, fit, amount, body.ankle + .004, straight=.066 if body.name == 'boy' else None)
-    return [('Bottom', merge([shell, waistband(body, fit, y_top + .003, .01)] if y_top else [shell]))]
+    hem = body.ankle + .004
+    boy = body.name == 'boy'
+    shell, y_top = pants(body, fit, amount, hem, straight=.066 if boy else None)
+    welt = trouser_welt(body, hem + .017, hem - .001,
+                        leg_straight(fit, .066) if boy else leg_wide(fit, amount))
+    band = [waistband(body, fit, y_top + .003, .01)] if y_top else []
+    return [('Bottom', merge([shell, welt, *band]))]
 
 
 def bottom_straight(body, fit):
-    """Straight trousers with turned-up cuffs."""
+    """Straight trousers with a slim self-fabric turn-up and a back pocket welt."""
     amount = lambda y: .008
     boy = body.name == 'boy'
-    shell, y_top = pants(body, fit, amount, body.ankle + .03, straight=.052 if boy else None)
-    cuffs = body.shell(legs_from(body, body.ankle + .055, body.ankle + .024), .013,
-                       leg_straight(fit, .056) if boy else leg_wide(fit, lambda y: .009))
-    return [('Bottom', merge([shell, waistband(body, fit, y_top + .003, .01)] if y_top else [shell])), ('BottomAccent', cuffs)]
+    hem = body.ankle + .020
+    shell, y_top = pants(body, fit, amount, hem, straight=.052 if boy else None)
+    welt = trouser_welt(body, hem + .011, hem - .001,
+                        leg_straight(fit, .052) if boy else leg_wide(fit, amount))
+    band = [waistband(body, fit, y_top + .003, .01)] if y_top else []
+    y = level(body, .23)
+    rows = []
+    for dy, offset in ((.005, .004), (.002, .007), (-.005, .004)):
+        row = []
+        for i in range(7):
+            phi = lerp(2.53, 2.91, i / 6)
+            if boy:
+                r, z = trouser_radius(fit, y + dy, phi, .052, .008)
+                row.append(((r + offset) * math.sin(phi), y + dy, z + (r + offset) * math.cos(phi)))
+            else:
+                row.append(fit.at(y + dy, phi, .008 + offset))
+        rows.append(row)
+    pocket = surface(rows, trunk_weights(body), closed=False, outward=(.4, 0., -1.))
+    return [('Bottom', merge([shell, welt, *band])), ('BottomAccent', pocket)]
 
 
 def bottom_cargo(body, fit):
-    """Baggy cargo trousers with thigh pockets and gathered hems."""
+    """Baggy cargo trousers with sewn-on side pockets, flaps and gathered hems."""
     amount = lambda y: .018 + .008 * math.sin(PI * smoothstep(body.crotch, body.ankle, y))
     boy = body.name == 'boy'
-    shell, y_top = pants(body, fit, amount, body.ankle + .01, straight=.062 if boy else None)
-    y0, y1 = lerp(body.knee, body.crotch, .2), lerp(body.knee, body.crotch, .68)
+    hem = body.ankle + .012
+    shell, y_top = pants(body, fit, amount, hem, straight=.062 if boy else None)
+    push = leg_straight(fit, .062) if boy else leg_wide(fit, amount)
+    welt = trouser_welt(body, hem + .021, hem - .002, push)
+    y0, y1 = lerp(body.knee, body.crotch, .22), lerp(body.knee, body.crotch, .64)
 
-    def outer_side(p):
-        cx, cz = fit.leg(min(p[1], body.crotch - .02))
-        return abs(p[0]) - cx - .02 - .25 * abs(p[2] - cz)
-    flap = lambda p, n: (0., 0., 0.)
-    pockets = body.shell([below(y1), above(y0), outer_side, no_arms(body)], .008,
-                         leg_straight(fit, .069) if boy else leg_wide(fit, lambda y: amount(y) + .007))
-    return [('Bottom', merge([shell, waistband(body, fit, y_top + .003, .01)] if y_top else [shell])), ('BottomAccent', pockets)]
+    def side(p):
+        cx, cz = fit.leg(p[1])
+        return abs(p[0]) - cx - .016 - .40 * abs(p[2] - cz)
+
+    pocket = body.shell([below(y1), above(y0), side, no_arms(body)],
+                        lambda p: .012 + .006 * math.sin(PI * smoothstep(y0, y1, p[1])), push)
+    def flap_tip(p):
+        _, cz = fit.leg(p[1])
+        return p[1] - (y1 - .023 + .009 * smoothstep(.023, .053, abs(p[2] - cz)))
+
+    flap = body.shell([below(y1 + .003), flap_tip, lambda p: side(p) + .003, no_arms(body)],
+                      .021, push)
+    flap = turned_edges(flap, lambda p: (p[0] - math.copysign(.020, p[0]), p[1], p[2]))
+    band = [waistband(body, fit, y_top + .003, .01)] if y_top else []
+    return [('Bottom', merge([shell, welt, *band])), ('BottomAccent', merge([pocket, flap]))]
 
 
 def bottom_shorts(body, fit):
@@ -468,14 +527,6 @@ def legs_warmers(body, fit):
 
 
 # --- shoes ----------------------------------------------------------------------------------------------
-def foot_w(body):
-    return lambda s: {BONES['foot_L' if s > 0 else 'foot_R']: 1.}
-
-
-def upper(body, y_top, off, push=None):
-    return body.shell([below(y_top), no_arms(body)], off, push)
-
-
 def laces(fit, y_lo, y_hi, n, lift):
     b = fit.b
     out = []
@@ -485,22 +536,22 @@ def laces(fit, y_lo, y_hi, n, lift):
         cx = sum(p[0] for p in pts) / len(pts)
         for k in range(n):
             y = lerp(y_lo, y_hi, k / max(1, n - 1))
-            z = max(p[2] for p in pts if abs(p[1] - y) < .006 and abs(p[0] - cx) < .02) + lift
-            out.append(tube([(cx - .013, y - .002, z - .004), (cx, y + .001, z), (cx + .013, y - .002, z - .004)], .0022, lambda p, w=w: w, segs=5))
+            z = fit.front(cx, y - .004) + lift
+            half = lerp(.019, .014, k / max(1, n - 1))
+            out.append(tube([(cx - half, y - .002, z - .006), (cx, y + .001, z),
+                             (cx + half, y - .002, z - .006)], .0026, lambda p, w=w: w, segs=6))
     return merge(out)
 
 
 def shoes_sneakers(body, fit):
-    up = upper(body, body.ankle + .022, .009)
-    sole = foot_sole(fit, .02, .007, foot_w(body))
-    return [('Shoes', up), ('ShoesAccent', sole), ('DetailWhite', laces(fit, body.ankle - .028, body.ankle - .004, 3, .011))]
+    up, sole = shoe_shell(body, body.ankle + .022, .020, .010, .016)
+    return [('Shoes', up), ('ShoesAccent', sole), ('DetailWhite', laces(fit, body.ankle - .022, body.ankle + .003, 3, .014))]
 
 
 def shoes_hightops(body, fit):
-    up = upper(body, body.ankle + .065, .01)
+    up, sole = shoe_shell(body, body.ankle + .065, .022, .011, .017)
     collar_ = body.shell([below(body.ankle + .07), above(body.ankle + .052), no_arms(body)], .014)
-    sole = foot_sole(fit, .022, .008, foot_w(body))
-    return [('Shoes', merge([up, collar_])), ('ShoesAccent', sole), ('DetailWhite', laces(fit, body.ankle - .026, body.ankle + .04, 5, .013))]
+    return [('Shoes', merge([up, collar_])), ('ShoesAccent', sole), ('DetailWhite', laces(fit, body.ankle - .021, body.ankle + .04, 5, .016))]
 
 
 def shoes_boots(body, fit):
@@ -509,16 +560,18 @@ def shoes_boots(body, fit):
     def flare(p, n):
         t = smoothstep(body.ankle + .02, y_top, p[1])
         return (n[0] * .008 * t, 0., n[2] * .008 * t)
-    up = upper(body, y_top, .013, flare)
-    rim = body.shell([below(y_top + .002), above(y_top - .014), no_arms(body)], .02)
-    sole = foot_sole(fit, .03, .012, foot_w(body))
+    up, sole = shoe_shell(body, y_top, .030, .013, .018, flare)
+    rim = body.shell([below(y_top + .002), above(y_top - .011)],
+                     lambda p: .017 + .003 * smoothstep(y_top - .011, y_top, p[1]), flare)
     return [('Shoes', merge([up, rim])), ('ShoesAccent', sole)]
 
 
 def shoes_loafers(body, fit):
-    up = upper(body, body.ankle - .012, .009)
-    sole = foot_sole(fit, .016, .005, foot_w(body))
-    return [('Shoes', up), ('ShoesAccent', sole)]
+    y_top = body.ankle - .012
+    up, sole = shoe_shell(body, y_top, .016, .009, .013)
+    vamp = body.shell([above(y_top - .018), below(y_top - .008),
+                       lambda p: p[2] - fit.leg(p[1])[1] - .018], .013)
+    return [('Shoes', merge([up, vamp])), ('ShoesAccent', sole)]
 
 
 # --- catalogue --------------------------------------------------------------------------------------------

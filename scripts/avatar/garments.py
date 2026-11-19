@@ -5,8 +5,9 @@ Everything is expressed in each body's own landmarks (crotch, armpit, neck, knee
 so the same definitions fit the boy and the girl.
 """
 import math
+from collections import Counter
 
-from geom import add, clamp01, cross, dot, grid, length, lerp, merge, mul, norm, smooth, smoothstep, sub, vlerp
+from geom import add, clamp01, cross, dot, grid, lerp, mul, norm, smoothstep, sub
 from rig import BONES
 
 PI = math.pi
@@ -266,7 +267,7 @@ def tube_point(fit, y_top, y_bot, off, flare, margin, y, phi, extra=0., env_floo
     return (r * math.sin(phi), y, fit.center_z(hy) + r * math.cos(phi))
 
 
-def hem_tube(fit, y_top, y_bot, off, flare=0., margin=.006, env_floor=None, rows=7, segs=72, gap=0., gap_from=None, uv=None):
+def hem_tube(fit, y_top, y_bot, off, flare=0., margin=.006, env_floor=None, rows=7, segs=72, gap=0., gap_from=None, uv=None, turn=0., weight=None):
     """Lower body of a top, ring-built around the trunk hull from y_top down to the hem at y_bot.
 
     Radius = max(hull + off + flare toward the hem, skirt envelope + margin), so a top always hangs
@@ -275,18 +276,21 @@ def hem_tube(fit, y_top, y_bot, off, flare=0., margin=.006, env_floor=None, rows
     b = fit.b
     out, centers = [], []
     opened = gap > 0
-    for j in range(rows + 1):
-        t = j / rows
-        y = lerp(y_top, y_bot, t)
+    profile = [(lerp(y_top, y_bot, j / rows), 0.) for j in range(rows + 1)]
+    if turn:
+        profile[-1] = (y_bot + turn, 0.)
+        profile += [(y_bot, -turn * .5), (y_bot + turn * .5, -turn * 1.3),
+                    (y_bot + turn * 1.5, -turn * 1.3)]
+    for y, extra in profile:
         g = gap * (smoothstep(gap_from, gap_from - .03, y) if gap_from is not None else 1.) if opened else 0.
         row = []
         n = segs if not opened else segs + 1
         for i in range(n):
             phi = (2 * PI * i / segs) if not opened else lerp(max(g, .002), 2 * PI - max(g, .002), i / segs)
-            row.append(tube_point(fit, y_top, y_bot, off, flare, margin, y, phi, env_floor=env_floor))
+            row.append(tube_point(fit, y_top, y_bot, off, flare, margin, y, phi, extra, env_floor=env_floor))
         out.append(row)
         centers.append((0., y, fit.center_z(max(y, b.crotch + .04))))
-    w = trunk_weights(b)
+    w = weight or trunk_weights(b)
     width = (segs if not opened else segs + 1) + (0 if opened else 1)
     uvf = None
     if uv:
@@ -408,6 +412,21 @@ def surface(rows, weight, closed=True, centers=None, uv=None, outward=None):
     return pts, tris, uvs, ws
 
 
+def turned_edges(surf, inset, keep=None):
+    """Bridge the cut edges of an open shell to their inner facing."""
+    pts, tris, uv, weights = surf
+    edges = Counter()
+    for i in range(0, len(tris), 3):
+        a, b, c = tris[i:i + 3]
+        edges.update(((a, b), (b, c), (c, a)))
+    border = [(a, b) for a, b in edges if a != b and (b, a) not in edges
+              and (keep is None or keep(pts[a]) and keep(pts[b]))]
+    inner = {i: j for j, i in enumerate(sorted({i for edge in border for i in edge}), len(pts))}
+    facing = [v for a, b in border for v in (b, a, inner[a], b, inner[a], inner[b])]
+    return (pts + [inset(pts[i]) for i in inner], tris + facing,
+            uv + [uv[i] for i in inner], weights + [weights[i] for i in inner])
+
+
 def blob(center, radii, weights, rows=6, segs=10):
     rings, centers = [], []
     for r in range(1, rows):
@@ -509,46 +528,18 @@ def skirt(fit, y_w, y_h, flare=.55, pleats=0, pleat_depth=.0, ruffle=0, ruffle_a
     return surface(out, weight, uv=lambda i, j, p: (i / segs, j / rows))
 
 
-def foot_sole(fit, height, grow, weight_side, thickness=None):
-    """A rounded slab under each foot following its footprint outline."""
-    b = fit.b
-    out = []
-    for s in (1, -1):
-        pts = [p for p in b.points if p[1] < .03 and p[0] * s > 0]
-        cx = sum(p[0] for p in pts) / len(pts); cz = sum(p[2] for p in pts) / len(pts)
-        segs = 28
-        rim = []
-        for i in range(segs):
-            a = 2 * PI * i / segs
-            best = max((math.hypot(p[0] - cx, p[2] - cz) for p in pts if abs(wrap(math.atan2(p[0] - cx, p[2] - cz) - a)) < PI / segs * 1.6),
-                       default=.03)
-            rim.append(best)
-        rim = [(rim[i - 1] + 2 * rim[i] + rim[(i + 1) % segs]) / 4 for i in range(segs)]
-        rows = []
-        for j, (y, g) in enumerate([(-.001, grow * .7), (height * .5, grow), (height, grow * .9)]):
-            rows.append([(cx + (rim[i] + g) * math.sin(2 * PI * i / segs), y, cz + (rim[i] + g) * math.cos(2 * PI * i / segs))
-                         for i in range(segs)])
-        w = weight_side(s)
-        surf = surface(rows, lambda p: w)
-        # caps: bottom and top
-        pts_, tris, uv, ws = surf
-        base = len(pts_)
-        pts_ = list(pts_) + [(cx, -.001, cz), (cx, height, cz)]
-        ws = list(ws) + [w, w]; uv = list(uv) + [(.5, .5), (.5, .5)]
-        width = segs + 1
-        for i in range(segs):
-            a, c = i, i + 1
-            tris += [base, c, a] if True else []
-            ta, tc = 2 * width + i, 2 * width + i + 1
-            tris += [base + 1, ta, tc]
-        surf = (pts_, tris, uv, ws)
-        # fix orientation of the caps
-        fixed = list(tris[:len(tris) - segs * 6])
-        cap = tris[len(tris) - segs * 6:]
-        for k in range(0, len(cap), 3):
-            a, b2, c = cap[k:k + 3]
-            nrm = cross(sub(pts_[b2], pts_[a]), sub(pts_[c], pts_[a]))
-            want = -1 if a == base else 1
-            fixed += [a, b2, c] if nrm[1] * want >= 0 else [a, c, b2]
-        out.append((pts_, fixed, uv, ws))
-    return merge(out)
+def shoe_shell(body, y_top, sole_y, off, sole_grow, push=None):
+    """Cut one shoe surface at the sole seam so both materials share positions and skin weights."""
+    def shape(p, n):
+        y = p[1]
+        above_sole = smoothstep(sole_y, sole_y + .026, y)
+        sole_roll = smoothstep(-.003, sole_y * .65, y)
+        width = lerp(sole_grow * lerp(.68, 1., sole_roll), off, above_sole)
+        depth = n[1] * off * above_sole - .002 * (1 - smoothstep(0., sole_y, y))
+        side = math.copysign(1., p[0])
+        x = side * max(.003, abs(p[0]) + side * n[0] * width)
+        shift = (x - p[0], depth, n[2] * width)
+        return add(shift, mul(push(p, n), above_sole)) if push else shift
+
+    return (body.shell([above(sole_y), below(y_top)], 0., shape),
+            body.shell([below(sole_y)], 0., shape))

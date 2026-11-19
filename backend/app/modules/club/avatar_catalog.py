@@ -286,10 +286,13 @@ ITEMS = [
     clothing_item('wide_pants', 'bottom', 'Wide pants', ['Bottom_wide'],
                   {'Bottom': 'color'}, [BLACK, DENIM, GREY, CREAM, NAVY]),
     clothing_item('straight_pants', 'bottom', 'Straight pants', ['Bottom_straight'],
-                  {'Bottom': 'color', 'BottomAccent': 'accent'}, [BLACK, NAVY, GREY, SAND]),
+                  {'Bottom': 'color', 'BottomAccent': 'accent'},
+                  [BLACK | {'color': '#1B1B22'}, NAVY | {'color': '#1E2340'}, GREY, SAND]),
     clothing_item('cargo_pants', 'bottom', 'Cargo pants', ['Bottom_cargo'],
                   {'Bottom': 'color', 'BottomAccent': 'accent'},
-                  [swatch('khaki', '#6E6A4E'), BLACK, GREY, SAND]),
+                  [swatch('khaki', '#6E6A4E', accent='#5F5B43'),
+                   BLACK | {'accent': '#201F25'}, GREY | {'accent': '#858D9C'},
+                   SAND | {'accent': '#A68F6D'}]),
     clothing_item('shorts', 'bottom', 'Shorts', ['Bottom_shorts'],
                   {'Bottom': 'color'}, [NAVY, BLACK, DENIM, SAND]),
     clothing_item('starry_dress', 'dress', 'Starry dress', ['Dress_starry'],
@@ -311,9 +314,11 @@ ITEMS = [
                   {'Shoes': 'color', 'ShoesAccent': 'accent', 'DetailWhite': '#FFFFFF'},
                   [WHITE, BLACK, NAVY, PURPLE]),
     clothing_item('boots', 'shoes', 'Boots', ['Shoes_boots'],
-                  {'Shoes': 'color', 'ShoesAccent': 'accent'}, [WHITE, BLACK, BROWN]),
+                  {'Shoes': 'color', 'ShoesAccent': 'accent'},
+                  [WHITE, swatch('black', '#1B1B22', accent='#1B1B22'), BROWN]),
     clothing_item('loafers', 'shoes', 'Loafers', ['Shoes_loafers'],
-                  {'Shoes': 'color', 'ShoesAccent': 'accent'}, [BLACK, BROWN]),
+                  {'Shoes': 'color', 'ShoesAccent': 'accent'},
+                  [BLACK | {'accent': '#1B1B22'}, BROWN]),
 ]
 KNIGHT_WHITE = swatch('white', '#FFF5FF')
 KNIGHT_TRIM = {'SpecialCloth': 'color', 'SpecialTrim': '#B83E45'}
@@ -322,15 +327,19 @@ ITEMS += [
     | SPECIAL | {'fallback_icon': 'item_' + fallback}
     for identifier, slot, label, mesh, tint, color, body_set, fallback in [
         ('sorcerer_coat', 'outer', 'High-collar coat', 'Outer_sorcerer',
-         {'SpecialCoat': 'color', 'SpecialSash': '#343C58'},
-         swatch('navy', '#1B2037'), 'boy', 'blazer'),
+         {'SpecialCoat': 'color', 'SpecialSash': '#363B59'},
+         swatch('navy', '#1E2340'), 'boy', 'blazer'),
         ('curse_robe', 'dress', 'Sashed robe', 'Dress_curse_robe',
-         {'SpecialRobe': 'color', 'SpecialSash': '#25242A'}, WHITE, 'boy', 'starry_dress'),
+         {'SpecialRobe': 'color', 'SpecialSash': '#25242A', 'SpecialTrim': '#D9CFBE',
+          'DetailDark': '#48434C'},
+         WHITE | {'color': '#F2EEE6'}, 'boy', 'starry_dress'),
         ('vessel_jacket', 'outer', 'Rookie jacket', 'Outer_vessel',
-         {'SpecialCoat': 'color', 'SpecialTrim': '#BA3A4A',
-          'SpecialSash': '#344662', 'SpecialMetal': '#EFC98A'}, NAVY, 'boy', 'varsity'),
+         {'SpecialCoat': 'color', 'SpecialTrim': '#A63D4D',
+          'SpecialSash': '#323857', 'SpecialMetal': '#EFC98A', 'DetailDark': '#702736'},
+         NAVY | {'color': '#1E2340'}, 'boy', 'varsity'),
         ('black_coat', 'outer', 'Swordsman coat', 'Outer_black_coat',
-         {'SpecialCoat': 'color', 'SpecialMetal': '#A3A7BA'}, BLACK, 'boy', 'blazer'),
+         {'SpecialCoat': 'color', 'SpecialSash': '#33313C', 'SpecialMetal': '#A3A7BA'},
+         BLACK | {'color': '#15151A'}, 'boy', 'blazer'),
         ('white_knight_dress', 'dress', 'Knight dress', 'Dress_white_knight',
          KNIGHT_TRIM | {'SpecialMetal': '#D2C8D7'}, KNIGHT_WHITE, 'girl', 'starry_dress'),
         ('knight_socks', 'legwear', 'Knight socks', 'Legs_knight_socks',
@@ -371,11 +380,12 @@ ACCESSORIES = [
      **SPECIAL}
     for identifier, point, label, mesh, tint, color, fallback in [
         ('blindfold', 'face', 'Blindfold', 'Acc_blindfold',
-         {'SpecialCloth': 'color', 'SpecialSash': '#181720'}, BLACK, 'tie'),
+         {'DetailDark': 'color'}, BLACK | {'color': '#1B1B22'}, 'tie'),
         ('curse_marks', 'face', 'Curse marks', 'Acc_curse_marks',
          {'SpecialCloth': 'color'}, BLACK, 'tie'),
         ('black_sword', 'back', 'Black sword', 'Acc_black_sword',
-         {'SpecialCoat': '#41465C', 'SpecialSash': 'color', 'SpecialMetal': '#8893AA'},
+         {'SpecialCoat': '#41465C', 'SpecialSash': 'color', 'SpecialMetal': '#8893AA',
+          'DetailDark': '#49434F'},
          BLACK, 'blazer'),
         ('rapier', 'waist', 'Rapier', 'Acc_rapier',
          {'SpecialMetal': 'color', 'SpecialTrim': KNIGHT_TRIM['SpecialTrim']},
@@ -703,14 +713,17 @@ class SpecialOutfit(CatalogOption):
 
 
 def special_outfit(identifier, label, body_set, hair, shoes, *,
-                   face, eyes, skin='tone_1', accessories=(), **clothes):
+                   face, eyes, skin='tone_1', accessories=(), shoe_accent=None, **clothes):
     clothing = dict.fromkeys(SLOTS) | clothes | {'shoes': shoes}
+    equipped = {slot: {'item': selected[0], 'color': selected[1]} if selected else None
+                for slot, selected in clothing.items()}
+    if shoe_accent:
+        equipped['shoes']['accent'] = shoe_accent
     return {
         'id': identifier, 'label': label, 'set': body_set, **SPECIAL,
         'skin': skin, 'face': face, 'eyes': {'color': eyes},
         'hair': {'style': hair[0], 'color': hair[1]},
-        'clothing': {slot: {'item': selected[0], 'color': selected[1]} if selected else None
-                     for slot, selected in clothing.items()},
+        'clothing': equipped,
         'accessories': [{'item': item, 'color': ACCESSORY_BY_ID[item]['colors'][0]['id'],
                          'point': ACCESSORY_BY_ID[item]['point']} for item in accessories],
     }
@@ -724,7 +737,7 @@ PRESETS = [
     special_outfit('curse_king', 'Curse King', 'boy', ('curse_king', 'rose'), ('loafers', 'black'),
                    face='curse_king', eyes='#B3202E', dress=('curse_robe', 'white')),
     special_outfit('rookie_sorcerer', 'Rookie Sorcerer', 'boy',
-                   ('vessel', 'rose'), ('sneakers', '#A63D4D'),
+                   ('vessel', 'rose'), ('sneakers', '#A63D4D'), shoe_accent='#FFFFFF',
                    face='vessel', eyes='#6B3A2A', skin='tone_2',
                    top=('tee', 'black'), outer=('vessel_jacket', 'navy'),
                    bottom=('straight_pants', 'navy')),
