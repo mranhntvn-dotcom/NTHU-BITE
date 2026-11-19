@@ -35,15 +35,15 @@
   "bodies": {
     "boy": {
       "file": "bite-avatar-boy.glb",
-      "bytes": 9113844,
-      "sha256": "f4215e1bcf01598a06403765d325c81bbd9ead0aed6a5851995bc949d6f6b16e",
-      "triangles": 218884
+      "bytes": 9460100,
+      "sha256": "90f25dadb34563d83155645493473dffc55461c2dc0ef821c7fd1b044c3671b9",
+      "triangles": 227284
     },
     "girl": {
       "file": "bite-avatar-girl.glb",
-      "bytes": 8859268,
-      "sha256": "12213a158d8fb442016154c0538c83cb0a13dbdc2eedb3fc5afec208ca45b529",
-      "triangles": 211928
+      "bytes": 9237764,
+      "sha256": "045810266f42a635fe1cc5e1c5f789ab8faf0de421af3d740807f56176873f16",
+      "triangles": 221222
     }
   },
   "mesh_names": [
@@ -107,7 +107,8 @@
     "Shoes_knight_boots",
     "Acc_blindfold",
     "Acc_black_sword",
-    "Acc_rapier"
+    "Acc_rapier",
+    "Shoes_swordsman_boots"
   ],
   "material_names": [
     "Skin",

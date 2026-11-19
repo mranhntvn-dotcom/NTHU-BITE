@@ -40,7 +40,7 @@ def test_catalog_frozen_shape_and_defaults(client, headers):
     assert [i['id'] for i in catalog['items'][:len(ITEM_IDS)]] == ITEM_IDS
     assert [i['id'] for i in catalog['items'][len(ITEM_IDS):]] == [
         'sorcerer_coat', 'curse_robe', 'vessel_jacket', 'black_coat', 'white_knight_dress',
-        'knight_socks', 'knight_boots']
+        'knight_socks', 'knight_boots', 'swordsman_boots']
     assert {i['id'] for i in catalog['items'] if i['set'] == 'girl'} == {
         'pleated_skirt', 'ruffle_skirt', 'starry_dress', 'white_knight_dress',
         'knight_socks', 'knight_boots'}
@@ -233,6 +233,25 @@ def test_existing_cross_body_look_and_code_load(client, headers, account, sessio
     assert result.json()['clothing'] == clothing
 
 
+def test_swordsman_boots_keep_old_outfit_codes_compatible():
+    from app.modules.club.avatar_catalog import CATALOG, default_outfit
+    from app.modules.club.outfits import decode_code, encode_code
+
+    legacy = 'BITE-0869-JCGV-8224-06G6-0000-2M9G-0000-1T2Q'
+    old = decode_code(legacy)
+    assert old['clothing']['shoes'] == {'item': 'boots', 'color': 'black'}
+    assert encode_code(old) == legacy
+    item = CATALOG['items'][-1]
+    assert (item['id'], item['slot'], item['set'], item['collection']) == (
+        'swordsman_boots', 'shoes', 'boy', 'special')
+    assert item['meshes'] == ['Shoes_swordsman_boots']
+    preset = next(p for p in CATALOG['presets'] if p['id'] == 'black_swordsman')
+    look = default_outfit() | {key: preset[key] for key in (
+        'skin', 'face', 'eyes', 'hair', 'clothing', 'accessories')}
+    assert look['clothing']['shoes'] == {'item': 'swordsman_boots', 'color': 'black'}
+    assert decode_code(encode_code(look)) == look
+
+
 def test_special_presets_save_and_reject_the_other_body(client, headers):
     from app.modules.club.avatar_catalog import default_outfit
 
@@ -251,7 +270,7 @@ def test_special_presets_save_and_reject_the_other_body(client, headers):
                             json={'name': preset['label'], 'outfit': look})
         assert result.status_code == 200, result.text
         code = result.json()['code']
-        lengths = {'black_swordsman': 44, 'lightning_knight': 64, 'rookie_sorcerer': 69}
+        lengths = {'lightning_knight': 64, 'rookie_sorcerer': 69}
         assert len(code) == lengths.get(preset['id'], 54)
         assert client.post('/api/v1/club/outfits/decode', headers=headers,
                            json={'code': code}).json() == {'outfit': look}

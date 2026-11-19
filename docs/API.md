@@ -202,6 +202,10 @@ Applying one replaces those choices in the Studio draft. Special catalog options
 publish Legendary rarity. New mesh options can supply `fallback_icon` while
 their icons are pending.
 
+The Black Swordsman preset equips the boy-only Special shoes item
+`swordsman_boots`. The item follows all existing clothing indices so earlier
+outfit codes still decode with their saved footwear.
+
 Each catalog item lists all `meshes` to show and a material-name `tint` map:
 `color` selects swatch.color; `accent` selects swatch.accent or the existing
 light ×0.86 / dark ×1.25 shade rule; `print` selects purple on light colours or

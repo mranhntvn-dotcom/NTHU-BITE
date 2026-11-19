@@ -91,11 +91,36 @@ def style_vessel(k):
 
 
 def style_black_swordsman(k):
-    """Chunky eyebrow-length fringe, longer jaw locks and layered tips covering the nape."""
-    parts = layered_back(k, False, k.b.chin + .005, .15)
-    parts += sculpted_fringe(k, [(-1.08, -.83, -.22), (-.84, -.59, -.24), (-.60, -.25, -.26),
-                                 (-.33, -.075, -.24), (-.06, -.12, .20), (.21, -.10, .24),
-                                 (.47, -.08, .28), (.73, -.35, .31), (.99, -.78, .30)], .041, .014)
+    """Tousled crown, staggered fringe and pointed cheek and nape locks."""
+    k.covers_ears = True
+    line = k.scalp_line(.49, .31, k.b.chin + .038)
+    parts = [k.cap(line, off=.008, bulge=.014, shade=lambda th, f: lerp(.82, .55, f))]
+    for theta, height, sweep, width in (
+            (-1.09, -.86, -.16, .030), (-.78, -.53, -.26, .033),
+            (-.53, -.15, -.37, .036), (-.25, -.29, -.26, .034),
+            (.075, -.53, .34, .034), (.31, -.09, .34, .031),
+            (.63, -.43, .33, .034), (.87, -.67, .31, .029),
+            (1.16, -.89, .26, .032)):
+        ctrl = k.bang(theta - sweep, k.Y(height), sweep, root_a=2.84,
+                      vol=.021, lift=.013, mid=.53)
+        parts.append(k.clump(ctrl, width, .015, taper=.31, root=.68,
+                             twist=.24 * math.copysign(1, sweep), tip_power=.77))
+    for i, theta in enumerate((-2.96, -2.62, -2.23, -1.89, -1.57, -1.29,
+                               1.35, 1.71, 2.02, 2.38, 2.77, 3.10)):
+        end = k.b.chin + (.016, .051, .032, .071)[i % 4]
+        if abs(theta) < 1.6:
+            end += .048
+        ctrl = k.strand(theta, end, root_a=2.95 - .12 * (i % 3), vol=.017 + .004 * (i % 2),
+                        swing=.19 - .10 * (i % 3), lift_end=.014, stop_a=1.19,
+                        out=.005, curl=.006 - .017 * (i % 3 == 1))
+        parts.append(k.clump(ctrl, .041 + .004 * (i % 3), .015, taper=.37, root=.62,
+                             twist=.23, tip_power=.74))
+    for alpha, theta, size, flow, width in (
+            (2.94, -.89, .065, (-1., .37, -.12), .028),
+            (2.78, 1.31, .067, (1., -.30, -.27), .030),
+            (2.48, -1.82, .052, (-1., -.54, -.28), .026),
+            (2.36, 2.04, .065, (1., -.64, -.39), .028)):
+        parts.append(spike(k, alpha, theta, size, flow, width, (.23, .99)))
     return merge(parts)
 
 

@@ -210,7 +210,11 @@ test('special presets apply their full look and preserve draft metadata', () => 
   const swordsman = applyPreset(draft, c.presets.find(p => p.id === 'black_swordsman'));
   const swordLook = resolveLook(swordsman, c);
   assert.equal(swordLook.meshColors.Outer_black_coat.SpecialCoat, '#15151A');
-  assert.equal(swordLook.meshColors.Acc_black_sword.DetailDark, '#49434F');
+  assert.equal(swordLook.meshColors.Outer_black_coat.SpecialTrim, '#9EA3AD');
+  assert.equal(swordLook.meshColors.Outer_black_coat.SpecialMetal, '#7C818C');
+  assert.equal(swordLook.meshColors.Shoes_swordsman_boots.SpecialMetal, '#7C818C');
+  assert.equal(swordLook.colors.Hair, '#1B1B22');
+  assert.equal(swordLook.meshColors.Acc_black_sword.SpecialMetal, '#7C818C');
   assert.notEqual(swordLook.meshColors.Acc_black_sword.SpecialCoat,
     swordLook.meshColors.Outer_black_coat.SpecialCoat);
 });

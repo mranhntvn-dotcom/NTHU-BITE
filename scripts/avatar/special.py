@@ -248,55 +248,177 @@ def outer_vessel(body, fit):
 
 
 def outer_black_coat(body, fit):
-    """Knee-length black coat with a swept opening, silver piping and a belt."""
-    from wardrobe import on_tube, tube_band
-    hem = body.knee + .014
-    off, gap = .022, .54
-    shell, lower, spec, loose = coat(body, fit, hem, off, .037, gap=gap)
-    collar = stand_collar(fit, .020, body.chin - body.neck_y + .011, gap=.33, segs=32, turn=.006)
-    w = coat_weights(body)
-    waist = level(body, .42)
-    width = COAT_SEGMENTS + 1
-    panels = lower[0]
-    grid = [panels[k:k + width] for k in range(0, len(panels), width)]
-    outside = grid[:-3]
+    """Fitted riding coat with separately skinned tails and a centre back vent."""
+    from wardrobe import on_tube
+    waist = level(body, .27)
+    join = level(body, .64)
+    hem = body.ankle + .029
+    off = .023
+    end = body.wrist_d - .008
+    loose = arm_loose(body, .008, -.008)
+    trunk = trunk_weights(body)
+    tee_spec = (level(body, .47), level(body, .06), .014, .02, .006, None)
 
-    def silver(p):
-        zc = fit.center_z(max(p[1], body.crotch + .04))
-        return add(p, mul(norm((p[0], 0., p[2] - zc)), .0035))
+    def gap(y):
+        return (.115 + .24 * smoothstep(waist + .08, body.neck_y, y)
+                + .64 * smoothstep(waist + .017, waist - .034, y)
+                - .31 * smoothstep(waist - .052, waist - .16, y)
+                + .14 * smoothstep(waist - .13, hem, y))
 
-    front = []
-    for sign in (1, -1):
-        rows = []
-        for k in range(13):
-            y = lerp(body.neck_y - .024, spec[0] + .005, k / 12)
-            x = sign * lerp(.021, .026, smoothstep(body.neck_y, spec[0], y))
-            z = fit.front(x, y) + off + .006
-            rows.append([(x, y, z), (x + sign * .004, y, z)])
-        for row in outside:
-            y = row[0][1]
-            edge = max(.002, gap * smoothstep(waist, waist - .03, y))
-            step = (2 * PI - 2 * edge) / COAT_SEGMENTS
-            offset = max(.012, .19 - edge) / step
-            cols = row if sign > 0 else row[::-1]
-            piping = []
-            for fraction in (offset, offset + .032 / step):
-                start = int(fraction)
-                piping.append(silver(vlerp(cols[start], cols[start + 1], fraction - start)))
-            rows.append(piping)
-        front.append(surface(rows, w, closed=False, outward=(0., 0., 1.)))
-    # Use the coat's own rings where the hem crosses the leg joints in Sit.
-    hem_trim = surface([[silver(vlerp(a, b, t)) for a, b in zip(outside[-2], outside[-1])]
-                        for t in (.81, .97)], w, closed=False, outward=(0., 0., 1.))
-    belt_y = waist + .001
-    belt = tube_band(fit, spec, belt_y + .024, belt_y, extra=.009, weight=w)
-    buckle_p = on_tube(fit, spec, belt_y + .013, .085, .012)
-    buckle = box(add(buckle_p, (0., -.009, 0.)), add(buckle_p, (0., .009, 0.)),
-                 (1., 0., 0.), .014, .003, w(buckle_p))
-    cuffs_ = cuffs(body, off, loose)
-    return [('SpecialCoat', merge([shell, lower, collar, cuffs_])),
-            ('SpecialSash', merge([belt, welt_pockets(body, fit, spec, belt_y - .029, .89)])),
-            ('SpecialMetal', merge([*front, hem_trim, buckle]))]
+    def opening(p):
+        return abs(p[0]) - (p[2] - fit.center_z(p[1])) * math.tan(gap(p[1]))
+
+    def sleeve_offset(p):
+        return off - .008 * smoothstep(body.elbow_d, end - .03, body.arm_s(p))
+
+    shell = body.shell([trunk_above(body, join - .036), neckline(body, -.002, .005, .054),
+                        sleeves(body, end - .008), opening], sleeve_offset, loose)
+    collar = stand_collar(fit, .031, body.chin - body.neck_y + .024,
+                          flare=.026, gap=.49, segs=38, turn=.008)
+    cuff_trim = body.shell([arm_between(body, end - .008, end)], sleeve_offset, loose)
+    spec = (join, hem, off + .006, .063, None, None)
+
+    def panel_point(y, phi, lift=0.):
+        if y > join:
+            return fit.at(y, phi, off + lift)
+        p = on_tube(fit, spec, y, phi, lift - .014 * smoothstep(join - .031, join, y))
+        z = fit.center_z(max(y, body.crotch + .04))
+        r = math.hypot(p[0], p[2] - z)
+        shirt_hem = tee_spec[1]
+        # The tee's rolled hem clears the full trouser envelope, including the wide fit.
+        if shirt_hem - .077 < y < tee_spec[0]:
+            tee_y = max(y, shirt_hem)
+            tee = on_tube(fit, tee_spec, tee_y, phi)
+            rz = fit.center_z(max(tee_y, body.crotch + .04))
+            clearance = math.hypot(tee[0], tee[2] - rz) + .013 + lift
+            blend = smoothstep(shirt_hem - .077, shirt_hem - .006, y) * smoothstep(tee_spec[0], waist, y)
+            r = lerp(r, max(r, clearance), blend)
+        front = max(0., math.cos(phi))
+        rear = max(0., -math.cos(phi))
+        ease = smoothstep(waist + .027, waist - .035, y)
+        kicking = smoothstep(body.crotch - .032, body.knee + .022, y)
+        r += ease * (.035 + .054 * front * (1 - kicking) + .064 * rear * kicking)
+        return (r * math.sin(phi), y, z + r * math.cos(phi))
+
+    tails, piping = [], [cuff_trim]
+    heights = sorted({join, join - .019, waist, waist - .016, body.crotch + .033,
+                      body.crotch - .032, body.knee + .037, body.knee, body.knee - .036,
+                      hem + .011, hem, *(lerp(waist - .018, hem + .012, i / 12) for i in range(13))},
+                     reverse=True)
+
+    def radial(p, distance):
+        z = fit.center_z(max(p[1], body.crotch + .04))
+        return add(p, mul(norm((p[0], 0., p[2] - z)), distance))
+
+    def tail_weight(p, side):
+        x, y, z = p
+        center = fit.center_z(max(y, body.crotch + .04))
+        direction = norm((x, 0., z - center))[2]
+        front = smoothstep(-.15, .65, direction)
+        rear = smoothstep(.22, -.62, direction)
+        lead = .047 * front * smoothstep(waist + .005, waist - .028, y)
+        regular = body.skin((side * .05, y - lead, z))
+        # The back stays at the seat and hangs behind the shin as the front rides over the thigh.
+        bend = smoothstep(body.knee + .10, body.ankle + .037, y)
+        shin = BONES['lower_leg_L' if side > 0 else 'lower_leg_R']
+        drape = {BONES['hips']: 1 - bend, shin: bend}
+        t = rear * smoothstep(waist + .01, body.crotch - .03, y)
+        return {j: lerp(regular.get(j, 0.), drape.get(j, 0.), t) for j in regular.keys() | drape.keys()}
+
+    for side in (1, -1):
+        grid = []
+        for y in heights:
+            vent = .075 * smoothstep(body.crotch + .027, hem + .05, y)
+            grid.append([panel_point(y, side * lerp(gap(y), PI - vent, i / 26)) for i in range(27)])
+        weight = lambda p: tail_weight(p, side)
+        panel = surface(grid, weight, closed=False, outward=(0., 0., 1.))
+        tails.append(turned_edges(panel, lambda p: radial(p, -.005), lambda p: p[1] < join - .030))
+        y_neck = body.neck_y - .020
+        upper = [panel_point(y, side * (gap(y) + .022), .008)
+                 for y in (lerp(y_neck, join - .033, i / 18) for i in range(19))]
+        tail = [radial(vlerp(row[0], row[1], .16), .006) for row in grid if row[0][1] < join - .033]
+        piping.append(tube(upper + tail, .0030, weight, segs=6))
+        piping.append(tube([radial(vlerp(row[1], row[2], .22), .006) for row in grid
+                            if row[0][1] < waist - .010], .0026, weight, segs=6))
+        piping.append(tube([radial(vlerp(a, b, .45), .006) for a, b in zip(grid[-2], grid[-1])],
+                           .0030, weight, segs=6))
+
+    belt_y = waist + .017
+    belt = surface([[panel_point(belt_y + dy, 2 * PI * i / 48, lift) for i in range(48)]
+                    for dy, lift in ((.013, .006), (.008, .011), (-.008, .011), (-.011, .007))], trunk)
+    buckle_p = panel_point(belt_y + .001, 0., .019)
+    buckle = box(add(buckle_p, (0., -.011, 0.)), add(buckle_p, (0., .011, 0.)),
+                 (1., 0., 0.), .021, .004, trunk(buckle_p))
+
+    tabs = []
+    for side in (1, -1):
+        points = [[panel_point(y, side * (max(angle, gap(y) + .05) + d), .011)
+                   for d in (-.078, .078)]
+                  for y, angle in ((belt_y + .004, 1.08), (waist - .022, .92),
+                                   (waist - .054, .74), (waist - .071, .62))]
+        weight = lambda p: tail_weight(p, side)
+        tabs.append(surface(points, weight, closed=False, outward=(0., 0., 1.)))
+        outline = [row[0] for row in points] + [row[1] for row in reversed(points)]
+        piping.append(tube([radial(p, .0055) for p in outline], .0025, weight, segs=6))
+
+    pocket_bottom = body.armpit + .012
+    pocket_top = pocket_bottom + .038
+    pocket = patch(fit, .057, .114, pocket_bottom, pocket_top, off + .009,
+                   trunk, nx=6, ny=4, bulge=.004)
+    edge = [(.055, pocket_top), (.057, pocket_bottom + .007), (.064, pocket_bottom),
+            (.106, pocket_bottom), (.113, pocket_bottom + .007), (.116, pocket_top)]
+    piping.append(tube([(x, y, fit.front(x, y) + off + .016) for x, y in edge], .0026, trunk, segs=6))
+
+    shoulder_seat = add(body.pos['upper_arm_L'], (.026, .045, .021))
+    shoulder_normal = norm((.79, .28, .54))
+    shoulder_weight = body.skin(shoulder_seat)
+    shoulder = add(shoulder_seat, mul(shoulder_normal, .013))
+    pauldron = swordsman_plate(shoulder, shoulder_normal, .035, shoulder_weight)
+    rim = swordsman_plate(add(shoulder, mul(shoulder_normal, .011)), shoulder_normal, .029, shoulder_weight)
+    gloves = body.shell([arm_between(body, end - .014, body.wrist_d + .022)], .006)
+    straps, hardware = sword_harness(body, fit, belt_y, panel_point)
+    return [('SpecialCoat', merge([shell, collar, *tails, pocket])),
+            ('SpecialSash', merge([belt, *tabs, straps])),
+            ('DetailDark', merge([gloves, pauldron])),
+            ('SpecialTrim', merge(piping)),
+            ('SpecialMetal', merge([buckle, rim, hardware]))]
+
+
+def swordsman_plate(center, normal, radius, weight):
+    across = norm(cross((0., 1., 0.), normal))
+    up = cross(normal, across)
+    points, tris, uv, weights = blob((0., 0., 0.), (radius, radius, .008), weight, rows=6, segs=20)
+    return [add(center, add(add(mul(across, x), mul(up, y)), mul(normal, z)))
+            for x, y, z in points], tris, uv, weights
+
+
+def shoes_swordsman_boots(body, fit):
+    """Rounded mid-calf riding boots with two raised bands and a rolled sole."""
+    from garments import above, below, shoe_shell
+    top = lerp(body.ankle, body.knee, .55)
+
+    def shape(p, n):
+        x, y, z = p
+        cx, cz = fit.leg(y)
+        radial = (x - math.copysign(cx, x), 0., z - cz)
+        distance = math.hypot(radial[0], radial[2])
+        # Keep the shaft outside the straight trouser leg where they overlap.
+        grow = max(.002, .064 - .016 - distance) * smoothstep(body.ankle - .034, body.ankle + .018, y)
+        return mul(radial, grow / max(distance, .001))
+
+    upper, sole = shoe_shell(body, top, .034, .016, .024, shape)
+    bands = []
+    for y, width in ((top - .003, .031), (body.ankle + .027, .023)):
+        def band_offset(p):
+            return .023 + .003 * math.sin(PI * smoothstep(y - width, y, p[1]))
+
+        def keep_gap(p, n):
+            shift = shape(p, n)
+            x = p[0] + n[0] * band_offset(p) + shift[0]
+            return (shift[0] + math.copysign(max(0., .007 - x * math.copysign(1., p[0])), p[0]),
+                    shift[1], shift[2])
+        bands.append(body.shell([above(y - width), below(y)], band_offset, keep_gap))
+    return [('Shoes', upper), ('ShoesAccent', sole), ('SpecialMetal', merge(bands))]
 
 
 def dress_curse_robe(body, fit):
@@ -533,64 +655,70 @@ def acc_blindfold(body, fit):
 
 
 def acc_black_sword(body, fit):
-    """Dark blade with a contrasting bevel and hilt carried across the back."""
+    """One-handed sword carried fully inside its tapered scabbard."""
     w = {BONES['chest']: 1.}
-    y0, y1 = (body.knee + body.crotch) / 2, body.neck_y - .015
-    z0, z1 = back_z(fit, level(body, .1)) - .079, back_z(fit, level(body, .9)) - .069
-    tip, guard = (.143, y0, z0), (-.153, y1, z1)
-    side = (0., 0., 1.)
+    guard = (-.146, body.neck_y + .004, back_z(fit, level(body, 1.05)) - .070)
+    tip = (.171, body.crotch - .063, back_z(fit, level(body, .07)) - .077)
     axis = norm(sub(guard, tip))
+    side = (0., 0., 1.)
     cross_dir = norm(cross(axis, side))
-    blade_base = add(guard, mul(axis, -.017))
-    blade = box(blade_base, tip, cross_dir, .026, .004, w, .065)
-    bevel = box(add(blade_base, (0., 0., -.005)), add(tip, (0., 0., -.005)),
-                cross_dir, .011, .002, w, .04)
-    g = box(add(guard, mul(cross_dir, .053)), add(guard, mul(cross_dir, -.049)), side, .009, .010, w, .8)
-    hilt_end = add(guard, mul(axis, .128))
-    hilt = tube(seg(guard, hilt_end), .012, lambda p: w, segs=9)
-    pommel = box(hilt_end, add(hilt_end, mul(axis, .024)), cross_dir, .016, .012, w, .76)
-    strap, buckle = sword_harness(body, fit)
-    return [('SpecialCoat', blade), ('SpecialSash', hilt), ('DetailDark', strap),
-            ('SpecialMetal', merge([bevel, g, pommel, buckle]))]
+    mouth = add(guard, mul(axis, -.008))
+    sheath_end = add(tip, mul(axis, .027))
+    sheath = box(mouth, sheath_end, cross_dir, .023, .011, w, .73)
+    chape = box(sheath_end, tip, cross_dir, .017, .009, w, .59)
+    throat = box(add(mouth, mul(axis, -.035)), mouth, cross_dir, .027, .014, w)
+    g = box(add(guard, mul(cross_dir, -.046)), add(guard, mul(cross_dir, .046)),
+            side, .013, .010, w, .81)
+    hilt_end = add(guard, mul(axis, .124))
+    grip = tube(seg(guard, hilt_end, 13), lambda t: .01275 - .0014 * (round(t * 12) % 2),
+                lambda p: w, segs=10)
+    pommel = box(hilt_end, add(hilt_end, mul(axis, .022)), cross_dir, .015, .012, w, .71)
+    hanger_start = vlerp(mouth, tip, .26)
+    hanger_end = add(hanger_start, mul(axis, -.038))
+    hanger = box(add(hanger_start, (0., 0., .016)), add(hanger_end, (0., 0., .016)),
+                 cross_dir, .025, .020, w)
+    return [('SpecialCoat', sheath), ('SpecialSash', grip), ('DetailDark', merge([throat, chape, hanger])),
+            ('SpecialMetal', merge([g, pommel]))]
 
 
-def sword_harness(body, fit):
-    """A continuous harness from the right shoulder over the chest and back to the left hip."""
-    from wardrobe import on_tube
-    spec = coat_spec(body, body.knee + .014, .022, .037)
+def sword_harness(body, fit, waist, panel_point):
+    """Three-lobed chest clasp with a strap returning across the back."""
     weight = trunk_weights(body)
+    y_chest, theta_chest = body.neck_y - .128, -.59
+    center = panel_point(y_chest, theta_chest, .017)
+    normal = (0., 0., 1.)
+    rings = []
+    for inside, lift in ((False, 0.), (False, .005), (True, .005), (True, 0.)):
+        row = []
+        for i in range(36):
+            angle = 2 * PI * i / 36
+            r = .014 if inside else .035 + .006 * math.cos(3 * angle)
+            row.append(add(center, (r * math.sin(angle), r * math.cos(angle), lift)))
+        rings.append(row)
+    clasp = surface(rings + rings[:1], weight)
+    fasteners = [swordsman_plate(add(center, (.026 * math.sin(a), .026 * math.cos(a), .009)),
+                                normal, .009, weight(center)) for a in (0., 2 * PI / 3, 4 * PI / 3)]
 
-    def panel(back):
+    def ribbon(path):
         rows = []
-        for i in range(17):
-            t = i / 16
-            center = lerp(-PI / 2, PI / 2, t)
-            spread = .115 * math.sin(PI * t)
-            y = lerp(body.neck_y - .041, level(body, .37), t)
-            row = []
-            for u in (-1., 0., 1.):
-                phi = center + u * spread
-                phi = PI - phi if back else phi
-                yy = y + u * .011
-                raise_ = .003 if not u else 0.
-                p = (fit.at(yy, phi, .032 + raise_) if yy >= spec[0]
-                     else on_tube(fit, spec, yy, phi, .008 + raise_))
-                row.append(p)
-            rows.append(row)
-        return rows
+        for i, (theta, y) in enumerate(path):
+            ta, ya = path[max(0, i - 1)]
+            tb, yb = path[min(len(path) - 1, i + 1)]
+            d = norm(((tb - ta) * .135, yb - ya, 0.))
+            width = .011
+            rows.append([panel_point(y + side * width * d[0], theta - side * width * d[1] / .135, .012)
+                         for side in (-1, 1)])
+        strap = surface(rows, weight, closed=False, outward=normal)
+        return turned_edges(strap, lambda p: add(p, (0., 0., -.004 if p[2] > fit.center_z(p[1]) else .004)))
 
-    front, back = panel(False), panel(True)
-    # Join both sloping panels at the side seams of the coat.
-    strap = surface(front + back[-2:0:-1] + front[:1], weight, closed=False, outward=(0., 0., 1.))
-    strap = turned_edges(strap, lambda p: add(p, mul(norm((p[0], 0., p[2] - fit.center_z(p[1]))), -.004)))
-    center = add(front[6][1], (0., 0., .004))
-    along = norm(sub(front[7][1], front[5][1]))
-    crosswise = norm(sub(front[6][2], front[6][0]))
-    corners = [add(center, add(mul(along, dy), mul(crosswise, dx)))
-               for dy, dx in ((-.009, -.014), (-.009, .014), (.009, .014), (.009, -.014))]
-    buckle = merge([box(a, b, (0., 0., 1.), .0019, .0021, weight(center))
-                    for a, b in zip(corners, corners[1:] + corners[:1])])
-    return strap, buckle
+    across = ribbon([(lerp(theta_chest, 1.12, t), lerp(y_chest, waist, t))
+                     for t in (i / 16 for i in range(17))])
+    over = ribbon([(theta_chest, y_chest), (-.65, y_chest + .045), (-.88, body.neck_y - .035),
+                   (-1.25, body.neck_y - .029), (-1.55, body.neck_y - .027),
+                   (-1.87, body.neck_y - .033), (-2.22, body.neck_y - .078)])
+    back = ribbon([(lerp(-2.22, -5.16, t), lerp(body.neck_y - .078, waist, t))
+                   for t in (i / 16 for i in range(17))])
+    return merge([across, over, back]), merge([clasp, *fasteners])
 
 
 def acc_rapier(body, fit):

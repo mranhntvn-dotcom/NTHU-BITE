@@ -626,4 +626,5 @@ def meshes(body):
     for name, fn in GARMENTS.items():
         out.append((name, fn(body, fit)))
     out += special.meshes(body, fit)
+    out.append(('Shoes_swordsman_boots', special.shoes_swordsman_boots(body, fit)))
     return out
