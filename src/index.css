@@ -1,0 +1,597 @@
+@font-face {
+  font-family: 'BiteDisplay';
+  src: url('/assets/fonts/BiteDisplay.ttf') format('truetype');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'BiteDisplay';
+  src: url('/assets/fonts/BiteDisplayBold.ttf') format('truetype');
+  font-weight: 700 900;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'BiteSans';
+  src: url('/assets/fonts/BiteSans.ttf') format('truetype');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'BiteSans';
+  src: url('/assets/fonts/BiteSansMedium.ttf') format('truetype');
+  font-weight: 500 600;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'BiteSans';
+  src: url('/assets/fonts/BiteSansBold.ttf') format('truetype');
+  font-weight: 700 800;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'BiteMono';
+  src: url('/assets/fonts/BiteMono.ttf') format('truetype');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'BiteMono';
+  src: url('/assets/fonts/BiteMonoBold.ttf') format('truetype');
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+}
+
+:root,
+[data-theme='day'] {
+  --paper: #fff4e0;
+  --surface: #ffffff;
+  --ink: #1b1b1b;
+  --ink-soft: #4a4a4a;
+  --forest: #1e7a55;
+  --amber: #ffc531;
+  --tomato: #ff6b4a;
+  --coral: #ff8a6b;
+  --mint: #8fe3c0;
+  --pink: #ffb3c7;
+  --cream: #ffe9c2;
+  --shadow: #1b1b1b;
+  --on-accent: #1b1b1b;
+  --on-primary: #ffffff;
+  --error: #ae2837;
+  --error-surface: #fff0ee;
+  --notification: #d93a2b;
+  --border-subtle: rgba(27, 27, 27, 0.16);
+}
+
+[data-theme='night'] {
+  --paper: #17122b;
+  --surface: #231b3d;
+  --ink: #f5ebdd;
+  --ink-soft: #cfc4e4;
+  --forest: #3be8d0;
+  --amber: #ffc531;
+  --tomato: #ff6b4a;
+  --coral: #ff8a6b;
+  --mint: #8fe3c0;
+  --pink: #ff5fa2;
+  --cream: #2e2450;
+  --shadow: #ff5fa2;
+  --on-accent: #17122b;
+  --on-primary: #17122b;
+  --error: #ff9aa8;
+  --error-surface: #3a1a2e;
+  --notification: #ff5f5f;
+  --border-subtle: rgba(245, 235, 221, 0.2);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body,
+#root {
+  margin: 0;
+  padding: 0;
+  min-height: 100%;
+  background-color: var(--paper);
+  color: var(--ink);
+  font-family: 'BiteSans', system-ui, -apple-system, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+button,
+input,
+textarea,
+select {
+  font-family: inherit;
+  color: inherit;
+}
+
+button:focus-visible,
+input:focus-visible,
+textarea:focus-visible,
+select:focus-visible {
+  outline: 3px solid var(--forest);
+  outline-offset: 2px;
+}
+
+.font-display {
+  font-family: 'BiteDisplay', system-ui, sans-serif;
+}
+
+.font-mono {
+  font-family: 'BiteMono', ui-monospace, SFMono-Regular, monospace;
+  font-variant-numeric: tabular-nums;
+}
+
+/* App Shell */
+.bite-shell {
+  display: flex;
+  min-height: 100vh;
+  background-color: var(--paper);
+}
+
+.bite-sidebar {
+  display: none;
+}
+
+.bite-main {
+  flex: 1;
+  min-width: 0;
+  padding-bottom: 92px;
+}
+
+.bite-bottom-bar {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 40;
+  padding: 6px 12px 12px;
+  background: var(--paper);
+}
+
+.bite-bottom-dock {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 6px;
+  background: var(--surface);
+  border: 2.5px solid var(--ink);
+  border-radius: 20px;
+  box-shadow: 4px 4px 0 0 var(--shadow);
+}
+
+@media (min-width: 1000px) {
+  .bite-sidebar {
+    position: sticky;
+    top: 0;
+    height: 100vh;
+    width: 220px;
+    flex-shrink: 0;
+    display: flex;
+    flex-direction: column;
+    background: var(--paper);
+    border-right: 2.5px solid var(--ink);
+    padding: 24px 16px;
+    gap: 8px;
+  }
+
+  .bite-main {
+    padding-bottom: 40px;
+  }
+
+  .bite-bottom-bar {
+    display: none;
+  }
+}
+
+.bite-screen {
+  width: 100%;
+  max-width: 860px;
+  margin: 0 auto;
+  padding: 20px 14px 36px;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.bite-screen.wide {
+  max-width: 1306px;
+}
+
+@media (min-width: 1040px) {
+  .bite-screen {
+    padding: 24px 24px 44px;
+    gap: 24px;
+  }
+}
+
+/* BITE Brutal Slabs & Controls */
+.bite-slab {
+  background: var(--surface);
+  border: 2.5px solid var(--ink);
+  border-radius: 16px;
+  box-shadow: 4px 4px 0 0 var(--shadow);
+}
+
+.bite-slab-sm {
+  background: var(--surface);
+  border: 2px solid var(--ink);
+  border-radius: 12px;
+  box-shadow: 3px 3px 0 0 var(--shadow);
+}
+
+.bite-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 46px;
+  padding: 10px 16px;
+  background: var(--surface);
+  color: var(--ink);
+  border: 2.5px solid var(--ink);
+  border-radius: 14px;
+  box-shadow: 3px 3px 0 0 var(--shadow);
+  font-weight: 700;
+  font-size: 14px;
+  cursor: pointer;
+  transition: transform 90ms ease-out, box-shadow 90ms ease-out, background-color 120ms ease;
+}
+
+.bite-btn:hover:not(:disabled) {
+  transform: translate(-1px, -1px);
+  box-shadow: 4px 4px 0 0 var(--shadow);
+}
+
+.bite-btn:active:not(:disabled) {
+  transform: translate(2px, 2px);
+  box-shadow: 1px 1px 0 0 var(--shadow);
+}
+
+.bite-btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.bite-btn.primary {
+  background: var(--forest);
+  color: var(--on-primary);
+}
+
+.bite-btn.selected {
+  background: var(--forest);
+  color: var(--on-primary);
+}
+
+.bite-btn.amber {
+  background: var(--amber);
+  color: var(--on-accent);
+}
+
+.bite-btn.mint {
+  background: var(--mint);
+  color: var(--on-accent);
+}
+
+.bite-btn.destructive {
+  background: var(--error-surface);
+  border-color: var(--error);
+  color: var(--error);
+}
+
+.bite-icon-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 46px;
+  height: 46px;
+  border-radius: 14px;
+  border: 2px solid var(--ink);
+  background: var(--surface);
+  color: var(--ink);
+  box-shadow: 3px 3px 0 0 var(--shadow);
+  cursor: pointer;
+  position: relative;
+  flex-shrink: 0;
+  transition: transform 90ms ease-out, box-shadow 90ms ease-out;
+}
+
+.bite-icon-btn:active:not(:disabled) {
+  transform: translate(2px, 2px);
+  box-shadow: 1px 1px 0 0 var(--shadow);
+}
+
+.bite-icon-btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.bite-chip {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 38px;
+  padding: 6px 15px;
+  border-radius: 999px;
+  border: 2px solid var(--ink);
+  background: var(--surface);
+  color: var(--ink);
+  font-weight: 700;
+  font-size: 13px;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: transform 120ms ease, background-color 140ms ease;
+}
+
+.bite-chip.compact {
+  min-height: 32px;
+  padding: 4px 12px;
+  font-size: 12px;
+}
+
+.bite-chip.selected {
+  background: var(--ink);
+  color: var(--paper);
+}
+
+.bite-input {
+  width: 100%;
+  min-height: 48px;
+  padding: 12px 14px;
+  background: var(--surface);
+  color: var(--ink);
+  border: 2.5px solid var(--ink);
+  border-radius: 14px;
+  box-shadow: 3px 3px 0 0 var(--shadow);
+  font-size: 15px;
+  outline: none;
+}
+
+.bite-input:focus {
+  border-color: var(--forest);
+  box-shadow: 3px 3px 0 0 var(--forest);
+}
+
+/* Thermal Receipt Motif */
+.bite-receipt {
+  position: relative;
+  background: var(--surface);
+  border: 2.5px solid var(--ink);
+  border-radius: 6px;
+  box-shadow: 4px 4px 0 0 var(--shadow);
+  padding: 20px 16px 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.bite-receipt-tear {
+  position: absolute;
+  left: 6px;
+  right: 6px;
+  height: 10px;
+  display: flex;
+  justify-content: space-between;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.bite-receipt-tear.top {
+  top: -6px;
+}
+
+.bite-receipt-tear.bottom {
+  bottom: -6px;
+}
+
+.bite-receipt-hole {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--paper);
+  border: 2px solid var(--ink);
+  flex-shrink: 0;
+}
+
+.bite-receipt-rule {
+  border: 0;
+  border-top: 2px dashed var(--ink);
+  opacity: 0.45;
+  margin: 2px 0;
+}
+
+.bite-stamp {
+  position: absolute;
+  right: 14px;
+  top: 14px;
+  border: 2.5px solid var(--forest);
+  color: var(--forest);
+  border-radius: 8px;
+  padding: 3px 8px;
+  transform: rotate(-8deg);
+  font-family: 'BiteMono', monospace;
+  font-weight: 700;
+  font-size: 12px;
+  letter-spacing: 2px;
+  pointer-events: none;
+  opacity: 0.92;
+}
+
+/* Modal Sheet */
+.bite-modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 80;
+  background: rgba(27, 27, 27, 0.58);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+}
+
+.bite-modal-card {
+  width: 100%;
+  max-width: 600px;
+  max-height: 90vh;
+  background: var(--paper);
+  border: 2.5px solid var(--ink);
+  border-radius: 22px;
+  box-shadow: 6px 6px 0 0 var(--shadow);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.bite-modal-card.receipt {
+  border-radius: 8px;
+}
+
+.bite-modal-body {
+  padding: 16px 22px 22px;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.bite-modal-footer {
+  padding: 12px 22px 18px;
+  border-top: 2px dashed var(--border-subtle);
+  background: var(--paper);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+/* Scroll helpers */
+.bite-hscroll {
+  display: flex;
+  gap: 8px;
+  overflow-x: auto;
+  padding-bottom: 4px;
+  scrollbar-width: none;
+}
+
+.bite-hscroll::-webkit-scrollbar {
+  display: none;
+}
+
+/* Toast */
+.bite-toast {
+  position: fixed;
+  bottom: 92px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 100;
+  background: var(--ink);
+  color: var(--paper);
+  border: 2px solid var(--amber);
+  border-radius: 999px;
+  padding: 10px 18px;
+  font-weight: 700;
+  font-size: 13px;
+  box-shadow: 4px 4px 0 0 var(--shadow);
+  pointer-events: none;
+  white-space: nowrap;
+}
+
+@media (min-width: 1000px) {
+  .bite-toast {
+    bottom: 28px;
+  }
+}
+
+.unread-dot {
+  position: absolute;
+  top: -5px;
+  right: -5px;
+  min-width: 20px;
+  height: 20px;
+  padding: 0 5px;
+  border-radius: 999px;
+  background: var(--notification);
+  color: #ffffff;
+  font-size: 11px;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 2px solid var(--ink);
+}
+
+/* Chat split layout */
+.bite-chat-layout {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 16px;
+  min-height: 540px;
+}
+
+.bite-chat-list,
+.bite-chat-thread {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  min-height: 500px;
+  max-height: 72vh;
+}
+
+.mobile-hidden {
+  display: none;
+}
+
+@media (min-width: 860px) {
+  .bite-chat-layout {
+    grid-template-columns: 340px 1fr;
+  }
+
+  .mobile-hidden {
+    display: flex;
+  }
+
+  .bite-chat-back {
+    display: none;
+  }
+}
+
+/* Profile Bento & Private Grids */
+.bite-profile-bento {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 16px;
+}
+
+.bite-profile-stats {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 12px;
+}
+
+.bite-profile-private-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 16px;
+}
+
+@media (min-width: 820px) {
+  .bite-profile-bento {
+    grid-template-columns: 280px 1fr;
+  }
+
+  .bite-profile-private-grid {
+    grid-template-columns: 1.2fr 1fr;
+    align-items: start;
+  }
+}
+
