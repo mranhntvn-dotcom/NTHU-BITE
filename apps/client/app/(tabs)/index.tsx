@@ -247,7 +247,7 @@ export default function DiscoverScreen() {
           <View pointerEvents={dishes.loading ? 'none' : 'auto'} accessibilityState={{ busy: dishes.loading }}
             style={{ flexDirection: 'row', flexWrap: 'wrap', gap: desktop ? 16 : 10, opacity: dishes.loading ? 0.4 : 1 }}>
             {dishes.data.items.map((dish, index) => <View key={dish.id} style={{
-              width: desktop ? '31.5%' : width >= 650 ? '31%' : '48.5%', minWidth: 0,
+              width: desktop ? '31.5%' : width >= 650 ? '31%' : '48%', minWidth: 0,
             }}><DishCard dish={dish} compact={!desktop} enterKey={dishes.version} enterDelay={Math.min(index, 11) * 0.04} /></View>)}
           </View>
           {dishes.data.items.length === 0 && <BiteEmptyState title="No dishes to show"
