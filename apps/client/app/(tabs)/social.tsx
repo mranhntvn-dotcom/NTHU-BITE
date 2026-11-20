@@ -14,7 +14,7 @@ import { toast } from '../../src/components/Toast';
 import { MotionView } from '../../src/motion/MotionView';
 import { brutal, colors, typography } from '../../src/components/tokens';
 import { UnreadBadge } from '../../src/components/UnreadBadge';
-import { BiteButton, BiteChip, BiteEmptyState, BiteError, BiteSheet, FeedSkeleton, IconButton, PageHeader, Reveal, Screen, layout } from '../../src/components/ui';
+import { BiteButton, BiteChip, BiteEmptyState, BiteError, BiteSheet, FeedSkeleton, FlatIconButtonContext, IconButton, PageHeader, Reveal, Screen, layout } from '../../src/components/ui';
 import { useResource } from '../../src/hooks/useResource';
 import { TutorialTarget, useTutorial } from '../../src/tutorial/TutorialProvider';
 import { useNotifications } from '../../src/notifications/NotificationProvider';
@@ -23,6 +23,7 @@ export default function SocialScreen() {
   const { api, state } = useAuth(); const router = useRouter();
   const { width } = useWindowDimensions();
   const columns = width >= 900;
+  const isMobile = width < 768;
   const notifications = useNotifications();
   const refreshNotifications = notifications.refresh;
   const params = useLocalSearchParams<{ dishId?: string; canteenId?: string; dishName?: string;
@@ -88,53 +89,61 @@ export default function SocialScreen() {
     } catch (reason) { setError(reason instanceof Error ? reason.message : 'Could not update this post.'); }
     finally { pending.current = false; setBusy(false); }
   }
-  return <Screen maxWidth={1120}>
-    <View style={{ gap: 16 }}>
-      <PageHeader title="Feed" subtitle="What campus is eating today."
-        action={<View style={layout.row}>
-        <NotificationBell />
-        <ChatButton />
-        <View><IconButton title="Connections" name="people-outline" onPress={() => setConnections(true)} />
-          <UnreadBadge count={notifications.summary.incoming} /></View>
-      </View>} />
-      <MotionView variant="hero" style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 10, padding: 16, borderRadius: 16, ...brutal.slab(4, colors.surface) }}>
-        <Text style={{ flexBasis: '100%', fontFamily: typography.monoBold, fontSize: 12, letterSpacing: 2, color: colors.secondary }}>PRINT A RECEIPT</Text>
-        <BiteButton title="Snap your tray" variant="primary" onPress={() => setPhotobooth(true)} />
-        <TutorialTarget id="feed-ask"><BiteButton title="Ask the campus" onPress={() => { setComposerPurpose('question'); setComposer(true); }} /></TutorialTarget>
-      </MotionView>
-      <RightNow />
-      <View style={layout.between}>
-        <View style={layout.row}>{([['for_you', 'For you'], ['friends', 'Friends']] as const).map(([value, label]) =>
-          <BiteChip key={value} label={label} selected={tab === value} onPress={() => { setTab(value); setPages([]); setOverrides({}); setFresh(0); newest.current = 0; }} />)}</View>
-        <IconButton title="Refresh feed" name="refresh-outline" disabled={feed.loading} onPress={showFresh} />
+  return <FlatIconButtonContext.Provider value={isMobile}>
+    <Screen maxWidth={1120}>
+      <View style={{ gap: isMobile ? 10 : 16 }}>
+        <PageHeader title="Feed" subtitle="What campus is eating today."
+          action={<View style={layout.row}>
+          <NotificationBell />
+          <ChatButton />
+          <View><IconButton title="Connections" name="people-outline" onPress={() => setConnections(true)} />
+            <UnreadBadge count={notifications.summary.incoming} /></View>
+        </View>} />
+        <MotionView variant="hero" style={{
+          flexDirection: 'row',
+          flexWrap: 'wrap',
+          gap: isMobile ? 8 : 10,
+          padding: isMobile ? 12 : 16,
+          borderRadius: 16,
+          ...brutal.slab(4, colors.surface)
+        }}>
+          <Text style={{ flexBasis: '100%', fontFamily: typography.monoBold, fontSize: isMobile ? 11 : 12, letterSpacing: 2, color: colors.secondary }}>PRINT A RECEIPT</Text>
+          <BiteButton title="Snap your tray" variant="primary" onPress={() => setPhotobooth(true)} />
+          <TutorialTarget id="feed-ask"><BiteButton title="Ask the campus" onPress={() => { setComposerPurpose('question'); setComposer(true); }} /></TutorialTarget>
+        </MotionView>
+        <RightNow />
+        <View style={layout.between}>
+          <View style={layout.row}>{([['for_you', 'For you'], ['friends', 'Friends']] as const).map(([value, label]) =>
+            <BiteChip key={value} label={label} selected={tab === value} onPress={() => { setTab(value); setPages([]); setOverrides({}); setFresh(0); newest.current = 0; }} />)}</View>
+          <IconButton title="Refresh feed" name="refresh-outline" disabled={feed.loading} onPress={showFresh} />
+        </View>
+        {!isMobile && <Text style={layout.small}>{tab === 'friends' ? 'Friends are people who follow each other. Their Friends and Community posts, newest first.' : 'Your friends, the people you follow and the campus community, newest first. Your own posts live on your Profile too.'}</Text>}
+        <Reveal trigger={top} />
+        {fresh > 0 && <Pressable accessibilityRole="button" onPress={showFresh}
+          style={{ alignSelf: 'center', paddingHorizontal: 18, paddingVertical: 10, borderRadius: 999, ...brutal.slab(3, colors.ink) }}>
+          <Text style={{ fontFamily: typography.bodyBold, color: colors.paper }}>{fresh === 1 ? '1 new post · Show' : `${fresh} new posts · Show`}</Text>
+        </Pressable>}
+        {posts.error && <BiteError message={posts.error} retry={posts.reload} />}
       </View>
-      <Text style={layout.small}>{tab === 'friends' ? 'Friends are people who follow each other. Their Friends and Community posts, newest first.' : 'Your friends, the people you follow and the campus community, newest first. Your own posts live on your Profile too.'}</Text>
-      <Reveal trigger={top} />
-      {fresh > 0 && <Pressable accessibilityRole="button" onPress={showFresh}
-        style={{ alignSelf: 'center', paddingHorizontal: 18, paddingVertical: 10, borderRadius: 999, ...brutal.slab(3, colors.ink) }}>
-        <Text style={{ fontFamily: typography.bodyBold, color: colors.paper }}>{fresh === 1 ? '1 new post · Show' : `${fresh} new posts · Show`}</Text>
-      </Pressable>}
-      {posts.error && <BiteError message={posts.error} retry={posts.reload} />}
-    </View>
-    {posts.loading && !posts.data && <FeedSkeleton />}
-    {posts.data?.length === 0 && <View style={{ padding: 16, gap: 12 }}>
-      <BiteEmptyState title="Nothing on the board yet"
-        message={tab === 'friends' ? 'Add friends at a table, or follow back the people who follow you.' : 'Be the first to print a receipt for the campus.'} />
-      <BiteButton title="Create a post" variant="primary" onPress={() => { setComposerPurpose('blog'); setComposer(true); }} />
-    </View>}
-    <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 20, alignItems: 'flex-start' }}>
-      {posts.data?.map(post => <MotionView key={post.id} variant="card" style={{
-        width: columns ? '48.5%' : '100%', ...brutal.slab(4, colors.surface), borderRadius: 8,
-        overflow: 'hidden', paddingTop: 16 }}>
-        <PostCard post={overrides[post.id] ?? post}
-          onChanged={value => setOverrides(v => ({ ...v, [value.id]: value }))}
-          onOptions={() => { setManaging(overrides[post.id] ?? post); setDeleting(false); setError(null); }} />
-      </MotionView>)}
-    </View>
-    {feed.data?.next && <View style={{ alignItems: 'center' }}>
-      <BiteButton title={feed.loading ? 'Loading…' : 'Load more posts'} disabled={feed.loading}
-        onPress={() => { if (feed.data?.next) setPages(v => [...v, feed.data!.next!]); }} />
-    </View>}
+      {posts.loading && !posts.data && <FeedSkeleton />}
+      {posts.data?.length === 0 && <View style={{ padding: 16, gap: 12 }}>
+        <BiteEmptyState title="Nothing on the board yet"
+          message={tab === 'friends' ? 'Add friends at a table, or follow back the people who follow you.' : 'Be the first to print a receipt for the campus.'} />
+        <BiteButton title="Create a post" variant="primary" onPress={() => { setComposerPurpose('blog'); setComposer(true); }} />
+      </View>}
+      <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: isMobile ? 14 : 20, alignItems: 'flex-start' }}>
+        {posts.data?.map(post => <MotionView key={post.id} variant="card" style={{
+          width: columns ? '48.5%' : '100%', ...brutal.slab(4, colors.surface), borderRadius: 8,
+          overflow: 'hidden', paddingTop: isMobile ? 12 : 16 }}>
+          <PostCard post={overrides[post.id] ?? post}
+            onChanged={value => setOverrides(v => ({ ...v, [value.id]: value }))}
+            onOptions={() => { setManaging(overrides[post.id] ?? post); setDeleting(false); setError(null); }} />
+        </MotionView>)}
+      </View>
+      {feed.data?.next && <View style={{ alignItems: 'center' }}>
+        <BiteButton title={feed.loading ? 'Loading…' : 'Load more posts'} disabled={feed.loading}
+          onPress={() => { if (feed.data?.next) setPages(v => [...v, feed.data!.next!]); }} />
+      </View>}
     <BiteSheet title="Connections" visible={connections} onClose={() => setConnections(false)}>
       {connections && <ConnectionsPanel initialGroup={params.connections} focusUserId={params.personId} notificationId={params.notificationId} onOpenProfile={() => setConnections(false)} />}
     </BiteSheet>
@@ -171,5 +180,5 @@ export default function SocialScreen() {
       </>}
       {error && <BiteError message={error} />}
     </BiteSheet>
-  </Screen>;
+  </Screen></FlatIconButtonContext.Provider>;
 }

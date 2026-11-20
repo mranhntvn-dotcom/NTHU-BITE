@@ -67,16 +67,20 @@ export default function InboxScreen() {
   const [filter, setFilter] = useState<Filter>('all'); const [query, setQuery] = useState('');
   const [selected, setSelected] = useState<string | null>(null);
   const [composing, setComposing] = useState(false); const [busy, setBusy] = useState(false);
+  const [today, setToday] = useState(() => new Date(Date.now() + 8 * 3600000).toISOString().slice(0, 10));
   useEffect(() => { if (typeof params.id === 'string' && params.id) setSelected(params.id); }, [params.id]);
   useFocusEffect(useCallback(() => {
     setRevision(v => v + 1); refreshChatUnread();
-    const timer = setInterval(() => setRevision(v => v + 1), 15000);
+    setToday(new Date(Date.now() + 8 * 3600000).toISOString().slice(0, 10));
+    const timer = setInterval(() => {
+      setRevision(v => v + 1);
+      setToday(new Date(Date.now() + 8 * 3600000).toISOString().slice(0, 10));
+    }, 15000);
     return () => clearInterval(timer);
   }, []));
   const chats = useResource(useCallback(() => api.conversations(0), [api]), { revision, retainData: true });
   const recent = useResource(useCallback((s: AbortSignal) => api.recentTablemates(s), [api]), { revision, retainData: true });
   const me = state.user?.id;
-  const today = new Date(Date.now() + 8 * 3600000).toISOString().slice(0, 10);
   const activeNow = (recent.data ?? []).filter(p => new Date(p.scheduled_at * 1000 + 8 * 3600000).toISOString().slice(0, 10) === today).slice(0, 8);
   const recentOf = (c: Conversation) => c.last_message?.created_at ?? 0;
   const term = query.trim().toLowerCase();

@@ -1,4 +1,4 @@
-import { useContext, useEffect, useMemo, useRef, useState } from 'react';
+import { createContext, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import type { PropsWithChildren, ReactNode } from 'react';
 import {
   ActivityIndicator, KeyboardAvoidingView, Modal, Platform, Pressable, ScrollView,
@@ -187,17 +187,38 @@ export function BiteChip({ label, selected = false, onPress, tone = colors.surfa
   </Animated.View>;
 }
 
-export function IconButton({ title, name, onPress, disabled = false }: {
+export const FlatIconButtonContext = createContext<boolean>(false);
+
+export function IconButton({ title, name, onPress, disabled = false, flat }: {
   title: string; name: React.ComponentProps<typeof BiteIcon>['name']; onPress: () => void; disabled?: boolean;
+  flat?: boolean;
 }) {
   const [focused, setFocused] = useState(false);
   const reduced = useReducedMotion();
+  const contextFlat = useContext(FlatIconButtonContext);
+  const isFlat = flat !== undefined ? flat : contextFlat;
+
   return <Pressable accessibilityRole="button" accessibilityLabel={title} disabled={disabled}
     accessibilityState={{ disabled }} onPress={onPress} onFocus={() => setFocused(isFocusVisible())}
-    onBlur={() => setFocused(false)} style={({ pressed }) => [{ width: 48, height: 48,
-      borderRadius: brutal.radius.button, alignItems: 'center', justifyContent: 'center',
-      backgroundColor: colors.surface, opacity: disabled ? 0.5 : 1, borderWidth: focused ? 3 : brutal.thinOutline,
-      borderColor: focused ? colors.primary : colors.ink }, pressStyle(pressed && !disabled, reduced, 3)]}>
+    onBlur={() => setFocused(false)} style={(state) => {
+      const pressed = state.pressed;
+      const hovered = (state as { hovered?: boolean }).hovered;
+      const active = pressed && !disabled;
+      return [{
+        width: 48, height: 48,
+        borderRadius: brutal.radius.button, alignItems: 'center', justifyContent: 'center',
+        backgroundColor: isFlat
+          ? (active ? colors.cream : (hovered && !disabled ? colors.cream : colors.surface))
+          : colors.surface,
+        opacity: disabled ? 0.5 : (isFlat && active ? 0.8 : 1),
+        borderWidth: focused ? 3 : (isFlat ? 1.5 : brutal.thinOutline),
+        borderColor: focused ? colors.primary : colors.ink,
+        ...(isFlat ? {
+          boxShadow: 'none',
+          transform: [{ scale: active ? 0.95 : 1 }],
+        } : {}),
+      }, !isFlat && pressStyle(pressed && !disabled, reduced, 3)];
+    }}>
     <BiteIcon name={name} size={24} color={colors.text} />
   </Pressable>;
 }
