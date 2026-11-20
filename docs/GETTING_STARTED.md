@@ -49,7 +49,7 @@ Set-Location backend
 Set-Location ..
 ```
 
-The importer rejects occupied IDs instead of overwriting them. Do not delete the database to bypass a collision. This catalog is DEMO data, not verified NTHU menus. A fresh database may lack nutrition because migration 0006 only seeded dishes already present during upgrade. Do not invent nutrition figures. Web refresh requires signing in again because the token is kept in memory.
+The importer rejects occupied IDs instead of overwriting them. Do not delete the database to bypass a collision. This catalog is DEMO data, not verified NTHU menus. A fresh database may lack nutrition because migration 0006 only seeded dishes already present during upgrade. Do not invent nutrition figures. On the web the token is kept in the tab's sessionStorage: a refresh keeps you signed in, closing the tab signs you out.
 
 The launcher binds the backend to loopback by default. Physical phones need LAN host/API URL/CORS and device permissions as described in the current V2 section of [RUNNING.md](RUNNING.md). Native camera/GPS code exists, but physical-device acceptance remains separate. Temporary dorm mode disables GPS with an explicit label; it still requires both confirmations and both camera photos. A passing web build does not establish iOS/Android or LAN acceptance.
 

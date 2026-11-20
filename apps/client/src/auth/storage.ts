@@ -6,10 +6,15 @@ const key = 'nthu-bite.session.v1';
 
 export function createTokenStore(): TokenStore {
   if (Platform.OS === 'web') {
-    // Deliberately memory-only: refreshing the browser requires signing in again.
+    // sessionStorage (leader decision 2026-11-19): a reload keeps the session, closing the tab ends it.
+    // Falls back to memory when storage is blocked (private mode, sandboxed previews).
     let value: string | null = null;
-    return { get: async () => value, set: async next => { value = next; },
-      remove: async () => { value = null; } };
+    const store = () => { try { return globalThis.sessionStorage ?? null; } catch { return null; } };
+    return {
+      get: async () => { try { return store()?.getItem(key) ?? value; } catch { return value; } },
+      set: async next => { value = next; try { store()?.setItem(key, next); } catch { /* memory only */ } },
+      remove: async () => { value = null; try { store()?.removeItem(key); } catch { /* memory only */ } },
+    };
   }
   return {
     get: () => SecureStore.getItemAsync(key),
