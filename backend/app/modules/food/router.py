@@ -111,6 +111,7 @@ def planner(
                     field_of(d.description, "Category"),
                     vendor_of(d.name),
                     taste.affinity(d),
+                    d.name,
                 )
                 for d in candidates
             ],
@@ -121,6 +122,7 @@ def planner(
             mode=data.mode,
             target_kcal=data.target_kcal,
             slots=tuple(data.slots),
+            diversity=True,
         )
     except ValueError as exc:
         raise HTTPException(422, str(exc)) from exc

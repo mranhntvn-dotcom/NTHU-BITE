@@ -3,7 +3,12 @@
 Each dish becomes a sparse feature vector (stall, category, cuisine, tags, price band, macro
 profile). The user's taste vector is the recency-weighted sum of dishes they logged plus their
 favorites. Affinity = cosine(dish, taste), plus a bonus for want-to-try stalls and a penalty for
-dishes eaten in the last two days. Everything stays server-side and uses only the caller's data.
+dishes eaten in the last two days. Everything stays server-side.
+
+Hybrid layer (see recsys.py): item-to-item collaborative filtering from campus co-occurrence, a
+popularity prior that fades as the user logs meals (cold start), and a seeded Thompson-sampling
+exploration nudge for dishes the user has not tried. All three are additive, so with no campus
+data the score is exactly the content-based one.
 """
 import math
 import re
@@ -16,6 +21,7 @@ from sqlalchemy import select
 from app.modules.auth.customization import own_food_profile
 from app.modules.club.models import MealLog
 from app.modules.food.models import Dish, Shop
+from app.modules.food.recsys import CampusSignals, campus_signals
 
 HALF_LIFE_DAYS = 14.0
 FAVORITE_WEIGHT = 2.0
@@ -23,6 +29,11 @@ WANT_TO_TRY_BONUS = 0.35
 RECENT_DAYS = 2
 RECENT_PENALTY = 0.6
 HISTORY_LIMIT = 200
+CF_WEIGHT = 0.5  # item-item similarity to the user's own history, 0..1 before weighting
+POPULARITY_WEIGHT = 0.25  # cold-start prior, scaled by (1 - personal share)
+COLD_START_LOGS = 8  # logs at which personal evidence and campus prior weigh the same
+EXPLORE_WEIGHT = 0.2  # Thompson draw minus its 0.5 midpoint: at most +/-0.1
+CF_REASON = 0.3
 
 
 def vendor_of(name: str) -> str | None:
@@ -64,9 +75,24 @@ class TasteProfile:
     want_to_try: set[str] = field(default_factory=set)
     recent_dish_ids: set[int] = field(default_factory=set)
     meals_logged: int = 0
+    history: dict[int, float] = field(default_factory=dict)  # dish id -> recency/favorite weight
+    signals: CampusSignals | None = None
+    seed: str = ""
+
+    def collaborative(self, dish_id: int) -> float:
+        return self.signals.cf_score(self.history, dish_id) if self.signals else 0.0
 
     def affinity(self, dish) -> float:
         score = cosine(features(dish), self.vector) if self.vector else 0.0
+        if self.signals:
+            personal_share = len(self.history) / (len(self.history) + COLD_START_LOGS)
+            score += CF_WEIGHT * self.collaborative(dish.id)
+            prior = self.signals.popularity.get(dish.id, 0.0)
+            score += (1 - personal_share) * POPULARITY_WEIGHT * prior
+            if dish.id not in self.history:
+                draw = self.signals.satisfaction_sample(dish.id, self.seed)
+                if draw is not None:
+                    score += EXPLORE_WEIGHT * (draw - 0.5)
         stall = vendor_of(dish.name)
         if stall and stall in self.want_to_try:
             score += WANT_TO_TRY_BONUS
@@ -107,6 +133,9 @@ def build_profile(db, user_id: str, today: date | None = None) -> TasteProfile:
         if dish_id in dishes and (stall := vendor_of(dishes[dish_id].name)):
             profile.stall_visits[stall] += 1
     profile.meals_logged = len(logs)
+    profile.history = {d: w for d, w in weights.items() if d in dishes}
+    profile.signals = campus_signals(db, today)
+    profile.seed = f"{user_id}:{today.isoformat()}"
     if food.want_to_try_shop_ids:
         shops = db.scalars(select(Shop).where(Shop.id.in_(food.want_to_try_shop_ids)))
         profile.want_to_try = {shop.name.split(" · ")[0] for shop in shops}
@@ -126,6 +155,9 @@ def reasons(dishes, profile: TasteProfile) -> list[str]:
             found.append(f"something new: {stall}")
     if len(dishes) > 1 and len(stalls) == len(dishes):
         found.append(f"{len(stalls)} different stalls for variety")
+    liked = [vendor_of(d.name) for d in dishes if profile.collaborative(d.id) >= CF_REASON]
+    if liked and liked[0]:
+        found.append(f"students with similar taste also order at {liked[0]}")
     if any(d.id in profile.recent_dish_ids for d in dishes):
         found.append("includes a dish you had in the last two days")
     return found

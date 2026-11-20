@@ -150,7 +150,7 @@ def mvp_catalog(session_factory):
             dish_id=3, kcal=450, protein_g=18.0, carb_g=62.0, fat_g=12.0, is_demo=True
         )
         nutrition_4 = DishNutrition(
-            dish_id=4, kcal=130, protein_g=8.0, carb_g=14.0, fat_g=4.0, is_demo=True
+            dish_id=4, kcal=260, protein_g=8.0, carb_g=14.0, fat_g=4.0, is_demo=True
         )
         db.add_all([nutrition_1, nutrition_2, nutrition_3, nutrition_4])
         db.commit()
@@ -227,7 +227,7 @@ def test_mvp_gate_journey_complete_flow(
     assert save_plan_res.status_code == 200
     plan_body = save_plan_res.json()
     assert plan_body["total_twd"] == 120  # 95 + 25
-    assert plan_body["total_kcal"] == 850  # 720 + 130
+    assert plan_body["total_kcal"] == 980  # 720 + 260
     assert plan_body["remaining_twd"] == 30
 
     # -------------------------------------------------------------------------

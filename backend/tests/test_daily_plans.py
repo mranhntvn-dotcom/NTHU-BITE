@@ -29,7 +29,7 @@ def test_planner_modes_and_nutrition_optimization(client, headers, session_facto
         db.flush()
         db.add_all([
             DishNutrition(
-                dish_id=101, kcal=220, protein_g=6.0, carb_g=45.0, fat_g=2.0, is_demo=True
+                dish_id=101, kcal=260, protein_g=6.0, carb_g=45.0, fat_g=2.0, is_demo=True
             ),
             DishNutrition(
                 dish_id=102, kcal=380, protein_g=48.0, carb_g=5.0, fat_g=8.0, is_demo=True
