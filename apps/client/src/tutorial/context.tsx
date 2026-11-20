@@ -6,6 +6,7 @@ import type { ViewInstance, ViewStyle } from 'react-native';
 import { useReducedMotion } from 'react-native-reanimated';
 import { ScrollArea } from '../components/scrollArea';
 import type { Progress, Rect, StepId } from './steps.ts';
+import type { TipId } from './tips.ts';
 
 export type TutorialContextValue = {
   progress: Progress; tab: string | null; sheetOpen: boolean; target: string | null; rect: Rect | null;
@@ -17,11 +18,17 @@ export type TutorialContextValue = {
   begin: (userId: string) => void;
   replay: () => void;
   finish: () => void;
+  /** The tip on screen now (at most one), if any. */
+  tip: TipId | null;
+  /** A focused place asks for its tip; the returned function withdraws the request. */
+  requestTip: (id: TipId, inSheet?: boolean) => () => void;
+  dismissTip: (id: TipId) => void;
 };
 export const TutorialContext = createContext<TutorialContextValue | null>(null);
 const idle: TutorialContextValue = {
   progress: null, tab: null, sheetOpen: false, target: null, rect: null,
   setRect: () => {}, trackSheet: () => {}, complete: () => {}, begin: () => {}, replay: () => {}, finish: () => {},
+  tip: null, requestTip: () => () => {}, dismissTip: () => {},
 };
 export const useTutorial = () => useContext(TutorialContext) ?? idle;
 

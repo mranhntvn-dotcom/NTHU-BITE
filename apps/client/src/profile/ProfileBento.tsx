@@ -80,23 +80,26 @@ export function SocialTotalsBento({ totals, onOpen }: {
 
 /* ---------- Avatar tile ---------- */
 
+function RoundButton({ label, icon, onPress }: { label: string; icon: 'shirt-outline' | 'cart-outline'; onPress: () => void }) {
+  return <Pressable accessibilityRole="button" accessibilityLabel={label} onPress={onPress}
+    style={({ pressed }) => ({ width: 44, height: 44, borderRadius: 22, alignItems: 'center', justifyContent: 'center',
+      borderWidth: brutal.thinOutline, borderColor: colors.ink, backgroundColor: palette.surface, ...brutal.shadow(2),
+      transform: [{ translateX: pressed ? 1 : 0 }, { translateY: pressed ? 1 : 0 }] })}>
+    <BiteIcon name={icon} size={22} color={colors.ink} />
+  </Pressable>;
+}
+
 /** Mint tile that holds the 3D character; `onCustomize` adds the owner's shortcut to the Studio. */
-export function AvatarTile({ stage, onCustomize, flex = 1 }: {
-  stage: ReactNode; onCustomize?: () => void; flex?: number;
+export function AvatarTile({ stage, onCustomize, onShop, flex = 1 }: {
+  stage: ReactNode; onCustomize?: () => void; onShop?: () => void; flex?: number;
 }) {
   return <View testID="profile-character-panel" style={{ ...brutal.slab(4, palette.mint),
     borderRadius: brutal.radius.card + 4, padding: 8, flex, minWidth: 0, gap: 6 }}>
     <View style={{ flex: 1, borderRadius: brutal.radius.card, overflow: 'hidden', justifyContent: 'center' }}>{stage}</View>
-    {onCustomize && <Pressable accessibilityRole="button" accessibilityLabel="Customize avatar" onPress={onCustomize}
-      style={({ pressed }) => ({ alignSelf: 'center', minHeight: brutal.touchTarget, justifyContent: 'center',
-        transform: [{ translateX: pressed ? 1 : 0 }, { translateY: pressed ? 1 : 0 }] })}>
-      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6, paddingVertical: 6, paddingHorizontal: 12,
-        borderRadius: brutal.radius.chip, borderWidth: brutal.thinOutline, borderColor: colors.ink,
-        backgroundColor: palette.surface, ...brutal.shadow(2) }}>
-        <BiteIcon name="shirt-outline" size={15} color={colors.ink} />
-        <Text style={{ fontFamily: typography.bodyBold, color: colors.ink, fontSize: 12 }}>Customize</Text>
-      </View>
-    </Pressable>}
+    {onCustomize && <View style={{ flexDirection: 'row', justifyContent: 'center', gap: 10 }}>
+      <RoundButton label="Customize avatar" icon="shirt-outline" onPress={onCustomize} />
+      {onShop && <RoundButton label="Open shop" icon="cart-outline" onPress={onShop} />}
+    </View>}
   </View>;
 }
 

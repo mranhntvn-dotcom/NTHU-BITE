@@ -10,13 +10,15 @@ progress, verification status or a reward recipient from a client.
 
 | Method / path | Response / behavior |
 | --- | --- |
-| GET /me | `{level, xp, xp_into_level, xp_for_next_level, coins, season: {id, xp, tier}, stamps: {dishes, venues, gold}, collection: {unlocked, total}, unseen_unlocks: [Unlock]}`. Season IDs are Taipei `YYYY-MM`; next-level XP is the width of the next level, or 0 at level 50. |
+| GET /me | `{level, xp, xp_into_level, xp_for_next_level, coins, season: {id, xp, tier}, stamps: {dishes, venues, gold}, collection: {unlocked, total}, daily: {claimed_today, day, coins_today}, unseen_unlocks: [Unlock]}`. Season IDs are Taipei `YYYY-MM`; next-level XP is the width of the next level, or 0 at level 50. |
 | POST /me/seen | `{keys: [str]}` (at most 100); acknowledges only the caller's unlocks, unknown keys ignored; 204. |
 | GET /quests | `{daily: [Quest], weekly: [Quest], resets: {daily, weekly}}`; three of each, deterministic SHA-256 assignment from user/period/pool. Reset timestamps are UTC epoch seconds for Taipei midnight / Monday midnight. |
 | POST /quests/{id}/claim | `{quest, granted: {xp, coins}, level_before, level_after, unlocks: [Unlock]}`; unknown/not assigned 404, incomplete/already claimed 409. Retrying never grants twice. |
 | GET /stamps | `{venues: [{canteen_id, name, tier, first_at}], dishes: [{dish_id, name, canteen_name, tier, first_at}], milestones: [Milestone]}`. Venue catalog includes uncollected entries (`none`, null date); dish entries are collected stamps. Owner timestamps are UTC seconds. |
-| GET /collection | `{items: [{key, item, color, slot, label, rarity, unlocked, equipped, rule: {kind, text, progress, target}, price_coins}]}`. Keys use `item:color`; price is null except shop rules. Existing colorways remain Common/free. |
-| POST /shop/{key}/buy | `{key, coins_left}`; unknown 404, non-sale 422, owned/insufficient coins 409. Only Common/Rare can be bought. |
+| GET /collection | `{items: [{key, item, color, slot, label, rarity, unlocked, equipped, rule: {kind, text, progress, target}, price_coins}]}`. Keys use `item:color`; price is null except shop rules. Existing colorways remain Common/free. Level curve is `25 * L * (L - 1)` XP; level locks: `varsity:cyan` L3, `varsity:tomato` L6, `stripe_knit:forest` L9. |
+| POST /daily/claim | `{day: 1..7, coins, streak, next_claim_date}`; one claim per Taipei date (second claim 409 "Already claimed today"). Coins by day 1-7: 10, 15, 20, 25, 30, 40, 60; day 8 restarts at day 1; a missed Taipei day resets to day 1. Stored as a `daily` ledger row. |
+| GET /shop | `{date, refreshes_at (unix s, next Taipei midnight), items: [{key, item, color, label, rarity, price_coins, owned, icon}]}`; 4 items per Taipei date from the shop pool, identical for all users; owned items stay listed. |
+| POST /shop/{key}/buy | `{key, coins_left}`; unknown 404, non-sale 422, not in today's shop / owned / insufficient coins 409. Common/Rare/Epic shop items can be bought. |
 | GET /achievements | `[{id, label, tier, progress, next_target}]`; tier null/bronze/silver/gold, next target null after gold. |
 | GET /leaderboard | `scope=friends|faculty|campus`, `period=season|all`; `{items: [{rank, user_id, display_name, level, frame, xp, is_self}], self_rank}`. Defaults friends/season. Ties sort by user ID; absent self rank is null. |
 | GET, PUT /visibility | Six booleans: `show_level`, `show_collection`, `show_stamps`, `show_badges` default true; `show_streaks`, `leaderboard_opt_in` default false. PUT accepts partial updates, rejects null/non-booleans/extra fields. Opt-in shares the existing Club preference. |

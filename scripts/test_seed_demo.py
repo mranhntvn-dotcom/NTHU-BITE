@@ -35,9 +35,9 @@ def test_pick_is_deterministic_and_bounded():
 
 def test_avatar_variety():
     accounts = seed_demo.ACCOUNTS
-    assert len(accounts) == 8 and len({a["u"] for a in accounts}) == 8
+    assert len(accounts) == 12 and len({a["u"] for a in accounts}) == 12
     looks = {(a["body_type"], a["skin"], a["face"], a["hair"], a["eyes"]) for a in accounts}
-    assert len(looks) == 8
+    assert len(looks) == 12
     assert {a["body_type"] for a in accounts} == {"male", "female"}
     assert all(a["bio"].startswith("Demo account ·") for a in accounts)
     for a in accounts:  # clothing rules: dress excludes top/bottom, otherwise both required
@@ -48,6 +48,22 @@ def test_avatar_variety():
 
 def test_posts_mix_and_polls():
     posts = seed_demo.POSTS
-    assert len(posts) == 16 and {p[1] for p in posts} == {"blog", "question", "poll"}
+    assert len(posts) == 30 and {p[1] for p in posts} == {"blog", "question", "poll"}
     assert all(p[4] for p in posts if p[1] == "blog")
     assert all(2 <= len(p[5]) <= 4 for p in posts if p[1] == "poll")
+
+
+def test_tables_and_groups_reference_valid_accounts():
+    n = len(seed_demo.ACCOUNTS)
+    for host, members, _, _, _, capacity, _ in seed_demo.TABLES:
+        assert 4 <= len(seed_demo.TABLES) <= 5 and host not in members and 2 <= capacity <= 5
+        assert len(members) + 1 <= capacity and max([host, *members]) < n
+    assert any(len(m) + 1 == c - 1 for _, m, _, _, _, c, _ in seed_demo.TABLES)  # one seat from full
+    assert len(seed_demo.GROUPS) == 2
+    for owner, others, _, lines in seed_demo.GROUPS:
+        assert all(s in [owner, *others] for s, _ in lines)
+
+
+def test_captions_unique():
+    captions = [p[2] for p in seed_demo.POSTS]
+    assert len(set(captions)) == len(captions)

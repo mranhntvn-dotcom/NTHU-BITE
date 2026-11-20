@@ -94,9 +94,19 @@ Rebuild native development clients after changing native dependencies/plugins.
 
 ## Demo data
 
-With the backend running, `.venv/bin/python scripts/demo_photos.py` downloads licence-safe food photos from Wikimedia Commons (credits in `backend/data/demo-photos/CREDITS.md`; coloured placeholders if offline). Then `.venv/bin/python scripts/seed_demo.py` creates eight `demo.*` accounts ("Demo account ·" bios) with 3D avatars, profile photos, about 16 posts, likes, comments, votes, chats, two open tables and logged meals, all through the local API. Re-running creates nothing new. Passwords live in `.local/demo-accounts.json` (git-ignored) and are never printed.
+With the backend running, `.venv/bin/python scripts/demo_photos.py` downloads licence-safe food photos from Wikimedia Commons (credits in `backend/data/demo-photos/CREDITS.md`; coloured placeholders if offline). Then `.venv/bin/python scripts/seed_demo.py` creates twelve `demo.*` accounts ("Demo account ·" bios) with 3D avatars, profile photos, about 30 posts, likes, comments, votes, chats, two group chats, five open tables and logged meals, all through the local API. Re-running creates nothing new. Passwords live in `.local/demo-accounts.json` (git-ignored) and are never printed.
 
-Optional live bots: `.venv/bin/python scripts/demo_bots.py` (Ctrl+C to stop; `--no-ambient` disables the timed posts) makes the demo accounts react to real users through the local API only: likes, comments and votes on new posts, friend/follow accepts, direct-message replies, joining a new table and welcoming people at their tables. It refuses non-local APIs and keeps its memory in `.local/demo-bots-state.json` (git-ignored) so a restart never repeats a reaction. Start it before the demo; events that happened before the first start are ignored.
+Optional live bots: `.venv/bin/python scripts/demo_bots.py` (Ctrl+C to stop; `--no-ambient` disables the timed posts) makes the demo accounts react to real users through the local API only: likes, comments and votes on new posts, friend/follow accepts, direct-message replies, joining a new table and welcoming people at their tables (a second seated demo member then says hello), and replying in a table chat when a real user writes there (one reply per real message, at most 4 per table chat per 10 minutes). It refuses non-local APIs and keeps its memory in `.local/demo-bots-state.json` (git-ignored) so a restart never repeats a reaction. Start it before the demo; events that happened before the first start are ignored. Start the bots at least 70 s after `scripts/seed_demo.py` because of the 10 logins/IP/minute auth limit.
+
+Pitch database (separate from `backend/data/bite.db`, which these commands never open):
+
+```bash
+scripts/pitch.sh reset   # recreate backend/data/pitch.db (migrations + real menus) and its media/bot state
+scripts/pitch.sh start   # backend + web on pitch.db; keep running (Ctrl+C stops both)
+scripts/pitch.sh seed    # in a second terminal: photos if missing, seed, 70 s wait, then live bots
+```
+
+The first `seed` takes a few minutes because of the 10 logins/min auth limit. In live mode the bots greet each new real account (two message requests and a follow within 15-40 s), open a public table every 3-5 min (at most 3 of their own open at once; 8 per run) that other bots join over 20-60 s, and post fresh ambient photos. Bot memory for the pitch lives in `.local/pitch-bots-state.json`; `reset` deletes it.
 
 ## Troubleshooting
 

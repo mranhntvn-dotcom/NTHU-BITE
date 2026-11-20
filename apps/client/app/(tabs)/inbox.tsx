@@ -14,6 +14,7 @@ import { brutal, colors, palette, typography } from '../../src/components/tokens
 import { BiteChip, BiteEmptyState, BiteError, BiteLoadingState, IconButton, layout } from '../../src/components/ui';
 import { useResource } from '../../src/hooks/useResource';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import { Tip } from '../../src/tutorial/TipBubble';
 
 type Filter = 'all' | 'requests' | 'tables' | 'unread';
 
@@ -84,6 +85,7 @@ export default function InboxScreen() {
   const shown = all.filter(c => (filter === 'all' || (filter === 'requests' ? isIncoming(c) : filter === 'tables' ? !!c.table_id : c.unread > 0))
     && (!term || titleOf(c, me).toLowerCase().includes(term) || (c.last_message?.text ?? '').toLowerCase().includes(term)));
   const requests = all.filter(isIncoming).length;
+  const firstTable = shown.find(c => c.table_id);
   const open = (id: string) => {
     if (desktop) { setSelected(id); return; }
     router.push({ pathname: '/chat', params: { id } });
@@ -95,7 +97,7 @@ export default function InboxScreen() {
 
   const list = <View style={{ flex: desktop ? undefined : 1, width: desktop ? 380 : '100%', borderRightWidth: desktop ? 2 : 0, borderColor: colors.ink }}>
     <View style={{ padding: 18, paddingBottom: 10, gap: 12 }}>
-      <View style={layout.between}>
+      <Tip id="tip-chat"><View style={layout.between}>
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
           {!desktop && <IconButton title="Back" name="arrow-back" onPress={() => { if (router.canGoBack()) router.back(); else router.replace('/'); }} />}
           <Text accessibilityRole="header" style={{ fontFamily: typography.displayBold, fontSize: 32, color: colors.text }}>Chat</Text>
@@ -104,7 +106,7 @@ export default function InboxScreen() {
           style={({ pressed }) => ({ minHeight: 44, paddingHorizontal: 14, borderRadius: 12, justifyContent: 'center', ...brutal.slab(3, pressed ? '#145C40' : palette.forest) })}>
           <Text style={{ fontFamily: typography.bodyBold, fontSize: 14, color: '#FFFFFF' }}>+ New message</Text>
         </Pressable>
-      </View>
+      </View></Tip>
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, borderWidth: 2, borderColor: colors.ink, borderRadius: 999, paddingHorizontal: 14, backgroundColor: colors.surface }}>
         <BiteIcon name="search" size={16} color={colors.text} />
         <TextInput value={query} onChangeText={setQuery} accessibilityLabel="Search chats" placeholder="Search chats"
@@ -133,7 +135,9 @@ export default function InboxScreen() {
         message={term || filter !== 'all' ? 'Try another search or filter.' : 'Start one with New message, or join a table to chat with it.'} /></View>}
       {shown.map((chat, index) => <View key={chat.id}>
         {index > 0 && <View style={{ height: 1, backgroundColor: colors.border, marginLeft: 70 }} />}
-        <Row chat={chat} me={me} selected={desktop && chat.id === selected} onOpen={() => open(chat.id)} />
+        {chat.id === firstTable?.id
+          ? <Tip id="tip-table-chat"><Row chat={chat} me={me} selected={desktop && chat.id === selected} onOpen={() => open(chat.id)} /></Tip>
+          : <Row chat={chat} me={me} selected={desktop && chat.id === selected} onOpen={() => open(chat.id)} />}
       </View>)}
     </ScrollView>
   </View>;

@@ -17,6 +17,7 @@ import { ColorOptions } from './studio/CustomColors';
 import { StudioSheet } from './studio/StudioSheet';
 import { colorLocks, lockMap, wornLocked } from '../progress/locks';
 import { RarityTag } from '../progress/ProgressParts';
+import { Tip } from '../tutorial/TipBubble';
 
 function Stepper({ label, value, display, min, max, step, disabled, onChange }: {
   label: string; value: number; display?: string; min: number; max: number; step: number; disabled: boolean; onChange: (v: number) => void;
@@ -160,10 +161,10 @@ function OpenStudio({ value, onClose, onSaved }: StudioProps) {
           {c?.poses.map((p: Pose) => <BiteButton key={p} title={p} selected={draft.pose === p} disabled={busy} onPress={() => change(d => ({ ...d, pose: p }))} />)}
         </ScrollView>
       </View>
-      <ClubTabs<Category> items={categories} value={activeCategory} onChange={next => {
+      <Tip id="tip-studio" inSheet><ClubTabs<Category> items={categories} value={activeCategory} onChange={next => {
         if (session.getSnapshot().busy) return;
         setCategory(next); options.current?.scrollTo({ y: 0, animated: false });
-      }} />
+      }} /></Tip>
       <ScrollView ref={options} testID="avatar-studio-options" keyboardShouldPersistTaps="handled" keyboardDismissMode="on-drag"
         style={{ flex: 1, minHeight: 0 }} contentContainerStyle={{ padding: 12, gap: 12 }}>
         {catalog.loading && !c && <BiteLoadingState />}

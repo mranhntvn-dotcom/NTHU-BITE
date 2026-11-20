@@ -18,6 +18,7 @@ import type { Filters } from '../table/FilterSheet';
 import { NextMealPass, Ticket, groupTables } from '../table/Tickets';
 import { TableDetails } from '../table/TableDetails';
 import { localDay } from '../table/format';
+import { Tip } from '../tutorial/TipBubble';
 
 type Scope = 'explore' | 'mine';
 
@@ -44,6 +45,7 @@ export function TableLobby() {
   const overview = useResource(useCallback((signal: AbortSignal) => api.partyOverview(signal), [api]), { revision, retainData: true });
   useEffect(() => { if (page.data) setItems(previous => offset === 0 ? page.data!.items : [...previous.filter(p => !page.data!.items.some(n => n.id === p.id)), ...page.data!.items]); }, [page.data, offset]);
   useFocusEffect(useCallback(() => { setOffset(0); setRevision(v => v + 1); }, []));
+  const bump = useCallback(() => setRevision(v => v + 1), []);
   const refresh = () => { setOffset(0); setRevision(v => v + 1); };
   async function joinByCode() {
     if (codeBusy) return; setCodeBusy(true); setCodeError('');
@@ -97,14 +99,14 @@ export function TableLobby() {
     </View>}
   </View>;
 
-  const details = <TableDetails partyId={detailId} inline={desktop} startWith={startWith} onClose={() => setDetailId(null)} onChanged={(_message, action) => {
+  const details = <TableDetails partyId={detailId} inline={desktop} startWith={startWith} onCountChange={bump} onClose={() => setDetailId(null)} onChanged={(_message, action) => {
     refresh();
     if (action === 'join' && scope !== 'mine') reset(() => { setScope('mine'); setHistory(false); setFilters(noFilters); });
     if (action === 'leave' || action === 'cancel') setDetailId(null);
   }} />;
 
   return <Screen maxWidth={1180}>
-    <View style={[layout.between, { gap: 12 }]}>
+    <Tip id="tip-join-code"><View style={[layout.between, { gap: 12 }]}>
       <Text accessibilityRole="header" style={{ fontFamily: typography.displayBold, fontSize: desktop ? 44 : 32, color: colors.text }}>Table</Text>
       <View style={layout.row}>
         <IconButton title="Refresh tables" name="refresh-outline" disabled={page.loading} onPress={refresh} />
@@ -118,7 +120,7 @@ export function TableLobby() {
             <BiteIcon name="add" size={28} color="#FFFFFF" />
           </Pressable>}</TutorialTarget>
       </View>
-    </View>
+    </View></Tip>
     {pinned && <NextMealPass party={pinned} compact={!desktop} onOpen={() => open(pinned.id)} onChat={() => chatFor(pinned)}
       onCheckIn={() => open(pinned.id, 'check-in')} />}
     {overview.error && <BiteError message={overview.error} retry={overview.reload} />}

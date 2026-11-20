@@ -1,6 +1,6 @@
 import { useFocusEffect, useLocalSearchParams, useRouter } from 'expo-router';
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { Pressable, Text, View, useWindowDimensions } from 'react-native';
+import { AppState, Pressable, Text, View, useWindowDimensions } from 'react-native';
 import type { Audience, BoardTab, ConnectionGroup, Post, PostPurpose } from '../../src/api/types';
 import { useAuth } from '../../src/auth/AuthProvider';
 import { ConnectionsPanel } from '../../src/components/ConnectionsPanel';
@@ -18,6 +18,7 @@ import { BiteButton, BiteChip, BiteEmptyState, BiteError, BiteSheet, FeedSkeleto
 import { useResource } from '../../src/hooks/useResource';
 import { TutorialTarget, useTutorial } from '../../src/tutorial/TutorialProvider';
 import { useNotifications } from '../../src/notifications/NotificationProvider';
+import { Tip } from '../../src/tutorial/TipBubble';
 
 export default function SocialScreen() {
   const { api, state } = useAuth(); const router = useRouter();
@@ -56,7 +57,25 @@ export default function SocialScreen() {
     return { items, next };
   }, [api, tab, pages]);
   const feed = useResource(load, { revision, retainData: true });
-  const posts = { ...feed, data: feed.data?.items };
+  // Live counts: refetch the same pages every 10 s without touching the shown list. Shown cards only
+  // take fresher counts; posts that arrived since go behind the "New posts" pill.
+  const [live, setLive] = useState<Post[] | null>(null);
+  useEffect(() => setLive(null), [feed.version]);
+  useFocusEffect(useCallback(() => {
+    let controller: AbortController | null = null;
+    const timer = setInterval(() => {
+      if (AppState.currentState !== 'active') return;
+      controller?.abort(); controller = new AbortController();
+      const mine = controller; load(mine.signal).then(r => { if (!mine.signal.aborted) setLive(r.items); }, () => {});
+    }, 10000);
+    return () => { clearInterval(timer); controller?.abort(); };
+  }, [load]));
+  const liveById = new Map((live ?? []).map(p => [p.id, p]));
+  const shown = feed.data?.items.map(p => liveById.get(p.id) ?? p);
+  const shownIds = new Set(shown?.map(p => p.id)); const shownNewest = Math.max(0, ...(shown ?? []).map(p => p.created_at));
+  const arrived = (live ?? []).filter(p => !shownIds.has(p.id) && p.created_at > shownNewest).length;
+  const newCount = Math.max(fresh, arrived);
+  const posts = { ...feed, data: shown };
   useEffect(() => { if (feed.data?.items[0]) newest.current = Math.max(newest.current, feed.data.items[0].created_at); }, [feed.data]);
   const showFresh = () => { setFresh(0); setPages([]); setOverrides({}); setRevision(v => v + 1); setTop(v => v + 1); };
   useFocusEffect(useCallback(() => {
@@ -97,11 +116,11 @@ export default function SocialScreen() {
         <View><IconButton title="Connections" name="people-outline" onPress={() => setConnections(true)} />
           <UnreadBadge count={notifications.summary.incoming} /></View>
       </View>} />
-      <MotionView variant="hero" style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 10, padding: 16, borderRadius: 16, ...brutal.slab(4, colors.surface) }}>
+      <Tip id="tip-snap"><MotionView variant="hero" style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 10, padding: 16, borderRadius: 16, ...brutal.slab(4, colors.surface) }}>
         <Text style={{ flexBasis: '100%', fontFamily: typography.monoBold, fontSize: 12, letterSpacing: 2, color: colors.secondary }}>PRINT A RECEIPT</Text>
         <BiteButton title="Snap your tray" variant="primary" onPress={() => setPhotobooth(true)} />
         <TutorialTarget id="feed-ask"><BiteButton title="Ask the campus" onPress={() => { setComposerPurpose('question'); setComposer(true); }} /></TutorialTarget>
-      </MotionView>
+      </MotionView></Tip>
       <RightNow />
       <View style={layout.between}>
         <View style={layout.row}>{([['for_you', 'For you'], ['friends', 'Friends']] as const).map(([value, label]) =>
@@ -110,9 +129,9 @@ export default function SocialScreen() {
       </View>
       <Text style={layout.small}>{tab === 'friends' ? 'Friends are people who follow each other. Their Friends and Community posts, newest first.' : 'Your friends, the people you follow and the campus community, newest first. Your own posts live on your Profile too.'}</Text>
       <Reveal trigger={top} />
-      {fresh > 0 && <Pressable accessibilityRole="button" onPress={showFresh}
+      {newCount > 0 && <Pressable accessibilityRole="button" onPress={showFresh}
         style={{ alignSelf: 'center', paddingHorizontal: 18, paddingVertical: 10, borderRadius: 999, ...brutal.slab(3, colors.ink) }}>
-        <Text style={{ fontFamily: typography.bodyBold, color: colors.paper }}>{fresh === 1 ? '1 new post · Show' : `${fresh} new posts · Show`}</Text>
+        <Text style={{ fontFamily: typography.bodyBold, color: colors.paper }}>{newCount === 1 ? '1 new post · tap to show' : `${newCount} new posts · tap to show`}</Text>
       </Pressable>}
       {posts.error && <BiteError message={posts.error} retry={posts.reload} />}
     </View>

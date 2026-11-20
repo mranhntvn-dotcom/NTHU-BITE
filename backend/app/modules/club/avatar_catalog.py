@@ -372,9 +372,19 @@ PROGRESSION_COLORS = {
     'blazer': [swatch('golden', '#EFB32F', 'Golden', '#FFFFFF', rarity='Legendary')],
     'tie': [swatch('golden', '#EFB32F', 'Golden', rarity='Legendary')],
 }
+SHOP_COLORS = {
+    'tee': [swatch('mint', '#9ED9C0')],
+    'shirt': [swatch('butter', '#F3E3A0')],
+    'cardigan': [swatch('mocha', '#8B6B58')],
+    'blazer': [swatch('burgundy', '#7A2638', rarity='Rare'),
+               swatch('midnight_rose', '#3B1F4A', 'Midnight rose', '#FF9EC4', rarity='Epic')],
+    'sneakers': [swatch('sunset', '#F28C4A', rarity='Rare')],
+    'hoodie': [swatch('ocean', '#2F6FA8', 'Ocean', '#FFFFFF', rarity='Rare')],
+    'varsity': [swatch('aurora', '#2C2F6B', 'Aurora', '#7CF0D0', rarity='Epic')],
+}
 for _item in ITEMS:
     # BASIC is shared by some items; make a fresh list before appending.
-    _item['colors'] = _item['colors'] + PROGRESSION_COLORS.get(_item['id'], [])
+    _item['colors'] = _item['colors'] + PROGRESSION_COLORS.get(_item['id'], []) + SHOP_COLORS.get(_item['id'], [])
 ITEM_BY_ID = {entry['id']: entry for entry in ITEMS}
 # Frozen v8 accessory indices: append only.
 ACCESSORIES = [

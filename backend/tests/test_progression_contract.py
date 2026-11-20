@@ -193,7 +193,7 @@ def test_get_progress_me_initial_shape_and_values(client):
     assert data["level"] == 1
     assert data["xp"] == 0
     assert data["xp_into_level"] == 0
-    assert data["xp_for_next_level"] == 100  # Level 2 requires 100 XP
+    assert data["xp_for_next_level"] == 50  # Level 2 requires 50 XP
 
     # Season payload: {id: "2026-11", xp, tier}
     assert "season" in data
@@ -396,7 +396,7 @@ def test_get_collection_shape_and_default_unlocks(client):
             assert item["price_coins"] is None
 
         # Common starter items are unlocked for all users from the beginning
-        if item["rarity"] == "common":
+        if item["rarity"] == "common" and item["rule"]["kind"] != "shop":
             assert item["unlocked"] is True
 
 

@@ -65,39 +65,82 @@ ACCOUNTS = [
      "body_type": "male", "skin": "tone_1", "face": "sleepy", "hair": ("messy", "blonde"), "eyes": "blue",
      "top": g("tee", "grey"), "outer": g("blazer", "black"), "bottom": g("wide_pants", "black"),
      "shoes": g("sneakers", "grey")},
+    {"u": "demo.jun", "name": "Jun Lin", "bio": "Demo account · Midterm survivor, powered by pork chop rice.",
+     "body_type": "male", "skin": "tone_4", "face": "sleepy", "hair": ("short", "chestnut"), "eyes": "green",
+     "top": g("tee", "grey"), "bottom": g("shorts", "denim"), "shoes": g("sneakers", "grey")},
+    {"u": "demo.lena", "name": "Lena Weber", "bio": "Demo account · Dessert crawls and bubble tea reviews.",
+     "body_type": "female", "skin": "tone_2", "face": "bright", "hair": ("bob", "blonde"), "eyes": "hazel",
+     "top": g("cardigan", "lilac"), "bottom": g("pleated_skirt", "grey"), "legwear": g("tights", "black"),
+     "shoes": g("boots", "brown")},
+    {"u": "demo.omar", "name": "Omar Haddad", "bio": "Demo account · Chasing the spiciest bowl on campus.",
+     "body_type": "male", "skin": "tone_6", "face": "grin", "hair": ("part", "black"), "eyes": "brown",
+     "top": g("shirt", "white"), "outer": g("varsity", "navy"), "bottom": g("straight_pants", "navy"),
+     "shoes": g("loafers", "black")},
+    {"u": "demo.sora", "name": "Sora Ito", "bio": "Demo account · Slow mornings, quiet congee, long study nights.",
+     "body_type": "female", "skin": "tone_3", "face": "joy", "hair": ("bun", "rose"), "eyes": "blue",
+     "dress": g("starry_dress", "night"), "shoes": g("boots", "brown")},
 ]
 NAMES = [a["u"] for a in ACCOUNTS]
 CLOTHING_SLOTS = ("top", "neck", "outer", "bottom", "dress", "legwear", "shoes")
 
 # (author index, purpose, caption, dish_id, photo?, poll options, verdict)
+# Oldest first: the API stamps "now", so list order is the only way to shape the feed order.
 POSTS = [
     (1, "blog", "Braised beef noodle soup at Su Beef Noodles. The broth is rich and the noodles are chewy.", 67, True, None, "worth_it"),
     (0, "blog", "Original curry from Haofu is my comfort lunch. Cheap, hot and filling.", 1, True, None, "worth_it"),
+    (0, "question", "Which stall has the best chicken rice at Fengyun? I have only tried one so far.", None, False, None, None),
     (2, "blog", "Soy milk and a custard bun for breakfast. Perfect before an early class.", 90, True, None, "okay"),
+    (1, "poll", "Lunch tomorrow: what should I get?", None, False, ["Beef noodle soup", "Curry rice", "Bento"], None),
     (3, "blog", "Brown sugar bao as a dessert break. Soft and not too sweet.", 91, True, None, "worth_it"),
     (4, "blog", "Fried pork rib rice for 80 NT$. Big portion, solid budget pick.", 22, True, None, "worth_it"),
-    (5, "blog", "Fish slice congee on a rainy evening at Fengyun. Warm and gentle.", 3138, True, None, "worth_it"),
-    (6, "blog", "Curry pork donburi at Shuimu reminds me of home.", 2096, True, None, "okay"),
-    (7, "blog", "Sichuan spicy beef noodle soup. I survived, and I want more!", 72, True, None, "worth_it"),
-    (0, "question", "Which stall has the best chicken rice at Fengyun? I have only tried one so far.", None, False, None, None),
     (3, "question", "Is the Shuimu burger place open late on weekdays?", None, False, None, None),
-    (4, "question", "Any tips for a filling dinner under 90 NT$?", None, False, None, None),
-    (7, "question", "What is the mildest noodle soup on campus? My stomach is still learning.", None, False, None, None),
-    (1, "poll", "Lunch tomorrow: what should I get?", None, False, ["Beef noodle soup", "Curry rice", "Bento"], None),
+    (5, "blog", "Fish slice congee on a rainy evening at Fengyun. Warm and gentle.", 3138, True, None, "worth_it"),
     (2, "poll", "Best breakfast on campus?", None, False, ["Soy milk and bao", "Egg pancake", "Burger"], None),
+    (6, "blog", "Curry pork donburi at Shuimu reminds me of home.", 2096, True, None, "okay"),
+    (4, "question", "Any tips for a filling dinner under 90 NT$?", None, False, None, None),
+    (1, "question", "Is the 12:05 queue at Fengyun a scam? It never moves and I have class at 13:00.", None, False, None, None),
+    (7, "blog", "Sichuan spicy beef noodle soup. I survived, and I want more!", 72, True, None, "worth_it"),
     (5, "poll", "Bubble tea or fresh tea after class?", None, False, ["Bubble tea", "Fresh tea"], None),
+    (8, "blog", "Midterm fuel: pork chop rice and two cups of tea. Please do not judge.", 22, True, None, "okay"),
+    (7, "question", "What is the mildest noodle soup on campus? My stomach is still learning.", None, False, None, None),
+    (9, "blog", "Dessert crawl continues. Brown sugar bao again, zero regrets.", 91, True, None, "worth_it"),
+    (4, "question", "Best food to survive midterms? Cheap, filling and it must not make me sleepy.", None, False, None, None),
     (6, "poll", "Which canteen is your go-to?", None, False, ["Xiao Chi Bu", "Shuimu", "Fengyun"], None),
+    (10, "blog", "Spicy beef noodles after the lab. My sinuses are officially clear.", 72, True, None, "worth_it"),
+    (9, "question", "Hot take: is soy milk better salty or sweet? Defend your answer.", None, False, None, None),
+    (3, "blog", "Third curry this week at Haofu. Send help, or more curry.", 1, True, None, "worth_it"),
+    (11, "blog", "Fish congee for a quiet morning. Slow breakfasts are underrated.", 3138, True, None, "worth_it"),
+    (10, "poll", "Midterm week meal plan?", None, False, ["A proper lunch", "Bubble tea only", "Convenience store survival"], None),
+    (11, "question", "Who else gets hungry exactly during the 3pm lecture? Snack ideas please.", None, False, None, None),
+    (6, "blog", "Katsu check: crispy outside, juicy inside. A little pricey, still okay.", 2096, True, None, "okay"),
+    (8, "blog", "Late lunch, empty canteen, my own table. Peaceful and tasty.", 2016, True, None, "worth_it"),
+    (0, "poll", "How spicy do you take your noodles?", None, False, ["Mild", "Medium", "Bring the fire"], None),
+    (7, "blog", "Tried a new dish at Shuimu on a friend's tip. Worth a second visit.", 3011, True, None, "worth_it"),
 ]
 COMMENTS = ["Looks so good!", "Adding this to my list.", "I had this yesterday, agree!", "Which stall is this?",
             "Great pick for the price.", "Now I am hungry.", "Let's go together next time.", "Thanks for the tip!"]
+REPLIES = ["haha same, I thought it was just me.", "agreed, going there tomorrow!", "ok you convinced me.",
+           "not sure about that, but I will try it.", "lol that is the correct answer.", "save me a seat!"]
 CHATS = [
     (0, 1, ["Hey, are you free for lunch today?", "Yes! Fengyun at noon?", "Sounds good, I will save a seat.", "See you there."]),
     (2, 3, ["Did you try the brown sugar bao?", "Yes, it is amazing.", "I will get one tomorrow morning.", "Get there early, they sell out!", "Noted, thanks!"]),
+    (8, 9, ["Lena, midterm dessert plan?", "Brown sugar bao after the exam.", "Deal, my reward for surviving."]),
+    (10, 11, ["Sora, do you like spicy food?", "A little. Maybe mild noodles?", "I know the perfect stall."]),
     (4, 7, ["Tom, want to try the spicy beef noodles?", "Only if you stay close to the water.", "Deal. Thursday?", "Thursday works."]),
 ]
-# (host index, member index, title, canteen_id, note)
-TABLES = [(0, 5, "Lunch at Fengyun, join us!", 1003, "Relaxed lunch, newcomers welcome."),
-          (4, 2, "Budget dinner at Xiao Chi Bu", 1001, "Sharing tips for meals under 90 NT$.")]
+# 2 group conversations: (owner, other members, name, lines as (speaker, text))
+GROUPS = [
+    (0, [1, 5, 8], "Fengyun lunch crew", [(0, "Fengyun at noon again?"), (1, "Only if we beat the 12:05 queue."),
+                                          (5, "I will go early and hold a table."), (8, "You are a hero.")]),
+    (4, [2, 3, 10, 11], "Midterm survival squad", [(4, "Study group dinner tonight, who is in?"), (10, "In, but I want spicy noodles."),
+                                                     (3, "Dessert after, my treat."), (11, "I will bring tea.")]),
+]
+# (host, members, title, canteen_id, note, capacity, minimum hours ahead)
+TABLES = [(0, [5], "Lunch at Fengyun, join us!", 1003, "Relaxed lunch, newcomers welcome.", 5, 1),
+          (4, [2], "Budget dinner at Xiao Chi Bu", 1001, "Sharing tips for meals under 90 NT$.", 5, 5),
+          (8, [11], "Midterm study dinner at Shuimu", 1002, "Eat first, then back to the books.", 3, 3),
+          (3, [6, 9], "Dessert run after class", 1001, "Sweet things only.", 4, 26),
+          (10, [7], "Spicy noodle challenge", 1002, "Mild options too, everyone welcome.", 5, 2)]
 MEAL_DISHES = [1, 67, 22, 91, 90, 2016, 2096, 3046, 3179, 3190, 3011, 72]
 
 
@@ -149,7 +192,7 @@ class Api:
         if token:
             headers["Authorization"] = "Bearer " + token
         data = json.dumps(body).encode() if body is not None else None
-        for attempt in range(5):
+        for attempt in range(9):  # 12 demo logins exceed the 10/min auth limit; wait it out
             request = urllib.request.Request(self.base + path, method=method, headers=headers, data=data)
             try:
                 try:
@@ -161,8 +204,8 @@ class Api:
                     status = response.status
             except OSError:
                 raise ProvisionError("Cannot reach FastAPI. Start the backend first; see docs/RUNNING.md.") from None
-            if status == 429 and attempt < 4:
-                time.sleep(3 * (attempt + 1))
+            if status == 429 and attempt < 8:
+                time.sleep(8)
                 continue
             payload = json.loads(raw) if raw else None
             if ok and status not in ok:
@@ -300,13 +343,21 @@ class Seeder:
                 if (self.ids[u], text) not in done:
                     self.call(u, "POST", f"/social/posts/{post['id']}/comments", {"text": text})
                     self.stats["comments"] += 1
+            speakers = pick(f"comment{n}", others, 0, 3)
+            if len(speakers) >= 2 and n % 2 == 0:  # no parent-comment API: a reply is an @mention
+                first = ACCOUNTS[NAMES.index(speakers[0])]["name"].split()[0]
+                text = f"@{first} " + REPLIES[n % len(REPLIES)]
+                if (self.ids[speakers[1]], text) not in done:
+                    self.call(speakers[1], "POST", f"/social/posts/{post['id']}/comments", {"text": text})
+                    self.stats["comments"] += 1
             if post["purpose"] == "poll":
                 for j, u in enumerate(pick(f"vote{n}", others, 3, 6)):
                     _, seen = self.call(u, "GET", "/social/posts/" + post["id"])
                     if seen["poll"]["selected_id"] is None:
                         options = seen["poll"]["options"]
+                        pick_index = 0 if j % 3 < 2 else 1 + n % (len(options) - 1)  # uneven: first option leads
                         self.call(u, "POST", f"/social/posts/{post['id']}/vote",
-                                  {"option_id": options[(n + j) % len(options)]["id"]})
+                                  {"option_id": options[pick_index]["id"]})
                         self.stats["votes"] += 1
 
     def chats(self):
@@ -322,11 +373,29 @@ class Seeder:
                           {"client_key": key("chat", n, j), "kind": "text", "text": text})
                 self.stats["messages"] += 1
 
+    def groups(self):
+        for n, (owner, others, name, lines) in enumerate(GROUPS):
+            o = NAMES[owner]
+            _, group = self.call(o, "POST", "/together/groups", {
+                "name": name, "friends": [self.ids[NAMES[i]] for i in others], "client_key": key("group", n)})
+            for i in others:
+                _, invites = self.call(NAMES[i], "GET", "/together/group-invitations")
+                if any(x["id"] == group["id"] for x in invites):
+                    self.call(NAMES[i], "POST", f"/together/groups/{group['id']}/invitations/accept")
+            for j, (speaker, text) in enumerate(lines):
+                who = NAMES[speaker]
+                _, before = self.call(who, "GET", f"/together/conversations/{group['id']}/messages")
+                if any(m.get("text") == text for m in before["items"]):
+                    continue
+                self.call(who, "POST", f"/together/conversations/{group['id']}/messages",
+                          {"client_key": key("group-chat", n, j), "kind": "text", "text": text})
+                self.stats["messages"] += 1
+
     def tables(self):
         _, options = self.call(NAMES[0], "GET", "/together/parties/time-options")
         now = time.time()
         slots = []
-        for day in options["days"][:2]:
+        for day in options["days"][:3]:
             _, day_options = self.call(NAMES[0], "GET", "/together/parties/time-options?date=" + day["date"])
             for slot in day_options["slots"]:
                 at = dt.datetime.fromisoformat(f"{day['date']}T{slot['time']}:00").replace(tzinfo=TAIPEI).timestamp()
@@ -334,20 +403,24 @@ class Seeder:
                     slots.append(int(at))
         if len(slots) < 2:
             raise ProvisionError("No future table slots available.")
-        # First slot today if there is one, then one at least two hours later.
-        times = [slots[0], next((s for s in slots if s >= slots[0] + 7200), slots[-1])]
-        for (host, member, title, canteen, note), at in zip(TABLES, times):
-            h, m = NAMES[host], NAMES[member]
+        used = set()
+        for host, members, title, canteen, note, capacity, hours in TABLES:
+            # Earliest unused slot at least `hours` ahead; the last slot if the window runs out.
+            at = next((s for s in slots if s >= now + hours * 3600 and s not in used), slots[-1])
+            used.add(at)
+            h = NAMES[host]
             _, mine = self.call(h, "GET", "/together/parties?scope=mine&state=upcoming&offset=0")
             party = next((p for p in mine["items"] if p["title"] == title and p["status"] == "open"), None)
             if not party:
                 _, party = self.call(h, "POST", "/together/parties", {
-                    "title": title, "note": note, "canteen_id": canteen, "scheduled_at": at, "capacity": 5,
+                    "title": title, "note": note, "canteen_id": canteen, "scheduled_at": at, "capacity": capacity,
                     "client_key": key("table", title, taipei_today()), "visibility": "public"})
                 self.stats["tables"] += 1
-            _, seen = self.call(m, "GET", "/together/parties/" + party["id"])
-            if not seen["joined"]:
-                self.call(m, "POST", f"/together/parties/{party['id']}/join")
+            for member in members:
+                m = NAMES[member]
+                _, seen = self.call(m, "GET", "/together/parties/" + party["id"])
+                if not seen["joined"]:
+                    self.call(m, "POST", f"/together/parties/{party['id']}/join")
 
     def meals(self):
         today = taipei_today()
@@ -390,6 +463,7 @@ def main(argv=None):
             seeder.posts(photos)
             seeder.interact()
             seeder.chats()
+            seeder.groups()
             seeder.tables()
             seeder.meals()
         finally:

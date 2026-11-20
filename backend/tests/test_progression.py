@@ -66,7 +66,7 @@ def test_curve():
     from app.modules.progression.rules import level_for_xp, xp_to_level
 
     for level in (1, 2, 3, 5, 10, 20, 50):
-        xp = 50 * level * (level - 1)
+        xp = 25 * level * (level - 1)
         assert xp_to_level(level) == xp
         assert level_for_xp(xp) == level
         if level > 1:
@@ -179,14 +179,16 @@ def test_shop_retries_and_non_sale(client, headers, account, session_factory):
         grant(db, uid, "test", "coins", 0, coins=500)
         db.commit()
     items = client.get("/api/v1/progress/collection", headers=headers).json()["items"]
-    shop = next(i for i in items if i["rule"]["kind"] == "shop")
+    # The shop rotates daily, so buy something from today's list, never a fixed catalog entry.
+    today = client.get("/api/v1/progress/shop", headers=headers).json()["items"]
+    shop = min(today, key=lambda i: i["price_coins"])
     result = client.post(f"/api/v1/progress/shop/{shop['key']}/buy", headers=headers)
     assert result.status_code == 200
     assert result.json()["coins_left"] == 500 - shop["price_coins"]
     assert (
         client.post(f"/api/v1/progress/shop/{shop['key']}/buy", headers=headers).status_code == 409
     )
-    epic = next(i for i in items if i["rarity"] == "epic")
+    epic = next(i for i in items if i["rarity"] == "epic" and i["rule"]["kind"] != "shop")
     assert (
         client.post(f"/api/v1/progress/shop/{epic['key']}/buy", headers=headers).status_code == 422
     )
@@ -427,18 +429,21 @@ def test_concurrent_purchase_never_double_spends(session_factory, account):
 
     from fastapi import HTTPException
 
-    from app.modules.progression.service import balances, buy, grant
+    from app.modules.progression import rules
+    from app.modules.progression.service import balances, buy, grant, shop_keys
 
     uid = account["user"]["id"]
+    key = shop_keys()[1][0]
+    price = rules.UNLOCKS[key][5]
     with session_factory() as db:
-        grant(db, uid, "test", "seed", 0, coins=150)
+        grant(db, uid, "test", "seed", 0, coins=price + 50)
         db.commit()
 
     def purchase():
         with session_factory() as db:
             db.connection().exec_driver_sql("BEGIN IMMEDIATE")
             try:
-                result = buy(db, uid, "stripe_knit:tomato")
+                result = buy(db, uid, key)
                 db.commit()
                 return result["coins_left"]
             except HTTPException as error:
@@ -664,7 +669,7 @@ def test_progression_rarity_payloads_are_lowercase(
     uid = account["user"]["id"]
     with session_factory() as db:
         now = service.now_seconds()
-        service.grant(db, uid, "test", "before-level-five", 970)
+        service.grant(db, uid, "test", "before-level-three", 120)
         for key in (
             "stripe_knit:tomato",
             "hoodie:night_market_neon",
@@ -719,3 +724,98 @@ def test_progression_rarity_payloads_are_lowercase(
                 "legendary",
                 "seasonal",
             }
+
+
+# --- Economy v2: daily check-in, daily shop, early level locks ---
+
+
+def day_ts(day, hour=12):
+    return int(datetime(2026, 12, day, hour, tzinfo=TAIPEI).timestamp())
+
+
+def test_daily_claim_streak_gap_wrap_and_double(session_factory, account):
+    from fastapi import HTTPException
+
+    from app.modules.progression import rules, service
+
+    uid = account["user"]["id"]
+    with session_factory() as db:
+        assert service.daily_status(db, uid, day_ts(1)) == {
+            "claimed_today": False, "day": 1, "coins_today": 10,
+        }
+        first = service.claim_daily(db, uid, day_ts(1))
+        assert first == {"day": 1, "coins": 10, "streak": 1, "next_claim_date": "2026-12-02"}
+        with pytest.raises(HTTPException) as err:
+            service.claim_daily(db, uid, day_ts(1, 23))
+        assert err.value.status_code == 409
+        assert service.daily_status(db, uid, day_ts(1))["claimed_today"] is True
+        assert service.claim_daily(db, uid, day_ts(2))["day"] == 2
+        assert service.claim_daily(db, uid, day_ts(3))["coins"] == 20
+        for d in range(4, 9):
+            last = service.claim_daily(db, uid, day_ts(d))
+        assert last["streak"] == 8 and last["day"] == 1
+        assert service.daily_status(db, uid, day_ts(9))["day"] == 2
+        # gap: skip Dec 9 and 10, claim Dec 11 -> back to day 1
+        assert service.claim_daily(db, uid, day_ts(11)) == {
+            "day": 1, "coins": 10, "streak": 1, "next_claim_date": "2026-12-12",
+        }
+        db.rollback()
+    assert rules.DAILY_REWARDS == (10, 15, 20, 25, 30, 40, 60)
+
+
+def test_daily_day_eight_wraps_to_day_one(session_factory, account):
+    from app.modules.progression import service
+
+    uid = account["user"]["id"]
+    with session_factory() as db:
+        days = [service.claim_daily(db, uid, day_ts(d))["day"] for d in range(1, 10)]
+        assert days == [1, 2, 3, 4, 5, 6, 7, 1, 2]
+        db.rollback()
+
+
+def test_shop_deterministic_four_items_and_buy_rules(session_factory, account):
+    from fastapi import HTTPException
+
+    from app.modules.progression import rules, service
+
+    uid = account["user"]["id"]
+    pool = [k for k, v in rules.UNLOCKS.items() if v[1] == "shop"]
+    assert len(pool) >= 9
+    with session_factory() as db:
+        a = service.shop(db, uid, day_ts(5, 1))
+        assert a == service.shop(db, uid, day_ts(5, 23))
+        assert len(a["items"]) == 4 and a["date"] == "2026-12-05"
+        assert a["refreshes_at"] == day_ts(6, 0)
+        assert any(
+            service.shop_keys(day_ts(d))[1] != service.shop_keys(day_ts(5))[1] for d in range(6, 12)
+        )
+        off = next(k for k in pool if k not in service.shop_keys(day_ts(5))[1])
+        service.grant(db, uid, "test", "coins", 0, coins=2000)
+        with pytest.raises(HTTPException) as err:
+            service.buy(db, uid, off, day_ts(5))
+        assert (err.value.status_code, err.value.detail) == (409, "Not in today's shop")
+        # Epic is buyable when it is in the rotation
+        epic = next(
+            d for d in range(1, 29)
+            if any(rules.UNLOCKS[k][0] == "Epic" for k in service.shop_keys(day_ts(d))[1])
+        )
+        key = next(k for k in service.shop_keys(day_ts(epic))[1] if rules.UNLOCKS[k][0] == "Epic")
+        assert service.buy(db, uid, key, day_ts(epic))["coins_left"] == 2000 - 240
+        owned = [i for i in service.shop(db, uid, day_ts(epic))["items"] if i["key"] == key]
+        assert owned[0]["owned"] is True
+        db.rollback()
+
+
+def test_new_level_locks_and_curve(session_factory, account):
+    from app.modules.progression import rules, service
+    from app.modules.progression.models import Unlock
+
+    uid = account["user"]["id"]
+    assert [rules.UNLOCKS[k][4] for k in ("varsity:cyan", "varsity:tomato", "stripe_knit:forest")] == [3, 6, 9]
+    assert (rules.xp_to_level(2), rules.xp_to_level(5), rules.xp_to_level(10)) == (50, 500, 2250)
+    with session_factory() as db:
+        service.grant(db, uid, "test", "xp", 150)  # level 3
+        service.synchronize(db, uid)
+        keys = {u.key for u in db.scalars(select(Unlock))}
+        assert "varsity:cyan" in keys and "varsity:tomato" not in keys
+        db.rollback()

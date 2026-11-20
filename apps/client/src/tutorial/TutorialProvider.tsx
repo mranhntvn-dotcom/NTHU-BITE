@@ -15,6 +15,8 @@ import {
   STEPS, TOUR_STOPS, activeTarget, advance, cardBody, parseProgress, placeCard, serializeProgress, stopPosition, storageKey, tabFromPath, visibleHole,
 } from './steps.ts';
 import type { Progress, Rect, StepId, TutorialStep } from './steps.ts';
+import { markSeen, nextTip, parseSeen, resetSeen, serializeSeen, tipsKey } from './tips.ts';
+import type { TipId, TipRequest } from './tips.ts';
 
 export { TutorialTarget, useTutorial } from './context';
 
@@ -31,6 +33,19 @@ async function writeProgress(key: string, progress: Exclude<Progress, null>) {
   } catch { /* the tutorial still runs for this session */ }
 }
 
+async function readSeen(key: string): Promise<TipId[]> {
+  try {
+    return parseSeen(Platform.OS === 'web' ? globalThis.localStorage?.getItem(key) : await SecureStore.getItemAsync(key));
+  } catch { return []; }
+}
+
+async function writeSeen(key: string, seen: TipId[]) {
+  try {
+    if (Platform.OS === 'web') globalThis.localStorage?.setItem(key, serializeSeen(seen));
+    else await SecureStore.setItemAsync(key, serializeSeen(seen));
+  } catch { /* the tip may show again next session */ }
+}
+
 /** Mount above NotificationProvider and ThemeProvider: both remount their children, which would drop begin(). */
 export function TutorialProvider({ children }: PropsWithChildren) {
   const { state } = useAuth();
@@ -43,6 +58,28 @@ export function TutorialProvider({ children }: PropsWithChildren) {
   const tab = tabFromPath(usePathname());
   const sheetOpen = sheets > 0;
   const target = activeTarget(progress, tab, sheetOpen);
+  const [seenStore, setSeenStore] = useState<{ owner: string; ids: TipId[] } | null>(null);
+  const [requested, setRequested] = useState<TipRequest[]>([]);
+  // Until this account's seen list is read, no tip: it could already be dismissed.
+  const tip = userId && seenStore?.owner === userId ? nextTip(progress, seenStore.ids, requested, sheetOpen) : null;
+
+  useEffect(() => {
+    if (!userId) return;
+    let alive = true;
+    void readSeen(tipsKey(userId)).then(ids => { if (alive) setSeenStore({ owner: userId, ids }); });
+    return () => { alive = false; };
+  }, [userId]);
+  const requestTip = useCallback((id: TipId, inSheet?: boolean) => {
+    const request: TipRequest = { id, inSheet };
+    setRequested(list => [...list, request]);
+    return () => setRequested(list => list.filter(r => r !== request));
+  }, []);
+  const dismissTip = useCallback((id: TipId) => {
+    if (!userId) return;
+    const ids = markSeen(seenStore?.ids ?? [], id);
+    setSeenStore({ owner: userId, ids });
+    void writeSeen(tipsKey(userId), ids);
+  }, [userId, seenStore]);
 
   useEffect(() => {
     if (!userId) return;
@@ -61,6 +98,13 @@ export function TutorialProvider({ children }: PropsWithChildren) {
     if (userId) setStored({ owner: userId, value: next });
     if (userId && next !== null) void writeProgress(storageKey(userId), next);
   }, [userId]);
+
+  const replay = useCallback(() => {
+    save(0);
+    if (!userId) return;
+    setSeenStore({ owner: userId, ids: resetSeen() });
+    void writeSeen(tipsKey(userId), resetSeen());
+  }, [save, userId]);
 
   const begin = useCallback((id: string) => {
     started.current = id;
@@ -86,8 +130,8 @@ export function TutorialProvider({ children }: PropsWithChildren) {
 
   const value = useMemo<TutorialContextValue>(() => ({
     progress, tab, sheetOpen, target, rect: rect && rect.id === target ? rect.rect : null, setRect, trackSheet, complete, begin,
-    replay: () => save(0), finish: () => save('done'),
-  }), [progress, tab, sheetOpen, target, rect, setRect, trackSheet, complete, begin, save]);
+    replay, finish: () => save('done'), tip, requestTip, dismissTip,
+  }), [progress, tab, sheetOpen, target, rect, setRect, trackSheet, complete, begin, save, replay, tip, requestTip, dismissTip]);
   return <TutorialContext.Provider value={value}>
     <SheetGuide.Provider value={sheetOverlay}>{children}</SheetGuide.Provider>
   </TutorialContext.Provider>;

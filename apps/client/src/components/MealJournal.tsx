@@ -9,6 +9,7 @@ import { MealFinder } from './MealFinder';
 import { dateLabel } from '../table/format';
 import { colors, typography } from './tokens';
 import { BiteButton, BiteEmptyState, BiteError, BiteInput, BiteLoadingState, BiteSheet, layout } from './ui';
+import { Tip } from '../tutorial/TipBubble';
 
 /** Recording a plan is never interpreted as having eaten it. */
 export function MealJournal({ date, plannedDishes = [], future = false, requestedDish, onRequestConsumed }: {
@@ -69,12 +70,12 @@ export function MealJournal({ date, plannedDishes = [], future = false, requeste
   const kcalTotal = knownNutrition.reduce((sum, item) => sum + item.snapshot.calories_kcal!, 0);
   return <MotionView variant="reveal" triggerKey={date} style={{ gap: 16, borderTopWidth: 2, borderTopColor: colors.primary, paddingTop: 24 }}>
     <Text style={[layout.small, { letterSpacing: 1.5, color: colors.terracotta }]}>YOUR PRIVATE JOURNAL</Text>
-    <View style={layout.between}>
+    <Tip id="tip-log-meal"><View style={layout.between}>
       <Text accessibilityRole="header" style={{ fontFamily: typography.displayBold, fontSize: 29, lineHeight: 34, color: colors.text }}>What you actually ate</Text>
       <BiteButton title="Log a meal" variant="primary" disabled={future || busy} onPress={() => {
         setOpen(true); setDish(null); setSpend(''); setError(null);
       }} />
-    </View>
+    </View></Tip>
     <Text style={layout.small}>Private journal · {dateLabel(date)}. Planned meals appear here only after you record them.</Text>
     {future && <Text style={layout.small}>You can record actual meals on this date once it arrives in Taiwan.</Text>}
     {logs.loading && <BiteLoadingState />}

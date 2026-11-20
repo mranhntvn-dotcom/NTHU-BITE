@@ -443,7 +443,7 @@ def test_shop_cannot_buy_epic_legendary_seasonal_items(client):
     items = col_res.json()["items"]
 
     for item in items:
-        if item["rarity"] in ("epic", "legendary", "seasonal"):
+        if item["rarity"] in ("epic", "legendary", "seasonal") and item["rule"]["kind"] != "shop":
             res = client.post(f"{API}/shop/{item['key']}/buy", headers=user["headers"])
             assert (
                 res.status_code == 422
@@ -488,19 +488,19 @@ def test_shop_insufficient_coins_returns_409(client):
 
 
 def test_level_curve_exact_values():
-    """Rule: XP needed for level L is 50 * L * (L - 1). Maximum level 50."""
+    """Rule: XP needed for level L is 25 * L * (L - 1). Maximum level 50."""
 
     def required_xp(level: int) -> int:
-        return 50 * level * (level - 1)
+        return 25 * level * (level - 1)
 
     assert required_xp(1) == 0
-    assert required_xp(2) == 100
-    assert required_xp(3) == 300
-    assert required_xp(4) == 600
-    assert required_xp(5) == 1000
-    assert required_xp(10) == 4500
-    assert required_xp(20) == 19000
-    assert required_xp(50) == 122500
+    assert required_xp(2) == 50
+    assert required_xp(3) == 150
+    assert required_xp(4) == 300
+    assert required_xp(5) == 500
+    assert required_xp(10) == 2250
+    assert required_xp(20) == 9500
+    assert required_xp(50) == 61250
 
     # Also check against progression module's level calculation if exported
     calc_func = getattr(progression, "level_for_xp", None) or getattr(
@@ -508,14 +508,14 @@ def test_level_curve_exact_values():
     )
     if calc_func:
         assert calc_func(0) == 1
-        assert calc_func(99) == 1
-        assert calc_func(100) == 2
-        assert calc_func(299) == 2
-        assert calc_func(300) == 3
-        assert calc_func(999) == 4
-        assert calc_func(1000) == 5
-        assert calc_func(4500) == 10
-        assert calc_func(19000) == 20
+        assert calc_func(49) == 1
+        assert calc_func(50) == 2
+        assert calc_func(149) == 2
+        assert calc_func(150) == 3
+        assert calc_func(499) == 4
+        assert calc_func(500) == 5
+        assert calc_func(2250) == 10
+        assert calc_func(9500) == 20
         assert calc_func(150000) == 50  # Max level 50
 
 

@@ -2,12 +2,13 @@
 
 import time
 from collections import Counter, defaultdict
-from datetime import datetime
+import random
+from datetime import datetime, timedelta
 
 from fastapi import HTTPException
 from sqlalchemy import func, select
 
-from app.modules.club.avatar_catalog import ITEMS
+from app.modules.club.avatar_catalog import ITEM_BY_ID, ITEMS
 from app.modules.club.models import ClubPreference
 from app.modules.food.interface import matching_catalog
 from app.modules.progression import rules
@@ -388,6 +389,7 @@ def me(db, user_id):
         },
         "stamps": {k: f[k] for k in ("dishes", "venues", "gold")},
         "collection": collection_summary(db, user_id, f=f),
+        "daily": daily_status(db, user_id),
         "unseen_unlocks": [
             unlock_view(r)
             for r in db.scalars(
@@ -430,13 +432,87 @@ def stamps(db, user_id):
     return result
 
 
-def buy(db, user_id, key):
+def daily_streak(db, user_id, today):
+    """(claimed_today, live streak); the streak is 0 once a Taipei day was missed."""
+    last = db.scalar(
+        select(Ledger)
+        .where(Ledger.user_id == user_id, Ledger.kind == "daily")
+        .order_by(Ledger.ref.desc())
+    )
+    if last is None:
+        return False, 0
+    if last.ref == today.isoformat():
+        return True, last.data["streak"]
+    live = last.ref == (today - timedelta(days=1)).isoformat()
+    return False, last.data["streak"] if live else 0
+
+
+def daily_status(db, user_id, now=None):
+    today = local_day(now_seconds() if now is None else now)
+    claimed, streak = daily_streak(db, user_id, today)
+    day = (streak - 1) % 7 + 1 if claimed else streak % 7 + 1
+    return {"claimed_today": claimed, "day": day, "coins_today": rules.DAILY_REWARDS[day - 1]}
+
+
+def claim_daily(db, user_id, now=None):
+    now = now_seconds() if now is None else now
+    today = local_day(now)
+    status = daily_status(db, user_id, now)
+    if status["claimed_today"]:
+        raise HTTPException(409, "Already claimed today")
+    streak = daily_streak(db, user_id, today)[1] + 1
+    grant(
+        db, user_id, "daily", today.isoformat(), 0,
+        coins=status["coins_today"], at=now, data={"streak": streak},
+    )
+    return {
+        "day": status["day"],
+        "coins": status["coins_today"],
+        "streak": streak,
+        "next_claim_date": (today + timedelta(days=1)).isoformat(),
+    }
+
+
+def shop_keys(now=None):
+    today = local_day(now_seconds() if now is None else now)
+    pool = sorted(k for k, v in rules.UNLOCKS.items() if v[1] == "shop")
+    return today, random.Random(today.isoformat()).sample(pool, rules.SHOP_SIZE)
+
+
+def shop(db, user_id, now=None):
+    now = now_seconds() if now is None else now
+    today, keys = shop_keys(now)
+    owned = {r.key for r in db.scalars(select(Unlock).where(Unlock.user_id == user_id))}
+    midnight = datetime.combine(today + timedelta(days=1), datetime.min.time(), tzinfo=TAIPEI)
+    items = []
+    for key in keys:
+        item_id, color_id = key.split(":")
+        entry = next(c for c in ITEM_BY_ID[item_id]["colors"] if c["id"] == color_id)
+        rarity, _, _, _, _, price = rules.UNLOCKS[key]
+        items.append(
+            {
+                "key": key,
+                "item": item_id,
+                "color": color_id,
+                "label": f"{ITEM_BY_ID[item_id]['label']} · {entry['label']}",
+                "rarity": rarity,
+                "price_coins": price,
+                "owned": key in owned,
+                "icon": ITEM_BY_ID[item_id]["icon"],
+            }
+        )
+    return {"date": today.isoformat(), "refreshes_at": int(midnight.timestamp()), "items": items}
+
+
+def buy(db, user_id, key, now=None):
     known = {i["key"]: i for i in collection(db, user_id)["items"]}
     if key not in known:
         raise HTTPException(404, "Collection item unavailable")
     item = known[key]
-    if item["rule"]["kind"] != "shop" or item["rarity"] not in ("Common", "Rare"):
+    if item["rule"]["kind"] != "shop" or item["rarity"] not in ("Common", "Rare", "Epic"):
         raise HTTPException(422, "This item is not for sale")
+    if key not in shop_keys(now)[1]:
+        raise HTTPException(409, "Not in today's shop")
     if item["unlocked"]:
         raise HTTPException(409, "You already own this item")
     balance = balances(db, user_id)[1]

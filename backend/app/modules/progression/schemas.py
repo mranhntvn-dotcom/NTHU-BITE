@@ -44,6 +44,36 @@ class StampCount(BaseModel):
     gold: int
 
 
+class Daily(BaseModel):
+    claimed_today: bool
+    day: int
+    coins_today: int
+
+
+class DailyClaim(BaseModel):
+    day: int
+    coins: int
+    streak: int
+    next_claim_date: str
+
+
+class ShopItem(BaseModel):
+    key: str
+    item: str
+    color: str
+    label: str
+    rarity: Rarity
+    price_coins: int
+    owned: bool
+    icon: str
+
+
+class Shop(BaseModel):
+    date: str
+    refreshes_at: int
+    items: list[ShopItem]
+
+
 class Progress(BaseModel):
     level: int
     xp: int
@@ -53,6 +83,7 @@ class Progress(BaseModel):
     season: Season
     stamps: StampCount
     collection: Count
+    daily: "Daily"
     unseen_unlocks: list[Unlock]
 
 
