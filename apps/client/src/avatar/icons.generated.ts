@@ -58,4 +58,7 @@ export const ITEM_ICONS: Record<string, number> = {
   'item_knight_socks': require('../../assets/avatar/icons/item_knight_socks.png'),
   'item_knight_boots': require('../../assets/avatar/icons/item_knight_boots.png'),
   'item_swordsman_boots': require('../../assets/avatar/icons/item_swordsman_boots.png'),
+  'item_blindfold': require('../../assets/avatar/icons/item_blindfold.png'),
+  'item_black_sword': require('../../assets/avatar/icons/item_black_sword.png'),
+  'item_rapier': require('../../assets/avatar/icons/item_rapier.png'),
 };
