@@ -1,5 +1,6 @@
 import { useFocusEffect, useLocalSearchParams, useRouter } from 'expo-router';
 import { useCallback, useEffect, useRef, useState } from 'react';
+import type { ReactNode } from 'react';
 import { Pressable, Text, View, useWindowDimensions } from 'react-native';
 import type { Audience, BoardTab, ConnectionGroup, Post, PostPurpose } from '../../src/api/types';
 import { useAuth } from '../../src/auth/AuthProvider';
@@ -16,13 +17,52 @@ import { brutal, colors, typography } from '../../src/components/tokens';
 import { UnreadBadge } from '../../src/components/UnreadBadge';
 import { BiteButton, BiteChip, BiteEmptyState, BiteError, BiteSheet, FeedSkeleton, IconButton, PageHeader, Reveal, Screen, layout } from '../../src/components/ui';
 import { useResource } from '../../src/hooks/useResource';
+import { assignFeedColumns, FEED_GAP } from '../../src/feed/masonry';
+import type { FeedPlacement } from '../../src/feed/masonry';
 import { TutorialTarget, useTutorial } from '../../src/tutorial/TutorialProvider';
 import { useNotifications } from '../../src/notifications/NotificationProvider';
+
+function FeedPosts({ posts, wide, renderPost }: {
+  posts?: Post[]; wide: boolean; renderPost: (post: Post) => ReactNode;
+}) {
+  const [placement, setPlacement] = useState<FeedPlacement & { heights: ReadonlyMap<string, number> }>();
+  if (wide && posts && placement?.posts !== posts) {
+    const heights = new Map<string, number>();
+    for (const { id } of posts) {
+      const height = placement?.heights.get(id);
+      if (height !== undefined) heights.set(id, height);
+    }
+    setPlacement({ ...assignFeedColumns(posts, heights, placement), heights });
+    return null;
+  }
+
+  if (!wide || !posts || !placement) return (
+    <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: FEED_GAP, alignItems: 'flex-start' }}>
+      {posts?.map(renderPost)}
+    </View>
+  );
+
+  return <View style={{ flexDirection: 'row', gap: FEED_GAP, alignItems: 'flex-start' }}>
+    {([0, 1] as const).map(column => <View key={column} style={{ flex: 1, minWidth: 0, gap: FEED_GAP }}>
+      {posts.map((post, index) => placement.assignment[index] === column && (
+        <View key={post.id} onLayout={({ nativeEvent: { layout: { height } } }) => {
+          if (height <= 0) return;
+          // Record height changes for future posts without repacking the current columns.
+          setPlacement(current => {
+            if (!current || current.heights.get(post.id) === height || !current.posts.some(item => item.id === post.id)) return current;
+            return { ...current, heights: new Map(current.heights).set(post.id, height) };
+          });
+        }}>
+          {renderPost(post)}
+        </View>
+      ))}
+    </View>)}
+  </View>;
+}
 
 export default function SocialScreen() {
   const { api, state } = useAuth(); const router = useRouter();
   const { width } = useWindowDimensions();
-  const columns = width >= 900;
   const notifications = useNotifications();
   const refreshNotifications = notifications.refresh;
   const params = useLocalSearchParams<{ dishId?: string; canteenId?: string; dishName?: string;
@@ -122,15 +162,15 @@ export default function SocialScreen() {
         message={tab === 'friends' ? 'Add friends at a table, or follow back the people who follow you.' : 'Be the first to print a receipt for the campus.'} />
       <BiteButton title="Create a post" variant="primary" onPress={() => { setComposerPurpose('blog'); setComposer(true); }} />
     </View>}
-    <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 20, alignItems: 'flex-start' }}>
-      {posts.data?.map(post => <MotionView key={post.id} variant="card" style={{
-        width: columns ? '48.5%' : '100%', ...brutal.slab(4, colors.surface), borderRadius: 8,
+    <FeedPosts posts={posts.data} wide={width >= 900} renderPost={post => (
+      <MotionView key={post.id} variant="card" style={{
+        width: '100%', ...brutal.slab(4, colors.surface), borderRadius: 8,
         overflow: 'hidden', paddingTop: 16 }}>
         <PostCard post={overrides[post.id] ?? post}
           onChanged={value => setOverrides(v => ({ ...v, [value.id]: value }))}
           onOptions={() => { setManaging(overrides[post.id] ?? post); setDeleting(false); setError(null); }} />
-      </MotionView>)}
-    </View>
+      </MotionView>
+    )} />
     {feed.data?.next && <View style={{ alignItems: 'center' }}>
       <BiteButton title={feed.loading ? 'Loading…' : 'Load more posts'} disabled={feed.loading}
         onPress={() => { if (feed.data?.next) setPages(v => [...v, feed.data!.next!]); }} />
