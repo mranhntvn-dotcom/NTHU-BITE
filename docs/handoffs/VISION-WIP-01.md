@@ -11,3 +11,4 @@ Optional GIF: add `apps/client/assets/vision/rickroll.gif` yourself, then in `Un
 Checks: sprite script run twice, identical md5 (pass); `tsc --noEmit` and eslint on both components (pass); `npm test` 155/155 (pass).
 Not run: any visual check or device/web run (lead does it); no dev servers touched. Sprite frames were eyeballed on a contact sheet only.
 Open: MealFinder is used by MealJournal and VenuePicker, but only VisionPath changed, so Dish mode there shows the panel too (intended).
+- Lead follow-up (2026-11-21): the team's `rickroll.gif` (220×220, 23 frames, 264 KB, supplied by the leader) is now the animation; reduced motion shows the still sprite frame `dance-01.png`. Seen on web at 1280×800; not yet seen on Android Expo Go (animated GIF support there is untested).
