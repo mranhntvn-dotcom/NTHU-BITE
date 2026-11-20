@@ -88,3 +88,14 @@ Meetings: [Week 7](SHARED-WEEK-7-MEETING-NOTES.md), [2026-10-23](SHARED-ACCOUNT-
 - [CODEX-AVATAR-OUTFIT-REDO](CODEX-AVATAR-OUTFIT-REDO.md): base wardrobe and Special outfit details, clean shoes and hems (2026-11-19).
 - [CODEX-AVATAR-SWORDSMAN-REF](CODEX-AVATAR-SWORDSMAN-REF.md): Black Swordsman after the team sheet, swordsman boots, hip fix (2026-11-19).
 - [AVATAR-RETIRE-SPECIALS-01](AVATAR-RETIRE-SPECIALS-01.md): three unfinished Specials retired; all 57 Studio icons regenerated (2026-11-19).
+- [DEMO-POLISH](DEMO-POLISH.md): questions/polls default to Community; demo bots answer on topic and react at tables within seconds (2026-11-20).
+- [FEED-MASONRY](FEED-MASONRY.md): two-column masonry feed from 700 px (2026-11-20).
+- [AVATAR-ICONS-ITEM-ONLY](AVATAR-ICONS-ITEM-ONLY.md): Studio icons show the item alone in its best colour (2026-11-20).
+- [QUEST](QUEST.md): daily check-in, faster early levels, rotating daily shop, wardrobe/shop buttons (2026-11-20).
+- [TIPS](TIPS.md): one-time first-visit tips for features the tour skips (2026-11-20).
+- [BLENDER-01](BLENDER-01.md): bpy finishing stage for avatar garments with GLB contract checks (2026-11-20).
+- [AVATAR-HAIR-BLENDER](AVATAR-HAIR-BLENDER.md) and [AVATAR-HAIR-2-AND-FIXES](AVATAR-HAIR-2-AND-FIXES.md): anime-style layered hair, garment fit reverted to BLENDER-01 (2026-11-21).
+- [AVATAR-FIT-AND-NEW](AVATAR-FIT-AND-NEW.md): NTHU puffer, bubble-tea beanie and chef apron modelled in Blender (2026-11-21).
+- [OUTFIT-CODEC-01](OUTFIT-CODEC-01.md): outfit code v10 for more than 31 clothing items; v7-v9 unchanged (2026-11-21).
+- [PITCH](PITCH.md): live table lobby/3D join pop-in, pitch.db script and pitch-mode bots (2026-11-21).
+- [PLANNER-FIX-01](PLANNER-FIX-01.md): real meals only, hybrid CF/bandit taste signals, DPP-diverse options (2026-11-21).
