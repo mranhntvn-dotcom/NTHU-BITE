@@ -11,6 +11,7 @@ import { imageFitsUpload } from '../imagePolicy';
 import { MotionView } from '../motion/MotionView';
 import { BiteIcon } from './BiteIcon';
 import { DishArt } from './DishArt';
+import { UnderConstruction } from './UnderConstruction';
 import { brutal, colors, palette, typography } from './tokens';
 import { BiteButton, BiteError, BiteInput, BiteLoadingState, layout } from './ui';
 
@@ -187,14 +188,17 @@ function VisionPath({ onPick, disabled, onFallback }: { onPick: (dish: Dish) => 
     <View style={layout.row}>
       <BiteButton title="Dish" selected={!isReceipt} disabled={busy} onPress={() => switchMode('dish')} />
       <BiteButton title="Receipt" selected={isReceipt} disabled={busy} onPress={() => switchMode('receipt')} />
+      {!isReceipt && <View style={{ alignSelf: 'center', paddingHorizontal: 8, paddingVertical: 3, borderRadius: 10, backgroundColor: palette.mint, borderWidth: 2, borderColor: colors.ink }}>
+        <Text style={{ fontFamily: typography.bodyBold, fontSize: 12, color: colors.onAccent }}>Works now</Text></View>}
     </View>
     <Text style={layout.small}>{isReceipt
       ? 'Take a photo of your receipt. BITE Vision reads the items and finds them on the menu; you confirm the dish. Receipts do not earn CP.'
-      : 'Take a photo of your plate. BITE Vision suggests up to three dishes; you confirm the right one. Calories and price come from the catalog, not from the photo.'}</Text>
-    <View style={layout.row}>
+      : 'Dish recognition is coming soon. For now, scan a receipt or pick from a canteen.'}</Text>
+    {/* Dish recognition is unfinished: no camera, no /vision/recognize call. Receipt mode below is unchanged. */}
+    {isReceipt ? <View style={layout.row}>
       <BiteButton title="Take a photo" variant="primary" disabled={disabled || busy} onPress={() => { void pick(true); }} />
       <BiteButton title="Choose a photo" disabled={disabled || busy} onPress={() => { void pick(false); }} />
-    </View>
+    </View> : <UnderConstruction onReceipt={() => switchMode('receipt')} onFallback={onFallback} />}
     {photo && <Image source={{ uri: photo }} accessibilityLabel={isReceipt ? 'Your receipt photo' : 'Your meal photo'} resizeMode="cover"
       style={{ width: '100%', height: 180, borderRadius: 12, borderWidth: 2, borderColor: colors.ink }} />}
     {busy && <View style={layout.row} accessibilityLiveRegion="polite"><ActivityIndicator color={colors.primary} />
