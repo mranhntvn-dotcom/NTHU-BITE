@@ -19,10 +19,13 @@ import { useResource } from '../../src/hooks/useResource';
 import { TutorialTarget } from '../../src/tutorial/TutorialProvider';
 import { wholeTwd } from '../../src/validation.ts';
 
-const categories: { label: string; value: PreferenceTag }[] = [
+const dishCategories: { label: string; value: PreferenceTag }[] = [
   { label: 'Rice', value: 'rice' },
   { label: 'Noodles', value: 'noodles' },
   { label: 'Soup', value: 'soup' },
+];
+
+const moodCategories: { label: string; value: PreferenceTag }[] = [
   { label: 'Light', value: 'light' },
   { label: 'Comfort', value: 'comfort' },
 ];
@@ -177,23 +180,32 @@ export default function DiscoverScreen() {
     <TutorialTarget id="bibi"><BibiSearch /></TutorialTarget>
     <View style={{ flexDirection: desktop ? 'row' : 'column', gap: desktop ? 28 : 12, alignItems: 'flex-start' }}>
       <View style={{ flex: desktop ? 2 : undefined, width: desktop ? undefined : '100%', minWidth: 0, gap: desktop ? 16 : 8 }}>
-        {desktop ? <View style={layout.row}>
+        {desktop ? <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', width: '100%', flexWrap: 'wrap', gap: 6 }}>
+          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 5, flexWrap: 'wrap' }}>
             <BiteChip label="All" selected={tag === undefined} onPress={() => applyFilters({ tag: undefined })} />
-            {categories.map(cat => <BiteChip key={cat.value} label={cat.label} selected={tag === cat.value}
+            {dishCategories.map(cat => <BiteChip key={cat.value} label={cat.label} selected={tag === cat.value}
+              onPress={() => toggleTag(cat.value)} />)}
+            <View style={{ width: 1, height: 20, backgroundColor: colors.border, opacity: 0.25, marginHorizontal: 2 }} />
+            {moodCategories.map(cat => <BiteChip key={cat.value} label={cat.label} selected={tag === cat.value}
               onPress={() => toggleTag(cat.value)} />)}
             <BiteChip label="Up to NT$ 100" selected={upTo100} tone={colors.background}
               onPress={() => { setMaxPrice(upTo100 ? '' : '100'); applyFilters({ max_price_twd: upTo100 ? undefined : 100 }); }} />
+          </View>
           <BiteChip label={showFilters ? 'Hide filters' : 'Filters · Sort'} selected={showFilters} tone={colors.neutral}
             onPress={() => setShowFilters(value => !value)} />
         </View> : <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ marginHorizontal: -14 }}
-          contentContainerStyle={{ gap: 6, paddingHorizontal: 14, paddingVertical: 2 }}>
+          contentContainerStyle={{ gap: 6, paddingHorizontal: 14, paddingVertical: 2, alignItems: 'center' }}>
             <BiteChip label="All" compact selected={tag === undefined} onPress={() => applyFilters({ tag: undefined })} />
-            {categories.map(cat => <BiteChip key={cat.value} compact label={cat.label} selected={tag === cat.value}
+            {dishCategories.map(cat => <BiteChip key={cat.value} compact label={cat.label} selected={tag === cat.value}
+              onPress={() => toggleTag(cat.value)} />)}
+            <View style={{ width: 1, height: 18, backgroundColor: colors.border, opacity: 0.25, marginHorizontal: 2 }} />
+            {moodCategories.map(cat => <BiteChip key={cat.value} compact label={cat.label} selected={tag === cat.value}
               onPress={() => toggleTag(cat.value)} />)}
             <BiteChip label="Up to NT$ 100" compact selected={upTo100} tone={colors.background}
               onPress={() => { setMaxPrice(upTo100 ? '' : '100'); applyFilters({ max_price_twd: upTo100 ? undefined : 100 }); }} />
-          <BiteChip label={showFilters ? 'Hide filters' : 'Filters · Sort'} compact selected={showFilters} tone={colors.neutral}
-            onPress={() => setShowFilters(value => !value)} />
+            <View style={{ width: 1, height: 18, backgroundColor: colors.border, opacity: 0.25, marginHorizontal: 2 }} />
+            <BiteChip label={showFilters ? 'Hide filters' : 'Filters · Sort'} compact selected={showFilters} tone={colors.neutral}
+              onPress={() => setShowFilters(value => !value)} />
         </ScrollView>}
         {showFilters && <Reveal><MotionView variant="reveal" style={{ gap: 16, padding: 18,
           ...brutal.slab(4), borderRadius: brutal.radius.card }}>
