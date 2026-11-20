@@ -47,6 +47,9 @@ const ICON_COLOR = {
   blindfold: 'black',
   black_sword: 'black',
   rapier: 'silver',
+  nthu_puffer: 'purple',
+  chef_apron: 'paprika',
+  bubble_tea_beanie: 'milk_tea',
 };
 const ITEM_FRAME = { yaw: 0.65, padding: 0.10 };
 const SIZE = 256;

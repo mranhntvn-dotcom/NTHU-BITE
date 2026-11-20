@@ -1,6 +1,7 @@
 """Approved v3 catalog, strict look validation and private height contract."""
 import copy
 import json
+import struct
 from pathlib import Path
 
 import pytest
@@ -40,7 +41,7 @@ def test_catalog_frozen_shape_and_defaults(client, headers):
     assert [i['id'] for i in catalog['items'][:len(ITEM_IDS)]] == ITEM_IDS
     assert [i['id'] for i in catalog['items'][len(ITEM_IDS):]] == [
         'sorcerer_coat', 'curse_robe', 'vessel_jacket', 'black_coat', 'white_knight_dress',
-        'knight_socks', 'knight_boots', 'swordsman_boots']
+        'knight_socks', 'knight_boots', 'swordsman_boots', 'nthu_puffer', 'chef_apron']
     assert {i['id'] for i in catalog['items'] if i['set'] == 'girl'} == {
         'pleated_skirt', 'ruffle_skirt', 'starry_dress', 'white_knight_dress',
         'knight_socks', 'knight_boots'}
@@ -53,8 +54,9 @@ def test_catalog_frozen_shape_and_defaults(client, headers):
         ['boy'] * 5 + ['girl'] * 5 + ['boy'] * 4 + ['girl'])
     assert [s['id'] for s in catalog['hair']['styles']] == [
         'short', 'messy', 'part', 'bob', 'long', 'twintails', 'bun',
-        'sorcerer', 'curse_king', 'vessel', 'black_swordsman', 'flash_knight']
-    sets = ['boy'] * 3 + ['girl'] * 4 + ['boy'] * 4 + ['girl']
+        'sorcerer', 'curse_king', 'vessel', 'black_swordsman', 'flash_knight',
+        'knight_long', 'swept_spiky']
+    sets = ['boy'] * 3 + ['girl'] * 4 + ['boy'] * 4 + ['girl'] + ['both'] * 2
     assert [s['set'] for s in catalog['hair']['styles']] == sets
     assert [c['id'] for c in catalog['hair']['colors']] == [
         'black', 'brown', 'blonde', 'silver', 'auburn', 'white', 'rose', 'chestnut']
@@ -64,7 +66,8 @@ def test_catalog_frozen_shape_and_defaults(client, headers):
     assert catalog['accessories']['points'] == [
         'head', 'face', 'neck', 'back', 'waist', 'hand', 'tail']
     assert [(i['id'], i['point']) for i in catalog['accessories']['items']] == [
-        ('blindfold', 'face'), ('black_sword', 'back'), ('rapier', 'waist')]
+        ('blindfold', 'face'), ('black_sword', 'back'), ('rapier', 'waist'),
+        ('bubble_tea_beanie', 'head')]
     assert catalog['poses'] == ['Idle', 'Wave', 'Cheer']
     assert catalog['body']['height_cm'] == {'min': 145, 'max': 200, 'default': 170}
     assert [s['id'] for s in catalog['body']['sliders']] == ['width', 'head', 'proportions']
@@ -118,6 +121,78 @@ def test_catalog_meshes_and_tint_materials_exist_in_manifest():
     for item in CATALOG['items'] + CATALOG['accessories']['items']:
         assert set(item.get('meshes') or [item['mesh']]) <= names
         assert set(item['tint']) <= set(manifest['material_names'])
+
+
+@pytest.mark.parametrize(('style', 'body'), [('knight_long', 'boy'), ('swept_spiky', 'girl')])
+def test_new_hair_has_a_bundled_icon_and_round_trips_in_an_outfit_code(style, body):
+    from app.modules.club.avatar_catalog import HAIR_BY_ID, default_outfit
+    from app.modules.club.outfits import decode_code, encode_code
+
+    body_type = 'male' if body == 'boy' else 'female'
+    look = default_outfit(body_type)
+    look['hair'] = {'style': style, 'color': '#815BA4'}
+    assert decode_code(encode_code(look))['hair'] == look['hair']
+    icon = Path(__file__).resolve().parents[2] / 'apps/client/assets/avatar/icons' / (
+        HAIR_BY_ID[style]['icon'] + '.png')
+    raw = icon.read_bytes()
+    assert raw[:8] == b'\x89PNG\r\n\x1a\n' and len(raw) <= 40 * 1024
+    assert raw[16:24] == b'\x00\x00\x01\x00' * 2
+
+
+@pytest.mark.parametrize('body', ['male', 'female'])
+@pytest.mark.parametrize(('item', 'color'), [
+    ('nthu_puffer', 'purple'), ('bubble_tea_beanie', 'milk_tea'), ('chef_apron', 'paprika'),
+])
+def test_epic_wardrobe_item_round_trips_on_both_bodies(item, color, body):
+    from app.modules.club.avatar_catalog import ACCESSORY_BY_ID, ITEM_BY_ID, default_outfit
+    from app.modules.club.outfits import decode_code, encode_code
+
+    look = default_outfit(body)
+    look['clothing'].update(top={'item': 'tee', 'color': 'white'}, neck=None)
+    picked = {'item': item, 'color': color}
+    if item == 'bubble_tea_beanie':
+        entry = ACCESSORY_BY_ID[item]
+        look['accessories'] = [dict(picked, point='head')]
+    else:
+        entry = ITEM_BY_ID[item]
+        look['clothing']['outer'] = picked
+    validated = Outfit.model_validate(look).model_dump()
+    assert decode_code(encode_code(validated)) == validated
+    assert entry['rarity'] == 'Epic'
+    assert 3 <= len(entry['colors']) <= 5
+    assert color == entry['colors'][0]['id']
+    icons = Path(__file__).resolve().parents[2] / 'apps/client/assets/avatar/icons'
+    icon = icons / (entry['icon'] + '.png')
+    raw = icon.read_bytes()
+    assert raw[:8] == b'\x89PNG\r\n\x1a\n' and len(raw) <= 40 * 1024
+    assert raw[16:24] == b'\x00\x00\x01\x00' * 2
+
+
+def test_avatar_trousers_match_blender_01_fit():
+    assets = Path(__file__).resolve().parents[2] / 'apps/client/assets/avatar'
+    # Seat clearance and knee width difference measured from the BLENDER-01 GLBs.
+    for body, waist, knee, seat_clearance, knee_difference in [
+        ('boy', .604, .295, .011342, .012757),
+        ('girl', .610, .342, .009027, .021577),
+    ]:
+        raw = (assets / f'bite-avatar-{body}.glb').read_bytes()
+        size = int.from_bytes(raw[12:16], 'little')
+        doc = json.loads(raw[20:20 + size])
+        binary = raw[28 + size:]
+
+        def half_width(mesh, at):
+            item = next(m for m in doc['meshes'] if m['name'] == mesh)
+            attr = item['primitives'][0]['attributes']['POSITION']
+            view = doc['bufferViews'][doc['accessors'][attr]['bufferView']]
+            start = view['byteOffset']
+            points = struct.iter_unpack('<fff', binary[start:start + view['byteLength']])
+            return max(abs(x) for x, y, _ in points if abs(y - at) < .018 and abs(x) < .16)
+
+        seat = waist - .026
+        actual_seat = half_width('Bottom_straight', seat) - half_width('Body', seat)
+        actual_knee = half_width('Bottom_wide', knee) - half_width('Bottom_straight', knee)
+        assert actual_seat == pytest.approx(seat_clearance, abs=.0005)
+        assert actual_knee == pytest.approx(knee_difference, abs=.0005)
 
 
 INVALID = [
@@ -241,7 +316,7 @@ def test_swordsman_boots_keep_old_outfit_codes_compatible():
     old = decode_code(legacy)
     assert old['clothing']['shoes'] == {'item': 'boots', 'color': 'black'}
     assert encode_code(old) == legacy
-    item = CATALOG['items'][-1]
+    item = CATALOG['items'][29]
     assert (item['id'], item['slot'], item['set'], item['collection']) == (
         'swordsman_boots', 'shoes', 'boy', 'special')
     assert item['meshes'] == ['Shoes_swordsman_boots']

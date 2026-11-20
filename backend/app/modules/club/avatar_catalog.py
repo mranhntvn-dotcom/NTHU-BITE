@@ -235,6 +235,12 @@ HAIR_STYLES += [
         ('flash_knight', 'Knight’s braid', 'girl', 'long'),
     ]
 ]
+HAIR_STYLES += [
+    {'id': 'knight_long', 'label': 'Braided long', 'mesh': 'Hair_knight_long',
+     'icon': 'hair_knight_long', 'fallback_icon': 'hair_long', 'set': 'both'},
+    {'id': 'swept_spiky', 'label': 'Swept spikes', 'mesh': 'Hair_swept_spiky',
+     'icon': 'hair_swept_spiky', 'fallback_icon': 'hair_messy', 'set': 'both'},
+]
 HAIR_BY_ID = {style['id']: style for style in HAIR_STYLES}
 HAIR_COLORS = [BLACK | {'color': '#242126'}, swatch('brown', '#69432E'),
                swatch('blonde', '#CEAD68'), swatch('silver', '#B9BAC2'),
@@ -352,6 +358,16 @@ ITEMS += [
          BLACK | {'color': '#1B1B22'}, 'boy', 'boots'),
     ]
 ]
+ITEMS += [
+    clothing_item('nthu_puffer', 'outer', 'NTHU puffer jacket', ['Outer_nthu_puffer'],
+                  {'PufferShell': 'color', 'PufferRib': 'accent'},
+                  [PURPLE | {'accent': '#44265F'}, NAVY, FOREST, CREAM], nthu=True)
+    | {'rarity': 'Epic', 'fallback_icon': 'item_varsity'},
+    clothing_item('chef_apron', 'outer', 'Chef apron set', ['Outer_chef_apron'],
+                  {'ApronCanvas': 'color', 'ApronBinding': 'accent'},
+                  [swatch('paprika', '#AC4137', accent='#692D2D'), FOREST, NAVY, SAND])
+    | {'rarity': 'Epic', 'fallback_icon': 'item_hoodie'},
+]
 LEGACY_BODY_ONLY = {'pleated_skirt', 'ruffle_skirt', 'starry_dress'}
 
 # Append colorways only: existing code-v7 indices and Common ownership stay stable.
@@ -406,6 +422,15 @@ ACCESSORIES = [
          swatch('silver', '#C2C6D0'), 'tie'),
     ]
 ]
+ACCESSORIES.append({
+    'id': 'bubble_tea_beanie', 'point': 'head', 'label': 'Bubble-tea beanie',
+    'mesh': 'Acc_bubble_tea_beanie', 'tint': {'TeaKnit': 'color', 'TeaCuff': 'accent'},
+    'colors': [swatch('milk_tea', '#DAB080', 'Milk tea', '#E9CCA5'),
+               swatch('taro', '#B398CC'), swatch('matcha', '#A8B980'), PINK],
+    'icon': 'item_bubble_tea_beanie', 'fallback_icon': 'item_tie',
+    'collection': 'special', 'rarity': 'Epic',
+    'description': 'A knit bubble-tea beanie with pearl bobbles and a straw pom.',
+})
 RETIRED_ACCESSORIES = {'curse_marks'}
 ACCESSORY_BY_ID = {
     entry['id']: entry for entry in ACCESSORIES if entry['id'] not in RETIRED_ACCESSORIES}

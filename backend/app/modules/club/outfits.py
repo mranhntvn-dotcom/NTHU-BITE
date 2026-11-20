@@ -43,7 +43,16 @@ for count in range(1, MAX_CUSTOM_VALUES + 1):
     payload_bytes = (bits + 7) // 8
     groups = ((payload_bytes + 2) * 8 + 19) // 20
     CODE_LAYOUTS[9, count] = (bits, payload_bytes, groups * 4)
-CODE_LENGTHS = {4 + digits // 4 * 5: key for key, (_, _, digits) in CODE_LAYOUTS.items()}
+# V10 = clothing indices 6 bits wide; tagged (v9-style) colours only when count > 0.
+for count in range(MAX_CUSTOM_VALUES + 1):
+    bits = 145 + (MAX_CUSTOM_VALUES + 24 * count if count else 0)
+    payload_bytes = (bits + 7) // 8
+    groups = ((payload_bytes + 2) * 8 + 19) // 20
+    CODE_LAYOUTS[10, count] = (bits, payload_bytes, groups * 4)
+CODE_LENGTHS = {}  # v9 and v10 layouts can share a length; the version nibble tells them apart
+for key, (_, _, digits) in CODE_LAYOUTS.items():
+    CODE_LENGTHS.setdefault(4 + digits // 4 * 5, []).append(key)
+OLD_ITEM_LIMIT = 31
 V7_FACE_COUNT, V7_HAIR_COUNT, V7_HAIR_COLOR_COUNT, V7_ITEM_COUNT = 10, 7, 6, 22
 CODE_PATTERN = re.compile(r'BITE-[0-9A-HJKMNP-TV-Z]{4}(?:-[0-9A-HJKMNP-TV-Z]{4})+')
 SlotNumber = Annotated[int, Path(ge=1, le=3)]
@@ -66,12 +75,16 @@ def _pack_code(outfit: Outfit, accessories: list[EquippedAccessory]) -> str:
         outfit.hair, outfit.eyes, *accessories, *(item for item in clothes if item)))
     rgb_count += sum(item.accent is not None for item in clothes if item)
     version = 9 if rgb_count else 7
+    if any(catalog_index(ITEMS, item.item) + 1 > OLD_ITEM_LIMIT for item in clothes if item):
+        version = 10
     if version == 7 and (accessories or face >= V7_FACE_COUNT or hair >= V7_HAIR_COUNT
                          or catalog_index(HAIR_COLORS, outfit.hair.color) >= V7_HAIR_COLOR_COUNT
                          or any(catalog_index(ITEMS, item.item) >= V7_ITEM_COUNT
                                 for item in clothes if item)):
         version = 8
     extended = version >= 8
+    tagged = version == 9 or (version == 10 and rgb_count > 0)
+    item_width = 6 if version == 10 else 5
     _, payload_bytes, digit_count = CODE_LAYOUTS[version, rgb_count]
     fields = [(version, 4), (int(outfit.body_type == 'female'), 1)]
 
@@ -79,7 +92,7 @@ def _pack_code(outfit: Outfit, accessories: list[EquippedAccessory]) -> str:
         custom = value is not None and value.startswith('#')
         index = catalog_index(palette, value) if value is not None and not custom else 0
         fields.append((index, width))
-        if version == 9:
+        if tagged:
             fields.append((int(custom), 1))
             if custom:
                 fields.append((int(value[1:], 16), 24))
@@ -96,8 +109,8 @@ def _pack_code(outfit: Outfit, accessories: list[EquippedAccessory]) -> str:
     color_fields(outfit.hair.color, HAIR_COLORS, 3)
     color_fields(outfit.eyes.color, EYE_COLORS, 3)
     for item in clothes:
-        equipment_fields(item, ITEMS, 5)
-        if version == 9:
+        equipment_fields(item, ITEMS, item_width)
+        if tagged:
             accent = item.accent if item else None
             fields.append((int(accent is not None), 1))
             if accent is not None:
@@ -122,8 +135,18 @@ def decode_code(code: str) -> dict:
     if (not isinstance(code, str) or len(code) not in CODE_LENGTHS
             or not CODE_PATTERN.fullmatch(code)):
         raise ValueError(CODE_ERROR)
-    layout = CODE_LENGTHS[len(code)]
-    expected, _ = layout
+    for layout in CODE_LENGTHS[len(code)]:
+        try:
+            return _decode_layout(code, layout)
+        except ValueError:
+            pass
+    raise ValueError(CODE_ERROR)
+
+
+def _decode_layout(code: str, layout: tuple[int, int]) -> dict:
+    expected, count = layout
+    tagged = expected == 9 or (expected == 10 and count > 0)
+    item_width = 6 if expected == 10 else 5
     payload_bits, payload_bytes, _ = CODE_LAYOUTS[layout]
     try:
         number = 0
@@ -145,7 +168,7 @@ def decode_code(code: str) -> dict:
 
         def color(palette, width):
             index = take(width)
-            if expected == 9 and take(1):
+            if tagged and take(1):
                 if index or not palette:
                     raise ValueError(CODE_ERROR)
                 return f'#{take(24):06X}'
@@ -159,7 +182,7 @@ def decode_code(code: str) -> dict:
             index = take(width)
             entry = catalog[index - 1] if index else None
             selected_color = color(entry['colors'] if entry else (), 4)
-            accent = f'#{take(24):06X}' if expected == 9 and garment and take(1) else None
+            accent = f'#{take(24):06X}' if tagged and garment and take(1) else None
             if entry is None:
                 if accent is not None:
                     raise ValueError(CODE_ERROR)
@@ -181,7 +204,7 @@ def decode_code(code: str) -> dict:
         value['hair'] = {'style': HAIR_STYLES[take(4 if extended else 3)]['id'],
                          'color': color(HAIR_COLORS, 3)}
         value['eyes'] = {'color': color(EYE_COLORS, 3)}
-        value['clothing'] = {slot: equipment(ITEMS, 5, garment=True) for slot in SLOTS}
+        value['clothing'] = {slot: equipment(ITEMS, item_width, garment=True) for slot in SLOTS}
         accessories = ([entry for _ in range(MAX_ACCESSORIES)
                         if (entry := equipment(ACCESSORIES, 4))] if extended else [])
         if len({entry['point'] for entry in accessories}) != len(accessories):

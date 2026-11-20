@@ -35,15 +35,15 @@
   "bodies": {
     "boy": {
       "file": "bite-avatar-boy.glb",
-      "bytes": 9451844,
-      "sha256": "a95be7f830483fb36564865c2fef4076193d1a9b642584bcf2e2b67a17ee284e",
-      "triangles": 227104
+      "bytes": 22737504,
+      "sha256": "5cf311c50892ed7a640ed066f069c1c2b478d5f1c281a84aaf63c7fdb960a1a7",
+      "triangles": 584808
     },
     "girl": {
       "file": "bite-avatar-girl.glb",
-      "bytes": 9229532,
-      "sha256": "598b2f897f89b37c4b456ca474928501715be1a62fcdd7c2490618987434ce3c",
-      "triangles": 221042
+      "bytes": 22503332,
+      "sha256": "09c617434e637091142045215bd9d84a640f0da70cc0cc5a1c3c94f0a197cb91",
+      "triangles": 578966
     }
   },
   "mesh_names": [
@@ -108,7 +108,12 @@
     "Acc_blindfold",
     "Acc_black_sword",
     "Acc_rapier",
-    "Shoes_swordsman_boots"
+    "Shoes_swordsman_boots",
+    "Hair_knight_long",
+    "Hair_swept_spiky",
+    "Outer_nthu_puffer",
+    "Acc_bubble_tea_beanie",
+    "Outer_chef_apron"
   ],
   "material_names": [
     "Skin",
@@ -144,7 +149,22 @@
     "SpecialRobe",
     "SpecialSash",
     "SpecialMetal",
-    "SpecialCloth"
+    "SpecialCloth",
+    "PufferShell",
+    "PufferRib",
+    "PufferZip",
+    "PufferPrint",
+    "TeaKnit",
+    "TeaCuff",
+    "TeaPearl",
+    "TeaStraw",
+    "TeaStripe",
+    "ApronCanvas",
+    "ApronBinding",
+    "ApronPatch",
+    "ApronInk",
+    "ApronSpoon",
+    "ApronChopsticks"
   ],
   "animations": [
     "Idle",
