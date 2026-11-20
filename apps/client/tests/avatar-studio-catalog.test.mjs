@@ -167,7 +167,7 @@ test('body switching applies only untouched defaults and preserves owner height/
 test('the current body lists matching and shared styles only', () => {
   const c = realCatalog();
   assert.deepEqual(forBody(c.hair.styles, 'female').map(h => h.id),
-    ['bob', 'long', 'twintails', 'bun', 'flash_knight']);
+    ['bob', 'long', 'twintails', 'bun', 'flash_knight', 'knight_long', 'swept_spiky']);
   const boyBottoms = forBody(c.items, 'male').filter(i => i.slot === 'bottom').map(i => i.id);
   assert.deepEqual(boyBottoms, ['wide_pants', 'straight_pants', 'cargo_pants', 'shorts']);
 });
