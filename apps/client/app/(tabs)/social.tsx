@@ -15,7 +15,7 @@ import { toast } from '../../src/components/Toast';
 import { MotionView } from '../../src/motion/MotionView';
 import { brutal, colors, typography } from '../../src/components/tokens';
 import { UnreadBadge } from '../../src/components/UnreadBadge';
-import { BiteButton, BiteChip, BiteEmptyState, BiteError, BiteSheet, FeedSkeleton, IconButton, PageHeader, Reveal, Screen, layout } from '../../src/components/ui';
+import { BiteButton, BiteChip, BiteEmptyState, BiteError, BiteSheet, FeedSkeleton, FlatIconButtonContext, IconButton, PageHeader, Reveal, Screen, layout } from '../../src/components/ui';
 import { useResource } from '../../src/hooks/useResource';
 import { assignFeedColumns, FEED_GAP } from '../../src/feed/masonry';
 import type { FeedPlacement } from '../../src/feed/masonry';
@@ -64,6 +64,7 @@ function FeedPosts({ posts, wide, renderPost }: {
 export default function SocialScreen() {
   const { api, state } = useAuth(); const router = useRouter();
   const { width } = useWindowDimensions();
+  const isMobile = width < 768;
   const notifications = useNotifications();
   const refreshNotifications = notifications.refresh;
   const params = useLocalSearchParams<{ dishId?: string; canteenId?: string; dishName?: string;
@@ -147,8 +148,8 @@ export default function SocialScreen() {
     } catch (reason) { setError(reason instanceof Error ? reason.message : 'Could not update this post.'); }
     finally { pending.current = false; setBusy(false); }
   }
-  return <Screen maxWidth={1120}>
-    <View style={{ gap: 16 }}>
+  return <FlatIconButtonContext.Provider value={isMobile}><Screen maxWidth={1120}>
+    <View style={{ gap: isMobile ? 10 : 16 }}>
       <PageHeader title="Feed" subtitle="What campus is eating today."
         action={<View style={layout.row}>
         <NotificationBell />
@@ -156,8 +157,8 @@ export default function SocialScreen() {
         <View><IconButton title="Connections" name="people-outline" onPress={() => setConnections(true)} />
           <UnreadBadge count={notifications.summary.incoming} /></View>
       </View>} />
-      <Tip id="tip-snap"><MotionView variant="hero" style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 10, padding: 16, borderRadius: 16, ...brutal.slab(4, colors.surface) }}>
-        <Text style={{ flexBasis: '100%', fontFamily: typography.monoBold, fontSize: 12, letterSpacing: 2, color: colors.secondary }}>PRINT A RECEIPT</Text>
+      <Tip id="tip-snap"><MotionView variant="hero" style={{ flexDirection: 'row', flexWrap: 'wrap', gap: isMobile ? 8 : 10, padding: isMobile ? 12 : 16, borderRadius: 16, ...brutal.slab(4, colors.surface) }}>
+        <Text style={{ flexBasis: '100%', fontFamily: typography.monoBold, fontSize: isMobile ? 11 : 12, letterSpacing: 2, color: colors.secondary }}>PRINT A RECEIPT</Text>
         <BiteButton title="Snap your tray" variant="primary" onPress={() => setPhotobooth(true)} />
         <TutorialTarget id="feed-ask"><BiteButton title="Ask the campus" onPress={() => { setComposerPurpose('question'); setComposer(true); }} /></TutorialTarget>
       </MotionView></Tip>
@@ -167,7 +168,7 @@ export default function SocialScreen() {
           <BiteChip key={value} label={label} selected={tab === value} onPress={() => { setTab(value); setPages([]); setOverrides({}); setFresh(0); newest.current = 0; }} />)}</View>
         <IconButton title="Refresh feed" name="refresh-outline" disabled={feed.loading} onPress={showFresh} />
       </View>
-      <Text style={layout.small}>{tab === 'friends' ? 'Friends are people who follow each other. Their Friends and Community posts, newest first.' : 'Your friends, the people you follow and the campus community, newest first. Your own posts live on your Profile too.'}</Text>
+      {!isMobile && <Text style={layout.small}>{tab === 'friends' ? 'Friends are people who follow each other. Their Friends and Community posts, newest first.' : 'Your friends, the people you follow and the campus community, newest first. Your own posts live on your Profile too.'}</Text>}
       <Reveal trigger={top} />
       {newCount > 0 && <Pressable accessibilityRole="button" onPress={showFresh}
         style={{ alignSelf: 'center', paddingHorizontal: 18, paddingVertical: 10, borderRadius: 999, ...brutal.slab(3, colors.ink) }}>
@@ -184,7 +185,7 @@ export default function SocialScreen() {
     <FeedPosts posts={posts.data} wide={width >= 700} renderPost={post => (
       <MotionView key={post.id} variant="card" style={{
         width: '100%', ...brutal.slab(4, colors.surface), borderRadius: 8,
-        overflow: 'hidden', paddingTop: 16 }}>
+        overflow: 'hidden', paddingTop: isMobile ? 12 : 16 }}>
         <PostCard post={overrides[post.id] ?? post}
           onChanged={value => setOverrides(v => ({ ...v, [value.id]: value }))}
           onOptions={() => { setManaging(overrides[post.id] ?? post); setDeleting(false); setError(null); }} />
@@ -230,5 +231,5 @@ export default function SocialScreen() {
       </>}
       {error && <BiteError message={error} />}
     </BiteSheet>
-  </Screen>;
+  </Screen></FlatIconButtonContext.Provider>;
 }

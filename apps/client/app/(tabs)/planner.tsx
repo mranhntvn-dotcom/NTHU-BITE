@@ -82,17 +82,12 @@ export default function PlannerScreen() {
     setContextLoading(true);
     void (async () => {
       try {
-        // The link is only a hint. Resolve the ID against the current server catalog.
-        let selected: Dish | undefined;
-        let offset = 0;
-        do {
-          const page = await api.dishes({ offset, limit: 100 }, controller.signal);
-          selected = page.items.find(dish => dish.id === id && dish.available);
-          offset += page.items.length;
-          if (selected || !page.items.length || offset >= page.total) break;
-        } while (!controller.signal.aborted);
+        // The link is only a hint. Resolve the ID directly against the current server catalog.
+        const selected = await api.dish(id, controller.signal);
         if (controller.signal.aborted) return;
-        if (!selected) throw new Error('This dish is no longer available. Choose another dish from Discover.');
+        if (!selected || !selected.available) {
+          throw new Error('This dish is no longer available. Choose another dish from Discover.');
+        }
         setChosenDish(selected); setDishAction(action);
         router.setParams({ selectedDishId: undefined, action: undefined, dishName: undefined, canteenId: undefined });
       } catch (reason) {

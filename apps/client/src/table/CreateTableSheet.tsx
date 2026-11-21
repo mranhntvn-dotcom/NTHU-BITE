@@ -1,4 +1,4 @@
-import { useCallback, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { Pressable, ScrollView, Text, View } from 'react-native';
 import type { MealParty, TimeOptions } from '../api/parties';
 import { requestKey } from '../api/together';
@@ -44,6 +44,12 @@ export function CreateTableSheet({ visible, onClose, onCreated }: { visible: boo
   const [day, setDay] = useState<string>(); const [time, setTime] = useState<string>();
   const [capacity, setCapacity] = useState(4); const [visibility, setVisibility] = useState<'public' | 'private'>('public');
   const [title, setTitle] = useState(''); const [note, setNote] = useState('');
+  const [currentTime, setCurrentTime] = useState(() => Date.now());
+  useEffect(() => {
+    if (!visible) return;
+    const interval = setInterval(() => setCurrentTime(Date.now()), 15000);
+    return () => clearInterval(interval);
+  }, [visible]);
   const pending = useRef(false); const retry = useRef<{ signature: string; key: string } | null>(null);
   const options = useResource(useCallback((signal: AbortSignal) => visible ? api.partyTimeOptions(day, signal).catch(() => FALLBACK) : Promise.resolve(null), [api, visible, day]), { retainData: true });
   const venues = useResource(useCallback((signal: AbortSignal) => api.canteens(signal), [api]));
@@ -52,7 +58,7 @@ export function CreateTableSheet({ visible, onClose, onCreated }: { visible: boo
   const venue = venues.data?.find(v => v.id === venueId) ?? (venueId === undefined ? venues.data?.[0] : undefined);
   const venueName = venue?.name.replace(/^\[DEMO\]\s*/, '') ?? 'campus';
   const timestamp = selectedDay && time ? parseTaipeiMealTime(selectedDay + ' ' + time) : null;
-  const ready = venue !== undefined && timestamp !== null && timestamp > Date.now();
+  const ready = venue !== undefined && timestamp !== null && timestamp > currentTime;
 
   async function create(at = timestamp, slot = time) {
     if (pending.current || venue === undefined || at === null || !slot) return;
@@ -124,7 +130,7 @@ export function CreateTableSheet({ visible, onClose, onCreated }: { visible: boo
       {!options.loading && choices.slots.length === 0 && <Text style={layout.small}>No meal times left on this day. Pick another day.</Text>}
       <View style={layout.row}>{choices.slots.map(s => {
         const at = selectedDay ? parseTaipeiMealTime(selectedDay + ' ' + s.time) : null;
-        const on = time === s.time; const off = at === null || at <= Date.now() || busy;
+        const on = time === s.time; const off = at === null || at <= currentTime || busy;
         return <Pressable key={s.time} accessibilityRole="button" accessibilityLabel={`${s.meal} ${s.time}`} accessibilityState={{ selected: on, disabled: off }}
           disabled={off} onPress={() => setTime(s.time)}
           style={{ minHeight: 44, minWidth: 64, paddingHorizontal: 10, borderRadius: 8, alignItems: 'center', justifyContent: 'center', opacity: off ? 0.4 : 1,
