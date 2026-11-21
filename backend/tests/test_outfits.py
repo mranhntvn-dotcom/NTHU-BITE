@@ -214,7 +214,7 @@ def test_malformed_payload_rejected_with_valid_checksum(shift, width, replacemen
 
 def test_every_catalog_item_color_round_trips():
     from app.modules.club.avatar_catalog import CATALOG
-    from app.modules.club.outfits import decode_code, encode_code
+    from app.modules.club.outfits import ALPHABET, decode_code, encode_code
     for entry in CATALOG['items']:
         for color in entry['colors']:
             value = outfit()
@@ -248,7 +248,102 @@ def test_every_single_digit_tampering_is_rejected():
 ])
 def test_version_seven_default_code_fixtures(body_type, code):
     from app.modules.club.avatar_catalog import default_outfit
-    from app.modules.club.outfits import decode_code, encode_code
+    from app.modules.club.outfits import ALPHABET, decode_code, encode_code
     value = default_outfit(body_type)
     assert encode_code(value) == code
     assert decode_code(code) == value
+
+
+@pytest.mark.parametrize(('item', 'color', 'length'), [
+    ('nthu_puffer', 'purple', 44),
+    ('chef_apron', 'paprika', 49),
+])
+def test_campus_outerwear_and_beanie_save_using_smallest_code(client, headers, item, color, length):
+    from app.modules.club.avatar_catalog import default_outfit
+
+    value = default_outfit()
+    value['clothing']['outer'] = {'item': item, 'color': color}
+    value['accessories'] = [{'item': 'bubble_tea_beanie', 'color': 'milk_tea', 'point': 'head'}]
+    url = '/api/v1/club/outfits'
+    response = client.put(url + '/1', headers=headers, json={'name': 'Campus', 'outfit': value})
+    assert response.status_code == 200, response.text
+    saved = response.json()
+    assert len(saved['code']) == length
+    assert client.get(url, headers=headers).json()['slots'][0] == saved
+    response = client.post(url + '/decode', headers=headers, json={'code': saved['code']})
+    assert response.status_code == 200 and response.json() == {'outfit': value}
+
+
+def test_wide_clothing_code_preserves_custom_color_and_accent():
+    from app.modules.club.avatar_catalog import default_outfit
+    from app.modules.club.outfits import ALPHABET, decode_code, encode_code
+
+    value = default_outfit()
+    value['clothing']['outer'] = {'item': 'chef_apron', 'color': '#AA4433', 'accent': '#884422'}
+    value['hair']['color'] = '#AA5533'
+    code = encode_code(value)
+    assert decode_code(code) == value
+    assert encode_code(decode_code(code)) == code
+    with pytest.raises(ValueError):
+        decode_code(code[:-1] + ('1' if code[-1] == '0' else '0'))
+
+
+def _look(body_type, **changes):
+    from app.modules.club.avatar_catalog import default_outfit
+    value = default_outfit(body_type)
+    value['hair'].update(changes.pop('hair', {}))
+    value['clothing'].update(changes)
+    return value
+
+
+# Codes below were produced by origin/main's encoder (versions 7, 8, 9) and must never change meaning.
+OLD_VERSION_CODES = [
+    ('BITE-0000-YS69-J5B4-1060-0180-000M-1EFY',
+     _look('female', hair={'style': 'bob'}, bottom={'item': 'ruffle_skirt', 'color': 'black'})),
+    ('BITE-0869-JCJ0-M020-05R5-G000-2C00-0000-1211',
+     _look('male', hair={'style': 'twintails'}, outer={'item': 'sorcerer_coat', 'color': 'navy'})),
+    ('BITE-0016-S69J-59HN-9AK6-080C-0716-DK9K-24H3-6J00-0005-0000-0000-1GJV',
+     _look('female', hair={'color': '#AA5533'},
+           outer={'item': 'blazer', 'color': '#336699', 'accent': '#112233'})),
+]
+
+
+@pytest.mark.parametrize(('code', 'expected'), OLD_VERSION_CODES, ids=['v7', 'v8', 'v9'])
+def test_old_version_codes_decode_unchanged(code, expected):
+    from app.modules.club.outfits import decode_code, encode_code
+    assert decode_code(code) == expected
+    assert encode_code(expected) == code
+
+
+def _apron_look(color='paprika', **extra):
+    value = _look('female', outer={'item': 'chef_apron', 'color': color, **extra})
+    value['accessories'] = [{'item': 'bubble_tea_beanie', 'color': 'milk_tea', 'point': 'head'}]
+    return value
+
+
+def test_version_ten_round_trips_and_is_only_used_when_needed():
+    from app.modules.club.outfits import decode_code, encode_code
+    plain = _apron_look()
+    custom = _apron_look('#AA4433', accent='#884422')
+    puffer = _look('female', outer={'item': 'nthu_puffer', 'color': 'purple'})
+    for value in (plain, custom, puffer):
+        code = encode_code(value)
+        assert decode_code(code) == value and encode_code(decode_code(code)) == code
+    assert len(encode_code(plain)) == 49 and len(encode_code(custom)) > 49
+    assert len(encode_code(puffer)) == 44
+
+
+@pytest.mark.parametrize('custom', [False, True])
+def test_version_ten_rejects_tampering_padding_and_bad_length(custom):
+    from app.modules.club.outfits import decode_code, encode_code
+    code = encode_code(_apron_look('#AA4433', accent='#884422') if custom else _apron_look())
+    assert decode_code(code)
+    for bad in (code[:-5], code + '-0000', code.lower(), code.replace('0', 'O', 1),
+                code.replace('BITE-', 'BITE-0000-', 1)):
+        with pytest.raises(ValueError):
+            decode_code(bad)
+    for index, char in enumerate(code):
+        if char not in '-BITE' and index > 4:
+            other = '1' if char == '0' else '0'
+            with pytest.raises(ValueError):
+                decode_code(code[:index] + other + code[index + 1:])

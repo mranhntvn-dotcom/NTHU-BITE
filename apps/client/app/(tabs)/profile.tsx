@@ -12,6 +12,8 @@ import {
 import { CLUB_RAIL_BREAKPOINT, CLUB_RAIL_WIDTH } from '../../src/components/BiteTabBar';
 import { useAuth } from '../../src/auth/AuthProvider';
 import { LevelChip } from '../../src/progress/ProgressParts';
+import { DailyCheckIn } from '../../src/progress/DailyCheckIn';
+import { ShopSheet } from '../../src/progress/ShopSheet';
 import { MotionView } from '../../src/motion/MotionView';
 import { CharacterStage } from '../../src/avatar/CharacterStage';
 import { AvatarStudio } from '../../src/avatar/AvatarStudio';
@@ -63,7 +65,7 @@ export default function ProfileScreen() {
   const [preview, setPreview] = useState(false); const [revision, setRevision] = useState(0);
   const [storedAppearance, setAppearance] = useState<Appearance | null>(null);
   // Guard against stale shapes kept in state across reloads; always render a valid v2 look.
-  const appearance = useMemo(() => storedAppearance && normalizeAppearance(storedAppearance), [storedAppearance]); const [studio, setStudio] = useState(false);
+  const appearance = useMemo(() => storedAppearance && normalizeAppearance(storedAppearance), [storedAppearance]); const [studio, setStudio] = useState(false); const [shopOpen, setShop] = useState(false);
   const character = useResource(useCallback(async (signal: AbortSignal) => { const a = await api.character(signal); if (!signal.aborted) setAppearance(a); return a; }, [api]), { revision });
   const stats = useResource(useCallback((signal: AbortSignal) => api.clubStats('week', signal), [api]), { revision });
   const posts = useResource(useCallback((signal: AbortSignal) => api.posts(0, signal, 'own'), [api]), { revision });
@@ -114,7 +116,7 @@ export default function ProfileScreen() {
             {!!state.user?.bio && <Text testID="profile-bio" numberOfLines={compact ? 3 : 4} style={layout.subtitle}>{state.user.bio}</Text>}
             <View testID="profile-bento" style={{ flexDirection: compact ? 'column' : 'row', gap: 14, alignItems: 'stretch' }}>
               <View style={{ flexDirection: 'row', gap: 12, alignItems: 'stretch', flex: compact ? undefined : 1, minHeight: characterHeight }}>
-                <AvatarTile flex={1} onCustomize={preview ? undefined : () => setStudio(true)} stage={<>
+                <AvatarTile flex={1} onCustomize={preview ? undefined : () => setStudio(true)} onShop={() => setShop(true)} stage={<>
                   {character.loading && !appearance && <BiteLoadingState />}
                   {character.error && <BiteError message={character.error} retry={character.reload} />}
                   {appearance && <CharacterStage appearance={appearance} height={characterHeight - (preview ? 20 : 76)} />}
@@ -125,6 +127,7 @@ export default function ProfileScreen() {
               </View>
               {!preview && <View style={{ flex: compact ? undefined : 1.5, gap: 12, minWidth: 0 }}>
                 {!compact && <BentoRow><StreakTile streaks={streaks.data} /><MealsTile month={monthStats.data} /></BentoRow>}
+                {progress.data?.daily && <DailyCheckIn daily={progress.data.daily} onChanged={() => setRevision(v => v + 1)} />}
                 {socialBento}
                 <WeekCaloriesTile week={stats.data} />
                 <BentoRow><SpendTile week={stats.data} /><BuddyTile streaks={streaks.data} /></BentoRow>
@@ -183,6 +186,7 @@ export default function ProfileScreen() {
         </View>
       </View>
     </ScrollView>
+    {shopOpen && <ShopSheet visible onClose={() => setShop(false)} onWear={() => setStudio(true)} />}
     {appearance && <AvatarStudio value={appearance} visible={studioOpen} onClose={() => { setStudio(false); if (params.studio) router.setParams({ studio: undefined }); }} onSaved={a => { setAppearance(a); setNotice('Avatar saved.'); }} />}
     <BiteSheet title="Profile options" visible={options} onClose={() => setOptions(false)}>
       <TutorialTarget id="profile-edit"><ClubMenuRow title="Edit profile" description="Name, bio and photo" icon="create-outline" onPress={() => { setOptions(false); setName(state.user?.display_name ?? ''); setBio(state.user?.bio ?? ''); setError(''); setEditing(true); complete('profile-edit'); }} /></TutorialTarget>

@@ -7,7 +7,13 @@ export type ProgressMe = {
   stamps: { dishes: number; venues: number; gold: number };
   collection: { unlocked: number; total: number };
   unseen_unlocks: Unlock[];
+  daily: { claimed_today: boolean; day: number; coins_today: number };
 };
+export type ShopItem = {
+  key: string; item: string; color: string; label: string; rarity: Rarity; price_coins: number; owned: boolean; icon: string;
+};
+export type Shop = { date: string; refreshes_at: number; items: ShopItem[] };
+export type DailyClaim = { day: number; coins: number; streak: number; next_claim_date: string };
 export type QuestStatus = 'active' | 'completed' | 'claimed';
 export type Quest = {
   id: string; period: 'daily' | 'weekly'; title: string; description: string;
@@ -61,6 +67,8 @@ export function createProgressApi(request: Request) {
     stamps: (signal?: AbortSignal) => request<StampBook>(base + '/stamps', { signal }),
     collection: (signal?: AbortSignal) => request<{ items: CollectionItem[] }>(base + '/collection', { signal }),
     buyItem: (key: string) => request<{ key: string; coins_left: number }>(base + '/shop/' + encodeURIComponent(key) + '/buy', { method: 'POST' }),
+    shop: (signal?: AbortSignal) => request<Shop>(base + '/shop', { signal }),
+    claimDaily: () => request<DailyClaim>(base + '/daily/claim', { method: 'POST' }),
     achievements: (signal?: AbortSignal) => request<Achievement[]>(base + '/achievements', { signal }),
     leaderboard: (scope: LeaderScope, period: 'season' | 'all', signal?: AbortSignal) => request<Leaderboard>(
       `${base}/leaderboard?scope=${scope}&period=${period}`, { signal }),

@@ -87,6 +87,17 @@ def buy(key: str, db=Depends(locked_db), user=Depends(current_user)):
     return service.buy(db, user.id, key)
 
 
+@router.post("/daily/claim", response_model=schemas.DailyClaim)
+def claim_daily(db=Depends(locked_db), user=Depends(current_user)):
+    limited(claim_limiter, user.id)
+    return service.claim_daily(db, user.id)
+
+
+@router.get("/shop", response_model=schemas.Shop)
+def shop(db=Depends(locked_db), user=Depends(current_user)):
+    return service.shop(db, user.id)
+
+
 @router.get("/achievements", response_model=list[schemas.Achievement])
 def achievements(db=Depends(locked_db), user=Depends(current_user)):
     return service.achievements(db, user.id)

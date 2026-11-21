@@ -1,9 +1,11 @@
 /* R3F scene elements use Three.js properties rather than DOM attributes. */
 /* eslint-disable react/no-unknown-property */
+import type { ReactNode } from 'react';
 import { Suspense, useCallback, useMemo, useRef, useState } from 'react';
 import { Text, View, useWindowDimensions } from 'react-native';
 import { useIsFocused } from 'expo-router';
 import { Vector3 } from 'three';
+import type { Group } from 'three';
 import type { TableLobbyState } from '../api/parties';
 import { AvatarCanvas } from '../avatar/AvatarCanvas';
 import type { Vec } from '../avatar/AvatarCanvas';
@@ -56,10 +58,23 @@ function Projector({ anchors, onProject }: { anchors: Vec[]; onProject: (points:
   return null;
 }
 
+/** Pops a late joiner in (scale 0 to 1 with a small overshoot, ~400 ms); `animate` false just shows them. */
+function Pop({ animate, children }: { animate: boolean; children: ReactNode }) {
+  const ref = useRef<Group>(null); const t = useRef(animate ? 0 : 1);
+  useFrame((_, delta) => {
+    if (t.current >= 1) return;
+    t.current = Math.min(1, t.current + delta / 0.4);
+    const x = t.current - 1; ref.current?.scale.setScalar(Math.max(0.001, 1 + 2.70158 * x ** 3 + 1.70158 * x ** 2));
+  });
+  return <group ref={ref} scale={animate ? 0.001 : 1}>{children}</group>;
+}
+
 /** The table lobby: everyone sits around the table; open seats stay empty; host wears a crown. */
 export function LobbyStage({ lobby }: { lobby: TableLobbyState }) {
   const focused = useIsFocused(); const motion = useAvatarMotion(); const { width } = useWindowDimensions();
   const catalog = useWardrobeCatalog();
+  // Members already seated when the stage opened never pop; anyone who appears later does (unless reduced motion).
+  const initial = useRef(new Set(lobby.seats.flatMap(s => s.member ? [s.member.user_id] : [])));
   const seats = useMemo(() => seatLayout(lobby.seats.length), [lobby.seats.length]);
   const looks = useMemo(() => lobby.seats.map(s => s.member ? resolveLook(s.member.appearance, catalog.data, 'Sit') : null), [lobby.seats, catalog.data]);
   const anchors = useMemo(() => seats.map((s, i) => [s.position[0], 1.12 * (looks[i]?.scale ?? 1), s.position[2]] as Vec), [seats, looks]);
@@ -81,8 +96,10 @@ export function LobbyStage({ lobby }: { lobby: TableLobbyState }) {
           return <group key={member?.user_id ?? 'open-' + i} position={seat.position} rotation={[0, seat.rotation, 0]}>
             <group scale={look?.scale ?? 1}><Chair empty={!member} /></group>
             {member && look && <Suspense fallback={null}>
-              <AvatarFigure look={look} animate={motion} shadow={false} onReady={i === 0 ? onReady : undefined} />
-              {member.host && <mesh position={[0, 1.22 * look.scale, 0]} rotation={[Math.PI / 2, 0, 0]}><torusGeometry args={[0.1, 0.03, 10, 24]} /><meshToonMaterial color="#F2B632" /></mesh>}
+              <Pop animate={motion && !initial.current.has(member.user_id)}>
+                <AvatarFigure look={look} animate={motion} shadow={false} onReady={i === 0 ? onReady : undefined} />
+                {member.host && <mesh position={[0, 1.22 * look.scale, 0]} rotation={[Math.PI / 2, 0, 0]}><torusGeometry args={[0.1, 0.03, 10, 24]} /><meshToonMaterial color="#F2B632" /></mesh>}
+              </Pop>
             </Suspense>}
           </group>;
         })}

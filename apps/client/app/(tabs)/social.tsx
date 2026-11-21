@@ -1,6 +1,7 @@
 import { useFocusEffect, useLocalSearchParams, useRouter } from 'expo-router';
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { Pressable, Text, View, useWindowDimensions } from 'react-native';
+import type { ReactNode } from 'react';
+import { AppState, Pressable, Text, View, useWindowDimensions } from 'react-native';
 import type { Audience, BoardTab, ConnectionGroup, Post, PostPurpose } from '../../src/api/types';
 import { useAuth } from '../../src/auth/AuthProvider';
 import { ConnectionsPanel } from '../../src/components/ConnectionsPanel';
@@ -14,15 +15,56 @@ import { toast } from '../../src/components/Toast';
 import { MotionView } from '../../src/motion/MotionView';
 import { brutal, colors, typography } from '../../src/components/tokens';
 import { UnreadBadge } from '../../src/components/UnreadBadge';
-import { BiteButton, BiteChip, BiteEmptyState, BiteError, BiteSheet, FeedSkeleton, IconButton, PageHeader, Reveal, Screen, layout } from '../../src/components/ui';
+import { BiteButton, BiteChip, BiteEmptyState, BiteError, BiteSheet, FeedSkeleton, FlatIconButtonContext, IconButton, PageHeader, Reveal, Screen, layout } from '../../src/components/ui';
 import { useResource } from '../../src/hooks/useResource';
+import { assignFeedColumns, FEED_GAP } from '../../src/feed/masonry';
+import type { FeedPlacement } from '../../src/feed/masonry';
 import { TutorialTarget, useTutorial } from '../../src/tutorial/TutorialProvider';
 import { useNotifications } from '../../src/notifications/NotificationProvider';
+import { Tip } from '../../src/tutorial/TipBubble';
+
+function FeedPosts({ posts, wide, renderPost }: {
+  posts?: Post[]; wide: boolean; renderPost: (post: Post) => ReactNode;
+}) {
+  const [placement, setPlacement] = useState<FeedPlacement & { heights: ReadonlyMap<string, number> }>();
+  if (wide && posts && placement?.posts !== posts) {
+    const heights = new Map<string, number>();
+    for (const { id } of posts) {
+      const height = placement?.heights.get(id);
+      if (height !== undefined) heights.set(id, height);
+    }
+    setPlacement({ ...assignFeedColumns(posts, heights, placement), heights });
+    return null;
+  }
+
+  if (!wide || !posts || !placement) return (
+    <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: FEED_GAP, alignItems: 'flex-start' }}>
+      {posts?.map(renderPost)}
+    </View>
+  );
+
+  return <View style={{ flexDirection: 'row', gap: FEED_GAP, alignItems: 'flex-start' }}>
+    {([0, 1] as const).map(column => <View key={column} style={{ flex: 1, minWidth: 0, gap: FEED_GAP }}>
+      {posts.map((post, index) => placement.assignment[index] === column && (
+        <View key={post.id} onLayout={({ nativeEvent: { layout: { height } } }) => {
+          if (height <= 0) return;
+          // Record height changes for future posts without repacking the current columns.
+          setPlacement(current => {
+            if (!current || current.heights.get(post.id) === height || !current.posts.some(item => item.id === post.id)) return current;
+            return { ...current, heights: new Map(current.heights).set(post.id, height) };
+          });
+        }}>
+          {renderPost(post)}
+        </View>
+      ))}
+    </View>)}
+  </View>;
+}
 
 export default function SocialScreen() {
   const { api, state } = useAuth(); const router = useRouter();
   const { width } = useWindowDimensions();
-  const columns = width >= 900;
+  const isMobile = width < 768;
   const notifications = useNotifications();
   const refreshNotifications = notifications.refresh;
   const params = useLocalSearchParams<{ dishId?: string; canteenId?: string; dishName?: string;
@@ -56,7 +98,25 @@ export default function SocialScreen() {
     return { items, next };
   }, [api, tab, pages]);
   const feed = useResource(load, { revision, retainData: true });
-  const posts = { ...feed, data: feed.data?.items };
+  // Live counts: refetch the same pages every 10 s without touching the shown list. Shown cards only
+  // take fresher counts; posts that arrived since go behind the "New posts" pill.
+  const [live, setLive] = useState<Post[] | null>(null);
+  useEffect(() => setLive(null), [feed.version]);
+  useFocusEffect(useCallback(() => {
+    let controller: AbortController | null = null;
+    const timer = setInterval(() => {
+      if (AppState.currentState !== 'active') return;
+      controller?.abort(); controller = new AbortController();
+      const mine = controller; load(mine.signal).then(r => { if (!mine.signal.aborted) setLive(r.items); }, () => {});
+    }, 10000);
+    return () => { clearInterval(timer); controller?.abort(); };
+  }, [load]));
+  const liveById = new Map((live ?? []).map(p => [p.id, p]));
+  const shown = feed.data?.items.map(p => liveById.get(p.id) ?? p);
+  const shownIds = new Set(shown?.map(p => p.id)); const shownNewest = Math.max(0, ...(shown ?? []).map(p => p.created_at));
+  const arrived = (live ?? []).filter(p => !shownIds.has(p.id) && p.created_at > shownNewest).length;
+  const newCount = Math.max(fresh, arrived);
+  const posts = { ...feed, data: shown };
   useEffect(() => { if (feed.data?.items[0]) newest.current = Math.max(newest.current, feed.data.items[0].created_at); }, [feed.data]);
   const showFresh = () => { setFresh(0); setPages([]); setOverrides({}); setRevision(v => v + 1); setTop(v => v + 1); };
   useFocusEffect(useCallback(() => {
@@ -88,8 +148,8 @@ export default function SocialScreen() {
     } catch (reason) { setError(reason instanceof Error ? reason.message : 'Could not update this post.'); }
     finally { pending.current = false; setBusy(false); }
   }
-  return <Screen maxWidth={1120}>
-    <View style={{ gap: 16 }}>
+  return <FlatIconButtonContext.Provider value={isMobile}><Screen maxWidth={1120}>
+    <View style={{ gap: isMobile ? 10 : 16 }}>
       <PageHeader title="Feed" subtitle="What campus is eating today."
         action={<View style={layout.row}>
         <NotificationBell />
@@ -97,22 +157,22 @@ export default function SocialScreen() {
         <View><IconButton title="Connections" name="people-outline" onPress={() => setConnections(true)} />
           <UnreadBadge count={notifications.summary.incoming} /></View>
       </View>} />
-      <MotionView variant="hero" style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 10, padding: 16, borderRadius: 16, ...brutal.slab(4, colors.surface) }}>
-        <Text style={{ flexBasis: '100%', fontFamily: typography.monoBold, fontSize: 12, letterSpacing: 2, color: colors.secondary }}>PRINT A RECEIPT</Text>
+      <Tip id="tip-snap"><MotionView variant="hero" style={{ flexDirection: 'row', flexWrap: 'wrap', gap: isMobile ? 8 : 10, padding: isMobile ? 12 : 16, borderRadius: 16, ...brutal.slab(4, colors.surface) }}>
+        <Text style={{ flexBasis: '100%', fontFamily: typography.monoBold, fontSize: isMobile ? 11 : 12, letterSpacing: 2, color: colors.secondary }}>PRINT A RECEIPT</Text>
         <BiteButton title="Snap your tray" variant="primary" onPress={() => setPhotobooth(true)} />
         <TutorialTarget id="feed-ask"><BiteButton title="Ask the campus" onPress={() => { setComposerPurpose('question'); setComposer(true); }} /></TutorialTarget>
-      </MotionView>
+      </MotionView></Tip>
       <RightNow />
       <View style={layout.between}>
         <View style={layout.row}>{([['for_you', 'For you'], ['friends', 'Friends']] as const).map(([value, label]) =>
           <BiteChip key={value} label={label} selected={tab === value} onPress={() => { setTab(value); setPages([]); setOverrides({}); setFresh(0); newest.current = 0; }} />)}</View>
         <IconButton title="Refresh feed" name="refresh-outline" disabled={feed.loading} onPress={showFresh} />
       </View>
-      <Text style={layout.small}>{tab === 'friends' ? 'Friends are people who follow each other. Their Friends and Community posts, newest first.' : 'Your friends, the people you follow and the campus community, newest first. Your own posts live on your Profile too.'}</Text>
+      {!isMobile && <Text style={layout.small}>{tab === 'friends' ? 'Friends are people who follow each other. Their Friends and Community posts, newest first.' : 'Your friends, the people you follow and the campus community, newest first. Your own posts live on your Profile too.'}</Text>}
       <Reveal trigger={top} />
-      {fresh > 0 && <Pressable accessibilityRole="button" onPress={showFresh}
+      {newCount > 0 && <Pressable accessibilityRole="button" onPress={showFresh}
         style={{ alignSelf: 'center', paddingHorizontal: 18, paddingVertical: 10, borderRadius: 999, ...brutal.slab(3, colors.ink) }}>
-        <Text style={{ fontFamily: typography.bodyBold, color: colors.paper }}>{fresh === 1 ? '1 new post · Show' : `${fresh} new posts · Show`}</Text>
+        <Text style={{ fontFamily: typography.bodyBold, color: colors.paper }}>{newCount === 1 ? '1 new post · tap to show' : `${newCount} new posts · tap to show`}</Text>
       </Pressable>}
       {posts.error && <BiteError message={posts.error} retry={posts.reload} />}
     </View>
@@ -122,15 +182,15 @@ export default function SocialScreen() {
         message={tab === 'friends' ? 'Add friends at a table, or follow back the people who follow you.' : 'Be the first to print a receipt for the campus.'} />
       <BiteButton title="Create a post" variant="primary" onPress={() => { setComposerPurpose('blog'); setComposer(true); }} />
     </View>}
-    <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 20, alignItems: 'flex-start' }}>
-      {posts.data?.map(post => <MotionView key={post.id} variant="card" style={{
-        width: columns ? '48.5%' : '100%', ...brutal.slab(4, colors.surface), borderRadius: 8,
-        overflow: 'hidden', paddingTop: 16 }}>
+    <FeedPosts posts={posts.data} wide={width >= 700} renderPost={post => (
+      <MotionView key={post.id} variant="card" style={{
+        width: '100%', ...brutal.slab(4, colors.surface), borderRadius: 8,
+        overflow: 'hidden', paddingTop: isMobile ? 12 : 16 }}>
         <PostCard post={overrides[post.id] ?? post}
           onChanged={value => setOverrides(v => ({ ...v, [value.id]: value }))}
           onOptions={() => { setManaging(overrides[post.id] ?? post); setDeleting(false); setError(null); }} />
-      </MotionView>)}
-    </View>
+      </MotionView>
+    )} />
     {feed.data?.next && <View style={{ alignItems: 'center' }}>
       <BiteButton title={feed.loading ? 'Loading…' : 'Load more posts'} disabled={feed.loading}
         onPress={() => { if (feed.data?.next) setPages(v => [...v, feed.data!.next!]); }} />
@@ -171,5 +231,5 @@ export default function SocialScreen() {
       </>}
       {error && <BiteError message={error} />}
     </BiteSheet>
-  </Screen>;
+  </Screen></FlatIconButtonContext.Provider>;
 }

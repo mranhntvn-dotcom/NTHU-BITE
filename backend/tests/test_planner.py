@@ -94,7 +94,7 @@ class PlannerTests(unittest.TestCase):
 
     def test_tight_budget_still_planned_from_cheap_reserve(self):
         dishes = [Candidate(i, 200, "vegan", kcal=650, protein_g=40) for i in range(1, 900)]
-        dishes.append(Candidate(5000, 30, "vegan", kcal=200, protein_g=2))
+        dishes.append(Candidate(5000, 30, "vegan", kcal=300, protein_g=2))
         self.assertEqual(recommend(dishes, 40)[0].dish_ids, (5000,))
 
     def test_drinks_and_addons_are_not_meals(self):
@@ -174,3 +174,36 @@ class PlannerTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class PlannerModeTests(unittest.TestCase):
+    # (id, price, kcal, protein, name, category)
+    ROWS = [
+        (1, 55, 450, 12, "Cheap rice", "rice"), (2, 70, 600, 20, "Chicken rice", "rice"),
+        (3, 95, 700, 40, "Protein bowl", "combo"), (4, 120, 520, 30, "Steak noodles", "noodles"),
+        (5, 150, 900, 35, "Big combo", "combo"), (6, 85, 1000, 18, "Fried rice XL", "rice"),
+        (7, 5, 100, 1, "Thick Slice Upgrade", "rice"), (8, 8, 90, 2, "Taro Add-on", "addon"),
+        (9, 40, 250, 8, "Milk tea", "drink"), (10, 20, 200, 3, "Small side", "rice"),
+    ]
+
+    def catalog(self):
+        return [Candidate(i, p, "omnivore", (), True, k, pr, None, None, c, None, 0.0, n)
+                for i, p, k, pr, n, c in self.ROWS]
+
+    def plan(self, mode, budget=300, **kw):
+        return recommend(self.catalog(), budget, slots=("lunch", "dinner"), mode=mode,
+                         target_kcal=1300, **kw)[0]
+
+    def test_extras_and_sides_never_planned(self):
+        for mode in ("budget", "survival", "balanced", "nutrition", "calories"):
+            self.assertFalse({7, 8, 9, 10} & set(self.plan(mode).dish_ids), mode)
+
+    def test_modes_differ(self):
+        picks = {m: self.plan(m).dish_ids for m in ("budget", "nutrition", "calories", "survival", "balanced")}
+        self.assertEqual(set(picks["budget"]), {1, 2})
+        self.assertEqual(set(picks["nutrition"]), {3, 5})
+        self.assertGreaterEqual(len(set(picks.values())), 3)
+
+    def test_unknown_kcal_needs_meal_price(self):
+        rows = [Candidate(1, 10, "omnivore"), Candidate(2, 50, "omnivore"), Candidate(3, 60, "omnivore")]
+        self.assertEqual(recommend(rows, 200, slots=("lunch", "dinner"))[0].dish_ids, (2, 3))

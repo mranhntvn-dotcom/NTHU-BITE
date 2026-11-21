@@ -94,7 +94,7 @@ export function PostCard({ post, onChanged, onOptions, onComments }: {
           <BiteIcon name={post.liked ? 'heart' : 'heart-outline'} size={25} color={post.liked ? colors.notification : colors.text} />
           <Text style={layout.small}>{post.likes_count}</Text>
         </Pressable>
-        <BiteButton title={post.comments_count + ' comments'} onPress={onComments ?? (() => router.push({ pathname: '/post', params: { id: post.id } }))} />
+        <BiteButton title={post.comments_count + (post.comments_count === 1 ? ' comment' : ' comments')} onPress={onComments ?? (() => router.push({ pathname: '/post', params: { id: post.id } }))} />
         {post.dish_id != null && post.canteen_id != null ? <BiteButton title="Plan this dish" variant="primary"
           onPress={() => router.push({ pathname: '/planner', params: { selectedDishId: String(post.dish_id), dishName: post.dish_name ?? '',
             canteenId: String(post.canteen_id), action: 'plan' } })} />

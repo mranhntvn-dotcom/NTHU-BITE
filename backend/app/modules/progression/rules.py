@@ -4,8 +4,10 @@ from dataclasses import dataclass
 from math import isqrt
 
 MAX_LEVEL = 50
-LEVEL_FACTOR = 50
+LEVEL_FACTOR = 25
 LEVEL_COINS = 20
+DAILY_REWARDS = (10, 15, 20, 25, 30, 40, 60)  # coins by streak day 1-7
+SHOP_SIZE = 4
 DAILY_MEAL_CAP = 3
 DAILY_POST_CAP = 2
 QUEST_COUNT = 3
@@ -92,9 +94,17 @@ ACHIEVEMENTS = (
 # key -> rarity, rule kind, text, metric, target, price. Keys are item:color.
 UNLOCKS = {
     "stripe_knit:tomato": ("Rare", "shop", "Buy for 100 Bite Coins.", "coins", 100, 100),
-    "varsity:cyan": ("Rare", "level", "Reach level 5.", "level", 5, None),
-    "varsity:tomato": ("Rare", "level", "Reach level 10.", "level", 10, None),
-    "stripe_knit:forest": ("Rare", "level", "Reach level 15.", "level", 15, None),
+    "tee:mint": ("Common", "shop", "Buy for 60 Bite Coins.", "coins", 60, 60),
+    "shirt:butter": ("Common", "shop", "Buy for 60 Bite Coins.", "coins", 60, 60),
+    "cardigan:mocha": ("Common", "shop", "Buy for 60 Bite Coins.", "coins", 60, 60),
+    "hoodie:ocean": ("Rare", "shop", "Buy for 120 Bite Coins.", "coins", 120, 120),
+    "blazer:burgundy": ("Rare", "shop", "Buy for 120 Bite Coins.", "coins", 120, 120),
+    "sneakers:sunset": ("Rare", "shop", "Buy for 120 Bite Coins.", "coins", 120, 120),
+    "varsity:aurora": ("Epic", "shop", "Buy for 240 Bite Coins.", "coins", 240, 240),
+    "blazer:midnight_rose": ("Epic", "shop", "Buy for 240 Bite Coins.", "coins", 240, 240),
+    "varsity:cyan": ("Rare", "level", "Reach level 3.", "level", 3, None),
+    "varsity:tomato": ("Rare", "level", "Reach level 6.", "level", 6, None),
+    "stripe_knit:forest": ("Rare", "level", "Reach level 9.", "level", 9, None),
     "hoodie:night_market_neon": ("Epic", "milestone", "Collect 5 gold stamps.", "gold", 5, None),
     "tee:shuimu_stamp": ("Epic", "milestone", "Collect 15 gold stamps.", "gold", 15, None),
     "hoodie:pair_neon": (

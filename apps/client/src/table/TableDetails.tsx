@@ -1,6 +1,6 @@
-import { useCallback, useEffect, useState } from 'react';
-import { useRouter } from 'expo-router';
-import { Pressable, Text, View } from 'react-native';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useIsFocused, useRouter } from 'expo-router';
+import { AppState, Pressable, Text, View } from 'react-native';
 import type { MealParty, PartyAction, TableLobbyState } from '../api/parties';
 import { useAuth } from '../auth/AuthProvider';
 import { useResource } from '../hooks/useResource';
@@ -14,6 +14,7 @@ import { LobbyStage } from './LobbyStage';
 import { InviteFriends, MemberActions, RoomCode } from './TableSocial';
 import { SeatRow } from './TableCard';
 import { dayAndTime, relativeTime } from './format';
+import { newMemberIds } from './joinDiff.ts';
 
 const CONFIRM: Record<PartyAction, { title: string; body: string; button: string }> = {
   join: { title: 'Reserve this seat?', body: 'You join the table lobby and member chat. Members see your name and avatar. You can leave later.', button: 'Confirm join' },
@@ -29,9 +30,9 @@ const ATTENDANCE: Record<string, string> = {
 };
 
 /** 2D seat list: also the accessible fallback when the 3D lobby is unavailable. */
-function SeatList({ lobby }: { lobby: TableLobbyState }) {
+function SeatList({ lobby, arrived }: { lobby: TableLobbyState; arrived: string[] }) {
   return <View accessibilityLabel="Seats" style={{ gap: 6 }}>
-    {lobby.seats.map(seat => <View key={seat.index} style={[layout.row, { minHeight: 44 }]}>
+    {lobby.seats.map(seat => <View key={seat.index} style={[layout.row, { minHeight: 44, borderRadius: 10 }, seat.member && arrived.includes(seat.member.user_id) && { backgroundColor: '#FFF0B8' }]}>
       {seat.member ? <>
         <BiteAvatar name={seat.member.display_name} path={seat.member.avatar_path} size={34} />
         <Text style={[layout.subtitle, { flex: 1, color: colors.text }]}>{seat.member.me ? 'You' : seat.member.display_name}{seat.member.host ? ' · Host' : ''}</Text>
@@ -49,20 +50,54 @@ function SeatList({ lobby }: { lobby: TableLobbyState }) {
  * A table's lobby. As a sheet on phones; `inline` renders the same content as the desktop side
  * panel. `startWith` opens straight on a confirmation (Join from a ticket).
  */
-export function TableDetails({ partyId, onClose, onChanged, inline = false, startWith }: {
+export function TableDetails({ partyId, onClose, onChanged, onCountChange, inline = false, startWith }: {
   partyId: string | null; onClose: () => void; onChanged: (message: string, action: PartyAction) => void;
-  inline?: boolean; startWith?: { action: PartyAction; key: number } | null;
+  onCountChange?: () => void; inline?: boolean; startWith?: { action: PartyAction; key: number } | null;
 }) {
   const { api } = useAuth(); const router = useRouter();
-  const [revision, setRevision] = useState(0);
+  const [revision, setRevision] = useState(0); const [poll, setPoll] = useState(0);
+  const focused = useIsFocused();
+  // Live lobby: bots and friends join while this is open, so refetch every 3 s (same pattern as ChatView).
+  useEffect(() => {
+    if (!partyId || !focused) return;
+    const timer = setInterval(() => { if (AppState.currentState === 'active') setPoll(v => v + 1); }, 3000);
+    return () => clearInterval(timer);
+  }, [partyId, focused]);
   const [confirmation, setConfirmation] = useState<PartyAction | null>(null);
   const [busy, setBusy] = useState(false); const [error, setError] = useState('');
   const [tab, setTab] = useState<'seats' | 'invite'>('seats'); const [show3d, setShow3d] = useState(false);
   useEffect(() => { setTab('seats'); setShow3d(false); setError(''); setConfirmation(startWith?.action ?? null); }, [partyId, startWith]);
-  const details = useResource(useCallback((signal: AbortSignal) => partyId ? api.partyDetails(partyId, signal) : Promise.resolve(null), [api, partyId]), { revision, retainData: true });
+  const details = useResource(useCallback((signal: AbortSignal) => partyId ? api.partyDetails(partyId, signal) : Promise.resolve(null), [api, partyId]), { revision: revision + poll, retainData: true });
   const party = details.data?.id === partyId ? details.data : null;
   useSeenNotifications('party', details.error ? undefined : party?.id);
-  const lobby = useResource(useCallback((signal: AbortSignal) => partyId && party?.joined ? api.partyLobby(partyId, signal) : Promise.resolve(null), [api, partyId, party?.joined]), { revision });
+  const lobby = useResource(useCallback((signal: AbortSignal) => partyId && party?.joined ? api.partyLobby(partyId, signal) : Promise.resolve(null), [api, partyId, party?.joined]), { revision: revision + poll, retainData: true });
+  // Keep the same object while nothing changed so the 3D scene is not rebuilt every poll.
+  const lobbyKey = JSON.stringify(lobby.data);
+  // eslint-disable-next-line react-hooks/exhaustive-deps -- keyed on content: identical polls keep the same object
+  const lobbyData = useMemo(() => lobby.data && lobby.data.party_id === partyId ? lobby.data : null, [lobbyKey, partyId]);
+  // Tell the list/hero when the poll sees a different head count, so they refresh without a second timer.
+  const seenCount = useRef<{ id: string; n: number } | null>(null);
+  const memberCount = party?.member_count;
+  useEffect(() => {
+    if (!partyId || memberCount === undefined) return;
+    if (seenCount.current?.id === partyId && seenCount.current.n !== memberCount) onCountChange?.();
+    seenCount.current = { id: partyId, n: memberCount };
+  }, [partyId, memberCount, onCountChange]);
+  const previousIds = useRef<{ party: string | null; ids: string[] | null }>({ party: null, ids: null });
+  const [arrived, setArrived] = useState<string[]>([]);
+  useEffect(() => {
+    if (!lobbyData) return;
+    const members = lobbyData.seats.flatMap(seat => seat.member ? [seat.member] : []);
+    const before = previousIds.current.party === partyId ? previousIds.current.ids : null;
+    const joined = newMemberIds(before, members.map(m => m.user_id));
+    previousIds.current = { party: partyId, ids: members.map(m => m.user_id) };
+    const others = members.filter(m => joined.includes(m.user_id) && !m.me);
+    if (!others.length) return;
+    setArrived(others.map(m => m.user_id));
+    toast(others.length === 1 ? `${others[0].display_name} joined the table` : `${others.length} people joined the table`);
+    const timer = setTimeout(() => setArrived([]), 2000);
+    return () => clearTimeout(timer);
+  }, [lobbyData, partyId]);
   const close = () => { if (!busy) { setConfirmation(null); setError(''); onClose(); } };
   const chat = (p: MealParty) => { if (p.conversation_id) { onClose(); router.push({ pathname: '/chat', params: { id: p.conversation_id } }); } };
 
@@ -101,7 +136,7 @@ export function TableDetails({ partyId, onClose, onChanged, inline = false, star
       </View>
     </>);
 
-  const seated = lobby.data?.seats.flatMap(seat => seat.member ? [seat.member.user_id] : []) ?? [];
+  const seated = lobbyData?.seats.flatMap(seat => seat.member ? [seat.member.user_id] : []) ?? [];
   const body = <>
     {details.loading && !party && <BiteLoadingState />}
     {details.error && <BiteError message={details.error} retry={details.reload} />}
@@ -113,8 +148,8 @@ export function TableDetails({ partyId, onClose, onChanged, inline = false, star
       {party.invited && !party.joined && <Text style={[layout.small, { color: colors.terracotta, fontFamily: typography.bodyBold }]}>You were invited to this {party.visibility === 'private' ? 'private ' : ''}table.</Text>}
       {!!party.note && <Text style={layout.subtitle}>{party.note}</Text>}
       {party.joined ? <>
-        {show3d && lobby.data ? <LobbyStage lobby={lobby.data} /> : <Pressable accessibilityRole="button" accessibilityLabel="Show the 3D lobby"
-          onPress={() => setShow3d(true)} disabled={!lobby.data}
+        {show3d && lobbyData ? <LobbyStage lobby={lobbyData} /> : <Pressable accessibilityRole="button" accessibilityLabel="Show the 3D lobby"
+          onPress={() => setShow3d(true)} disabled={!lobbyData}
           style={({ pressed }) => ({ height: 64, borderRadius: 12, borderWidth: 2, borderColor: colors.ink, backgroundColor: pressed ? '#EADBC4' : '#F3EBDD',
             flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 14 })}>
           <Text style={{ fontFamily: typography.monoBold, fontSize: 12, color: '#1E7A55' }}>LOBBY · {seated.length}/{party.capacity}</Text>
@@ -130,9 +165,9 @@ export function TableDetails({ partyId, onClose, onChanged, inline = false, star
             <Text style={{ fontFamily: typography.body, fontSize: 14, color: colors.link }}>Chat →</Text>
           </Pressable>
         </View>
-        {lobby.loading && !lobby.data && <BiteLoadingState />}
+        {lobby.loading && !lobbyData && <BiteLoadingState />}
         {lobby.error && <BiteError message={lobby.error} retry={lobby.reload} />}
-        {tab === 'seats' ? lobby.data && <SeatList lobby={lobby.data} /> : party.status === 'open' ? <>
+        {tab === 'seats' ? lobbyData && <SeatList lobby={lobbyData} arrived={arrived} /> : party.status === 'open' ? <>
           <RoomCode party={party} />
           <InviteFriends party={party} seated={seated} onInvited={() => setRevision(v => v + 1)} />
         </> : <Text style={layout.small}>Invitations are closed for this table.</Text>}

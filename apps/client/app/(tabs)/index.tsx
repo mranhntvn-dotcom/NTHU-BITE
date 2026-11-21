@@ -180,8 +180,9 @@ export default function DiscoverScreen() {
     <TutorialTarget id="bibi"><BibiSearch /></TutorialTarget>
     <View style={{ flexDirection: desktop ? 'row' : 'column', gap: desktop ? 28 : 12, alignItems: 'flex-start' }}>
       <View style={{ flex: desktop ? 2 : undefined, width: desktop ? undefined : '100%', minWidth: 0, gap: desktop ? 16 : 8 }}>
-        {desktop ? <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', width: '100%', flexWrap: 'wrap', gap: 6 }}>
-          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 5, flexWrap: 'wrap' }}>
+        {desktop ? <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', width: '100%', gap: 6 }}>
+          <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ flex: 1, minWidth: 0 }}
+            contentContainerStyle={{ flexDirection: 'row', alignItems: 'center', gap: 5 }}>
             <BiteChip label="All" selected={tag === undefined} onPress={() => applyFilters({ tag: undefined })} />
             {dishCategories.map(cat => <BiteChip key={cat.value} label={cat.label} selected={tag === cat.value}
               onPress={() => toggleTag(cat.value)} />)}
@@ -190,7 +191,7 @@ export default function DiscoverScreen() {
               onPress={() => toggleTag(cat.value)} />)}
             <BiteChip label="Up to NT$ 100" selected={upTo100} tone={colors.background}
               onPress={() => { setMaxPrice(upTo100 ? '' : '100'); applyFilters({ max_price_twd: upTo100 ? undefined : 100 }); }} />
-          </View>
+          </ScrollView>
           <BiteChip label={showFilters ? 'Hide filters' : 'Filters · Sort'} selected={showFilters} tone={colors.neutral}
             onPress={() => setShowFilters(value => !value)} />
         </View> : <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ marginHorizontal: -14 }}

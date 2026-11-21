@@ -10,6 +10,7 @@ import { BitePhoto } from './BitePhoto';
 import { BiteAvatar } from './BiteAvatar';
 import { ProfileLink } from './ProfileLink';
 import { BiteButton, BiteError, BiteInput, BiteLoadingState, layout } from './ui';
+import { Tip } from '../tutorial/TipBubble';
 
 const groups: [ConnectionGroup, string][] = [['friends', 'Friends'], ['incoming', 'Requests'],
   ['outgoing', 'Requested'], ['following', 'Following'], ['followers', 'Followers'], ['blocked', 'Blocked']];
@@ -67,13 +68,13 @@ export function ConnectionsPanel({ onInvite, focusPersonId, focusUserId, initial
     <Text style={layout.small}>Follow someone you know. Two approved follows make you friends. Private accounts approve requests first.</Text>
     {counts.data && <Text style={layout.small}>{counts.data.friends} friends · {counts.data.followers} followers · {counts.data.following} following</Text>}
     <BiteInput label="Find a username" autoCapitalize="none" autoCorrect={false} value={query} onChangeText={setQuery} maxLength={254} />
-    <View style={layout.row}>
+    <Tip id="tip-connections" inSheet><View style={layout.row}>
       <BiteButton title="Search people" disabled={busy || !query.trim()} onPress={() => { void perform(async () => {
         setResults(await api.searchPeople(query.trim()));
       }, 'Search updated.'); }} />
       {results && <BiteButton title="Back to connections" onPress={() => setResults(null)} />}
       <BiteButton title={showCode ? 'Hide my code' : 'My friend code / QR'} onPress={() => setShowCode(v => !v)} />
-    </View>
+    </View></Tip>
     {showCode && ownCode.data && <View style={layout.card}>
       <Text selectable>{ownCode.data.code}</Text>
       <BitePhoto path={ownCode.data.qr_path} label="Your personal friend code QR" square />

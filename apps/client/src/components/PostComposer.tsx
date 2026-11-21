@@ -15,9 +15,12 @@ export function PostComposer({ reference, initialPurpose = 'blog', onCreated }: 
 }) {
   const { api, state } = useAuth();
   const notifications = useNotifications();
+  const defaultAudience = (p: PostPurpose): Audience =>
+    p === 'blog' ? state.user?.preferences?.default_post_visibility ?? 'private' : 'public';
   const [purpose, setPurpose] = useState<PostPurpose>(initialPurpose);
+  const [audienceTouched, setAudienceTouched] = useState(false);
   const [caption, setCaption] = useState('');
-  const [audience, setAudience] = useState<Audience>(state.user?.preferences?.default_post_visibility ?? 'private');
+  const [audience, setAudience] = useState<Audience>(defaultAudience(initialPurpose));
   const [canteen, setCanteen] = useState<number | undefined>(reference?.canteen_id);
   const [shop, setShop] = useState<number | undefined>();
   const [options, setOptions] = useState(['', '']);
@@ -48,7 +51,7 @@ export function PostComposer({ reference, initialPurpose = 'blog', onCreated }: 
     onCancel={() => setCamera(false)} />;
   return <View style={{ gap: 16 }}>
     <View style={layout.row}>{([['blog', 'Meal blog'], ['question', 'Question'], ['poll', 'Poll']] as const).map(([value, label]) =>
-      <BiteButton key={value} title={label} selected={purpose === value} disabled={busy} onPress={() => setPurpose(value)} />)}</View>
+      <BiteButton key={value} title={label} selected={purpose === value} disabled={busy} onPress={() => { setPurpose(value); if (!audienceTouched) setAudience(defaultAudience(value)); }} />)}</View>
     <BiteInput label={purpose === 'blog' ? 'Your meal story' : 'Your question'} multiline
       value={caption} onChangeText={setCaption} maxLength={1000} editable={!busy} />
     {purpose === 'poll' ? <>
@@ -77,7 +80,7 @@ export function PostComposer({ reference, initialPurpose = 'blog', onCreated }: 
     </>}
     <Text style={layout.heading}>Who can see this?</Text>
     <View style={layout.row}>{([['private', 'Only me'], ['friends', 'Friends'], ['public', 'Community']] as const).map(([value, label]) =>
-      <BiteButton key={value} title={label} selected={audience === value} disabled={busy} onPress={() => setAudience(value)} />)}</View>
+      <BiteButton key={value} title={label} selected={audience === value} disabled={busy} onPress={() => { setAudienceTouched(true); setAudience(value); }} />)}</View>
     {reference && <Text style={layout.small}>Linked dish: {reference.name}</Text>}
     {error && <Reveal><BiteError message={error} /></Reveal>}
     <BiteButton title={busy ? 'Publishing…' : 'Publish ' + (purpose === 'blog' ? 'meal blog' : purpose)} variant="primary"

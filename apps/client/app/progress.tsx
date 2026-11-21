@@ -8,6 +8,7 @@ import { useResource } from '../src/hooks/useResource';
 import {
   AchievementShelf, LeaderboardList, LevelCard, QuestTicket, RewardReceipt, StampPage,
 } from '../src/progress/ProgressParts';
+import { Tip } from '../src/tutorial/TipBubble';
 
 /**
  * Club Pass: the progression hub (docs/features/SHARED-PROGRESSION.md sections 1–4).
@@ -61,7 +62,9 @@ export default function ProgressScreen() {
       {quests.loading && !quests.data && <BiteLoadingState />}
       {quests.error && <BiteError message={quests.error} retry={quests.reload} />}
       {claimError && <BiteError message={claimError} />}
-      {list.map(q => <QuestTicket key={q.id} quest={q} busy={claiming === q.id} onClaim={quest => { void claim(quest); }} />)}
+      <Tip id="tip-quests"><View style={{ gap: 12 }}>
+        {list.map(q => <QuestTicket key={q.id} quest={q} busy={claiming === q.id} onClaim={quest => { void claim(quest); }} />)}
+      </View></Tip>
     </View>
 
     <View style={layout.section}>
