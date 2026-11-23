@@ -1,6 +1,6 @@
 import * as ImagePicker from 'expo-image-picker';
 import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
-import { ActivityIndicator, Image, Pressable, Text, View } from 'react-native';
+import { ActivityIndicator, Image, Platform, Pressable, Text, View } from 'react-native';
 import { ApiError } from '../api/client.ts';
 import type { Canteen, Dish, Shop } from '../api/types.ts';
 import type { ReceiptResult, VisionResult } from '../api/vision.ts';
@@ -149,6 +149,10 @@ function VisionPath({ onPick, disabled, onFallback }: { onPick: (dish: Dish) => 
     const timer = isReceipt ? setTimeout(() => setSlow(true), 5000) : undefined;
     try {
       const options: ImagePicker.ImagePickerOptions = { mediaTypes: ['images'], base64: true, quality: 0.6, exif: false };
+      if (camera && Platform.OS === 'ios') {
+        const permission = await ImagePicker.requestCameraPermissionsAsync();
+        if (!permission.granted) throw new Error('Allow camera access in Settings or choose a photo.');
+      }
       const picked = camera ? await ImagePicker.launchCameraAsync(options) : await ImagePicker.launchImageLibraryAsync(options);
       if (picked.canceled) return;
       const asset = picked.assets[0];

@@ -12,6 +12,40 @@ configuration or feature changes.
 
 ## Summary
 
+### 2026-11-23 hotspot launch
+
+Started the configured local FastAPI database and Expo Go on the Wi-Fi network
+`iPhone 18 Pro Max`. FastAPI listens at `http://10.96.82.39:8000/api/v1`. The
+Expo Go URL is `exp://10.96.82.39:8081` and the browser URL is
+`http://10.96.82.39:8081`. The QR is in
+`.cache/run/hotspot-20261123/expo-go.png`.
+
+Metro failed in the original checkout with an unreadable dependency. Windows
+reported that D: needed a full repair. Expo uses a temporary copy of the current
+tracked client files under `%LOCALAPPDATA%/NTHU-BITE/hotspot-20261123`, with
+dependencies installed from the lockfile and LAN settings in a local env file.
+Edits in the original client are not reflected in this copy. Only this handoff
+and local runtime files were changed. No API, schema, or firewall changes.
+
+Read-only SQLite integrity and foreign-key checks passed. FastAPI returned HTTP
+200 with schema 0019. Metro returned the SDK 58 iOS manifest and bundle, which
+contained the hotspot API URL. The LAN web page and web bundle returned HTTP
+200, and the web bundle also contained the hotspot API URL. Physical iOS
+launch, authenticated UI flows, camera capture, and full regression tests
+were not run.
+The repo-wide diff check could not read an existing Git object on D:.
+
+Bibi and BITE Vision Receipt were enabled for the backend process. Antigravity
+initially returned HTTP 401. Opened the interactive Google sign-in in Windows
+and verified that AGY was available again. Both live API routes returned HTTP
+200 with provider `agy` using a demo account. Bibi returned five dishes for a
+synthetic prompt, and Receipt read one item and NT$100 from a synthetic image.
+The demo session was logged out. A physical iPhone needs a compatible SDK 58
+Expo Go build.
+
+Prepared PR description: document the hotspot startup and verification of
+Bibi and BITE Vision Receipt through AGY. No PR opened.
+
 Publication/cleanup follow-up, 2026-10-15: the user requested clearing test data
 and pushing the source snapshot. Stopped the verified prior app processes,
 privately backed up and cleared local test data/cache, then restarted on the same

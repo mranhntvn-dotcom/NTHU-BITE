@@ -18,8 +18,9 @@ export function createVisionApi(request: Request) {
     recognizeFood: (image_base64: string, signal?: AbortSignal) => request<VisionResult>('/vision/recognize', {
       method: 'POST', body: JSON.stringify({ image_base64 }), signal,
     }),
+    // The server allows 100 s for agy after the photo arrives. Leave room for the upload.
     readReceipt: (image_base64: string, signal?: AbortSignal) => request<ReceiptResult>('/vision/receipt', {
       method: 'POST', body: JSON.stringify({ image_base64 }), signal,
-    }, true, 'json', 100000),
+    }, true, 'json', 130_000),
   };
 }

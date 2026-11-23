@@ -117,7 +117,7 @@ provider_limiter = AuthLimiter(limit=30, window=60, maximum_keys=1)
 
 UNSUPPORTED_PATTERNS: dict[Unsupported, str] = {
     "allergens": r"\b(allerg\w*|peanuts?|nuts?|gluten|lactose|dairy|shellfish|sesame)\b",
-    "spice": r"\b(spic\w*|chill?i|heat)\b",
+    "spice": r"\b(?:non[- ])?(spic\w*|chill?i|heat)\b",
     "texture": r"\b(soft|crunchy|crispy|chewy|texture)\b",
     "nutrition": r"\b(calories?|kcal|low[- ]carb|low[- ]fat|healthy|high[- ]protein)\b",
     "location": r"\b(near|nearby|closest|open now|walking|delivery)\b",
@@ -128,7 +128,7 @@ BUDGET_HEAD = (
     r"(?:nt\$\s*|twd\s*|\$\s*)?"
 )
 BUDGET = re.compile(
-    BUDGET_HEAD + r"(\d+)(?![\d.])(?:\s*(?:twd|dollars?))?",
+    BUDGET_HEAD + r"(\d+)(?!\d|\.\S)(?:\s*(?:twd|dollars?))?",
     re.I,
 )
 # "NT$100-200", "100 to 200 twd", "between 100 and 200 dollars": needs a currency marker or a
@@ -187,6 +187,9 @@ def invalid_numeric_constraint(prompt: str) -> bool:
             return True
     for match in BUDGET_NUMBER.finditer(prompt):
         raw = match[2]
+        next_char = prompt[match.end():match.end() + 1]
+        if raw.endswith(".") and (not next_char or next_char.isspace()):
+            raw = raw[:-1]
         if re.fullmatch(r"[0-9]+", raw) is None:
             return True
         amount = int(raw) - (1 if match[1].lower() in {"under", "less than", "below"} else 0)
