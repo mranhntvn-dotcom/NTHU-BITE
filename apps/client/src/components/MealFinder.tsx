@@ -11,7 +11,6 @@ import { imageFitsUpload } from '../imagePolicy';
 import { MotionView } from '../motion/MotionView';
 import { BiteIcon } from './BiteIcon';
 import { DishArt } from './DishArt';
-import { UnderConstruction } from './UnderConstruction';
 import { brutal, colors, palette, typography } from './tokens';
 import { BiteButton, BiteError, BiteInput, BiteLoadingState, layout } from './ui';
 
@@ -50,8 +49,9 @@ export function MealFinder({ onPick, disabled = false }: { onPick: (dish: Dish) 
   </View>;
 }
 
-function Row({ title, sub, leading, onPress, disabled, delay = 0 }: {
-  title: string; sub?: string; leading?: ReactNode; onPress: () => void; disabled?: boolean; delay?: number;
+function Row({ title, sub, subLines = 1, leading, onPress, disabled, delay = 0 }: {
+  title: string; sub?: string; subLines?: number; leading?: ReactNode;
+  onPress: () => void; disabled?: boolean; delay?: number;
 }) {
   return <MotionView delay={delay}><Pressable accessibilityRole="button" accessibilityLabel={sub ? `${title}, ${sub}` : title}
     disabled={disabled} onPress={onPress}
@@ -60,7 +60,7 @@ function Row({ title, sub, leading, onPress, disabled, delay = 0 }: {
     {leading}
     <View style={{ flex: 1, minWidth: 0 }}>
       <Text numberOfLines={2} style={{ fontFamily: typography.bodyBold, fontSize: 15, color: colors.text }}>{title}</Text>
-      {sub && <Text numberOfLines={1} style={{ fontFamily: typography.mono, fontSize: 12, color: colors.secondary }}>{sub}</Text>}
+      {sub && <Text numberOfLines={subLines} style={{ fontFamily: typography.mono, fontSize: 12, color: colors.secondary }}>{sub}</Text>}
     </View>
     <BiteIcon name="chevron-forward" size={18} color={colors.secondary} />
   </Pressable></MotionView>;
@@ -137,89 +137,130 @@ function VisionPath({ onPick, disabled, onFallback }: { onPick: (dish: Dish) => 
   const [result, setResult] = useState<VisionResult | null>(null);
   const [receipt, setReceipt] = useState<ReceiptResult | null>(null);
   const [slow, setSlow] = useState(false);
-  const [busy, setBusy] = useState(false);
+  const [activity, setActivity] = useState<'picking' | 'scanning' | 'selecting' | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [unavailable, setUnavailable] = useState(false);
   const request = useRef<AbortController | null>(null);
-  useEffect(() => () => request.current?.abort(), []);
+  useEffect(() => () => {
+    request.current?.abort();
+    request.current = null;
+  }, []);
+  const busy = activity !== null;
+  const isReceipt = mode === 'receipt';
+
+  function begin(next: 'picking' | 'selecting') {
+    if (disabled || request.current) return;
+    const controller = new AbortController();
+    request.current = controller;
+    setActivity(next);
+    setError(null);
+    return controller;
+  }
+
+  function end(controller: AbortController) {
+    if (request.current !== controller) return;
+    request.current = null;
+    setActivity(null);
+  }
 
   async function pick(camera: boolean) {
-    setError(null); setResult(null); setReceipt(null); setUnavailable(false); setSlow(false);
-    const isReceipt = mode === 'receipt';
-    const timer = isReceipt ? setTimeout(() => setSlow(true), 5000) : undefined;
+    const controller = begin('picking');
+    if (!controller) return;
+    const { signal } = controller;
+    let timer: ReturnType<typeof setTimeout> | undefined;
     try {
       const options: ImagePicker.ImagePickerOptions = { mediaTypes: ['images'], base64: true, quality: 0.6, exif: false };
-      if (camera && Platform.OS === 'ios') {
+      if (camera && Platform.OS !== 'web') {
         const permission = await ImagePicker.requestCameraPermissionsAsync();
+        if (signal.aborted) return;
         if (!permission.granted) throw new Error('Allow camera access in Settings or choose a photo.');
       }
       const picked = camera ? await ImagePicker.launchCameraAsync(options) : await ImagePicker.launchImageLibraryAsync(options);
-      if (picked.canceled) return;
+      if (picked.canceled || signal.aborted) return;
       const asset = picked.assets[0];
-      if (!asset.base64 || !imageFitsUpload(asset.base64)) throw new Error('Choose a JPEG or PNG photo up to 5 MB.');
+      setPhoto(null);
+      setResult(null);
+      setReceipt(null);
+      setUnavailable(false);
+      setSlow(false);
+      if (!asset?.base64 || !imageFitsUpload(asset.base64)) throw new Error('Choose a JPEG, PNG or WebP photo up to 5 MB.');
       setPhoto(asset.uri);
-      request.current?.abort();
-      const controller = new AbortController(); request.current = controller;
-      setBusy(true);
+      setActivity('scanning');
       if (isReceipt) {
-        const answer = await api.readReceipt(asset.base64, controller.signal);
-        if (!controller.signal.aborted) setReceipt(answer);
+        timer = setTimeout(() => { if (!signal.aborted) setSlow(true); }, 5000);
+        const answer = await api.readReceipt(asset.base64, signal);
+        if (!signal.aborted) setReceipt(answer);
       } else {
-        const [answer] = await Promise.all([
-          api.recognizeFood(asset.base64, controller.signal),
-          new Promise(resolve => setTimeout(resolve, 600)),  // a beat to read the "looking" state
-        ]);
-        if (!controller.signal.aborted) setResult(answer);
+        const answer = await api.recognizeFood(asset.base64, signal);
+        if (!signal.aborted) setResult(answer);
       }
     } catch (reason) {
+      if (signal.aborted) return;
       if (reason instanceof ApiError && reason.status === 503) setUnavailable(true);
       else setError(reason instanceof Error ? reason.message : 'Could not read that photo.');
-    } finally { clearTimeout(timer); setBusy(false); setSlow(false); }
+    } finally {
+      clearTimeout(timer);
+      if (!signal.aborted) setSlow(false);
+      end(controller);
+    }
   }
 
   async function choose(dishId: number) {
-    setError(null);
-    try { onPick(await api.dish(dishId)); }
-    catch (reason) { setError(reason instanceof Error ? reason.message : 'That dish is no longer on the menu.'); }
+    const controller = begin('selecting');
+    if (!controller) return;
+    const { signal } = controller;
+    try {
+      const dish = await api.dish(dishId, signal);
+      if (!signal.aborted) {
+        if (dish.available) onPick(dish);
+        else setError('That dish is no longer available. Choose another dish.');
+      }
+    } catch (reason) {
+      if (!signal.aborted) {
+        setError(reason instanceof Error ? reason.message : 'That dish is no longer on the menu.');
+      }
+    } finally {
+      end(controller);
+    }
   }
 
   const switchMode = (next: typeof mode) => {
-    request.current?.abort(); setMode(next); setPhoto(null); setResult(null); setReceipt(null);
-    setError(null); setUnavailable(false); setBusy(false);
+    if (next === mode || request.current) return;
+    setMode(next); setPhoto(null); setResult(null); setReceipt(null);
+    setError(null); setUnavailable(false);
   };
-  const isReceipt = mode === 'receipt';
+  const canConfirm = result?.status === 'ok' && result.candidates.length > 0;
+  const preview = photo && <Image source={{ uri: photo }} accessibilityLabel={isReceipt ? 'Your receipt photo' : 'Your meal photo'}
+    resizeMode="contain" style={{ width: '100%', height: 180, borderRadius: 12, borderWidth: 2,
+      borderColor: colors.ink, backgroundColor: colors.surface }} />;
   return <View style={{ gap: 10 }}>
     <View style={layout.row}>
       <BiteButton title="Dish" selected={!isReceipt} disabled={busy} onPress={() => switchMode('dish')} />
       <BiteButton title="Receipt" selected={isReceipt} disabled={busy} onPress={() => switchMode('receipt')} />
-      {!isReceipt && <View style={{ alignSelf: 'center', paddingHorizontal: 8, paddingVertical: 3, borderRadius: 10, backgroundColor: palette.mint, borderWidth: 2, borderColor: colors.ink }}>
-        <Text style={{ fontFamily: typography.bodyBold, fontSize: 12, color: colors.onAccent }}>Works now</Text></View>}
     </View>
     <Text style={layout.small}>{isReceipt
       ? 'Take a photo of your receipt. BITE Vision reads the items and finds them on the menu; you confirm the dish. Receipts do not earn CP.'
-      : 'Dish recognition is coming soon. For now, scan a receipt or pick from a canteen.'}</Text>
-    {/* Dish recognition is unfinished: no camera, no /vision/recognize call. Receipt mode below is unchanged. */}
-    {isReceipt ? <View style={layout.row}>
+      : 'Use a clear photo of one dish.'}</Text>
+    <View style={layout.row}>
       <BiteButton title="Take a photo" variant="primary" disabled={disabled || busy} onPress={() => { void pick(true); }} />
       <BiteButton title="Choose a photo" disabled={disabled || busy} onPress={() => { void pick(false); }} />
-    </View> : <UnderConstruction onReceipt={() => switchMode('receipt')} onFallback={onFallback} />}
-    {photo && <Image source={{ uri: photo }} accessibilityLabel={isReceipt ? 'Your receipt photo' : 'Your meal photo'} resizeMode="cover"
-      style={{ width: '100%', height: 180, borderRadius: 12, borderWidth: 2, borderColor: colors.ink }} />}
-    {busy && <View style={layout.row} accessibilityLiveRegion="polite"><ActivityIndicator color={colors.primary} />
+    </View>
+    {isReceipt && preview}
+    {activity === 'scanning' && <View style={layout.row} accessibilityLiveRegion="polite"><ActivityIndicator color={colors.primary} />
       <Text style={layout.subtitle}>{isReceipt ? 'Reading your receipt…' + (slow ? ' This can take up to a minute.' : '')
         : 'BITE Vision is looking at your plate…'}</Text></View>}
-    {unavailable && <View style={{ gap: 8 }}>
-      <Text style={layout.subtitle}>{isReceipt ? 'Receipt reading is not enabled on this server yet.'
-        : 'BITE Vision is still learning NTHU dishes and is not ready on this server yet.'}</Text>
-      <View style={{ alignSelf: 'flex-start' }}><BiteButton title="Pick from a canteen instead" onPress={onFallback} /></View>
-    </View>}
+    {activity === 'selecting' && <Text style={layout.subtitle} accessibilityLiveRegion="polite">Opening the dish…</Text>}
+    {unavailable && <Text style={layout.subtitle} accessibilityLiveRegion="polite">{isReceipt
+      ? 'Receipt reading is unavailable on this server.' : 'Dish recognition is unavailable on this server.'}</Text>}
     {result && <View style={{ gap: 8 }} accessibilityLiveRegion="polite">
-      <Text style={layout.heading}>{result.status === 'ok' ? 'Is it one of these?' : 'Not sure. Closest guesses:'}</Text>
-      {result.candidates.map((item, index) => <Row key={item.dish_id} title={plain(item.name)} disabled={disabled} delay={index * 0.08}
-        sub={`${item.venue} · NT$ ${item.price_twd}${item.kcal != null ? ` · ${item.kcal} kcal` : ''} · ${Math.round(item.confidence * 100)}% match`}
-        onPress={() => { void choose(item.dish_id); }} />)}
-      {result.candidates.length === 0 && <Text style={layout.small}>No confident match.</Text>}
-      <View style={{ alignSelf: 'flex-start' }}><BiteButton title="None of these · pick from a canteen" onPress={onFallback} /></View>
+      <Text style={layout.heading}>{canConfirm ? 'Confirm your dish' : 'Not sure which dish this is'}</Text>
+      {canConfirm ? result.candidates.map(item => {
+        const shop = /^\[([^\]]+)\]/.exec(item.name)?.[1];
+        const details = [shop, item.venue, `NT$ ${item.price_twd}`].filter(Boolean).join(' · ');
+        return <Row key={item.dish_id} title={plain(item.name)} sub={details} subLines={2}
+          leading={<DishArt dish={{ id: item.dish_id, name: item.name }} size={44} />}
+          disabled={disabled || busy} onPress={() => { void choose(item.dish_id); }} />;
+      }) : <Text style={layout.small}>Try a clearer photo or choose the dish from the menu.</Text>}
     </View>}
     {receipt && <View style={{ gap: 8 }} accessibilityLiveRegion="polite">
       {receipt.status === 'unreadable' ? <Text style={layout.subtitle}>{'Couldn\'t read this receipt. Try a sharper photo or pick from a canteen.'}</Text> : <>
@@ -227,14 +268,17 @@ function VisionPath({ onPick, disabled, onFallback }: { onPick: (dish: Dish) => 
           {[receipt.store, receipt.total_twd != null ? `NT$ ${receipt.total_twd}` : null].filter(Boolean).join(' · ')}</Text>}
         {receipt.items.map((line, at) => <View key={at} style={{ gap: 6 }}>
           <Text style={layout.small}>{`${line.qty} × ${line.name}${line.name_en ? ` (${line.name_en})` : ''} · NT$ ${line.price_twd}`}</Text>
-          {line.candidates.map((item, index) => <Row key={item.dish_id} title={plain(item.name)} disabled={disabled} delay={index * 0.08}
+          {line.candidates.map((item, index) => <Row key={item.dish_id} title={plain(item.name)} disabled={disabled || busy} delay={index * 0.08}
             sub={`${item.venue} · NT$ ${item.price_twd} · ${Math.round(item.confidence * 100)}% match`}
             onPress={() => { void choose(item.dish_id); }} />)}
           {line.candidates.length === 0 && <Text style={layout.small}>Not on the menu yet.</Text>}
         </View>)}
       </>}
-      <View style={{ alignSelf: 'flex-start' }}><BiteButton title="None of these · pick from a canteen" onPress={onFallback} /></View>
     </View>}
     {error && <BiteError message={error} />}
+    {(result || receipt || unavailable || error) && <View style={{ alignSelf: 'flex-start' }}>
+      <BiteButton title="Choose from the menu" disabled={disabled || busy} onPress={onFallback} />
+    </View>}
+    {!isReceipt && preview}
   </View>;
 }

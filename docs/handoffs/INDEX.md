@@ -3,6 +3,10 @@
 One line per handoff, grouped by area, newest work first. When you add a handoff,
 add its line here. Older entries are evidence from their date, not current status.
 
+## Active (Dec 2026)
+
+- [SHARED-VISION-DISH-UI](SHARED-VISION-DISH-UI.md) covers enabling and testing the Dish photo flow.
+
 ## Active (Nov 2026)
 
 - [PITCH-AGY-DEBUG](PITCH-AGY-DEBUG.md) records the Bibi startup override, parser and Receipt client fixes, and live timings before the 23 November pitch.
