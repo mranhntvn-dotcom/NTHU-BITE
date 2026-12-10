@@ -37,6 +37,32 @@ class PlannerTests(unittest.TestCase):
     def test_preferences_rank_before_cost_without_breaking_budget(self):
         preferred = recommend(self.dishes, 100, preferred_tags=("comfort",))
         self.assertEqual(preferred[0].dish_ids, (3,))
+
+    def test_balanced_rotates_away_from_recent_meals_without_excluding_them(self):
+        dishes = [Candidate(1, 60, "vegan", affinity=0.9), Candidate(2, 70, "vegan")]
+        self.assertEqual(recommend(dishes, 70, slots=("lunch",))[0].dish_ids, (1,))
+        fresh = recommend(dishes, 70, slots=("lunch",), recent_dishes={1})
+        self.assertEqual(fresh[0].dish_ids, (2,))
+        tight = recommend(dishes, 60, slots=("lunch",), recent_dishes={1})
+        self.assertEqual(tight[0].dish_ids, (1,))
+
+    def test_daily_rotation_is_stable_and_varies_equivalent_dishes(self):
+        dishes = [Candidate(i, 60, "vegan") for i in range(1, 13)]
+        seed = "student:2026-12-10"
+        today = recommend(dishes, 60, rotation_seed=seed, diversity=True)
+        self.assertEqual(today, recommend(dishes, 60, rotation_seed=seed, diversity=True))
+        first_choices = {
+            recommend(dishes, 60, rotation_seed=f"student:2026-12-{day}")[0].dish_ids
+            for day in range(10, 16)
+        }
+        self.assertGreater(len(first_choices), 1)
+
+    def test_budget_stays_cheapest_and_prefers_fresh_alternatives_at_equal_cost(self):
+        dishes = [Candidate(1, 60, "vegan"), Candidate(2, 65, "vegan"),
+                  Candidate(3, 65, "vegan"), Candidate(4, 55, "omnivore")]
+        plans = recommend(dishes, 65, diet="vegan", mode="budget", limit=2,
+                          diversity=True, recent_dishes={1, 2})
+        self.assertEqual([p.dish_ids for p in plans], [(1,), (3,)])
         under_budget = recommend(self.dishes, 99, preferred_tags=("comfort",))
         self.assertEqual(under_budget[0].dish_ids, (1,))
 

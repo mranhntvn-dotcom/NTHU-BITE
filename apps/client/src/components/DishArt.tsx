@@ -1,6 +1,5 @@
 import { Image, View } from 'react-native';
 import type { ImageSourcePropType } from 'react-native';
-import { DISH_PHOTOS } from '../catalogPhotos';
 import { DISH_CATEGORIES, dishCategory, type DishCategory } from '../dishCategory';
 import { brutal, colors } from './tokens';
 
@@ -32,22 +31,17 @@ function tileFor(category: DishCategory, id?: number) {
   return colors[TILES[(base + (id ?? 0)) % TILES.length]];
 }
 
-/**
- * Dish picture: the team's real photo when one exists, otherwise the category illustration
- * on a colored sticker tile. Decorative: the dish name is always shown next to it.
- */
-export function DishArt({ dish, size, photo }: {
+/** Category illustration on a colored tile. The dish name is rendered next to it. */
+export function DishArt({ dish, size }: {
   dish: { id?: number; name: string; description?: string | null; tags?: readonly string[] };
-  size: number | '100%'; photo?: ImageSourcePropType | null;
+  size: number | '100%';
 }) {
   const category = dishCategory(dish);
-  photo = photo ?? (dish.id === undefined ? undefined : DISH_PHOTOS[dish.id]);
   const square = size === '100%' ? { width: '100%' as const, aspectRatio: 16 / 9 } : { width: size, height: size };
   return <View accessible={false} importantForAccessibility="no-hide-descendants"
     style={{ ...square, borderRadius: brutal.radius.tile, borderWidth: brutal.thinOutline,
       borderColor: colors.ink, backgroundColor: tileFor(category, dish.id), overflow: 'hidden',
       alignItems: 'center', justifyContent: 'center' }}>
-    <Image source={photo ?? ART[category]} resizeMode={photo ? 'cover' : 'contain'}
-      style={photo ? { width: '100%', height: '100%' } : { width: '86%', height: '86%' }} />
+    <Image source={ART[category]} resizeMode="contain" style={{ width: '86%', height: '86%' }} />
   </View>;
 }

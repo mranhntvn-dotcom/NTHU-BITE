@@ -7,6 +7,7 @@ then an exact dynamic program picks distinct dishes within the budget.
 import math
 import re
 from dataclasses import dataclass
+from hashlib import blake2b
 
 import numpy as np
 
@@ -25,6 +26,8 @@ VENDOR_REPEAT_PENALTY = 0.3
 DIVERSITY_STATES = 4  # plans kept per total cost when diversifying (1 = the exact single best)
 DIVERSITY_POOL = 80  # mode-ranked plans the diversity step may choose from
 DIVERSITY_THETA = 2.0  # quality = exp(theta * normalised utility); higher = closer to mode order
+RECENT_MEAL_PENALTY = 0.45
+ROTATION_SPREAD = 0.12
 # Share of the day's calories per named meal, and dish categories that suit each slot.
 SLOT_KCAL_SHARE = {"breakfast": 0.25, "lunch": 0.40, "dinner": 0.35}
 BREAKFAST_FOOD = frozenset({"toast", "sandwich", "submarine", "burger", "omelet", "pancake", "bao",
@@ -134,25 +137,32 @@ def plan_similarity(a: "Plan", b: "Plan", vendors: dict[int, str | None]) -> flo
 
 
 def diversify(plans: list["Plan"], limit: int, vendors: dict[int, str | None],
-              utility: dict[tuple[int, ...], float]) -> list["Plan"]:
+              utility: dict[tuple[int, ...], float], recent_dishes: set[int] | frozenset[int],
+              daily_adjustment: dict[int, float]) -> list["Plan"]:
     """Pick `limit` plans by greedy MAP inference of a determinantal point process.
 
     DPPs trade quality against redundancy (Chen, Zhang & Zhou, NeurIPS 2018 fast greedy MAP;
     Wilhelm et al., CIKM 2018, diversified recommendations at YouTube). Quality is the mode's own
     objective (cost, protein, kcal fit, kcal per NT$ or smart score) normalised over the pool, so
-    equally good plans compete on variety alone. The mode's best plan is always option one.
+    logged meals and the daily rotation then help choose among the alternatives.
+    The mode's best plan is always option one.
     """
     pool = plans[:DIVERSITY_POOL]
-    if len(pool) <= limit:
-        return pool
+    if limit == 1 or len(pool) < 2:
+        return pool[:limit]
     raw = np.array([utility[p.dish_ids] for p in pool], dtype=float)
     spread = raw.max() - raw.min()
     normalised = (raw - raw.min()) / spread if spread else np.ones(len(pool))
-    quality = np.exp(DIVERSITY_THETA * normalised)
+    variety = np.array([
+        sum(daily_adjustment[dish_id] for dish_id in plan.dish_ids) / len(plan.dish_ids)
+        - len(recent_dishes.intersection(plan.dish_ids)) / len(plan.dish_ids)
+        for plan in pool
+    ])
+    quality = np.exp(DIVERSITY_THETA * normalised + variety)
     similarity = np.array([[plan_similarity(a, b, vendors) for b in pool] for a in pool])
     kernel = quality[:, None] * similarity * quality[None, :]
     chosen = [0]
-    while len(chosen) < limit:
+    while len(chosen) < min(limit, len(pool)):
         def gain(i):
             picked = chosen + [i]
             return (np.linalg.det(kernel[np.ix_(picked, picked)]), -i)
@@ -171,11 +181,13 @@ def recommend(
     target_kcal: int | None = None,
     slots: tuple[str, ...] = (),
     diversity: bool = False,
+    recent_dishes: set[int] | frozenset[int] = frozenset(),
+    rotation_seed: str = "",
 ) -> list[Plan]:
     """Multi-objective budget, calorie and nutrition constrained meal selection.
 
     Modes supported:
-    - balanced: Maximize preference tags, minimize cost, deterministic IDs.
+    - balanced: Maximize relevance, including preference tags and meal variety.
     - budget: Minimize total cost, maximize preference tags, deterministic IDs.
     - nutrition: Maximize protein content within budget, then preference tags and cost.
     - calories: Minimize difference to target kcal within budget, then tags and cost.
@@ -186,6 +198,7 @@ def recommend(
     with that meal's share of the calories and slot-suited dishes preferred.
     With `diversity`, options two and three are chosen by a DPP so they differ from option one
     (and each other) in dishes and stalls instead of swapping a single side.
+    A rotation seed is stable for one user and day; recently logged dishes remain eligible.
     """
     if slots:
         if len(set(slots)) != len(slots) or not set(slots) <= SLOT_KCAL_SHARE.keys():
@@ -232,8 +245,19 @@ def recommend(
 
     default_target_kcal = target_kcal if target_kcal is not None else DEFAULT_MEAL_KCAL * meals
     meal_kcal = default_target_kcal / meals
+    daily_adjustment = dict.fromkeys((c.id for c in eligible), 0.0)
+    if rotation_seed:
+        for dish_id in daily_adjustment:
+            digest = blake2b(f"{rotation_seed}:{dish_id}".encode(), digest_size=4).digest()
+            fraction = int.from_bytes(digest, "big") / 0xFFFFFFFF
+            daily_adjustment[dish_id] = ROTATION_SPREAD * (fraction - 0.5)
+    variety_score = {
+        dish_id: adjustment - RECENT_MEAL_PENALTY * (dish_id in recent_dishes)
+        for dish_id, adjustment in daily_adjustment.items()
+    }
     smart = {
         c.id: len(preferences.intersection(c.tags)) + relevance(c, mode, meal_kcal)
+        + variety_score[c.id]
         for c in eligible
     }
     if not slots:
@@ -287,7 +311,7 @@ def recommend(
         for index, slot in enumerate(slots):
             slot_kcal = default_target_kcal * SLOT_KCAL_SHARE[slot] / share
             scores = {c.id: len(preferences.intersection(c.tags)) + relevance(c, mode, slot_kcal)
-                      + slot_fit(c, slot) for c in eligible}
+                      + slot_fit(c, slot) + variety_score[c.id] for c in eligible}
             pool = shortlist([c for c in eligible if is_meal(c, slot)], scores, SLOT_CANDIDATES)
             for cost, value, matches, path in flatten(states[index]):
                 for candidate in pool:
@@ -390,5 +414,6 @@ def recommend(
             "survival": lambda p: (p.total_kcal or 1) / max(p.total_twd, 1),
         }[mode]
         return diversify(plans, limit, {i: c.vendor for i, c in cand_map.items()},
-                         {p.dish_ids: objective(p) for p in plans})
+                         {p.dish_ids: objective(p) for p in plans},
+                         recent_dishes, daily_adjustment)
     return plans[:limit]
