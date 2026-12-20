@@ -5,8 +5,8 @@ import { useResource } from '../hooks/useResource';
 import { BiteError, BiteLoadingState, BiteSheet, layout } from './ui';
 import { colors } from './tokens';
 
-export function BitePhoto({ path, label, square = false, radius = 0, aspect, onPress, actionLabel }: {
-  path: string; label: string; square?: boolean; radius?: number; aspect?: number; onPress?: () => void; actionLabel?: string;
+export function BitePhoto({ path, label, square = false, cover = square, radius = 0, aspect, onPress, actionLabel }: {
+  path: string; label: string; square?: boolean; cover?: boolean; radius?: number; aspect?: number; onPress?: () => void; actionLabel?: string;
 }) {
   const { api } = useAuth();
   const [expanded, setExpanded] = useState(false);
@@ -37,7 +37,7 @@ export function BitePhoto({ path, label, square = false, radius = 0, aspect, onP
       accessibilityLabel={actionLabel ?? "Open full photo"} style={({ pressed }) => ({ opacity: pressed ? 0.8 : 1 })}>
       <Image source={{ uri: photo.data }} accessibilityLabel={label}
         style={{ width: '100%', aspectRatio: square ? 1 : aspect ?? ratio, borderRadius: radius,
-          backgroundColor: colors.neutral }} resizeMode={square ? 'cover' : 'contain'} />
+          backgroundColor: colors.neutral }} resizeMode={cover ? 'cover' : 'contain'} />
     </Pressable>}
     <BiteSheet title="Photo" visible={expanded} onClose={() => setExpanded(false)}>
       {photo.data && <Image source={{ uri: photo.data }} accessibilityLabel={'Full photo: ' + label}

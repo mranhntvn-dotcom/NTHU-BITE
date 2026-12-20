@@ -187,6 +187,8 @@ export default function SocialScreen() {
         width: '100%', ...brutal.slab(4, colors.surface), borderRadius: 8,
         overflow: 'hidden', paddingTop: isMobile ? 12 : 16 }}>
         <PostCard post={overrides[post.id] ?? post}
+          photoAspect={width >= 700 ? 4 / 3 : undefined}
+          photoCover={width >= 700}
           onChanged={value => setOverrides(v => ({ ...v, [value.id]: value }))}
           onOptions={() => { setManaging(overrides[post.id] ?? post); setDeleting(false); setError(null); }} />
       </MotionView>
