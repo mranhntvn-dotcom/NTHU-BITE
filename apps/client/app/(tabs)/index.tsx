@@ -9,6 +9,7 @@ import { brutal, colors, typography } from '../../src/components/tokens';
 import { MotionView } from '../../src/motion/MotionView';
 import { DishCard } from '../../src/components/DishCard';
 import { BibiSearch } from '../../src/components/BibiSearch';
+import { CampusMap } from '../../src/components/CampusMap';
 import { TodayQuests } from '../../src/progress/TodayQuests';
 import {
   BiteButton, BiteChip, BiteEmptyState, BiteError, BiteInput, BiteLoadingState, Reveal, Screen, layout,
@@ -80,6 +81,7 @@ export default function DiscoverScreen() {
   const [canteenId, setCanteenId] = useState<number | undefined>();
   const [filters, setFilters] = useState<DishFilters>({});
   const [showFilters, setShowFilters] = useState(false);
+  const [showMap, setShowMap] = useState(false);
   const [offset, setOffset] = useState(0);
   const [filterError, setFilterError] = useState<string | null>(null);
   const loadCanteens = useCallback((signal: AbortSignal) => api.canteens(signal), [api]);
@@ -248,14 +250,26 @@ export default function DiscoverScreen() {
         {dishes.data && <>
           <View style={layout.between}>
             <Text accessibilityRole="header" style={{ fontFamily: typography.displayBold, fontSize: desktop ? 30 : 22, color: colors.text }}>Today’s menu</Text>
-            {dishes.loading ? <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }} accessibilityLiveRegion="polite">
-              <ActivityIndicator size="small" color={colors.primary} />
-              <Text style={{ fontFamily: typography.mono, fontSize: 12, color: colors.text }}>FINDING DISHES…</Text>
-            </View> : <Text style={{ fontFamily: typography.mono, fontSize: 12, color: colors.text }}>
-              {dishes.data.total} {dishes.data.total === 1 ? 'DISH' : 'DISHES'} · {(sortOptions.find(o => o.value === (filters.sort_by ?? 'id'))?.label ?? 'Default').toUpperCase()}</Text>}
-            {!!Object.values(filters).filter(value => value !== undefined && value !== '' && value !== 'any' && value !== 'id').length &&
-              <BiteButton title="Reset menu" onPress={reset} />}
+            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10, flexWrap: 'wrap' }}>
+              {dishes.loading ? <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }} accessibilityLiveRegion="polite">
+                <ActivityIndicator size="small" color={colors.primary} />
+                <Text style={{ fontFamily: typography.mono, fontSize: 12, color: colors.text }}>FINDING DISHES…</Text>
+              </View> : <Text style={{ fontFamily: typography.mono, fontSize: 12, color: colors.text }}>
+                {dishes.data.total} {dishes.data.total === 1 ? 'DISH' : 'DISHES'} · {(sortOptions.find(o => o.value === (filters.sort_by ?? 'id'))?.label ?? 'Default').toUpperCase()}</Text>}
+              <BiteChip label={showMap ? 'Hide map' : 'Campus map'} compact={!desktop} selected={showMap} tone={colors.neutral}
+                onPress={() => setShowMap(value => !value)} />
+              {!!Object.values(filters).filter(value => value !== undefined && value !== '' && value !== 'any' && value !== 'id').length &&
+                <BiteButton title="Reset menu" onPress={reset} />}
+            </View>
           </View>
+          {showMap && <Reveal><MotionView variant="reveal">
+            <CampusMap
+              canteens={canteens.data ?? []}
+              activeCanteenId={filters.canteen_id}
+              onSelectCanteen={id => { setCanteenId(id); applyFilters({ canteen_id: id }); }}
+              onResetCanteen={() => { setCanteenId(undefined); applyFilters({ canteen_id: undefined }); }}
+            />
+          </MotionView></Reveal>}
           {dishes.data.items.some(dish => dish.is_demo) && <Text style={layout.small}>DEMO menu · invented dishes and prices.</Text>}
           <View pointerEvents={dishes.loading ? 'none' : 'auto'} accessibilityState={{ busy: dishes.loading }}
             style={{ flexDirection: 'row', flexWrap: 'wrap', gap: desktop ? 16 : 10, opacity: dishes.loading ? 0.4 : 1 }}>
