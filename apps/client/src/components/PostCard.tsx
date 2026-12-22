@@ -21,8 +21,9 @@ const clock = (at: number) => new Date(at * 1000).toLocaleTimeString('en-US', { 
 const day = (at: number) => new Date(at * 1000).toLocaleDateString('en-US', { timeZone: 'Asia/Taipei', month: 'short', day: 'numeric' });
 
 /** Lunch Board post: a receipt slip whose actions lead to the next step (plan the dish, visit the canteen). */
-export function PostCard({ post, onChanged, onOptions, onComments }: {
+export function PostCard({ post, onChanged, onOptions, onComments, photoAspect, photoCover = false }: {
   post: Post; onChanged: (value: Post) => void; onOptions?: () => void; onComments?: () => void;
+  photoAspect?: number; photoCover?: boolean;
 }) {
   const { api, state } = useAuth();
   const notifications = useNotifications();
@@ -72,7 +73,7 @@ export function PostCard({ post, onChanged, onOptions, onComments }: {
       <ReceiptRule />
     </View>}
     {post.image_path && <BitePhoto path={post.image_path} label={post.caption}
-      aspect={post.purpose === 'legacy' ? undefined : 4 / 5} />}
+      aspect={photoAspect ?? (post.purpose === 'legacy' ? undefined : 4 / 5)} cover={photoCover} />}
     <View style={{ paddingHorizontal: 16, gap: 12 }}>
       <Text style={{ color: colors.text, fontFamily: post.purpose === 'question' || post.purpose === 'poll' ? typography.displayBold : typography.body,
         fontSize: post.purpose === 'question' || post.purpose === 'poll' ? 25 : 16,

@@ -65,6 +65,7 @@ export default function SocialScreen() {
   const { api, state } = useAuth(); const router = useRouter();
   const { width } = useWindowDimensions();
   const isMobile = width < 768;
+  const wideFeed = width >= 700;
   const notifications = useNotifications();
   const refreshNotifications = notifications.refresh;
   const params = useLocalSearchParams<{ dishId?: string; canteenId?: string; dishName?: string;
@@ -182,11 +183,13 @@ export default function SocialScreen() {
         message={tab === 'friends' ? 'Add friends at a table, or follow back the people who follow you.' : 'Be the first to print a receipt for the campus.'} />
       <BiteButton title="Create a post" variant="primary" onPress={() => { setComposerPurpose('blog'); setComposer(true); }} />
     </View>}
-    <FeedPosts posts={posts.data} wide={width >= 700} renderPost={post => (
+    <FeedPosts posts={posts.data} wide={wideFeed} renderPost={post => (
       <MotionView key={post.id} variant="card" style={{
         width: '100%', ...brutal.slab(4, colors.surface), borderRadius: 8,
         overflow: 'hidden', paddingTop: isMobile ? 12 : 16 }}>
         <PostCard post={overrides[post.id] ?? post}
+          photoAspect={wideFeed ? 4 / 3 : undefined}
+          photoCover={wideFeed}
           onChanged={value => setOverrides(v => ({ ...v, [value.id]: value }))}
           onOptions={() => { setManaging(overrides[post.id] ?? post); setDeleting(false); setError(null); }} />
       </MotionView>
