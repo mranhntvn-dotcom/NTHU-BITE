@@ -1,0 +1,68 @@
+<!doctype html>
+<!-- Source of ../hero-day.webp and ../hero-night.webp. Open with #night for the Night Market theme.
+     Capture the 1280 x 480 stage at 2x. Fonts, colors and dishes come from the app. -->
+<meta charset="utf-8">
+<style>
+@font-face{font-family:D;src:url(../../../../apps/client/assets/fonts/BiteDisplayBold.ttf)}
+@font-face{font-family:S;src:url(../../../../apps/client/assets/fonts/BiteSansMedium.ttf)}
+@font-face{font-family:M;src:url(../../../../apps/client/assets/fonts/BiteMonoBold.ttf)}
+:root{--paper:#FFF4E0;--surface:#fff;--ink:#1B1B1B;--soft:#4A4A4A;--shadow:#1B1B1B;--wall:#8FE3C0;--dot:#F3DDB4}
+:root.night{--paper:#17122B;--surface:#231B3D;--ink:#F5EBDD;--soft:#CFC4E4;--shadow:#FF5FA2;--wall:#FFC531;--dot:#2E2450}
+*{box-sizing:border-box}body{margin:0;background:transparent}
+#stage{position:relative;width:1280px;height:480px;overflow:hidden;border-radius:28px;border:4px solid var(--ink);background:radial-gradient(var(--dot) 2.2px,transparent 2.6px) 0 0/26px 26px var(--paper)}
+#stage>*{position:absolute}
+.logo{left:58px;top:54px;width:74px;height:74px;border-radius:20px;background:#FFC531;border:4px solid var(--ink);box-shadow:6px 6px 0 var(--shadow);transform:rotate(-5deg);font:50px/62px D;text-align:center;color:#1B1B1B}
+.nthu{left:158px;top:75px;font:22px/1 M;letter-spacing:.3em;color:var(--soft)}
+h1{left:48px;top:146px;margin:0;font:144px/1 D;letter-spacing:-.025em;color:var(--ink)}
+.tag{left:58px;top:310px;font:27px/1.35 S;color:var(--soft)}
+.chips{left:58px;top:376px;display:flex;gap:14px}
+.chips b{font:20px/1 D;color:#1B1B1B;border:3px solid var(--ink);border-radius:99px;padding:13px 21px 14px;box-shadow:4px 4px 0 var(--shadow)}
+.dish{width:var(--w);height:var(--w)}
+svg{left:0;top:0}
+.day-only{display:block}.night-only{display:none}.night .day-only{display:none}.night .night-only{display:block}
+.receipt{left:1093px;top:176px;width:142px;padding:17px 14px 15px;background:#fff;border:3px solid #1B1B1B;box-shadow:5px 5px 0 var(--shadow);transform:rotate(5deg);font:12px/1.75 M;color:#1B1B1B}
+.receipt p{margin:0;display:flex;justify-content:space-between}.receipt hr{border:0;border-top:2px dashed #1B1B1B;margin:7px 0}
+.receipt .t{font-size:17px}.receipt .bar{height:9px;border:2px solid #1B1B1B;border-radius:9px;background:linear-gradient(90deg,#8FE3C0 85%,#FFE9C2 85%);margin-top:7px}
+</style>
+<script>if(location.hash==='#night')document.documentElement.className='night'</script>
+<div id="stage">
+  <div class="logo">b</div><div class="nthu">NTHU</div>
+  <h1>BITE.</h1>
+  <div class="tag">Good food, small budget, better company.</div>
+  <div class="chips"><b style="background:#8FE3C0">Discover</b><b style="background:#FFC531">Eat</b><b style="background:#FF8A6B">Connect</b></div>
+  <svg width="1272" height="472" viewBox="0 0 1272 472" fill="none" stroke="var(--ink)" stroke-width="4" stroke-linejoin="round" stroke-linecap="round">
+    <g class="day-only"><circle cx="610" cy="82" r="30" fill="#FFC531"/><path d="M610 34v-12M610 142v-12M562 82h-12M670 82h-12M576 48l-8-8M652 124l-8-8M644 48l8-8M568 124l8-8"/></g>
+    <g class="night-only">
+      <path d="M430-6C490 60 600 62 690 26"/>
+      <g fill="#FF6B4A"><path d="M480 34v22M560 49v21"/><ellipse cx="480" cy="78" rx="25" ry="22"/><ellipse cx="560" cy="92" rx="25" ry="22" fill="#FFC531"/></g>
+      <path d="M480 100v12M560 114v12M472 58q-7 20 0 40M488 58q7 20 0 40M552 72q-7 20 0 40M568 72q7 20 0 40" stroke-width="3"/>
+      <path d="M640 74a24 24 0 1 0 22 34 19 19 0 0 1-22-34z" fill="#FFE9C2"/>
+    </g>
+    <!-- stall -->
+    <rect x="712" y="110" width="356" height="350" fill="var(--shadow)" stroke="none" transform="translate(9 9)"/>
+    <rect x="712" y="110" width="356" height="350" fill="var(--wall)"/>
+    <rect x="738" y="150" width="304" height="222" fill="#FFE9C2" stroke="#1B1B1B"/>
+    <g id="aw"></g>
+    <!-- Bibi -->
+    <g stroke="#1B1B1B">
+      <rect x="944" y="196" width="30" height="50" rx="15" fill="#fff" transform="rotate(24 959 221)"/>
+      <path d="M812 372v-62c0-62 34-98 80-98s80 36 80 98v62z" fill="#fff"/>
+      <g fill="#1B1B1B" stroke="none"><rect x="868" y="256" width="8" height="15" rx="4"/><rect x="908" y="256" width="8" height="15" rx="4"/></g>
+      <g fill="#FFC531" stroke="none"><rect x="842" y="274" width="20" height="11" rx="5.5"/><rect x="922" y="274" width="20" height="11" rx="5.5"/></g>
+      <path d="M881 280q11 12 22 0"/>
+      <path d="M886 190h16a13 13 0 0 1 13 13 11 11 0 0 1-11 11h-7a11 11 0 0 1-11-11z" fill="#FFC531" transform="rotate(-24 900 202)"/>
+    </g>
+    <!-- counter -->
+    <rect x="690" y="372" width="400" height="26" rx="8" fill="#FF8A6B" stroke="#1B1B1B"/>
+    <rect x="712" y="398" width="356" height="80" fill="#fff" stroke="#1B1B1B"/>
+    <text x="890" y="443" text-anchor="middle" font-family="D" font-size="22" fill="#1B1B1B" stroke="none">What’s good today?</text>
+  </svg>
+  <img class="dish" style="--w:138px;left:700px;top:252px" src="../../../../apps/client/assets/dishes/noodle.png">
+  <img class="dish" style="--w:112px;left:838px;top:275px" src="../../../../apps/client/assets/dishes/bao.png">
+  <img class="dish" style="--w:122px;left:952px;top:267px" src="../../../../apps/client/assets/dishes/drinks.png">
+  <div class="receipt"><p class="t">BITE</p><hr><p>Lunch<span>$90</span></p><p>Dinner<span>$80</span></p><hr><p class="t">Total<span>$170</span></p><div class="bar"></div></div>
+</div>
+<script>
+let s='',n=8,x0=690,w=400/n;for(let i=0;i<n;i++){const x=x0+i*w,c=i%2?'#FFFFFF':'#FF6B4A';s+=`<path stroke="#1B1B1B" fill="${c}" d="M${x} 62h${w}v66a${w/2} ${w/2-3} 0 0 1-${w} 0z"/>`}
+document.getElementById('aw').innerHTML=s+'<rect x="682" y="44" width="416" height="22" rx="8" fill="#FFC531" stroke="#1B1B1B"/>';
+</script>

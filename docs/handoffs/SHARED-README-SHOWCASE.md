@@ -8,7 +8,7 @@
 ## Changes
 
 - The [root README](../../README.md) introduces the campus dining workflow, shows the app in use, and gives a local quickstart and architecture map.
-- [README media](../media/readme/) contains an illustrated banner and three screenshots from the local web app. The Planner account and data used for interaction were disposable. The Vision screenshot excludes the source dish photograph.
+- [README media](../media/readme/) contained an AI-generated banner and three screenshots from the local web app (replaced on 2026-12-23, see below). The Planner account and data used for interaction were disposable. The Vision screenshot excludes the source dish photograph.
 - The update contains documentation and raster assets. API, schema, build, and app code are unchanged.
 
 ## Verification
@@ -20,12 +20,17 @@
 
 ## Illustration
 
-The built-in ImageGen tool generated [the night-market banner](../media/readme/night-market.webp).
-It was resized to 1800 × 600 and encoded as WebP for the README.
+The original banner was AI-generated. The leader rejected it on 2026-12-23, and it was removed.
+The current Day and Night banners are drawn in code with the app's fonts, colors, mascot and dish
+artwork. Edit [the source](../media/readme/source/hero.html), then capture its 1280 x 480 stage at 2x
+with no page background. Add `#night` to the address for the Night version.
 
-<details>
-  <summary>Image prompt</summary>
+## Refresh on 2026-12-23
 
-Use case: illustration-story. Asset type: cinematic panoramic GitHub README hero for NTHU BITE, an NTHU campus food and social app. Create an energetic Taiwanese campus night-market editorial illustration in a wide 3:1 banner composition, with a lively low-angle evening food-stall scene inspired by Hsinchu. An inviting group of university friends in everyday casual clothes sit around a table of bento, curry rice and noodle bowls. Oversized croquette curry donburi and a natural swirl of steam form the foreground focal point. Layer campus paths, hanging lanterns and diners in the distance. Sophisticated screen-printed travel-poster art direction with bold ink outlines, charcoal, orange-red and golden lamps against plum-blue evening shadows, touches of mint, grainy paper texture and cinematic contrast. Strong visual hierarchy and edge-to-edge art. The same illustration should read clearly displayed 900 pixels wide. Keep the focal table and heads comfortably inside an inner safe area for panoramic cropping. No lettering of any kind, logos, badges, phone mockups, interface, signatures or watermarks. No licensed characters or architectural claims. Full-bleed image.
-
-</details>
+- **Assignment:** direct leader request for a more professional and lively README. Base `477a3c4`, branch `docs/readme-refresh`.
+- **README:** new introduction, catalog facts, feature summary, product rules, quickstart, architecture diagram and documentation map.
+- **Screenshots:** six screens in both app themes replace the three older PNG files. GitHub shows the Day or Night set to match the reader's color mode. They come from the web app on a copied database, with disposable accounts and sample tables. The source dish photo is not shown.
+- **Mascot:** `docs/media/readme/bibi.svg` redraws the shape in `apps/client/src/components/Bibi.tsx`.
+- **Quickstart:** now loads the three campus catalogs and passes `--database` explicitly. The importer ignores `DATABASE_URL` and writes to `data/bite.db` unless told otherwise.
+- **Checked:** all local links and anchors, the six badges, a local light and dark preview, and the migration and import commands on a new temporary database (3 canteens, 1,064 dishes).
+- **Not checked:** GitHub's own rendering of the diagram and callout, the quickstart on Linux or macOS, and the test suites (no code change).
