@@ -283,8 +283,10 @@ remain subject to canonical member access; no dating history is converted.
 
 Bibi defaults to local-only. Optional server variables BIBI_ENABLED, BIBI_API_KEY
 and BIBI_MODEL enable the previously authorized provider test integration.
-BIBI_PROVIDER=agy (with BIBI_AGY_MODEL, default gemini-3.8-flash-low, and BIBI_AGY_BIN, default agy)
-instead runs the local Antigravity CLI sandboxed to extract the intent; failure falls back to local. Never
+BIBI_PROVIDER=agy (with BIBI_AGY_MODEL, default gemini-helium-low, and BIBI_AGY_BIN, default agy)
+instead runs the local Antigravity CLI sandboxed to extract the intent; failure falls back to local.
+When the model reads no dish name and the leftover words match no dish, Bibi searches with the
+remaining diet/price/tag/protein filters and a warning names the unmatched words. Never
 place a key in EXPO_PUBLIC variables. Provider receives only the entered request
 and fixed taxonomy/instructions; timeout/size/rate bounds and local fallback apply.
 No real provider call or billing verification was performed.

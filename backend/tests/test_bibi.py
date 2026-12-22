@@ -390,6 +390,44 @@ def test_agy_keeps_valid_budget_and_soft_spice_searchable(
     assert ("spice" in body["intent"]["unsupported_constraints"]) == spice
 
 
+def test_agy_mood_words_that_name_no_dish_do_not_empty_the_answer(
+    client, headers, menu, monkeypatch
+):
+    agy_settings(client)
+    fake_agy(monkeypatch, story_intent(max_price_twd=99, tag="rice"))
+    body = ask(client, headers, "something warm and cozy under 100 after my exam").json()
+    assert body["intent"]["query"] == ""
+    assert body["dishes"]
+    assert all(dish["price_twd"] <= 99 for dish in body["dishes"])
+    assert any("warm cozy after exam" in warning for warning in body["warnings"])
+
+
+def test_agy_keeps_a_typed_dish_name_the_model_dropped(client, headers, menu, monkeypatch):
+    agy_settings(client)
+    fake_agy(monkeypatch, story_intent(max_price_twd=120))
+    body = ask(client, headers, "chicken under 120").json()
+    assert [dish["name"] for dish in body["dishes"]] == ["Chicken rice"]
+    assert not any("No dish name matches" in warning for warning in body["warnings"])
+
+
+def test_agy_unmatched_words_without_another_filter_stay_empty(
+    client, headers, menu, monkeypatch
+):
+    agy_settings(client)
+    fake_agy(monkeypatch, story_intent())
+    body = ask(client, headers, "zzpizza").json()
+    assert body["dishes"] == []
+    assert body["intent"]["query"] == "zzpizza"
+
+
+def test_agy_output_is_decoded_as_utf8(client, headers, menu, monkeypatch):
+    agy_settings(client)
+    calls = fake_agy(monkeypatch, story_intent(query="牛肉麵"))
+    body = ask(client, headers, "我想吃牛肉麵").json()
+    assert calls[0][1]["encoding"] == "utf-8"
+    assert body["intent"]["query"] == "牛肉麵"
+
+
 def test_agy_exam_story_returns_soup_free_of_warnings(client, headers, menu, monkeypatch):
     agy_settings(client)
     calls = fake_agy(
@@ -491,7 +529,7 @@ def test_agy_settings_parse_and_blank_uses_default(monkeypatch):
     monkeypatch.setenv("BIBI_AGY_BIN", "/opt/agy")
     settings = bibi.BibiSettings(_env_file=None)
     assert settings.provider == "agy" and settings.agy_bin == "/opt/agy"
-    assert settings.agy_model == "gemini-3.8-flash-low"
+    assert settings.agy_model == "gemini-helium-low"
     monkeypatch.setenv("BIBI_AGY_MODEL", "Bad Model; rm")
     with pytest.raises(ValueError):
         bibi.BibiSettings(_env_file=None)

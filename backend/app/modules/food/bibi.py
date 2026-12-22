@@ -30,7 +30,7 @@ from app.core.rate_limit import AuthLimiter, RateLimitExceeded
 from app.core.security import current_user
 from app.modules.auth.models import User
 from app.modules.food import bibi_rank
-from app.modules.food.models import DishNutrition
+from app.modules.food.models import Dish, DishNutrition
 from app.modules.food.repository import dish_query
 from app.modules.food.schemas import Diet, DishResponse, Tag
 from app.modules.food.taste import build_profile
@@ -43,7 +43,7 @@ class BibiSettings(BaseSettings):
     # Operator selects an available model; no implicit billing or legacy model assumption.
     model: str | None = Field(default=None, pattern=r"^gemini-[a-z0-9.-]{1,80}$")
     provider: Literal["gemini", "agy"] = "gemini"
-    agy_model: str = Field(default="gemini-3.8-flash-low", pattern=r"^[a-z0-9.-]{1,80}$")
+    agy_model: str = Field(default="gemini-helium-low", pattern=r"^[a-z0-9.-]{1,80}$")
     agy_bin: str = "agy"
 
     @field_validator("api_key", "model", mode="before")
@@ -399,7 +399,7 @@ def agy_intent(prompt: str, settings: BibiSettings) -> BibiIntent:
                 ],
                 cwd=workdir,
                 capture_output=True,
-                text=True,
+                encoding="utf-8",
                 timeout=70,
             )
         if done.returncode != 0:
@@ -457,6 +457,19 @@ def constrained_intent(model: BibiIntent, local: BibiIntent) -> BibiIntent:
     return model
 
 
+def find_candidates(db: Session, intent: BibiIntent, prompt: str) -> list[Dish]:
+    query = dish_query(
+        q=intent.query,
+        diet=intent.diet,
+        min_price_twd=intent.min_price_twd,
+        max_price_twd=intent.max_price_twd,
+        tag=intent.tag,
+    )
+    if intent.min_protein_g is not None:
+        query = query.join(DishNutrition).where(DishNutrition.protein_g >= intent.min_protein_g)
+    return bibi_rank.meal_only(list(db.scalars(query).unique()), prompt, intent.query)
+
+
 @router.post("/bibi", response_model=BibiResponse)
 def search(
     data: BibiRequest,
@@ -477,6 +490,7 @@ def search(
     if invalid_numbers and "unrecognized" not in intent.unsupported_constraints:
         intent.unsupported_constraints.append("unrecognized")
     local = intent
+    restored_query = False
     provider: Literal["local", "gemini", "agy"] = "local"
     warnings = []
     # Known unsupported safety constraints never leave the local server (Gemini only).
@@ -484,7 +498,9 @@ def search(
     negated = bool(re.search(r"\b(no|not|without|except|avoid|free)\b", data.prompt.lower()))
     if settings.enabled and settings.provider == "agy" and not invalid_numbers:
         try:
-            intent = constrained_intent(agy_intent(data.prompt, settings), local)
+            model = agy_intent(data.prompt, settings)
+            restored_query = bool(local.query) and not model.query
+            intent = constrained_intent(model, local)
             provider = "agy"
         except ProviderUnavailable:
             warnings.append("AI is unavailable. Results use the local parser only.")
@@ -498,7 +514,9 @@ def search(
         and not invalid_numbers
     ):
         try:
-            intent = constrained_intent(gemini_intent(data.prompt, settings), local)
+            model = gemini_intent(data.prompt, settings)
+            restored_query = bool(local.query) and not model.query
+            intent = constrained_intent(model, local)
             provider = "gemini"
         except ProviderUnavailable:
             warnings.append("Gemini is unavailable. Results use the local parser only.")
@@ -549,19 +567,20 @@ def search(
             f"Bibi can't check {', '.join(names[item] for item in unsupported)} "
             "from this catalog, so those were not applied. Ask the stall."
         )
-    query = dish_query(
-        q=intent.query,
-        diet=intent.diet,
-        min_price_twd=intent.min_price_twd,
-        max_price_twd=intent.max_price_twd,
-        tag=intent.tag,
-    )
     if intent.min_protein_g is not None:
-        query = query.join(DishNutrition).where(DishNutrition.protein_g >= intent.min_protein_g)
         warnings.append("Protein uses catalog estimates; dishes without nutrition are excluded.")
-    candidates = bibi_rank.meal_only(
-        list(db.scalars(query).unique()), data.prompt, intent.query
-    )
+    candidates = find_candidates(db, intent, data.prompt)
+    # The model read no dish name, so these are the local parser's leftover words ("after exam").
+    # If they name nothing, use the other filters and say so instead of answering with nothing.
+    if not candidates and restored_query and (
+        intent.diet != "any" or intent.max_price_twd or intent.min_price_twd
+        or intent.min_protein_g or intent.tag
+    ):
+        intent.query = ""
+        candidates = find_candidates(db, intent, data.prompt)
+        warnings.append(
+            f'No dish name matches "{local.query}", so Bibi used your other filters.'
+        )
     total = len(candidates)
     profile = None
     if intent.order == "random":

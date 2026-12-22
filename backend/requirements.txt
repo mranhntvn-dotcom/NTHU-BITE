@@ -13,3 +13,5 @@ qrcode==8.2
 imageio-ffmpeg==0.6.0
 numpy==2.5.4
 onnxruntime==1.31.1
+# Windows has no system time zone database; zoneinfo needs this package.
+tzdata==2026.6; sys_platform == "win32"
