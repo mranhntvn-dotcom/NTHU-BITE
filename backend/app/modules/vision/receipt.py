@@ -34,7 +34,7 @@ class ReceiptUnavailable(Exception):
 class ReceiptSettings(BaseSettings):
     model_config = SettingsConfigDict(env_prefix="RECEIPT_", env_file=".env", extra="ignore")
     enabled: bool = False
-    agy_model: str = Field(default="gemini-3.8-flash-low", pattern=r"^[a-z0-9.-]{1,80}$")
+    agy_model: str = Field(default="gemini-helium-low", pattern=r"^[a-z0-9.-]{1,80}$")
     agy_bin: str = "agy"
 
 
