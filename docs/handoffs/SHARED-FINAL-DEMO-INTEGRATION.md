@@ -12,7 +12,7 @@
 - [Hotspot fixes](https://github.com/mranhntvn-dotcom/NTHU-BITE/commit/923f9cd8439b57d7c6059d19ad8b806a36d3ba1f) preserve a valid budget followed by punctuation, keep spice warnings separate from the dish query, allow time for uploading a receipt, and decode Receipt CLI output as UTF-8. The integration keeps the Dish branch's camera permission and cancellation handling on both supported native platforms. Historic hotspot addresses were omitted.
 - Local Food commit `bbf4b83` rotates similarly ranked Planner choices using the Taipei date and shows catalog illustrations. The existing price and diet rules still apply. Two Bibi parser regression cases cover the specific budget punctuation and spice inputs.
 
-[PR #6](https://github.com/mranhntvn-dotcom/NTHU-BITE/pull/6) remains outside the candidate. Its map marks metadata as fetched before the requests finish, so a failed dish count can show a permanent loading state. The map also needs shared-owner review after the December feature freeze. Other GitHub feature branches were checked against the base and already have their commits on `main`.
+- [Campus Map](https://github.com/mranhntvn-dotcom/NTHU-BITE/pull/6) is included after the leader approved its integration and requested the map fix. The map loads the selected canteen only, retries failed requests, and identifies pins missing from the active catalog. Canteen pins have separate touch targets that stay clear of the mobile zoom controls. The original Feed and Campus Map PR commits are part of the candidate history.
 
 ## Preview and contracts
 
@@ -22,8 +22,9 @@ Receipt and external Bibi provider traffic were disabled in the preview. The exi
 
 ## Verification
 
-- 808 backend tests and 156 client tests passed. TypeScript, Expo web export, and Ruff on the changed implementation passed. Full backend Ruff retained 25 findings from the base, and client ESLint had 26 warnings and zero errors.
+- The prior run passed 808 backend tests. The map update changes client code and documentation. The 158 client tests, TypeScript, and Expo web export passed. ESLint had zero errors and 26 pre-existing warnings. Rechecked 38 Vision/Receipt backend tests.
+- Edge at 1366 px received only the two requests for the selected canteen. An injected failure displayed a retry button, which recovered the count. At 390 px, tapping Shuimu loaded its summary, applied the menu filter, and left zoom and reset usable without page overflow.
 - Edge loaded the live loopback preview, recognized the held-out croquette photo as catalog dish 2098, and recorded the confirmed dish in a synthetic account's private journal. The local API returned `unsure` for an unmapped class, required authorization, and returned 503 when Receipt was disabled.
 - The 16-step Day/Night browser journey passed against disposable FastAPI and SQLite at 320, 390, and 1280 CSS px. The harness used Edge and dismissed onboarding through the displayed Skip controls. LAN and native devices are separate checks.
-- The feature ownership check flags the expected Social and shared paths. Food, Social, and affected shared owners review this candidate before a human merges it.
+- The single-owner scope check flags the Social and shared paths in this cross-feature integration. The project leader authorized the scope and an exception to the teammate review process for this release.
 - Physical camera, native devices, hotspot LAN, and live provider calls were not run for this integration.

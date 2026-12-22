@@ -1,20 +1,16 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useRef, useState } from 'react';
 import { Image, Pressable, ScrollView, Text, View, useWindowDimensions } from 'react-native';
 import type { ScrollViewInstance } from 'react-native';
 import type { Canteen } from '../api/types.ts';
 import { useAuth } from '../auth/AuthProvider';
+import { useResource } from '../hooks/useResource';
 import { BiteIcon } from './BiteIcon';
 import { CANTEEN_PINS, CAMPUS_LANDMARKS, formatShopSummary } from './campusMapData';
 import { brutal, colors, currentTheme, palette, typography } from './tokens';
+import { BiteError } from './ui';
 
-/* eslint-disable @typescript-eslint/no-require-imports */
 const MAP_BASE = require('../../assets/campus-map-base.jpg');
-/* eslint-enable @typescript-eslint/no-require-imports */
-
-type CanteenMeta = {
-  dishCount: number | null;
-  shops: string[];
-};
+const PIN_SIZE = 36;
 
 const LAKE = CAMPUS_LANDMARKS.find(item => item.id === 'cheng-kung-lake')!;
 const OLD_AUDITORIUM = CAMPUS_LANDMARKS.find(item => item.id === 'old-auditorium')!;
@@ -35,59 +31,39 @@ export function CampusMap({
   const wide = width >= 768;
   const isNight = currentTheme() === 'night';
 
-  const defaultSelected = useMemo(() => {
-    if (activeCanteenId && CANTEEN_PINS.some(pin => pin.canteenId === activeCanteenId)) {
-      return activeCanteenId;
-    }
-    return CANTEEN_PINS[0].canteenId;
-  }, [activeCanteenId]);
-
-  const [selectedId, setSelectedId] = useState<number>(defaultSelected);
+  const activePin = CANTEEN_PINS.find(pin => pin.canteenId === activeCanteenId);
+  const [selection, setSelection] = useState({
+    filter: activeCanteenId,
+    id: activePin?.canteenId ?? CANTEEN_PINS[0].canteenId,
+  });
   const [zoom, setZoom] = useState<number>(1);
-  const [metaById, setMetaById] = useState<Record<number, CanteenMeta>>({});
-  const fetchedIds = useRef<Set<number>>(new Set());
   const mobileScrollRef = useRef<ScrollViewInstance>(null);
   const centeredMobile = useRef(false);
 
-  useEffect(() => {
-    if (activeCanteenId && CANTEEN_PINS.some(pin => pin.canteenId === activeCanteenId)) {
-      setSelectedId(activeCanteenId);
-    }
-  }, [activeCanteenId]);
+  if (selection.filter !== activeCanteenId) {
+    setSelection({ filter: activeCanteenId, id: activePin?.canteenId ?? selection.id });
+  }
 
-  const loadCanteenMeta = useCallback((id: number, signal?: AbortSignal) => {
-    if (fetchedIds.current.has(id)) return;
-    fetchedIds.current.add(id);
-    void Promise.all([
-      api.dishes({ canteen_id: id, limit: 1 }, signal).catch(() => null),
-      api.shops(id, signal).catch(() => []),
-    ]).then(([dishPage, shopList]) => {
-      if (signal?.aborted) return;
-      setMetaById(prev => ({
-        ...prev,
-        [id]: {
-          dishCount: dishPage ? dishPage.total : null,
-          shops: shopList.map(s => s.name),
-        },
-      }));
-    });
-  }, [api]);
-
-  useEffect(() => {
-    const controller = new AbortController();
-    for (const pin of CANTEEN_PINS) {
-      loadCanteenMeta(pin.canteenId, controller.signal);
-    }
-    return () => controller.abort();
-  }, [loadCanteenMeta]);
-
-  const selectedPin = CANTEEN_PINS.find(p => p.canteenId === selectedId) ?? CANTEEN_PINS[0];
+  const selectedPin = CANTEEN_PINS.find(p => p.canteenId === selection.id) ?? CANTEEN_PINS[0];
   const matchedCanteen = canteens.find(c => c.id === selectedPin.canteenId);
+  const canteenId = matchedCanteen?.id;
+  const loadCanteenMeta = useCallback(async (signal: AbortSignal) => {
+    if (canteenId === undefined) return null;
+    const [dishPage, shops] = await Promise.all([
+      api.dishes({ canteen_id: canteenId, limit: 1 }, signal),
+      api.shops(canteenId, signal),
+    ]);
+    return { canteenId, dishCount: dishPage.total, shopNames: shops.map(shop => shop.name) };
+  }, [api, canteenId]);
+  const metadata = useResource(loadCanteenMeta);
+  const meta = metadata.data?.canteenId === canteenId ? metadata.data : null;
+
   const title = matchedCanteen?.name ?? selectedPin.fallbackName ?? selectedPin.label;
   const area = matchedCanteen?.area ?? selectedPin.fallbackArea ?? 'NTHU Main Campus';
-  const meta = metaById[selectedPin.canteenId];
   const dishCount = meta?.dishCount;
-  const shopSummary = formatShopSummary(meta?.shops ?? []);
+  const countLabel = canteenId === undefined || metadata.error
+    ? 'UNAVAILABLE'
+    : dishCount === undefined ? 'LOADING…' : `${dishCount} ${dishCount === 1 ? 'DISH' : 'DISHES'}`;
   const alreadyFilteringThis = activeCanteenId === selectedPin.canteenId;
 
   const previewCard = (
@@ -125,8 +101,8 @@ export function CampusMap({
             borderColor: colors.ink,
           }}
         >
-          <Text style={{ fontFamily: typography.monoBold, fontSize: 11, color: colors.primary }}>
-            {dishCount == null ? 'LOADING…' : `${dishCount} ${dishCount === 1 ? 'DISH' : 'DISHES'}`}
+          <Text accessibilityLiveRegion="polite" style={{ fontFamily: typography.monoBold, fontSize: 11, color: colors.primary }}>
+            {countLabel}
           </Text>
         </View>
       </View>
@@ -142,15 +118,20 @@ export function CampusMap({
 
       <View style={{ borderTopWidth: 1.5, borderStyle: 'dashed', borderColor: colors.border, opacity: 0.35 }} />
 
-      <Text numberOfLines={2} style={{ fontFamily: typography.bodyMedium, fontSize: 13, lineHeight: 18, color: colors.text }}>
-        {shopSummary}
-      </Text>
+      {canteenId === undefined && <Text style={{ fontFamily: typography.bodyMedium, fontSize: 13, color: colors.text }}>
+        This canteen is unavailable in the current catalog.
+      </Text>}
+      {canteenId !== undefined && metadata.error &&
+        <BiteError message="Could not load the canteen summary." retry={metadata.reload} />}
+      {meta && <Text numberOfLines={2} style={{ fontFamily: typography.bodyMedium, fontSize: 13, lineHeight: 18, color: colors.text }}>
+        {formatShopSummary(meta.shopNames)}
+      </Text>}
 
       <View style={{ flexDirection: 'row', gap: 8, alignItems: 'center' }}>
-        <Pressable
+        {canteenId !== undefined && <Pressable
           accessibilityRole="button"
           accessibilityLabel={`View menu for ${title}`}
-          onPress={() => onSelectCanteen(selectedPin.canteenId)}
+          onPress={() => onSelectCanteen(canteenId)}
           style={({ pressed }) => ({
             flex: 1,
             minHeight: 42,
@@ -165,7 +146,7 @@ export function CampusMap({
           <Text style={{ fontFamily: typography.bodyBold, fontSize: 14, color: palette.onAccent }}>
             {alreadyFilteringThis ? 'Filtering this menu ✓' : 'View menu →'}
           </Text>
-        </Pressable>
+        </Pressable>}
         {alreadyFilteringThis && onResetCanteen && (
           <Pressable
             accessibilityRole="button"
@@ -260,10 +241,10 @@ export function CampusMap({
 
       {/* Interactive Canteen Building Highlights + Clickable Pins */}
       {CANTEEN_PINS.map(pin => {
-        const isSelected = selectedId === pin.canteenId;
+        const isSelected = selectedPin.canteenId === pin.canteenId;
         const pinCanteen = canteens.find(c => c.id === pin.canteenId);
         const pinLabel = pinCanteen?.name ?? pin.label;
-        const pinDishes = metaById[pin.canteenId]?.dishCount;
+        const pinDishes = isSelected ? dishCount : undefined;
 
         return (
           <Pressable
@@ -271,12 +252,17 @@ export function CampusMap({
             accessibilityRole="button"
             accessibilityLabel={`Select ${pinLabel}${pinDishes != null ? `, ${pinDishes} dishes` : ''}`}
             accessibilityState={{ selected: isSelected }}
-            onPress={() => setSelectedId(pin.canteenId)}
+            onPress={() => setSelection({ filter: activeCanteenId, id: pin.canteenId })}
             style={({ pressed }) => ({
               position: 'absolute',
               left: `${pin.xPct}%`,
               top: `${pin.yPct}%`,
+              width: PIN_SIZE,
+              height: PIN_SIZE,
+              marginLeft: -PIN_SIZE / 2,
+              marginTop: -PIN_SIZE / 2,
               alignItems: 'center',
+              justifyContent: 'center',
               zIndex: isSelected ? 30 : 20,
               transform: [{ scale: pressed ? 0.96 : 1 }],
             })}
@@ -286,8 +272,6 @@ export function CampusMap({
               style={{
                 width: isSelected ? 18 : 12,
                 height: isSelected ? 18 : 12,
-                marginLeft: isSelected ? -9 : -6,
-                marginTop: isSelected ? -9 : -6,
                 borderRadius: 999,
                 backgroundColor: isSelected ? palette.mint : colors.surface,
                 borderWidth: 2,
@@ -310,9 +294,10 @@ export function CampusMap({
 
             {/* Speech-bubble pin floating cleanly above the target dot */}
             <View
+              pointerEvents="none"
               style={{
                 position: 'absolute',
-                bottom: isSelected ? 16 : 12,
+                bottom: PIN_SIZE / 2 + (isSelected ? 12 : 9),
                 transform: [{ translateX: -6 }],
                 flexDirection: 'row',
                 alignItems: 'center',
@@ -387,12 +372,13 @@ export function CampusMap({
           </ScrollView>
         )}
 
-        {/* Bottom-Left Map Zoom Controls */}
+        {/* Keep mobile zoom controls away from the canteen pins. */}
         <View
           style={{
             position: 'absolute',
             left: 12,
-            bottom: 12,
+            top: wide ? undefined : 12,
+            bottom: wide ? 12 : undefined,
             gap: 6,
             zIndex: 40,
           }}
