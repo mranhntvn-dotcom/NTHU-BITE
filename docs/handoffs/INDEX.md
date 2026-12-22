@@ -10,6 +10,7 @@ add its line here. Older entries are evidence from their date, not current statu
 - [SHARED-FINAL-DEMO-INTEGRATION](SHARED-FINAL-DEMO-INTEGRATION.md) identifies the final demo candidate and how to verify it.
 - [SHARED-VISION-DISH-UI](SHARED-VISION-DISH-UI.md) covers enabling and testing the Dish photo flow.
 - [FOOD-FINAL-POLISH](FOOD-FINAL-POLISH.md) covers Planner rotation and dish illustrations.
+- [SHARED-WINDOWS-LAUNCHER](SHARED-WINDOWS-LAUNCHER.md) covers the schema check in the Windows start script.
 
 ## Active (Nov 2026)
 

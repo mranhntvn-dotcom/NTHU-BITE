@@ -14,9 +14,17 @@ $ApiUrl = 'http://127.0.0.1:8000/api/v1'
 $BackendProcess = $null
 $KeepBackend = $false
 
+# The newest migration file is the schema this checkout needs, so a new migration needs no edit here.
+function Get-SchemaHead {
+    $Versions = Get-ChildItem -Path (Join-Path $BackendDirectory 'migrations\versions') -Filter 'v*.py' |
+        Where-Object { $_.Name -match '^v\d{4}_' } | ForEach-Object { $_.Name.Substring(1, 4) } | Sort-Object
+    if (-not $Versions) { throw 'No database migrations found in backend\migrations\versions.' }
+    return @($Versions)[-1]
+}
+
 function Get-MissingBackendPackages {
     if (-not (Test-Path -LiteralPath $BackendPython)) { return 'virtualenv' }
-    $Missing = & $BackendPython -c "import importlib.util; names=['fastapi','uvicorn','sqlalchemy','alembic','argon2','pydantic_settings','email_validator','PIL','qrcode']; print(', '.join(n for n in names if importlib.util.find_spec(n) is None))"
+    $Missing = & $BackendPython -c "import importlib.util; names=['fastapi','uvicorn','sqlalchemy','alembic','argon2','pydantic_settings','email_validator','PIL','qrcode','httpx','numpy','onnxruntime','tzdata']; print(', '.join(n for n in names if importlib.util.find_spec(n) is None))"
     if ($LASTEXITCODE -ne 0) { throw 'Cannot inspect the backend Python environment.' }
     return ($Missing | Out-String).Trim()
 }
@@ -24,7 +32,7 @@ function Get-MissingBackendPackages {
 function Test-BackendReady {
     try {
         $Health = Invoke-RestMethod -Uri "$ApiUrl/health" -TimeoutSec 2
-        return ($Health.status -eq 'ok' -and $Health.schema_version -eq '0017')
+        return ($Health.status -eq 'ok' -and $Health.schema_version -eq $SchemaHead)
     } catch { return $false }
 }
 
@@ -49,6 +57,7 @@ function Test-LocalPort([int]$Port) {
 }
 
 try {
+    $SchemaHead = Get-SchemaHead
     $MissingBackend = Get-MissingBackendPackages
     $ClientInstalled = (Test-Path -LiteralPath (Join-Path $ClientDirectory 'node_modules\.bin\expo.cmd'))
     if ($CheckOnly) {
@@ -101,8 +110,8 @@ try {
             try { $ExistingBiteHealth = Invoke-RestMethod -Uri "$ApiUrl/health" -TimeoutSec 2 }
             catch { $ExistingBiteHealth = $null }
             if ($ExistingBiteHealth -and $ExistingBiteHealth.status -eq 'ok' -and
-                $ExistingBiteHealth.schema_version -in @('0001','0002','0003','0004','0005','0006','0007','0008','0009')) {
-                throw "NTHU BITE backend on port 8000 is still using schema $($ExistingBiteHealth.schema_version). Stop its terminal/process, then rerun this script to back up and migrate to 0017. See docs/RUNNING.md."
+                $ExistingBiteHealth.schema_version -match '^\d{4}$') {
+                throw "NTHU BITE backend on port 8000 uses schema $($ExistingBiteHealth.schema_version), but this checkout needs $SchemaHead. Stop its terminal/process, then rerun this script. See docs/RUNNING.md."
             }
             throw 'Port 8000 is occupied but the NTHU BITE health check failed. Inspect the existing server before continuing.'
         }
@@ -118,7 +127,7 @@ try {
         $LogPrefix = Join-Path $LogDirectory ("backend-" + (Get-Date -Format 'yyyyMMdd-HHmmss') + "-$PID")
         $BackendProcess = Start-Process -FilePath $BackendPython -ArgumentList @('-m','uvicorn','app.main:app','--host','127.0.0.1','--port','8000') -WorkingDirectory $BackendDirectory -WindowStyle Hidden -RedirectStandardOutput "$LogPrefix.out.log" -RedirectStandardError "$LogPrefix.err.log" -PassThru
         $Ready = $false
-        for ($Attempt = 0; $Attempt -lt 20; $Attempt++) {
+        for ($Attempt = 0; $Attempt -lt 100; $Attempt++) {
             $BackendProcess.Refresh()
             if ($BackendProcess.HasExited) { break }
             if (Test-BackendReady) { $Ready = $true; break }
