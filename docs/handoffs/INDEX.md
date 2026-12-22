@@ -3,8 +3,15 @@
 One line per handoff, grouped by area, newest work first. When you add a handoff,
 add its line here. Older entries are evidence from their date, not current status.
 
+## Active (Dec 2026)
+
+- [SHARED-FINAL-DEMO-INTEGRATION](SHARED-FINAL-DEMO-INTEGRATION.md) identifies the final demo candidate and how to verify it.
+- [SHARED-VISION-DISH-UI](SHARED-VISION-DISH-UI.md) covers enabling and testing the Dish photo flow.
+- [FOOD-FINAL-POLISH](FOOD-FINAL-POLISH.md) covers Planner rotation and dish illustrations.
+
 ## Active (Nov 2026)
 
+- [PITCH-AGY-DEBUG](PITCH-AGY-DEBUG.md) records the Bibi startup override, parser and Receipt client fixes, and live timings before the 23 November pitch.
 - [CODEX-AVATAR-SPECIAL-POLISH](CODEX-AVATAR-SPECIAL-POLISH.md) covers the revised Gojo, Yuji, Sukuna and Kirito models and the Studio save checks.
 - [CODEX-AVATAR-KNIGHT-REF](CODEX-AVATAR-KNIGHT-REF.md) covers the Lightning Knight model, face close-up, standalone GLB and verified Studio preset.
 - [UX-STABILITY](UX-STABILITY.md): demo-journey e2e (Day/Night, 320/390/1280) replaces club.mjs and avatar-lobby.mjs; eslint 0 errors.

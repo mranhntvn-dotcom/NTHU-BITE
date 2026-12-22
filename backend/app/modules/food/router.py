@@ -1,5 +1,5 @@
 import time
-from datetime import date
+from datetime import date, datetime
 from uuid import uuid4
 
 from fastapi import APIRouter, Depends, HTTPException, Path, Query
@@ -10,6 +10,7 @@ from app.core.database import get_db
 from app.core.schemas import ErrorResponse
 from app.core.security import current_user
 from app.modules.auth.models import User
+from app.modules.food.hours import TAIPEI
 from app.modules.food.models import DailyPlan, Dish
 from app.modules.food.planner import Candidate, recommend
 from app.modules.food.repository import dish_query, list_canteens, list_dishes
@@ -92,7 +93,7 @@ def planner(
         canteen_id=data.canteen_id, diet=data.diet, max_price_twd=data.budget_twd,
     ).order_by(Dish.id)
     candidates = list(db.scalars(query).unique())
-    taste = build_profile(db, user.id)
+    taste = build_profile(db, user.id, today=datetime.now(TAIPEI).date())
     meals = len(data.slots) or data.meals
     meal_words = " + ".join(data.slots).capitalize() if data.slots else f"{meals} distinct meal(s)"
     try:
@@ -123,6 +124,8 @@ def planner(
             target_kcal=data.target_kcal,
             slots=tuple(data.slots),
             diversity=True,
+            recent_dishes=taste.recent_dish_ids,
+            rotation_seed=taste.seed,
         )
     except ValueError as exc:
         raise HTTPException(422, str(exc)) from exc

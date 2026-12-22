@@ -85,7 +85,7 @@ def read_receipt(image: Image.Image, settings: ReceiptSettings) -> RawReceipt:
                     "--json-schema", str(schema), "--output-format", "json", "--sandbox",
                     "--disable-slash-commands", "--print-timeout", "90s",
                 ],
-                cwd=workdir, capture_output=True, text=True, timeout=100,
+                cwd=workdir, capture_output=True, encoding="utf-8", timeout=100,
             )
         if done.returncode != 0:
             raise ReceiptUnavailable

@@ -372,6 +372,24 @@ def story_intent(**changes):
     )
 
 
+@pytest.mark.parametrize("prompt, spice", [
+    ("Vegan rice for less than NT$100.", False),
+    ("Vegan non-spicy rice under NT$100", True),
+])
+def test_agy_keeps_valid_budget_and_soft_spice_searchable(
+    client, headers, menu, monkeypatch, prompt, spice,
+):
+    agy_settings(client)
+    calls = fake_agy(monkeypatch, story_intent(tag="rice"))
+    body = ask(client, headers, prompt).json()
+    assert len(calls) == 1
+    assert body["provider"] == "agy"
+    assert body["intent"]["max_price_twd"] == 99
+    assert body["intent"]["query"] == ""
+    assert [dish["id"] for dish in body["dishes"]] == [1]
+    assert ("spice" in body["intent"]["unsupported_constraints"]) == spice
+
+
 def test_agy_exam_story_returns_soup_free_of_warnings(client, headers, menu, monkeypatch):
     agy_settings(client)
     calls = fake_agy(

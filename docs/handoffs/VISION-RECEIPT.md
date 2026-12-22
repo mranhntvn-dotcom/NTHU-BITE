@@ -1,5 +1,13 @@
 # VISION-RECEIPT handoff
 
+## Windows hotspot receipt fix, 2026-11-23
+
+- The Receipt API used the Windows code page to decode the Antigravity CLI's UTF-8 JSON. A synthetic receipt returned garbled traditional Chinese dish names. A version with a Chinese canteen name returned HTTP 502.
+- `backend/app/modules/vision/receipt.py` now decodes the CLI output as UTF-8. The running hotspot backend was restarted. The fix is limited to subprocess output decoding.
+- After the restart, the same synthetic receipt returned HTTP 200 in 8.63 seconds with both printed dish names intact and a total of NT$100. Physical camera capture was outside this check.
+- The Vision and Receipt tests plus a UTF-8 regression check passed when run from a temporary directory because `backend/tests` was unreadable on this drive. Ruff passed for `receipt.py`. The ownership check flagged shared files and pre-existing changes in the mixed workspace.
+- PR summary — Decode Receipt CLI output as UTF-8 to preserve printed names and prevent Windows decoding failures.
+
 ## BRIEF 02 — client (Sonnet)
 
 Files: `apps/client/src/api/vision.ts` (ReceiptItem/ReceiptResult, `readReceipt`, 100 s timeout, widened Request type), `apps/client/src/components/MealFinder.tsx` (VisionPath: Dish/Receipt switch, receipt results).
