@@ -5,6 +5,7 @@ add its line here. Older entries are evidence from their date, not current statu
 
 ## Active (Dec 2026)
 
+- [SHARED-README-SHOWCASE](SHARED-README-SHOWCASE.md) covers the product README, screenshots, and quickstart verification.
 - [SHARED-FINAL-DEMO-INTEGRATION](SHARED-FINAL-DEMO-INTEGRATION.md) identifies the final demo candidate and how to verify it.
 - [SHARED-VISION-DISH-UI](SHARED-VISION-DISH-UI.md) covers enabling and testing the Dish photo flow.
 - [FOOD-FINAL-POLISH](FOOD-FINAL-POLISH.md) covers Planner rotation and dish illustrations.

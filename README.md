@@ -1,76 +1,121 @@
-# NTHU BITE
+<div align="center">
+  <img src="docs/media/readme/night-market.webp" width="960" alt="Illustration of students sharing rice bowls and noodles at a Taiwanese campus night market" />
+  <h1>NTHU BITE</h1>
+  <p><strong>Campus menus, budget meal plans, and shared tables.</strong></p>
+  <p>A campus dining app for National Tsing Hua University students in Hsinchu, Taiwan.</p>
+  <p>
+    <a href="#app-preview">App preview</a> ·
+    <a href="#what-you-can-do">Features</a> ·
+    <a href="#run-locally">Quickstart</a> ·
+    <a href="#architecture">Architecture</a>
+  </p>
+  <p><code>Expo</code> · <code>React Native</code> · <code>TypeScript</code> · <code>Python</code> · <code>FastAPI</code> · <code>SQLite</code></p>
+</div>
 
-Discover. Eat. Connect. Remember.
+NTHU BITE puts the campus menu, a budget planner, and group dining in one place.
+Browse meals around Xiao Chi Bu, Shuimu, and Fengyun, pick something that fits your
+budget, and invite friends to a table. After eating, record the meal in your private
+journal or share a post with an audience you choose.
 
-A campus food/social app for NTHU students, built by **three teammates, each owning a full-stack feature area with an AI assistant**. The repository contains an Expo/React Native/TypeScript client, FastAPI/Python server, SQLite storage, APIs, and tests. Existing code does not imply product acceptance.
+## App preview
 
-| 2026 milestone | Expected outcome |
+<table>
+  <tr>
+    <td align="center" width="33%"><strong>Explore the campus menu</strong></td>
+    <td align="center" width="33%"><strong>Build a budget plan</strong></td>
+    <td align="center" width="33%"><strong>Recognize a dish</strong></td>
+  </tr>
+  <tr>
+    <td align="center" valign="top"><img src="docs/media/readme/campus-map.png" width="250" alt="Discover shows the illustrated campus map, selectable canteens, and Shuimu’s dish count" /></td>
+    <td align="center" valign="top"><img src="docs/media/readme/planner.png" width="250" alt="Planner displays meals and total prices for a daily TWD budget" /></td>
+    <td align="center" valign="top"><img src="docs/media/readme/dish-vision.png" width="250" alt="BITE Vision asks the user to confirm the recognized Li Ze croquette donburi" /></td>
+  </tr>
+</table>
+
+<sub>Screens captured from the running web app using test accounts.</sub>
+
+## What you can do
+
+| Area | In the app |
 | --- | --- |
-| **31 October - Proposal** | Proposal and a target of 50% Core MVP supported by verified acceptance criteria |
-| **24 November - First pitch** | Integrated Core MVP with working multi-account journeys |
-| **27 December - Final** | Stable product, selected differentiating features, device verification, and demonstration |
+| **Discover** | Search by dish, filter by canteen, price, or diet, and open the campus map. Ask Bibi for something like “vegetarian noodles under NT$100.” Results come from the catalog. |
+| **Planner** | Set a TWD budget, pick meal slots, compare plans, and save one for the day. Track what you actually ate and spent in a private journal. |
+| **BITE Vision** | Use a plate photo to look up a dish with a configured local ONNX model. Check the result against the menu before logging it, or use the manual picker when Vision is unsure. |
+| **Feed and Table** | Share food posts, questions, and polls. Browse public tables, arrange private meals, and chat with the people joining you. |
+| **Profile** | Customize your avatar and view your food passport, meal tickets, and progress. |
 
-## Local development
+## Run locally
 
-The repository provides a unified [Makefile](Makefile) and [WORKFLOW.md](WORKFLOW.md):
+Use the Python and Node versions in [`.python-version`](.python-version) and
+[`.nvmrc`](.nvmrc). The quickstart launches the browser app with a **labeled demo catalog**
+and a local SQLite database.
 
 ```bash
-make dev     # Start FastAPI backend (8000) & Expo web client (8081)
-make test    # Run full verification (Python/API and script tests, Ruff, Node tests, types and lint)
-make lint    # Lint backend & client
-make clean   # Clean temporary build and cache artifacts
+git clone https://github.com/mranhntvn-dotcom/NTHU-BITE.git
+cd NTHU-BITE
+python3.13 -m venv backend/.venv
+source backend/.venv/bin/activate
+cd backend
+python -m pip install -r requirements.txt
+python -m alembic upgrade head
+python -m app.modules.food.import_catalog ../docs/data/demo-catalog.json
+python -m uvicorn app.main:app --port 8000
 ```
 
-## Start working
+In a second terminal, start from the repository root.
 
-**This checkout is active feature work, not an accepted release. Confirm the published integration branch with the team before cloning or merging.**
-Follow [WORKFLOW.md](WORKFLOW.md) and [GETTING_STARTED.md](docs/GETTING_STARTED.md) to understand roles, install dependencies, run locally, and create a task branch. For a teammate starting Social in Antigravity, use [the Social quickstart](docs/ANTIGRAVITY_SOCIAL_QUICKSTART.md).
-
-**Project language: English for all maintained documentation and app interface text.** User-generated content and verified source names retain their original meaning; see [DECISIONS.md](DECISIONS.md).
-
-1. Read [product scope](PRODUCT_SCOPE.md), [team workflow](WORKFLOW.md), and [file ownership](docs/FEATURE_OWNERSHIP.md).
-2. Follow setup instructions or run `make dev`.
-3. Receive an Issue with an owner, acceptance criteria, and allowed paths. Branch from the agreed baseline and use [the AI task template](templates/AI_TASK_TEMPLATE.md).
-4. Implement -> run `make test` -> write a handoff -> open a PR -> obtain another teammate's review.
-
-## Current layout
-
-```text
-apps/client/app/                 Expo routes and tabs
-apps/client/src/                 API client, auth, components, and client logic
-backend/app/core/                Shared infrastructure
-backend/app/modules/food/        A: Discover + Planner
-backend/app/modules/auth/        B: Accounts + Profile
-backend/app/modules/social/      B: Social + Friend/Follow
-backend/app/modules/together/    C: Together + Memories + Streak
-backend/migrations/              One shared migration history; coordinate edits
-backend/tests/                   Unit/API/migration tests
-scripts/                        Local tools and scope checks
-docs/features/                  Feature/task specifications
-docs/handoffs/                  One handoff per task
-templates/                     Issue, AI task, PR, and handoff templates
+```bash
+cd apps/client
+npm ci
+npm run web
 ```
 
-Tabs currently have separate files; API client/types and some components remain centralized. [The feature extraction plan](docs/FEATURE_OWNERSHIP.md#proposed-target-code-layout) identifies work not yet performed. Do not assume target directories already exist.
+Open [http://localhost:8081](http://localhost:8081) and create a test account. FastAPI
+serves the [interactive API docs](http://localhost:8000/docs) on port 8000.
+The demo catalog import is for an empty catalog. Follow the runbook for an existing database.
 
-## Sources of truth
+<details>
+  <summary>Windows, campus menus, and phone setup</summary>
 
-[APP_DESCRIPTION.md](docs/APP_DESCRIPTION.md) introduces the product, users, journeys, business rules, permissions, data/API, architecture, limitations, and future directions.
+Follow the [Windows setup](docs/RUNNING.md#windows) for PowerShell. If Python on Windows
+cannot load the `Asia/Taipei` time zone, install `tzdata` in the backend virtual environment.
+The runbook also covers the [campus catalog workflow](docs/RUNNING.md#demo-data) and
+[phone setup over LAN](docs/RUNNING.md#phones-camera-and-location).
 
-| Topic | Primary source |
-| --- | --- |
-| Approved and OPEN decisions | [DECISIONS.md](DECISIONS.md) |
-| Product scope and criteria | [PRODUCT_SCOPE.md](PRODUCT_SCOPE.md) |
-| Roadmap and measuring the 50% target | [ROADMAP](docs/ROADMAP.md) |
-| Owners, shared files, dependencies | [FEATURE_OWNERSHIP](docs/FEATURE_OWNERSHIP.md) |
-| Git, AI, review, integration | [TEAM_WORKFLOW](TEAM_WORKFLOW.md) |
-| Architecture | [ARCHITECTURE](ARCHITECTURE.md) |
-| Technology, design, quality | [TECH_STACK](TECH_STACK.md), [DESIGN_SYSTEM](DESIGN_SYSTEM.md), [QUALITY_SECURITY_DEMO](QUALITY_SECURITY_DEMO.md) |
-| API and database | [API](docs/API.md), [SCHEMA](docs/SCHEMA.md), [OpenAPI](docs/openapi.json) |
-| Mandatory agent rules | [AGENTS](AGENTS.md) |
-| Cleanup audit | [REPOSITORY_CLEANUP](docs/REPOSITORY_CLEANUP.md) |
-| Implementation and historical records | [Documentation index](docs/README.md) |
+The local catalog, Planner, Feed, and Table run without a cloud service. Dish recognition
+requires a compatible local model bundle. Receipt reading requires a separately configured
+provider. See the [Vision runbook](docs/handoffs/VISION-FEWSHOT.md) and
+[Vision API notes](docs/features/SHARED-BITE-VISION.md).
 
-The MVP runs locally/on a LAN. Each developer has separate environment files, database, and media. Do not commit credentials, SQLite files, private images, dependencies, or caches. No paid services are required.
+</details>
 
-Older reports/checkpoints are evidence from their recorded date, not current release status. Check branch/commit, code, tests, and PR review before claiming completion.
+## Architecture
+
+```mermaid
+flowchart LR
+    App["Expo + React Native"] -->|"HTTP / JSON"| API["FastAPI"]
+    API --> Catalog["Catalog and Planner"]
+    API --> Social["Accounts, Feed and Table"]
+    API --> Vision["BITE Vision"]
+    Catalog --> DB[("SQLite")]
+    Social --> DB
+    Social --> Media["Protected local media"]
+    Vision --> DB
+    Vision --> Model["Optional local ONNX model"]
+```
+
+- **[`apps/client/`](apps/client/)** contains Expo routes, React Native screens, and the typed API client.
+- **[`backend/`](backend/)** owns validation, authorization, meal planning, and SQLite migrations.
+- **[`ml/bite_vision/`](ml/bite_vision/)** contains the offline training and evaluation pipeline for dish recognition.
+- **[`docs/`](docs/README.md)** holds design decisions, contracts, workflow notes, and handoffs.
+
+The server checks permissions when serving protected photos. The app keeps meal plans and
+confirmed journal entries separate. Menus and prices reflect the imported catalog, and
+nutrition shows where data is available. [Architecture](ARCHITECTURE.md) · [API](docs/API.md) · [Schema](docs/SCHEMA.md)
+
+## Contributing
+
+Start with the [team workflow](TEAM_WORKFLOW.md) and [feature ownership map](docs/FEATURE_OWNERSHIP.md).
+Use [`make test`](Makefile) for the backend, tooling, and client checks, or follow the
+[verification guide](docs/VERIFICATION.md) for platform-specific steps.
+Keep local databases, account credentials, and private photos out of commits.
