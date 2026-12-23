@@ -174,7 +174,8 @@ export function CampusMap({
     <View
       style={{
         width: wide ? '100%' : 528,
-        aspectRatio: 16 / 9,
+        height: wide ? undefined : 297,
+        aspectRatio: wide ? 16 / 9 : undefined,
         transform: [{ scale: zoom }],
       }}
     >
@@ -182,7 +183,7 @@ export function CampusMap({
         source={MAP_BASE}
         accessibilityLabel="Illustrated map of NTHU campus canteens around Cheng Kung Lake"
         resizeMode="cover"
-        style={{ width: '100%', height: '100%' }}
+        style={wide ? { width: '100%', height: '100%' } : { width: 528, height: 297 }}
       />
 
       {isNight && (
@@ -247,97 +248,116 @@ export function CampusMap({
         const pinDishes = isSelected ? dishCount : undefined;
 
         return (
-          <Pressable
+          <View
             key={pin.id}
-            accessibilityRole="button"
-            accessibilityLabel={`Select ${pinLabel}${pinDishes != null ? `, ${pinDishes} dishes` : ''}`}
-            accessibilityState={{ selected: isSelected }}
-            onPress={() => setSelection({ filter: activeCanteenId, id: pin.canteenId })}
-            style={({ pressed }) => ({
+            pointerEvents="box-none"
+            style={{
               position: 'absolute',
               left: `${pin.xPct}%`,
               top: `${pin.yPct}%`,
-              width: PIN_SIZE,
-              height: PIN_SIZE,
-              marginLeft: -PIN_SIZE / 2,
-              marginTop: -PIN_SIZE / 2,
-              alignItems: 'center',
-              justifyContent: 'center',
               zIndex: isSelected ? 30 : 20,
-              transform: [{ scale: pressed ? 0.96 : 1 }],
-            })}
+            }}
           >
             {/* Target dot pinned directly onto the building */}
-            <View
-              style={{
-                width: isSelected ? 18 : 12,
-                height: isSelected ? 18 : 12,
-                borderRadius: 999,
-                backgroundColor: isSelected ? palette.mint : colors.surface,
-                borderWidth: 2,
-                borderColor: colors.ink,
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel={`Select ${pinLabel}${pinDishes != null ? `, ${pinDishes} dishes` : ''}`}
+              accessibilityState={{ selected: isSelected }}
+              onPress={() => setSelection({ filter: activeCanteenId, id: pin.canteenId })}
+              style={({ pressed }) => ({
+                position: 'absolute',
+                left: -PIN_SIZE / 2,
+                top: -PIN_SIZE / 2,
+                width: PIN_SIZE,
+                height: PIN_SIZE,
                 alignItems: 'center',
                 justifyContent: 'center',
-              }}
+                transform: [{ scale: pressed ? 0.96 : 1 }],
+              })}
             >
-              {isSelected && (
-                <View
-                  style={{
-                    width: 6,
-                    height: 6,
-                    borderRadius: 999,
-                    backgroundColor: colors.ink,
-                  }}
-                />
-              )}
-            </View>
-
-            {/* Speech-bubble pin floating cleanly above the target dot */}
-            <View
-              pointerEvents="none"
-              style={{
-                position: 'absolute',
-                bottom: PIN_SIZE / 2 + (isSelected ? 12 : 9),
-                transform: [{ translateX: -6 }],
-                flexDirection: 'row',
-                alignItems: 'center',
-                gap: 6,
-                paddingHorizontal: wide ? 11 : 9,
-                paddingVertical: wide ? 6 : 5,
-                borderRadius: 999,
-                ...brutal.slab(isSelected ? 3 : 2, isSelected ? palette.mint : colors.surface),
-              }}
-            >
-              <BiteIcon
-                name="restaurant-outline"
-                size={wide ? 14 : 12}
-                color={isSelected ? palette.onAccent : colors.primary}
-              />
-              <View>
-                <Text
-                  numberOfLines={1}
-                  style={{
-                    fontFamily: typography.bodyBold,
-                    fontSize: wide ? 12 : 11,
-                    color: isSelected ? palette.onAccent : colors.text,
-                  }}
-                >
-                  {pinLabel}
-                </Text>
-                {isSelected && pinDishes != null && (
-                  <Text
+              <View
+                style={{
+                  width: isSelected ? 18 : 12,
+                  height: isSelected ? 18 : 12,
+                  borderRadius: 999,
+                  backgroundColor: isSelected ? palette.mint : colors.surface,
+                  borderWidth: 2,
+                  borderColor: colors.ink,
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                }}
+              >
+                {isSelected && (
+                  <View
                     style={{
-                      fontFamily: typography.monoBold,
-                      fontSize: 10,
-                      color: palette.onAccent,
+                      width: 6,
+                      height: 6,
+                      borderRadius: 999,
+                      backgroundColor: colors.ink,
                     }}
-                  >
-                    {pinDishes} {pinDishes === 1 ? 'dish' : 'dishes'}
-                  </Text>
+                  />
                 )}
               </View>
+            </Pressable>
+
+            {/* Clickable speech-bubble pin floating cleanly above the target dot */}
+            <View
+              pointerEvents="box-none"
+              style={{
+                position: 'absolute',
+                left: -120,
+                width: 240,
+                bottom: isSelected ? 14 : 11,
+                alignItems: 'center',
+              }}
+            >
+              <Pressable
+                accessibilityRole="button"
+                accessibilityLabel={`Select ${pinLabel}${pinDishes != null ? `, ${pinDishes} dishes` : ''}`}
+                accessibilityState={{ selected: isSelected }}
+                onPress={() => setSelection({ filter: activeCanteenId, id: pin.canteenId })}
+                style={({ pressed }) => ({
+                  flexDirection: 'row',
+                  alignItems: 'center',
+                  gap: 6,
+                  paddingHorizontal: wide ? 11 : 9,
+                  paddingVertical: wide ? 6 : 5,
+                  borderRadius: 999,
+                  transform: [{ scale: pressed ? 0.96 : 1 }],
+                  ...brutal.slab(isSelected ? 3 : 2, isSelected ? palette.mint : colors.surface),
+                })}
+              >
+                <BiteIcon
+                  name="restaurant-outline"
+                  size={wide ? 14 : 12}
+                  color={isSelected ? palette.onAccent : colors.primary}
+                />
+                <View>
+                  <Text
+                    numberOfLines={1}
+                    style={{
+                      fontFamily: typography.bodyBold,
+                      fontSize: wide ? 12 : 11,
+                      color: isSelected ? palette.onAccent : colors.text,
+                    }}
+                  >
+                    {pinLabel}
+                  </Text>
+                  {isSelected && pinDishes != null && (
+                    <Text
+                      style={{
+                        fontFamily: typography.monoBold,
+                        fontSize: 10,
+                        color: palette.onAccent,
+                      }}
+                    >
+                      {pinDishes} {pinDishes === 1 ? 'dish' : 'dishes'}
+                    </Text>
+                  )}
+                </View>
+              </Pressable>
             </View>
-          </Pressable>
+          </View>
         );
       })}
     </View>
